@@ -86,3 +86,15 @@ describe('reliability of generated prompt context', () => {
     expect(system).toContain('experimental');
   });
 });
+
+it('keeps unverified mappings and numerical Jung weights out of personal guidance', () => {
+  const inputs = { bigFive: profile.bigFive, jungFunctions: profile.jungFunctions, texts: ['Una experiencia cotidiana'] };
+  const interpret = buildInterpretNarrativePrompt(inputs).prompt;
+  expect(interpret).toContain('Carol Pearson');
+  expect(interpret).not.toMatch(/criterio de asignación|correlaciones Big Five|Funciones Jung asociadas|Alta Conscientiousness|Miedo central|Aspecto sombra/i);
+  const next = { ...profile, inputTexts: ['[Pregunta] Prueba\n[Polaridad 50/100] punto medio (rasgo inventado)'] };
+  for (const prompt of [buildNarrativePrompt(next).prompt, buildDevelopmentPlanPrompt(next).prompt, buildChatSystemPrompt(next)]) {
+    expect(prompt).not.toMatch(/rasgo inventado|Se=10|Si=20|Fi\(80\)|funciones dominantes|funciones en desarrollo/i);
+    expect(prompt).toContain('punto medio');
+  }
+});

@@ -91,7 +91,7 @@ export function SeedFromChatgptFlow({
   }
 
   return (
-    <div className="relative z-10 mx-auto flex max-w-3xl flex-col gap-8 px-6 py-10 md:px-10">
+    <div className="relative z-10 mx-auto flex max-w-3xl flex-col gap-5">
       <DisclaimerCard />
 
       <BackButton onClick={onBack} disabled={step === 'seeding'} />

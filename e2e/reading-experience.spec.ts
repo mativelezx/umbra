@@ -23,6 +23,7 @@ test('reading chapters and glossary work with mouse, keyboard and touch', async 
   await expect(page.locator('.reading-copy').getByRole('button', { name: 'Qué significa Si' })).toHaveCount(0);
   await page.getByRole('tab', { name: 'Otras miradas', exact: true }).click();
   await page.getByText('Explorar funciones cognitivas y otros arquetipos', { exact: true }).click();
+  await page.locator('summary').filter({ hasText: '¿Qué viste o escuchaste?' }).click();
   const term = page.getByRole('button', { name: 'Qué significa Se', exact: true }).first();
   await term.scrollIntoViewIfNeeded();
   if (info.project.name === 'mobile') await term.tap();
@@ -50,8 +51,16 @@ test('long synthetic PDF keeps all prose at a stable A4 width', async ({ page },
   await page.setViewportSize({ width: info.project.name === 'mobile' ? 390 : 1440, height: 960 });
   await page.goto('/export');
   await expect(page.locator('.pdf-root')).toContainText('Ana Demo');
+  const preview = page.locator('.report-preview');
+  await expect(preview).toBeInViewport();
+  await expect.poll(() => preview.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  await page.getByRole('button', { name: 'Ver al 100 %' }).click();
   const paper = await page.locator('.pdf-root').boundingBox();
   expect(paper?.width).toBeCloseTo(687.87, 0);
+  await page.getByRole('button', { name: 'Ajustar al espacio disponible' }).click();
+  await page.getByLabel('Ver sección del informe').selectOption({ label: '3 / 8 · Tu lectura' });
+  await expect(page.locator('.pdf-reading')).toBeVisible();
+  await expect(page.locator('.pdf-cover')).not.toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   // Deliberately long, impersonal fixture. It modifies only this test DOM.
   await page.evaluate(() => {

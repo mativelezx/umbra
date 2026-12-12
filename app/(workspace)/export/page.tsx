@@ -1,9 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { DownloadSimple } from '@phosphor-icons/react';
-import { ReportContent } from '@/components/export/ReportContent';
-import { Button } from '@/components/ui/Button';
+import { ReportReader } from '@/components/export/ReportReader';
 import { Skeleton } from '@/components/ui/LoadingDimension';
 import { createClient } from '@/lib/supabase/client';
 import type { ReportExportData as ExportData } from '@/types';
@@ -76,7 +74,7 @@ export default function ExportPage() {
         .maybeSingle();
 
       if (!profileRow) {
-        setError('Primero completá el onboarding.');
+        setError('Primero respondé las preguntas para crear tu lectura.');
         setLoading(false);
         return;
       }
@@ -131,7 +129,8 @@ export default function ExportPage() {
   }, []);
 
   async function downloadPdf() {
-    if (!pdfRef.current || !data) return;
+    if (!pdfRef.current || !data || downloading) return;
+    setError(null);
     setDownloading(true);
     try {
       // html2pdf.js exports its factory as default in ESM and as the
@@ -147,6 +146,8 @@ export default function ExportPage() {
           ? html2pdfModule
           : html2pdfModule.default;
       await document.fonts.ready;
+      const images = Array.from(pdfRef.current.querySelectorAll('img'));
+      await Promise.all(images.map(image => image.decode()));
       const worker = html2pdf()
         .set({
           margin: [16, 14, 18, 14],
@@ -175,8 +176,7 @@ export default function ExportPage() {
         pdf.text(`${page} / ${pageCount}`, 196, 289, { align: 'right' });
       }
       await worker.save();
-    } catch (e) {
-      console.error('[export] PDF generation failed', e);
+    } catch {
       setError('No pudimos generar el PDF. Probá de nuevo.');
     } finally {
       setDownloading(false);
@@ -194,7 +194,7 @@ export default function ExportPage() {
     );
   }
 
-  if (error || !data) {
+  if (!data) {
     return (
       <>
         <div className="rounded-md border border-accent-rose/30 bg-accent-rose/10 p-6 font-body text-text-2">
@@ -204,32 +204,5 @@ export default function ExportPage() {
     );
   }
 
-  return (
-    <>
-      <div className="flex flex-col gap-8">
-        <div>
-          <h1 className="mt-2 font-heading font-bold text-4xl not-italic text-text-1 md:text-5xl">
-            Tu informe en PDF
-          </h1>
-          <p className="mt-3 max-w-2xl font-body text-text-2">
-            Un informe con tu resultado, tu lectura y tus actividades. Podés
-            guardarlo, imprimirlo, volver a él cuando quieras.
-          </p>
-        </div>
-
-        <div className="report-action dark-surface flex flex-wrap items-center justify-between gap-5 p-6">
-          <p className="text-lg font-semibold">Tu lectura, para volver a ella.</p>
-          <Button onClick={downloadPdf} loading={downloading} size="lg" variant="secondary">
-            <DownloadSimple size={18} />
-            Descargar PDF
-          </Button>
-        </div>
-
-        <p className="report-preview-hint">Vista previa en formato A4. En pantallas pequeñas, deslizá el papel para recorrerlo.</p>
-        <div className="report-preview" role="region" aria-label="Vista previa del informe A4" tabIndex={0}>
-          <div ref={pdfRef} className="pdf-root"><ReportContent data={data} /></div>
-        </div>
-      </div>
-    </>
-  );
+  return <ReportReader data={data} pdfRef={pdfRef} downloading={downloading} download={downloadPdf} error={error} />;
 }

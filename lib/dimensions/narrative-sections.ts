@@ -27,23 +27,23 @@ export interface NarrativeSectionSpec {
 export const NARRATIVE_SECTIONS: NarrativeSectionSpec[] = [
   {
     slug: 'apertura',
-    label: 'Apertura',
-    match: /apertura/i,
+    label: 'Lo que contaste',
+    match: /lo que contaste|apertura/i,
   },
   {
     slug: 'como-te-moves',
-    label: 'Cómo te movés por el mundo',
-    match: /cómo te mov|como te mov|movés|movemiento|movimient/i,
+    label: 'Una posible explicación',
+    match: /posible explicaci|cómo te mov|como te mov|movés|movemiento|movimient/i,
   },
   {
     slug: 'lo-que-te-cuesta',
-    label: 'Lo que te cuesta',
-    match: /cuesta|tens|sombra/i,
+    label: 'Qué podría cambiar',
+    match: /podr.a cambiar|cuesta|tens|sombra/i,
   },
   {
     slug: 'lo-que-te-mueve',
-    label: 'Lo que te mueve',
-    match: /mueve|arquet|valores/i,
+    label: 'Una imagen para pensar',
+    match: /imagen para pensar|mueve|arquet|valores/i,
   },
   {
     slug: 'lo-que-queda',

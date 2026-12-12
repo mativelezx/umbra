@@ -1,5 +1,7 @@
 # UMBRA — Master Build Document
 
+> **Historical specification.** The [December defense guide](docs/defensa-diciembre.md) documents the implemented flow, source restrictions, UI, API contract and evaluation limits. The initial mockups, numbers and route inventory below are retained for traceability.
+
 > **Qué es esto**: La fuente de verdad de la fase de construcción inicial (scaffolding, autenticación, consentimiento, onboarding, dashboard, chat con guardrails, plan, export). Describe la arquitectura web, los tipos, el schema SQL, los prompts y los design tokens.
 >
 > Para el estado actual del proyecto y las decisiones posteriores, complementar con:

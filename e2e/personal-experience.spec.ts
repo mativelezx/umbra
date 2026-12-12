@@ -28,7 +28,14 @@ for (const width of [390, 1440]) {
     await page.getByRole('button', { name: 'Reproducir ilustración' }).click();
     await page.getByRole('tab', { name: 'Tu lectura', exact: true }).click();
     await page.locator('.reading-takeaway').scrollIntoViewIfNeeded();
-    await expect(scene).toHaveAttribute('data-scene-motion', 'paused');
+    const onScreen = await scene.evaluate(node => {
+      const { top,bottom } = node.getBoundingClientRect();
+      return bottom > 0 && top < innerHeight;
+    });
+    await expect(scene).toHaveAttribute('data-scene-motion', onScreen ? 'running' : 'paused');
+    await page.getByRole('button', { name:'Modo lectura' }).click();
+    await expect(scene).toHaveAttribute('data-scene-motion','paused');
+    await page.getByRole('button', { name:'Salir de lectura' }).click();
     await page.getByRole('button', { name: 'Siguiente sección' }).click();
     await expect(page.getByText('Sección 2 de 5')).toBeVisible();
     await page.locator('.reading-passage').evaluate(async node => { await Promise.all(node.getAnimations({ subtree: true }).filter(animation => animation.effect?.getTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => undefined))); });

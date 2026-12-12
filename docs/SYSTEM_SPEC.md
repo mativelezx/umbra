@@ -1,7 +1,7 @@
 # Umbra — System Specification
 
-> Top-level technical contract. What the system IS, what it DOES, what it
-> DOES NOT do, and what it promises to its users and to the academic tribunal.
+> **Historical specification.** The [December defense guide](defensa-diciembre.md) documents the implemented flow, source restrictions, UI, API contract and evaluation limits. The initial mockups, numbers and route inventory below are retained for traceability.
+
 
 ## 1. System identity
 

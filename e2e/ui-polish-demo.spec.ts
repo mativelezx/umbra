@@ -53,7 +53,7 @@ test.describe('UI polish — local synthetic demo', () => {
       await page.screenshot({ path: `${output}-activity.png`, fullPage: true });
 
       await page.goto('/');
-      await expect(page.getByRole('button', { name: 'Movimiento reducido' })).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'Movimiento reducido', exact: true })).toBeDisabled();
       await page.getByRole('tab', { name: 'Lectura', exact: true }).click();
       await expect(page.getByRole('tabpanel', { name: 'Lectura', exact: true })).toBeVisible();
       await page.emulateMedia({ reducedMotion: 'no-preference' });

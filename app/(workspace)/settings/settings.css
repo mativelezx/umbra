@@ -1,0 +1,85 @@
+.account-room { --portrait:min(17.7svh,176px); --mini:clamp(42px,3.9vw,60px); }
+.account-plate { align-items:stretch; justify-content:space-between; }
+.account-back { display:flex; align-items:center; gap:12px; font-size:17px; min-height:44px; }
+.account-back:hover { text-decoration:underline; text-underline-offset:4px; }
+.fauna-portrait { position:relative; align-self:center; display:grid; place-items:center; width:var(--portrait); aspect-ratio:1; margin-block:auto; }
+.fauna-portrait .fauna-seal { width:81%; height:81%; }
+.fauna-portrait .orbit { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.fauna-portrait .motion-toggle { position:absolute; right:-43px; bottom:0; background:#151515; }
+.fauna-picker { min-width:0; border:0; }
+.fauna-picker legend { font-size:18px; letter-spacing:-.02em; font-weight:530; }
+.fauna-picker p { color:#c7c7c7; font-size:13px; margin:5px 0 18px; line-height:1.46; }
+.fauna-picker > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px 8px; }
+.fauna-picker label { position:relative; display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; font-size:12px; color:#ccc; }
+.fauna-picker label:has(:checked) { color:white; font-weight:560; }
+.fauna-picker .fauna-seal { width:var(--mini); height:var(--mini); opacity:.82; }
+.fauna-picker input:checked + .fauna-seal,.fauna-picker label:hover .fauna-seal { opacity:1; outline:1px solid #777; outline-offset:3px; }
+.fauna-picker input:checked + .fauna-seal { outline:1.5px solid white; }
+.fauna-picker input:focus-visible + .fauna-seal { outline:2px dashed white; outline-offset:4px; }
+.fauna-picker label svg { position:absolute; top:calc(var(--mini) - 13px); left:calc(50% + var(--mini) * .25); border:1.5px solid #000; border-radius:50%; background:white; color:#111; padding:2px; }
+.account-plate nav { margin-top:auto; }
+.account-plate nav a { display:flex; min-height:52px; padding-block:8px; justify-content:space-between; align-items:center; border-top:1px solid #333; color:#ccc; font-size:15px; }
+.account-plate nav a svg { opacity:0; }
+.account-plate nav a:is([aria-current],:hover) { color:white; font-weight:520; }
+.account-plate nav a:is([aria-current],:hover) svg { opacity:1; }
+.account-room .account-body { align-self:center; max-width:740px; padding-block:16px; }
+.account-room .account-body > div { max-width:none; }
+.account-options > h2 { font-size:clamp(25px,2.3vw,34px); font-weight:540; line-height:1.14; letter-spacing:-.03em; }
+.account-options > p { line-height:1.54; font-size:13px; color:#545454; }
+.account-options > h2 + p { margin-top:10px; font-size:15px; }
+.account-options nav { margin:clamp(18px,3svh,36px) 0 20px; }
+.account-options nav a { display:grid; grid-template-columns:32px minmax(0,1fr) 22px; gap:18px; min-height:90px; border-top:1px solid var(--stone); align-items:center; padding:clamp(16px,2.3svh,32px) 6px; }
+.account-options nav a:last-child { border-bottom:1px solid var(--stone); }
+.account-options h3 { font-weight:540; font-size:18px; letter-spacing:-.02em; }
+.account-options nav p { max-width:66ch; font-size:14px; line-height:1.46; color:#525252; margin-top:4px; }
+.account-options nav a[data-intent=danger] h3 { text-decoration:underline; text-decoration-color:#999; text-underline-offset:4px; }
+.account-body .card-lift { border:none; border-radius:20px; box-shadow:none; }
+.account-body .card-lift h2 { font-size:20px; font-weight:540; letter-spacing:-.015em; }
+.account-body .card-lift input:not([type=checkbox]) { background:#f5f5f5; font-size:16px; min-height:48px; border:1px solid #aaa; border-radius:12px; }
+.account-body .card-lift button { min-height:48px; border-radius:42px; font-size:15px; padding-inline:22px; }
+.account-body .card-lift [type=checkbox] { flex:none; }
+@media (min-width:1024px) and (max-height:720px) {
+  .account-room { --portrait:112px; --mini:44px; }
+  .account-room .account-plate { gap:14px; padding:22px 26px; }
+  .account-options nav a { min-height:76px; padding-block:13px; }
+}
+@media (max-width:1023px) {
+  .account-room { width:min(100%,720px); margin-inline:auto; --portrait:112px; --mini:50px; }
+  .account-room .account-plate { display:grid; grid-template-columns:1fr 145px; gap:12px; align-items:center; }
+  .account-plate #avatar,.account-plate nav { grid-column:1/-1; margin:0; }
+  .account-plate #avatar { margin-top:-25px; }
+  .account-room[data-overview=false] .account-plate { grid-template-columns:minmax(0,1fr); }
+  .account-room[data-overview=false] .fauna-portrait { display:none; }
+  .account-plate nav { display:flex; flex-wrap:wrap; gap:0 22px; border-top:1px solid #333; }
+  .account-plate nav a { min-height:44px; font-size:14px; border:0; }
+  .account-plate nav a[aria-current] { text-decoration:underline; text-underline-offset:5px; }
+  .account-plate nav a svg { display:none; }
+  .account-room .account-body { padding:0; }
+  .fauna-picker p { max-width:calc(100% - 135px); }
+}
+@media (max-width:560px) {
+  .account-room { --portrait:88px; --mini:46px; }
+  .account-room .account-plate { grid-template-columns:minmax(0,1fr) 118px; padding:15px 18px 20px; }
+  .account-plate #avatar { margin-top:-14px; }
+  .fauna-portrait .motion-toggle { right:-35px; bottom:-2px; }
+  .fauna-picker legend { font-size:16px; }
+  .fauna-picker p { font-size:12px; max-width:none; margin-bottom:15px; }
+  .fauna-picker > div { gap:12px 8px; }
+  .fauna-picker label { font-size:11.5px; }
+  .account-options nav a { grid-template-columns:24px minmax(0,1fr) 18px; gap:13px; padding:15px 0; }
+  .account-options nav p { font-size:13px; }
+  .account-options nav h3 { font-size:17px; }
+  .account-body .card-lift { padding:18px; }
+  .account-room[data-overview=false] .account-plate { padding-block:8px; gap:0; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .fauna-portrait .orbit g { transform-origin:100px 100px; animation:portrait-orbit 31s linear infinite paused; }
+  .fauna-portrait[data-playback=running] .orbit g { animation-play-state:running; }
+  .fauna-portrait .fauna-seal { animation:portrait-in .55s var(--art-ease); }
+  .account-room a > svg,.fauna-picker .fauna-seal { transition:translate .26s var(--art-ease),opacity .24s; }
+  .account-options a:hover > svg:last-child { translate:4px 0; }
+  .fauna-picker label:hover .fauna-seal { translate:0 -2px; }
+  .fauna-picker input:checked + .fauna-seal { animation:stamp .35s var(--art-ease); }
+  @keyframes portrait-orbit { to { transform:rotate(360deg); } }
+  @keyframes portrait-in { from { opacity:.25; clip-path:circle(10%); } to { opacity:1; clip-path:circle(50%); } }
+}

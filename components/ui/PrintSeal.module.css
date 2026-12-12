@@ -1,0 +1,14 @@
+.seal {
+  display:inline-block;
+  width:var(--seal-size,56px);
+  height:var(--seal-size,56px);
+  flex:none;
+  border-radius:50%;
+  background:black url('/sierras/sellos.webp') no-repeat;
+  background-size:372.8155% auto;
+  filter:grayscale(1);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .seal { animation:set .45s var(--ease-flow); }
+  @keyframes set { from { opacity:.3; clip-path:circle(20%); } to { opacity:1; clip-path:circle(51%); } }
+}

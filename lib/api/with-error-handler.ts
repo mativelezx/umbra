@@ -7,6 +7,7 @@ import {
   CrisisDetected,
   MlUnavailableError,
   NotFoundError,
+  QuestionChangedError,
   RateLimitError,
   SessionExpiredError,
 } from '@/lib/errors';
@@ -51,6 +52,9 @@ export function withErrorHandler<T>(handler: Handler<T>): (req: Request) => Prom
 }
 
 function errorToResponse(e: unknown, req: Request): Response {
+  if (e instanceof QuestionChangedError) {
+    return Response.json({ ok: false, error:'question_changed' } satisfies ApiFailure, { status:409 });
+  }
   if (e instanceof z.ZodError) {
     return Response.json(
       { ok: false, error: 'validation', issues: e.issues } satisfies ApiFailure,

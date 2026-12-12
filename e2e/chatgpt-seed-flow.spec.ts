@@ -177,10 +177,12 @@ test.describe('New dashboard + chat via ChatGPT seed flow', () => {
     expect(finished).toBe(true);
     const analysis = await analysisResponse;
     expect(analysis.ok()).toBe(true);
-    const written = analysis.request().postDataJSON().mlTexts;
-    expect(Array.isArray(written)).toBe(true);
-    expect(written.length).toBeGreaterThan(0);
-    expect(JSON.stringify(written)).not.toContain('Sos alguien que vive más tiempo');
+    const body = analysis.request().postDataJSON();
+    expect(body).toEqual({ mode: 'dynamic', sessionId: expect.any(String) });
+    const { data: { counts } } = await analysis.json();
+    expect(counts.written).toBeGreaterThan(0);
+    expect(counts.imported).toBe(true);
+    expect(counts.answered).toBeLessThanOrEqual(3);
     await shot(page, '05-seed-synthesis');
 
     // Optional self-report skipped: the alternative path remains usable.
@@ -200,6 +202,7 @@ test.describe('New dashboard + chat via ChatGPT seed flow', () => {
     ).toBeVisible({ timeout: 15_000 });
     // Wait for narrative to land
     await page.getByRole('tab', { name: 'Tu lectura', exact: true }).click();
+    await page.getByRole('button', { name: 'Generar mi lectura' }).click();
     const narrative = await narrativeResponse;
     expect(narrative.ok()).toBe(true);
     const events = await narrative.text();

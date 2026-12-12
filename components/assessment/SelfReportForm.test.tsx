@@ -7,14 +7,28 @@ import { SelfReportForm } from './SelfReportForm';
 const request = vi.fn();
 beforeEach(() => { vi.stubEnv('NEXT_PUBLIC_DEMO_MODE','false'); vi.stubGlobal('fetch', request); request.mockReset(); });
 afterEach(() => vi.unstubAllGlobals());
-function complete() {
+function complete(save = true) {
   fireEvent.click(screen.getByRole('checkbox'));
   fireEvent.click(screen.getByRole('button', { name: 'Empezar las 30 preguntas' }));
   for (let page=0; page<5; page++) {
     screen.getAllByRole('radio').filter((_,i) => i%5 === 2).forEach(radio => fireEvent.click(radio));
-    fireEvent.click(screen.getByRole('button', { name: page < 4 ? 'Siguientes 6' : 'Guardar y ver mi resultado' }));
+    fireEvent.click(screen.getByRole('button', { name: page < 4 ? 'Siguientes 6' : 'Revisar respuestas' }));
   }
+  if (save) fireEvent.click(screen.getByRole('button', { name: 'Guardar y ver mi resultado' }));
 }
+it('lets a person review and correct all answers before any request', async () => {
+  request.mockRejectedValue(new Error('offline'));
+  render(<SelfReportForm profileId="fixture" onContinue={() => {}} />);
+  complete(false);
+  expect(request).not.toHaveBeenCalled();
+  const choices = screen.getAllByRole('combobox', { hidden: true });
+  expect(choices).toHaveLength(30);
+  fireEvent.change(choices[16], { target: { value: '5' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar y ver mi resultado' }));
+  await screen.findByRole('alert');
+  const answers = JSON.parse(request.mock.calls[0][1].body).answers;
+  expect(answers).toEqual(Array.from({ length: 30 }, (_, i) => i === 16 ? 5 : 3));
+});
 it('requires opt-in, keeps all questions unanswered, and allows skipping', () => {
   const next=vi.fn(); render(<SelfReportForm profileId="fixture" onContinue={next} />);
   expect(screen.getByRole('button', { name: 'Empezar las 30 preguntas' })).toBeDisabled();
@@ -34,5 +48,7 @@ it('retains answers after a network error so saving can be retried', async () =>
   render(<SelfReportForm profileId="fixture" onContinue={() => {}} />); complete();
   await screen.findByRole('alert');
   await waitFor(() => expect(screen.getByRole('button', { name: 'Guardar y ver mi resultado' })).toBeEnabled());
-  expect(screen.getAllByRole('radio', { checked: true })).toHaveLength(6);
+  const previous = screen.getAllByRole('combobox', { hidden: true });
+  expect(previous).toHaveLength(30);
+  previous.forEach(field => expect(field).toHaveValue('3'));
 });

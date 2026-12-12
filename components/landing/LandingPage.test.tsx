@@ -22,7 +22,7 @@ describe('landing activity entry', () => {
     expect(page.body).toHaveTextContent('cinco promedios de 1 a 5');
     expect(page.body).toHaveTextContent('Completar el cuestionario no valida ese modelo');
     expect(page.body).toHaveTextContent('A estas imágenes se las llama arquetipos');
-    expect(within(page.body).getAllByRole('link', { name: 'Empezar a conocerme' }).every(link => link.getAttribute('href') === '/register')).toBe(true);
+    expect(within(page.body).getAllByRole('link', { name: 'Crear mi cuenta' }).every(link => link.getAttribute('href') === '/register')).toBe(true);
     expect(page.body).not.toHaveTextContent('anclados en psicología seria');
   });
   it('sends visitors to registration when the example environment is disabled', () => {

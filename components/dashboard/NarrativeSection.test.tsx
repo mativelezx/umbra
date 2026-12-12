@@ -24,6 +24,8 @@ describe('NarrativeSection recovery', () => {
   it('offers retry after initial generation fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
     render(<NarrativeSection profileId="profile-test" />);
+    expect(fetch).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Generar mi lectura' }));
     await screen.findByRole('alert');
     expect(screen.getByRole('button', { name: /reintentar/i })).toBeEnabled();
   });

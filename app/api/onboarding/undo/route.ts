@@ -6,12 +6,14 @@ import {
   NotFoundError,
   SessionExpiredError,
 } from '@/lib/errors';
+import { visibleTurn } from '@/lib/onboarding/visible';
 import { loadSession, undoLastAnsweredTurn } from '@/lib/onboarding/session-store';
 
 export const runtime = 'edge';
 
 const UndoRequestSchema = z.object({
   sessionId: z.string().uuid(),
+  questionId: z.string().min(1).max(64).optional(),
 });
 
 /**
@@ -58,12 +60,19 @@ export const POST = withErrorHandler(async (req) => {
     throw new NotFoundError('onboarding_session');
   }
 
+  if (session.status !== 'in_progress') {
+    return Response.json({ ok: false, error: 'session_closed' }, { status: 409 });
+  }
+  const pending = session.turns.find(t => !t.answer);
+  const last = session.turns.filter(t => t.answer).at(-1);
+  if (!last || (body.questionId && pending?.question.id !== body.questionId)) {
+    return Response.json({ ok: false, error: 'question_changed' }, { status: 409 });
+  }
   const updated = await undoLastAnsweredTurn(service, session);
-
   return {
     sessionId: updated.sessionId,
-    turns: updated.turns,
-    workingProfile: updated.workingProfile,
-    flags: updated.flags,
+    turn: visibleTurn(updated.turns[updated.turns.length - 1]),
+    turnNumber: updated.turns.length,
+    previousAnswer: last.answer,
   };
 });

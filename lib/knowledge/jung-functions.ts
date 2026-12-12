@@ -284,6 +284,6 @@ export function buildJungBlock(): string {
   return buildKnowledgeBlock({
     items: JUNG_FUNCTIONS,
     render: (f) =>
-      `## ${f.nameEs} (${f.key}) — ${f.attitude}, ${f.category}\n${f.definition}\n\n**Manifestaciones**: ${f.manifestations.join('; ')}\n**Indicadores textuales**: ${f.textualIndicators.join('; ')}\n**Aspecto sombra**: ${f.shadowAspect}\n**Camino de desarrollo**: ${f.developmentPath}`,
+      `## ${f.nameEs} (${f.key}) — ${f.attitude}, ${f.category}\n${f.definition}\nEjemplos conceptuales, no reglas para clasificar personas: ${f.manifestations.join(', ')}`,
   });
 }

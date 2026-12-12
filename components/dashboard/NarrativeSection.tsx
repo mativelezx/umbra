@@ -1,16 +1,19 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { ArrowClockwise } from '@phosphor-icons/react';
+import { useState, useCallback } from 'react';
+import type { describeSources } from '@/lib/onboarding/sources';
+import { ArrowClockwise, ArrowRight } from '@phosphor-icons/react';
 import { AnalysisFilm } from '@/components/onboarding/AnalysisFilm';
 import { SectionedNarrative } from './SectionedNarrative';
 
 interface NarrativeSectionProps {
   profileId: string;
   initialContent?: string | null;
+  sources?: ReturnType<typeof describeSources>;
+  hasReport?: boolean;
 }
 
-export function NarrativeSection({ profileId, initialContent }: NarrativeSectionProps) {
+export function NarrativeSection({ profileId, initialContent, sources, hasReport }: NarrativeSectionProps) {
   const [content, setContent] = useState<string>(initialContent ?? '');
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,28 +70,28 @@ export function NarrativeSection({ profileId, initialContent }: NarrativeSection
     [profileId],
   );
 
-  useEffect(() => {
-    // If we have initial content (including demo seed), don't call the API
-    if (!initialContent && !profileId.startsWith('demo-')) {
-      generate(false);
-    }
-  }, [initialContent, generate, profileId]);
-
   return (
     <section className="narrative-surface" aria-label="Tu lectura">
-      <div className={isDemo ? 'sr-only' : 'flex flex-wrap items-center justify-end gap-4'}>
-        <h2 className="sr-only">Tu lectura</h2>
-        {!isDemo && !streaming && (content || error) && (
-          <button
-            onClick={() => generate(true)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm text-text-2 transition-colors hover:bg-umbra-shadow"
-          >
-            <ArrowClockwise size={14} />
-            {error ? 'Reintentar' : 'Volver a generar'}
-          </button>
-        )}
-      </div>
-      <p className="reading-source">{isDemo ? 'Ejemplo de lectura interpretativa de IA. No se genera ni se guarda contenido nuevo.' : 'Interpretación de IA a partir de tus respuestas. Puede equivocarse; elegí qué te sirve.'}</p>
+      <h2 className="sr-only">Tu lectura</h2>
+      <p className="reading-source">{isDemo ? 'Ejemplo de lectura. No se genera ni se guarda al abrirlo.' : 'Lectura de IA. Puede equivocarse. Elegí qué te sirve.'}</p>
+      {!isDemo && <details className="reading-basis">
+        <summary>¿En qué se basa la lectura?</summary>
+        {sources && (sources.written + sources.selected > 0) && <dl>
+          <div><dt>Respuestas libres</dt><dd>{sources.written}</dd></div>
+          <div><dt>Preguntas con opciones elegidas</dt><dd>{sources.selected}</dd></div>
+          <div><dt>Aclaraciones sobre esas elecciones</dt><dd>{sources.notes}</dd></div>
+        </dl>}
+        {sources?.imported && <p>También compartiste un texto de ChatGPT. Se identifica como un texto de otra IA.</p>}
+        {Boolean(sources?.unknown) && <p>Hay textos anteriores en los que no se puede distinguir una elección de una respuesta libre.</p>}
+        <p>{hasReport ? 'También están disponibles los cinco promedios de tu cuestionario. Los calculamos con tus 30 respuestas.' : 'No hay un cuestionario completo. La IA no puede asignarte sus cinco promedios.'}</p>
+        <p>Para generar la lectura, Claude, de Anthropic, recibe este contexto y las metáforas propuestas. Si un texto es largo, puede recibir solo fragmentos. La IA puede pasar por alto un matiz o sugerir algo que no encaje con vos.</p>
+        <p>Estas son las fuentes disponibles. No podemos saber qué parte influyó en cada frase. Para contrastar una idea, pensá en una ocasión en la que actuaste distinto.</p>
+      </details>}
+      {!isDemo && !content && !streaming && !error && <div className="reading-start">
+        <h3>Tu historia, en cinco partes.</h3>
+        <p>La IA va a proponer una interpretación de lo que contaste. Podés leerla de a un capítulo o de corrido. Se guarda en tu cuenta.</p>
+        <button type="button" onClick={() => generate(false)}>Generar mi lectura <ArrowRight size={18} aria-hidden="true" /></button>
+      </div>}
       {streaming && <p role="status" className="mb-4 text-sm text-text-2">Preparando una nueva lectura…</p>}
 
       {streaming && !content && (
@@ -102,6 +105,17 @@ export function NarrativeSection({ profileId, initialContent }: NarrativeSection
       )}
 
       {(content || draft) && <SectionedNarrative content={content || draft} streaming={streaming} />}
+      <div className="reading-refresh">
+        {!isDemo && !streaming && (content || error) && (
+          <button
+            onClick={() => generate(Boolean(content))}
+            className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm text-text-2 transition-colors hover:bg-umbra-shadow"
+          >
+            <ArrowClockwise size={14} />
+            {error ? 'Reintentar' : 'Volver a generar'}
+          </button>
+        )}
+      </div>
     </section>
   );
 }

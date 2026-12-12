@@ -1,8 +1,11 @@
 'use client';
 
+import { useRevision } from '../RevisionContext';
+
 import { useState } from 'react';
-import { ArrowRight, Check } from '@phosphor-icons/react';
-import { Button } from '@/components/ui/Button';
+import { Check } from '@phosphor-icons/react';
+import { ChoiceActions } from './ChoiceActions';
+import type { OpenTextAnswer } from '@/types';
 import { cn } from '@/lib/utils';
 import type {
   MultiChoiceAnswer,
@@ -13,7 +16,7 @@ import { PhosphorIcon } from './PhosphorIcon';
 
 interface MultiChoiceCardProps {
   question: MultiChoiceQuestion;
-  onSubmit: (answer: MultiChoiceAnswer) => void;
+  onSubmit: (answer: MultiChoiceAnswer | OpenTextAnswer) => void;
   submitting: boolean;
 }
 
@@ -22,7 +25,8 @@ export function MultiChoiceCard({
   onSubmit,
   submitting,
 }: MultiChoiceCardProps) {
-  const [selected, setSelected] = useState<string[]>([]);
+  const revision = useRevision(question.id);
+  const [selected, setSelected] = useState<string[]>(revision?.type === 'multi_choice' ? revision.selectedIds : []);
 
   function toggle(id: string) {
     if (question.allowMultiple) {
@@ -34,10 +38,11 @@ export function MultiChoiceCard({
     }
   }
 
-  function handleSubmit() {
+  function handleSubmit(context?: string) {
     if (selected.length === 0 || submitting) return;
     onSubmit({
       questionId: question.id,
+      ...(context ? { context } : {}),
       type: 'multi_choice',
       answeredAt: new Date().toISOString(),
       selectedIds: selected,
@@ -50,9 +55,7 @@ export function MultiChoiceCard({
         <h2 className="font-heading font-bold text-3xl not-italic text-text-1 md:text-4xl">
           {question.prompt}
         </h2>
-        {question.helper && (
-          <p className="font-body text-sm text-text-3">{question.helper}</p>
-        )}
+        <p className="text-sm text-text-3">Elegí lo que más se acerca a tu experiencia. Si ninguna encaja, podés escribir.</p>
         {question.allowMultiple && (
           <p className="font-body text-xs text-text-3">
             Podés elegir más de una opción.
@@ -71,18 +74,8 @@ export function MultiChoiceCard({
         ))}
       </div>
 
-      <div className="flex justify-end">
-        <Button
-          variant="primary"
-          size="lg"
-          onClick={handleSubmit}
-          disabled={selected.length === 0}
-          loading={submitting}
-        >
-          Continuar
-          <ArrowRight size={18} weight="bold" />
-        </Button>
-      </div>
+      <ChoiceActions questionId={question.id} ready={selected.length > 0} submitting={submitting}
+        onChoice={handleSubmit} onWrite={onSubmit} />
     </div>
   );
 }

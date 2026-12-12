@@ -25,7 +25,8 @@ test.describe('Recovery and question types — isolated synthetic fixtures', () 
         const component = kind === 'chat' ? <LayoutShell><ChatShell profile={null}/></LayoutShell> : kind === 'report' ? <SelfReportForm profileId="qa-profile" onContinue={()=>finish()}/> : kind === 'letter' ? <CartaForm profileId="qa-profile"/> : <QuestionCard question={DEMO_ONBOARDING_SCRIPT.find(x=>x.question.type===kind).question} onSubmit={finish} submitting={false}/>;
         createRoot(document.getElementById('fixture-root')).render(component);
       ` }, bundle: true, write: false, outfile: 'fixture.js', format: 'iife', platform: 'browser', jsx: 'automatic',
-      define: { 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_DEMO_MODE': '"false"' },
+      // next/image checks optional framework flags in its standalone browser bundle.
+      define: { 'process.env': '{}', 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_DEMO_MODE': '"false"' },
       plugins: [{ name: 'fixture-adapters', setup(builder) {
         builder.onResolve({ filter: /^(next\/navigation|next\/link|@\/lib\/providers\/auth-context)$/ }, args => ({ path: args.path, namespace: 'fixture' }));
         builder.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ contents: args.path === 'next/navigation'
@@ -119,9 +120,11 @@ test.describe('Recovery and question types — isolated synthetic fixtures', () 
       await page.getByRole('button', { name: 'Volver', exact: true }).click();
       await expect(page.getByRole('radio', { checked: true })).toHaveCount(6);
       await page.getByRole('button', { name: 'Siguientes 6' }).click();
+      await page.getByRole('button', { name: 'Revisar respuestas' }).click();
       await page.getByRole('button', { name: 'Guardar y ver mi resultado' }).click();
       await expect(page.getByRole('alert')).toContainText(message);
-      await expect(page.getByRole('radio', { checked: true })).toHaveCount(6);
+      await expect(page.locator('[data-assessment=review] select')).toHaveCount(30);
+      expect(await page.locator('[data-assessment=review] select').evaluateAll(items => items.every(el => (el as HTMLSelectElement).value === '3'))).toBe(true);
       await page.getByRole('button', { name: 'Guardar y ver mi resultado' }).click();
       await expect(page.getByRole('status').filter({ hasText: 'Tus respuestas quedaron guardadas.' })).toBeVisible();
       expect(submissions).toHaveLength(2); expect(submissions[1]).toEqual(submissions[0]);

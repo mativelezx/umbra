@@ -1,0 +1,33 @@
+.plot {
+  --size:6px;
+  position:relative; display:block; height:60px;
+  margin-inline:7px; color:#151515;
+}
+.position {
+  display:flex; flex-direction:column-reverse; justify-content:center;
+  align-items:center; gap:2px;
+  position:absolute; width:12px; height:46px; top:0; margin-left:-6px;
+}
+.position::before { content:""; width:1px; height:32px; background:#dededb; position:absolute; top:7px; left:5.5px; }
+.dot { position:relative; flex:none; width:var(--size); height:var(--size); border-radius:50%; background:currentColor; }
+.marker { position:absolute; bottom:0; margin-left:-6px; height:12px; width:12px; }
+.marker > svg { display:block; }
+.key,.key > span { display:inline-flex; gap:17px; align-items:center; }
+.key { flex-wrap:wrap; font-size:13px; color:#444; }
+.key > span { gap:7px; line-height:1.4; }
+.key i { display:inline-block; width:6px; height:6px; background:#151515; border-radius:100%; }
+.plot[data-print] { flex:1 0 auto; width:131px; margin:0 6px; }
+@media (prefers-reduced-motion:no-preference) {
+  .plot:not([data-print]) .dot { animation:ink .42s backwards var(--ease-flow); }
+  .plot:not([data-print]) .position:nth-child(2) .dot { animation-delay:45ms; }
+  .plot:not([data-print]) .position:nth-child(3) .dot { animation-delay:90ms; }
+  .plot:not([data-print]) .position:nth-child(4) .dot { animation-delay:135ms; }
+  .plot:not([data-print]) .position:nth-child(5) .dot { animation-delay:180ms; }
+  .plot:not([data-print]) .marker { animation:ink .4s .25s backwards var(--ease-flow); }
+  @keyframes ink { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:none; } }
+}
+.dot[data-selected] { outline:1.5px solid #000; outline-offset:2px; background:white; box-shadow:0 0 0 2px white; border:1.6px solid #101010; z-index:1; }
+@media (prefers-reduced-motion:no-preference) {
+  .dot[data-selected]::after { content:""; position:absolute; border-radius:50%; inset:-5px; border:1px solid; animation:ripple .52s ease-out both; }
+  @keyframes ripple { to { transform:scale(1.9); opacity:0; } }
+}

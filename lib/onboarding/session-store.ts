@@ -1,3 +1,4 @@
+import { QuestionChangedError } from '@/lib/errors';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
   OnboardingAnswer,
@@ -120,20 +121,23 @@ export async function loadSession(
 
 async function updateSession(
   svc: Svc,
-  sessionId: string,
+  session: OnboardingSessionState,
   patch: Partial<
     Pick<DbRow, 'status' | 'turns' | 'working_profile' | 'flags' | 'completed_at'>
   >,
 ): Promise<OnboardingSessionState> {
+  // A slow provider reply or another tab must not restore an undone answer.
+  const nextTime = Math.max(Date.now(), Date.parse(session.updatedAt) + 1);
   const { data, error } = await svc
     .from('onboarding_sessions')
-    .update({ ...patch, updated_at: new Date().toISOString() })
-    .eq('id', sessionId)
+    .update({ ...patch, updated_at: new Date(nextTime).toISOString() })
+    .eq('id', session.sessionId)
+    .eq('status', 'in_progress')
+    .eq('updated_at', session.updatedAt)
     .select('*')
-    .single();
-  if (error || !data) {
-    throw new Error(`[session-store] updateSession failed: ${error?.message ?? 'unknown'}`);
-  }
+    .maybeSingle();
+  if (error) throw new Error(`[session-store] updateSession failed: ${error.message}`);
+  if (!data) throw new QuestionChangedError();
   return rowToState(data as DbRow);
 }
 
@@ -150,7 +154,7 @@ export async function attachAnswer(
   const idx = turns.findIndex((t) => t.answer === null);
   if (idx === -1) return session;
   turns[idx] = { ...turns[idx], answer };
-  return updateSession(svc, session.sessionId, { turns });
+  return updateSession(svc, session, { turns });
 }
 
 /**
@@ -164,10 +168,9 @@ export async function commitConductorTurn(
 ): Promise<OnboardingSessionState> {
   const turns = [...session.turns];
   if (parsed.signalsCaptured.length > 0) {
-    const idx = turns.findIndex(
-      (t) => t.answer !== null && t.signals.length === 0,
-    );
-    if (idx !== -1) {
+    // An earlier neutral answer can legitimately have no signals.
+    const idx = turns.length - 1;
+    if (idx >= 0 && turns[idx].answer !== null) {
       turns[idx] = {
         ...turns[idx],
         signals: parsed.signalsCaptured,
@@ -183,9 +186,10 @@ export async function commitConductorTurn(
       insights: [],
     });
   }
-  return updateSession(svc, session.sessionId, {
+  return updateSession(svc, session, {
     turns,
     working_profile: parsed.updatedProfile,
+    ...(parsed.done ? { status: 'completed' as const, completed_at: new Date().toISOString() } : {}),
   });
 }
 
@@ -205,51 +209,28 @@ export async function commitFallbackTurn(
   // whole object. Replacing wipes `seeded: true` and other prior flags, which
   // silently reverts a seeded session to the normal 8-turn flow on the next
   // request after a fallback. Flagged in codex review 2026-04-14.
-  return updateSession(svc, session.sessionId, {
+  return updateSession(svc, session, {
     turns,
     flags: { ...session.flags, degraded: true },
   });
 }
 
-export async function markCompleted(svc: Svc, sessionId: string): Promise<void> {
-  await svc
-    .from('onboarding_sessions')
-    .update({
-      status: 'completed',
-      completed_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', sessionId);
+export async function markCompleted(svc: Svc, session: OnboardingSessionState): Promise<void> {
+  await updateSession(svc, session, { status:'completed', completed_at:new Date().toISOString() });
 }
 
-/**
- * Removes the most recent answered turn (and any pending turn queued
- * after it), restoring the session to the state it was in before the
- * user's last answer. Used by `POST /api/onboarding/undo` to let the
- * user revise their previous answer.
- *
- * The working profile is NOT re-derived here — the next conductor
- * call will regenerate `workingProfile` from the truncated turns
- * array, which is the correct behavior since the conductor rebuilds
- * the profile from evidence on every turn.
- *
- * No-op if there is no answered turn to undo (empty session or only
- * a pending first question).
- */
+/** Reopen exactly the previous question. Leave the removed answer and
+ * derived estimates out of the next request, including on seeded sessions. */
 export async function undoLastAnsweredTurn(
   svc: Svc,
   session: OnboardingSessionState,
 ): Promise<OnboardingSessionState> {
   const turns = [...session.turns];
-  // Drop any trailing pending (unanswered) turn first so we don't lose
-  // an ongoing conductor question — we only undo the last COMMITTED
-  // answer. Then drop the most recent answered turn.
-  while (turns.length > 0 && turns[turns.length - 1].answer === null) {
-    turns.pop();
-  }
-  if (turns.length === 0) return session;
-  turns.pop();
-  return updateSession(svc, session.sessionId, { turns });
+  while (turns.length && !turns[turns.length - 1].answer) turns.pop();
+  if (!turns.length) return session;
+  const last = turns.length - 1;
+  turns[last] = { ...turns[last], answer: null, signals: [], insights: [] };
+  return updateSession(svc, session, { turns, working_profile: emptyWorkingProfile() });
 }
 
 export async function markAbandoned(svc: Svc, sessionId: string): Promise<void> {
@@ -259,5 +240,5 @@ export async function markAbandoned(svc: Svc, sessionId: string): Promise<void> 
       status: 'abandoned',
       updated_at: new Date().toISOString(),
     })
-    .eq('id', sessionId);
+    .eq('id', sessionId).eq('status', 'in_progress');
 }

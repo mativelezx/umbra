@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { Warning } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -52,9 +51,6 @@ export default function SettingsDeletePage() {
     <>
       <div className="flex max-w-2xl flex-col gap-8">
         <div>
-          <p className="font-body text-sm normal-case tracking-normal text-text-3">
-            Configuración
-          </p>
           <h1 className="mt-2 text-balance font-heading font-semibold text-4xl not-italic text-text-1 md:text-5xl">
             Eliminar tu cuenta
           </h1>
@@ -62,33 +58,6 @@ export default function SettingsDeletePage() {
             Te enviamos un enlace que vence en cinco minutos. Abrilo con tu sesión iniciada. En la pantalla final podés elegir si querés retirar también tu aporte a investigación.
           </p>
         </div>
-
-        <nav className="flex flex-wrap gap-2">
-          <Link
-            href="/settings/profile"
-            className="rounded-md border border-violet-400/10 px-3 py-1.5 font-heading text-xs text-text-2 hover:text-text-1 hover:bg-violet-400/5"
-          >
-            Perfil
-          </Link>
-          <Link
-            href="/settings/export"
-            className="rounded-md border border-violet-400/10 px-3 py-1.5 font-heading text-xs text-text-2 hover:text-text-1 hover:bg-violet-400/5"
-          >
-            Exportar datos
-          </Link>
-          <Link
-            href="/settings/research-opt-out"
-            className="rounded-md border border-violet-400/10 px-3 py-1.5 font-heading text-xs text-text-2 hover:text-text-1 hover:bg-violet-400/5"
-          >
-            Investigación
-          </Link>
-          <Link
-            href="/settings/delete"
-            className="rounded-md border border-accent-rose/30 bg-accent-rose/10 px-3 py-1.5 font-heading text-xs text-accent-rose"
-          >
-            Eliminar cuenta
-          </Link>
-        </nav>
 
         <Card className="rounded-2xl border-accent-rose/30">
           <div className="flex items-start gap-3">

@@ -63,3 +63,11 @@ export class MlUnavailableError extends Error {
     this.name = 'MlUnavailableError';
   }
 }
+
+/** A different request has already moved this onboarding session forward. */
+export class QuestionChangedError extends Error {
+  constructor() {
+    super('question_changed');
+    this.name = 'QuestionChangedError';
+  }
+}

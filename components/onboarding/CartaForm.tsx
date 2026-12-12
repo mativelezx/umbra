@@ -58,9 +58,9 @@ export function CartaForm({ profileId }: CartaFormProps) {
   return (
     <GlassCard className="w-full">
       <div className="mb-6">
-        <h2 className="mt-3 font-heading font-semibold text-3xl not-italic text-text-1 md:text-4xl">
+        <h1 className="mt-3 font-heading font-semibold text-3xl not-italic text-text-1 md:text-4xl">
           Escribile a tu vos de 6 meses
-        </h2>
+        </h1>
         <p className="mt-3 font-body text-text-2">
           ¿Qué querés que recuerde? ¿Qué te gustaría decirle a la persona que serás
           en {unlockDate}? Es opcional: también podés ir directo al resultado.

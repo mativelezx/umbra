@@ -6,12 +6,14 @@ Prototipo de autoconocimiento para el Trabajo Final de Graduación de Ingenierí
 
 La rama `defensa-20261212` parte de `6a2e998`. Para la demostración se usa una cuenta ficticia ya confirmada. La fecha identifica la revisión, no la mesa. El acceso se conserva fuera de Git. Las cifras y publicaciones de septiembre, identificadas abajo, describen esa entrega.
 
-1. En el resultado abrí el cálculo de una dimensión. Se ven los seis valores y la inversión según la clave del cuestionario.
+La [guía técnica de la versión](docs/defensa-diciembre.md) vincula la interfaz con la implementación y explica las diferencias con los diseños históricos.
+
+1. En `/#como` elegí un tema y recorré Contar, Describirme, Explorar y Elegir. En Mi resultado abrí una dimensión, señalá una frase y elegí «Ver el cálculo». Los seis puntos muestran sus aportes y el rombo marca el promedio.
 2. Compará la lectura generada con el módulo experimental. Las predicciones con evidencia insuficiente se ocultan. El texto importado ya no inicializa puntuaciones. El servicio ML conserva sus pesos.
 3. En actividades, completá un paso y recargá para comprobar la persistencia. En ajustes se puede elegir una ilustración de fauna generada con IA. La selección dura en la pestaña y queda fuera del análisis.
 4. Contrastá el historial de conversación y la exportación del informe usando solo información ficticia.
 
-Se revisan todas las entradas de texto que pasan por el control de chat, importación y respuestas abiertas. En 100 casos sintéticos, reglas solas dieron 13 aciertos positivos, 12 omisiones y 0 alertas indebidas. La revisión completa dio 25 aciertos positivos, 0 omisiones y 4 alertas indebidas. No hay validación profesional. Las consultas adicionales consumen cuota.
+Se revisan todas las entradas de texto que pasan por el control de chat, importación, respuestas abiertas y aclaraciones. En 100 casos sintéticos, reglas solas dieron 13 aciertos positivos, 12 omisiones y 0 alertas indebidas. La revisión completa dio 25 aciertos positivos, 0 omisiones y 4 alertas indebidas. No hay validación profesional. Las consultas adicionales consumen cuota.
 
 Con PostgreSQL 17 en PATH, `bash scripts/restore-drill.sh` crea un clúster temporal sin TCP, usa dos identidades de prueba y verifica restauración y aislamiento. La prueba no cubre el entorno remoto. El correo de ensayo llegó al titular del proveedor en sandbox. No dar por resuelto el envío público.
 

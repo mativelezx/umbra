@@ -38,7 +38,7 @@ El usuario todavía no completó sus respuestas. Si quiere una lectura, explical
 Umbra no es terapia. ${SAFETY_LIMIT}`;
   }
 
-  const { bigFive, jungFunctions, archetype } = profile;
+  const { bigFive, archetype } = profile;
   const statuses = extractPerDimensionStatus(profile.analysisRaw);
   const bigFiveContext = BIG_FIVE_KEYS.map(key => {
     const status = statuses?.[key] ?? 'low_confidence';
@@ -46,11 +46,6 @@ Umbra no es terapia. ${SAFETY_LIMIT}`;
       ? `${key}: ${bigFive[key]}/100 (resultado experimental; no es percentil ni precisión individual validada)`
       : `${key}: sin cifra (${status === 'not_applicable' ? 'no evaluable' : 'baja confianza'}; no infieras ni inventes el puntaje)`;
   }).join('\n');
-
-  // Top 2 + bottom 2 Jung
-  const entries = Object.entries(jungFunctions).sort(([, a], [, b]) => b - a);
-  const strongest = entries.slice(0, 2).map(([k, v]) => `${k}(${v})`).join(', ');
-  const weakest = entries.slice(-2).map(([k, v]) => `${k}(${v})`).join(', ');
 
   const pcBlock = buildPositiveComputingBlock();
 
@@ -66,9 +61,7 @@ Umbra no es terapia. ${SAFETY_LIMIT}`;
 ${buildPersonalContext(profile)}
 
 - Big Five:\n${bigFiveContext}
-- Asociaciones simbólicas de Jung con mayor peso interno: ${strongest}
-- Asociaciones simbólicas de Jung con menor peso interno: ${weakest}
-- Arquetipo: ${archetype}
+- Imagen tentativa que propuso una IA: ${archetype}. No la deduzcas de un promedio ni des por hecho que la persona la acepta.
 
 Los pesos de Jung no son capacidades ni debilidades medidas. No cites esas cifras ni atribuyas dificultades a la persona a partir de ellas. Presentá la idea en palabras comunes como una pregunta que puede aceptar o descartar.
 

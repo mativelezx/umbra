@@ -75,12 +75,12 @@ describe('serializeDynamicTranscript', () => {
         },
       }),
     ]);
-    expect(areas).toEqual(['Big Five: openness']);
+    expect(areas).toEqual(['Respuesta 1']);
     expect(texts[0]).toContain('¿Qué te importa?');
     expect(texts[0]).toContain('La libertad intelectual.');
   });
 
-  it('serializes multi_choice with selected labels and meanings', () => {
+  it('keeps choice labels without model-invented traits', () => {
     const { texts, areas } = serializeDynamicTranscript([
       turn({
         question: {
@@ -103,9 +103,9 @@ describe('serializeDynamicTranscript', () => {
         },
       }),
     ]);
-    expect(areas).toEqual(['Jung: Ti']);
+    expect(areas).toEqual(['Respuesta 1']);
     expect(texts[0]).toContain('"Analizar"');
-    expect(texts[0]).toContain('alta Ti');
+    expect(texts[0]).not.toContain('alta Ti');
   });
 
   it('serializes scenario with scene and chosen reaction', () => {
@@ -215,6 +215,7 @@ describe('serializeDynamicTranscript', () => {
       }),
     ]);
     expect(texts[0]).toContain('punto medio');
+    expect(texts[0]).not.toMatch(/alta O|baja O|Preservo|Rompo/);
   });
 
   it('serializes metaphor with chosen card', () => {
@@ -253,10 +254,10 @@ describe('serializeDynamicTranscript', () => {
       }),
     ]);
     expect(texts[0]).toContain('"El faro"');
-    expect(texts[0]).toContain('alta Ni');
+    expect(texts[0]).not.toContain('alta Ni');
   });
 
-  it('formats areas across different probe kinds', () => {
+  it('uses a neutral heading instead of implying a trait', () => {
     const { areas } = serializeDynamicTranscript([
       turn({
         question: {
@@ -277,7 +278,7 @@ describe('serializeDynamicTranscript', () => {
         },
       }),
     ]);
-    expect(areas[0]).toBe('Apertura');
+    expect(areas[0]).toBe('Respuesta 1');
   });
 });
 

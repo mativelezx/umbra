@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowUp } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 
@@ -8,9 +8,10 @@ interface ChatInputProps {
   onSend: (message: string) => void;
   disabled?: boolean;
   placeholder?: string;
+  suggestions?: (pick: (text: string) => void) => ReactNode;
 }
 
-export function ChatInput({ onSend, disabled, placeholder = 'Escribí tu reflexión...' }: ChatInputProps) {
+export function ChatInput({ onSend, disabled, suggestions, placeholder = 'Escribí un mensaje…' }: ChatInputProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState('');
 
@@ -26,7 +27,7 @@ export function ChatInput({ onSend, disabled, placeholder = 'Escribí tu reflexi
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       handleSend();
     }
@@ -39,7 +40,18 @@ export function ChatInput({ onSend, disabled, placeholder = 'Escribí tu reflexi
     }
   }
 
-  return (
+  function prepare(text: string) {
+    if (disabled || value) return;
+    setValue(text);
+    ref.current?.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+      handleInput();
+      ref.current?.setSelectionRange(text.length, text.length);
+    });
+  }
+
+  return <>
+    {!value && !disabled && suggestions?.(prepare)}
     <form
       onSubmit={(e) => {
         e.preventDefault();
@@ -84,5 +96,5 @@ export function ChatInput({ onSend, disabled, placeholder = 'Escribí tu reflexi
         <ArrowUp size={18} weight="bold" />
       </button>
     </form>
-  );
+  </>;
 }

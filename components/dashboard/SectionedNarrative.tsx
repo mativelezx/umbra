@@ -1,14 +1,12 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, CaretDown } from '@phosphor-icons/react';
-import {
-  Sparkle,
-  Wind,
-  Mountains,
-  Heart,
-  Path,
-} from '@phosphor-icons/react/dist/ssr';
+import { m } from 'framer-motion';
+import { usePageTurn } from '@/components/motion/usePageTurn';
+
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, CaretDown, CopySimple, TextAa, Article, ListNumbers, List } from '@phosphor-icons/react';
+import { InkSeal } from '@/components/ui/InkSeal';
+import { chapterSeals } from '@/components/ui/ChapterPlate';
 import { slugFromHeading } from '@/lib/dimensions/narrative-sections';
 import { ExplainedText } from '@/components/ui/ExplainedText';
 import { ReadingPosition } from './ReadingPosition';
@@ -28,22 +26,6 @@ type Block =
 interface Section {
   heading: string;
   blocks: Block[];
-  icon: React.ReactNode;
-}
-
-const ICON_BY_HEADING: Array<{ match: RegExp; icon: React.ReactNode }> = [
-  { match: /apertura/i, icon: <Sparkle size={22} weight="duotone" /> },
-  { match: /cómo te mov|movés|movimient/i, icon: <Wind size={22} weight="duotone" /> },
-  { match: /cuesta|tens|sombra/i, icon: <Mountains size={22} weight="duotone" /> },
-  { match: /mueve|arquet|valores/i, icon: <Heart size={22} weight="duotone" /> },
-  { match: /explorar|camino|queda/i, icon: <Path size={22} weight="duotone" /> },
-];
-
-function iconForHeading(heading: string): React.ReactNode {
-  for (const { match, icon } of ICON_BY_HEADING) {
-    if (match.test(heading)) return icon;
-  }
-  return <Sparkle size={22} weight="duotone" />;
 }
 
 /**
@@ -106,7 +88,7 @@ function parseSections(content: string): Section[] {
       sections.push({
         heading: currentHeading ?? '',
         blocks: parseBlocks(currentBody.join('\n')),
-        icon: iconForHeading(currentHeading ?? ''),
+
       });
     }
     currentHeading = null;
@@ -129,7 +111,7 @@ function parseSections(content: string): Section[] {
     sections.push({
       heading: '',
       blocks: parseBlocks(content),
-      icon: <Sparkle size={22} weight="duotone" />,
+
     });
   }
 
@@ -148,15 +130,70 @@ export function SectionedNarrative({
   const [copyState, setCopyState] = useState('');
   const passageRef = useRef<HTMLDivElement>(null);
   const focusPending = useRef(false);
+  const tocRef = useRef<HTMLDetailsElement>(null);
   const current = Math.min(selected, Math.max(0, sections.length - 1));
   const guided = presentation === 'reader' && sections.length > 1 && !streaming && !showAll;
   const visibleSections = guided ? [sections[current]] : sections;
 
+  useEffect(() => {
+    if (presentation !== 'reader') return;
+    const closeOutside = (event: Event) => {
+      const menu = tocRef.current;
+      if (!menu?.open || !(event.target instanceof Node) || menu.contains(event.target)) return;
+      // WebKit can put focus on the tabpanel between a menu button's
+      // pointerdown and click. Closing on this ancestor would eat the click.
+      if (event.type === 'focusin' && event.target.contains(menu)) return;
+      menu.open = false;
+    };
+    const closeWithEscape = (event: KeyboardEvent) => {
+      const menu = tocRef.current;
+      if (!menu?.open || event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      menu.open = false;
+      menu.querySelector('summary')?.focus({ preventScroll: true });
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    document.addEventListener('keydown', closeWithEscape, true);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+      document.removeEventListener('keydown', closeWithEscape, true);
+    };
+  }, [presentation]);
+
   function goTo(index: number) {
+    if (tocRef.current) tocRef.current.open = false;
+    if (index === current && !showAll) {
+      passageRef.current?.focus();
+      return;
+    }
     focusPending.current = true;
     setSelected(index);
     setCopyState('');
   }
+  const turn = usePageTurn(current, guided, by => {
+    const target = current + by;
+    if (target >= 0 && target < sections.length) goTo(target);
+  });
+
+  useEffect(() => {
+    const reading = passageRef.current;
+    if (!guided || !reading) return;
+    function navigate(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!reading?.closest('[data-reader-focus]') || reading.closest('[hidden]')) return;
+      if (tocRef.current?.open || document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], [role="tab"], [role="slider"]')) return;
+      const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+      if (!step || current + step < 0 || current + step >= sections.length) return;
+      event.preventDefault();
+      goTo(current + step);
+    }
+    document.addEventListener('keydown', navigate);
+    return () => document.removeEventListener('keydown', navigate);
+  });
+
   useLayoutEffect(() => {
       if (!focusPending.current) return;
       focusPending.current = false;
@@ -165,7 +202,7 @@ export function SectionedNarrative({
       passage.focus({ preventScroll: true });
       const heading = passage.querySelector('h3') ?? passage;
       const bounds = heading.getBoundingClientRect();
-      if (bounds.top < 24 || bounds.bottom > window.innerHeight - 96) {
+      if (bounds.top < 90 || bounds.bottom > window.innerHeight - 96) {
         passage.scrollIntoView?.({ block: 'start', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
   }, [current, showAll]);
@@ -176,14 +213,32 @@ export function SectionedNarrative({
 
   return (
     <div className={presentation === 'document' ? 'reading-document' : 'reading-journey'} data-large-type={largeType || undefined}>
-      {presentation === 'reader' && sections.length > 1 && !streaming && <details className="chapter-index"><summary>Explorá los capítulos <span>{sections.length} miradas</span><CaretDown size={20} aria-hidden="true" /></summary><nav aria-label="Capítulos de tu lectura">{sections.map((section, index) => <button key={`${section.heading}-${index}`} type="button" aria-current={index === current && !showAll ? 'step' : undefined} onClick={() => { setShowAll(false); goTo(index); }}>{section.icon}<span>{section.heading || 'Tu lectura'}</span><ArrowRight size={18} aria-hidden="true" /></button>)}</nav></details>}
-      {presentation === 'reader' && sections.length > 1 && !streaming && <div className="reading-controls">
-        <p className="text-sm text-text-3" aria-live="polite">{showAll ? 'Lectura completa' : `Sección ${current + 1} de ${sections.length}`}</p>
-        <button type="button" className="quiet-button type-size" aria-pressed={largeType} onClick={() => setLargeType(!largeType)}>Letra grande</button>
-        <button className="quiet-button" onClick={() => setShowAll(!showAll)}>{showAll ? 'Leer por secciones' : 'Ver lectura completa'}</button>
+      {presentation === 'reader' && sections.length > 1 && !streaming && <div className="chapter-tools">
+        <details className="chapter-index" ref={tocRef}>
+          <summary>
+            <List size={19} aria-hidden="true" />
+            <span aria-live="polite">{showAll ? 'Lectura completa' : `Sección ${current + 1} de ${sections.length}`}</span>
+            <CaretDown size={15} aria-hidden="true" />
+          </summary>
+          <nav aria-label="Capítulos de tu lectura">
+            {sections.map((section, index) => <button key={`${section.heading}-${index}`} type="button" aria-current={index === current && !showAll ? 'step' : undefined}
+              onClick={() => { setShowAll(false); goTo(index); }}>
+              <InkSeal motif={chapterSeals[index % 5]} size={26} /><span>{section.heading || 'Tu lectura'}</span><ArrowRight size={18} aria-hidden="true" />
+            </button>)}
+          </nav>
+        </details>
+        <div className="reading-controls">
+          <button type="button" className="quiet-button type-size" aria-label="Letra grande" title="Letra grande" aria-pressed={largeType} onClick={() => setLargeType(!largeType)}>
+            <TextAa size={21} aria-hidden="true" /><span>Letra grande</span>
+          </button>
+          <button type="button" className="quiet-button" title={showAll ? 'Leer por secciones' : 'Ver lectura completa'}
+            aria-label={showAll ? 'Leer por secciones' : 'Ver lectura completa'} onClick={() => { if (tocRef.current) tocRef.current.open = false; setShowAll(!showAll); setCopyState(''); }}>
+            {showAll ? <ListNumbers size={19} aria-hidden="true" /> : <Article size={19} aria-hidden="true" />}<span>{showAll ? 'Leer por secciones' : 'Ver lectura completa'}</span>
+          </button>
+        </div>
       </div>}
       {presentation === 'reader' && !streaming && <ReadingPosition revision={`${guided ? current : 'all'}-${content.length}`} />}
-      <div ref={passageRef} tabIndex={-1} className="reading-passage" key={guided ? current : 'all'}>
+      <m.div ref={passageRef} {...turn} tabIndex={-1} className="reading-passage" key={guided ? current : 'all'}>
       {visibleSections.map((section, i) => (
         <section
           key={`${i}-${section.heading}`}
@@ -191,7 +246,7 @@ export function SectionedNarrative({
           className="narrative-chapter scroll-mt-24"
         >
           <div className={presentation === 'document' ? 'chapter-lead' : undefined}>
-          <div className="chapter-opening"><div>{section.heading && <h3 className="reading-heading">{section.heading}</h3>}<p className="chapter-invitation">{['Una primera mirada, no una etiqueta.', 'Observá qué te resulta cercano.', 'Una posibilidad para mirar con curiosidad.', 'Qué vale la pena para vos.', 'De la lectura a un paso posible.'][(guided ? current : i) % 5]}</p></div><ReadingArt chapter={guided ? current : i} /></div>
+          <div className="chapter-opening">{presentation === 'reader' && <InkSeal size={46} motif={chapterSeals[(guided ? current : i) % 5]} />}<div>{section.heading && <h3 className="reading-heading">{section.heading}</h3>}<p className="chapter-invitation">{['Una primera mirada, no una etiqueta.', 'Observá qué te resulta cercano.', 'Una posibilidad para mirar con curiosidad.', 'Qué vale la pena para vos.', 'De la lectura a un paso posible.'][(guided ? current : i) % 5]}</p></div>{presentation === 'document' && <ReadingArt chapter={i} />}</div>
           {presentation === 'document' && section.blocks[0] && <div className="reading-copy">{renderBlock(section.blocks[0], 0)}</div>}
           </div>
           <div
@@ -203,11 +258,11 @@ export function SectionedNarrative({
           </div>
         </section>
       ))}
-      </div>
-      {presentation === 'reader' && !streaming && <div className="reading-takeaway"><p>No hace falta que todo encaje con vos.<br /><strong>¿Qué idea te gustaría seguir pensando?</strong></p><button type="button" className="quiet-button" onClick={async () => {
+      </m.div>
+      {presentation === 'reader' && !streaming && <div className="reading-takeaway"><p>¿Qué idea te gustaría seguir pensando?</p><button type="button" className="quiet-button" onClick={async () => {
         try { await navigator.clipboard.writeText(visibleSections.map(section => [section.heading, ...section.blocks.map(block => block.text)].join('\n\n')).join('\n\n')); setCopyState('Texto copiado. Podés pegarlo en tus notas.'); }
         catch { setCopyState('No se pudo copiar. Podés seleccionar el texto y copiarlo manualmente.'); }
-      }}>Copiar esta lectura</button><p role="status" className="text-sm">{copyState}</p></div>}
+      }}><CopySimple size={17} aria-hidden="true" /> Copiar esta lectura</button><p role="status" className="text-sm">{copyState}</p></div>}
       {guided && <div className="reading-navigation">
         <button type="button" className="quiet-button" disabled={current === 0} onClick={() => goTo(current - 1)} aria-label="Sección anterior"><ArrowLeft size={20} /> Anterior</button>
         {current < sections.length - 1 ? <button type="button" className="focus-button" onClick={() => goTo(current + 1)} aria-label="Siguiente sección">Seguir leyendo <ArrowRight size={20} /></button> : <p className="text-sm text-text-2">La lectura termina acá. Podés volver cuando quieras.</p>}

@@ -221,10 +221,12 @@ test.describe('Umbra full-flow happy path (dynamic onboarding)', () => {
     expect(synthReached, 'conductor never marked done within MAX_TURNS').toBe(true);
 
     const analyzed = await analysisResponse;
-    expect(analyzed.request().postDataJSON().texts).toHaveLength(answeredTurns);
+    expect(analyzed.request().postDataJSON()).toEqual({ mode: 'dynamic', sessionId: initialPayload.data.sessionId });
     const analysisPayload = await analyzed.json();
     expect(analyzed.ok(), `analysis API failed: ${analysisPayload.error ?? analyzed.status()}`).toBe(true);
     expect(analysisPayload.ok).toBe(true);
+    expect(analysisPayload.data.counts.answered).toBe(answeredTurns);
+    expect(analysisPayload.data.counts.written).toBeGreaterThan(0);
     await testInfo.attach('generated-profile', { body: JSON.stringify({ profileId: analysisPayload.data.profileId }), contentType: 'application/json' });
 
     // 4. Independent self-report is offered after ML, before the saved reading.
@@ -236,6 +238,7 @@ test.describe('Umbra full-flow happy path (dynamic onboarding)', () => {
       if (block < 4) await page.getByRole('button', { name: 'Siguientes 6' }).click();
     }
     const questionnaireResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/api/self-report');
+    await page.getByRole('button', { name: 'Revisar respuestas' }).click();
     await page.getByRole('button', { name: 'Guardar y ver mi resultado' }).click();
     const savedQuestionnaire = await questionnaireResponse;
     expect(savedQuestionnaire.ok()).toBe(true);
@@ -259,6 +262,7 @@ test.describe('Umbra full-flow happy path (dynamic onboarding)', () => {
 
     // 6. Narrative streams in from /api/narrative.
     await page.getByRole('tab', { name: 'Tu lectura', exact: true }).click();
+    await page.getByRole('button', { name: 'Generar mi lectura' }).click();
     const readingResponse = await narrativeResponse;
     expect(readingResponse.ok()).toBe(true);
     const readingEvents = await readingResponse.text();

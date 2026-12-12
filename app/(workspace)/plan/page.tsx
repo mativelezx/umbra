@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowClockwise, Footprints } from '@phosphor-icons/react';
-import { Card } from '@/components/ui/Card';
+import { ArrowClockwise } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/Button';
 import { PageTurn } from '@/components/onboarding/PageTurn';
 import { createClient } from '@/lib/supabase/client';
-import { ActivityWorkspace } from '@/components/plan/ActivityWorkspace';
+import { ActivityWorkspace, PlanPlate } from '@/components/plan/ActivityWorkspace';
 import type { DevelopmentArea as Area } from '@/types';
 
 
@@ -147,62 +146,34 @@ export default function PlanPage() {
     }
   }
 
+  if (areas?.some(area => area.actions.length)) {
+    return (
+      <ActivityWorkspace
+        areas={areas}
+        onToggle={toggleMicroGoal}
+        saving={saving || generating}
+        error={error}
+        footer={!isDemo && <Button variant="ghost" onClick={() => generatePlan(true)} loading={generating} disabled={saving}>
+          <ArrowClockwise size={16} aria-hidden="true" /> Regenerar plan
+        </Button>}
+      />
+    );
+  }
   return (
-    <>
-      <div className="plan-experience flex flex-col gap-8">
-        <header className="activity-library-heading">
-          <div className="trail-heading"><h1>Actividades</h1>
-          <p className="experience-caption">Elegí una propuesta de la IA para probar esta semana. Podés adaptarla o dejarla para otro momento.</p></div>
-          <p className="activity-library-note"><Footprints size={20} aria-hidden="true" />{isDemo ? 'En este ejemplo, las casillas cambian solo en esta pantalla. No se guarda tu progreso.' : 'Marcá los pasos que hiciste. Tu progreso queda guardado, sin rachas ni metas obligatorias.'}</p>
-        </header>
-
-        {loading && (
-          <div className="paper-wait"><PageTurn /><p role="status">Buscando tus actividades…</p></div>
-        )}
-
-        {generating && !areas && <div className="paper-wait"><PageTurn /><p role="status">Preparando tus actividades…</p></div>}
-        {!loading && !areas && !generating && (
-          <Card>
-            <p className="font-body text-text-2">
-              Todavía no generaste tu plan. Requiere que tu perfil esté listo.
-            </p>
-            <div className="mt-6">
-              <Button
-                onClick={() => generatePlan(false)}
-                loading={generating}
-                disabled={!profileId}
-                size="lg"
-              >
-                Generar mi plan
-              </Button>
-            </div>
-          </Card>
-        )}
-
-        {error && (
-          <div role="alert" className="rounded-md border border-accent-rose/30 bg-accent-rose/10 px-4 py-3 font-body text-sm text-accent-rose">
-            {error}
-          </div>
-        )}
-
-        {areas && (
+    <div className="open-spread">
+      <PlanPlate />
+      <div className="sheet-body plan-empty">
+        {loading || generating ? (
+          <div className="paper-wait"><PageTurn /><p role="status">{loading ? 'Buscando tus actividades…' : 'Preparando tus actividades…'}</p></div>
+        ) : (
           <>
-            <ActivityWorkspace areas={areas} onToggle={toggleMicroGoal} saving={saving || generating} />
-
-            {!isDemo && <div className="flex justify-end">
-              <Button
-                variant="ghost"
-                onClick={() => generatePlan(true)}
-                loading={generating}
-                disabled={saving}
-              >
-                <ArrowClockwise size={14} />
-                Regenerar plan
-              </Button>
-            </div>}
+            <h2>Un primer paso para esta semana</h2>
+            <p>La IA toma lo que contaste y propone actividades con pasos concretos. Abrí la que te interese y marcá los que vayas haciendo.</p>
+            {error && <p role="alert">{error}</p>}
+            <Button onClick={() => generatePlan(false)} disabled={!profileId}>Generar mi plan</Button>
           </>
         )}
       </div>
-    </>
+    </div>
   );
 }

@@ -1,25 +1,29 @@
 'use client';
 
+import { useRevision } from '../RevisionContext';
+
 import { useState } from 'react';
-import { ArrowRight } from '@phosphor-icons/react';
-import { Button } from '@/components/ui/Button';
+import { ChoiceActions } from './ChoiceActions';
+import type { OpenTextAnswer } from '@/types';
 import { cn } from '@/lib/utils';
 import type { MetaphorAnswer, MetaphorQuestion } from '@/types';
 import { PhosphorIcon } from './PhosphorIcon';
 
 interface MetaphorCardProps {
   question: MetaphorQuestion;
-  onSubmit: (answer: MetaphorAnswer) => void;
+  onSubmit: (answer: MetaphorAnswer | OpenTextAnswer) => void;
   submitting: boolean;
 }
 
 export function MetaphorCard({ question, onSubmit, submitting }: MetaphorCardProps) {
-  const [selected, setSelected] = useState<string | null>(null);
+  const revision = useRevision(question.id);
+  const [selected, setSelected] = useState<string | null>(revision?.type === 'metaphor' ? revision.selectedId : null);
 
-  function handleSubmit() {
+  function handleSubmit(context?: string) {
     if (!selected || submitting) return;
     onSubmit({
       questionId: question.id,
+      ...(context ? { context } : {}),
       type: 'metaphor',
       answeredAt: new Date().toISOString(),
       selectedId: selected,
@@ -32,7 +36,7 @@ export function MetaphorCard({ question, onSubmit, submitting }: MetaphorCardPro
         <h2 className="font-heading font-bold text-3xl not-italic text-text-1 md:text-4xl">
           {question.prompt}
         </h2>
-        <p className="font-body text-sm text-text-3">{question.instruction}</p>
+        <p className="font-body text-sm text-text-3">{question.instruction} Es una imagen para pensar. Podés explicar qué significa para vos.</p>
       </header>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -76,18 +80,8 @@ export function MetaphorCard({ question, onSubmit, submitting }: MetaphorCardPro
         })}
       </div>
 
-      <div className="flex justify-end">
-        <Button
-          variant="primary"
-          size="lg"
-          onClick={handleSubmit}
-          disabled={!selected}
-          loading={submitting}
-        >
-          Continuar
-          <ArrowRight size={18} weight="bold" />
-        </Button>
-      </div>
+      <ChoiceActions questionId={question.id} ready={!!selected} submitting={submitting}
+        onChoice={handleSubmit} onWrite={onSubmit} />
     </div>
   );
 }

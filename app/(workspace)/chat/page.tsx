@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { ChatShell, type ChatShellProfile } from '@/components/chat/ChatShell';
-import type { Archetype, BigFive, JungFunctions } from '@/types';
+import type { Archetype, BigFive } from '@/types';
 import { extractPerDimensionStatus } from '@/lib/profile/dimension-display';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +19,7 @@ export default async function ChatPage() {
     supabase
       .from('psychological_profiles')
       .select(
-        'openness, conscientiousness, extraversion, agreeableness, neuroticism, jung_functions, archetype, analysis_raw',
+        'openness, conscientiousness, extraversion, agreeableness, neuroticism, archetype, analysis_raw',
       )
       .eq('user_id', user.id)
       .eq('version', 1)
@@ -35,23 +35,11 @@ export default async function ChatPage() {
       agreeableness: profileRow.agreeableness ?? 50,
       neuroticism: profileRow.neuroticism ?? 50,
     };
-    const jungFunctions: JungFunctions =
-      (profileRow.jung_functions as JungFunctions) ?? {
-        Se: 50,
-        Si: 50,
-        Ne: 50,
-        Ni: 50,
-        Te: 50,
-        Ti: 50,
-        Fe: 50,
-        Fi: 50,
-      };
     profile = {
       firstName: profileMeta?.full_name?.split(' ')[0] ?? null,
       perDimensionStatus: extractPerDimensionStatus(profileRow.analysis_raw),
       archetype: (profileRow.archetype ?? 'sage') as Archetype,
       bigFive,
-      jungFunctions,
     };
   }
 

@@ -16,22 +16,12 @@ export interface ArchetypeDefinition {
   definition: string;
   coreMotivation: string;
   coreFear: string;
-  associatedFunctions: {
-    primary: string[];
-    secondary: string[];
-  };
-  bigFiveCorrelations: {
-    high: string[];
-    low: string[];
-  };
-  assignmentCriteria: string;
   icon: string;
 }
 
 /**
  * @source Pearson (1991) Awakening the Heroes Within
  * @reference ISBN 978-0062506788
- * @page_or_section "The Hero archetype — ch. 5"
  * @verbatim false
  */
 const hero: ArchetypeDefinition = {
@@ -45,23 +35,12 @@ const hero: ArchetypeDefinition = {
     'Probar su valor a través del desafío. Lograr dominio. Defender lo que cree justo. Dejar una marca.',
   coreFear:
     'Ser débil, cobarde, o insignificante. Fallar en el momento de la prueba. Pasar desapercibido.',
-  associatedFunctions: {
-    primary: ['Te', 'Se'],
-    secondary: ['Ni'],
-  },
-  bigFiveCorrelations: {
-    high: ['conscientiousness', 'extraversion'],
-    low: ['neuroticism'],
-  },
-  assignmentCriteria:
-    'Alta Conscientiousness + alta Extraversion + funciones dominantes Te o Se. Relatos centrados en retos superados, metas, esfuerzo físico o competitivo.',
   icon: 'ShieldStar',
 };
 
 /**
  * @source Pearson (1991) Awakening the Heroes Within
  * @reference ISBN 978-0062506788
- * @page_or_section "The Sage archetype — ch. 7"
  * @verbatim false
  */
 const sage: ArchetypeDefinition = {
@@ -74,23 +53,12 @@ const sage: ArchetypeDefinition = {
   coreMotivation:
     'Entender. Ver claro. Encontrar la verdad debajo de las apariencias. Enseñar a otros a ver.',
   coreFear: 'Ser engañado. Tener certezas falsas. Pasar la vida creyendo una mentira.',
-  associatedFunctions: {
-    primary: ['Ni', 'Ti'],
-    secondary: ['Fi'],
-  },
-  bigFiveCorrelations: {
-    high: ['openness'],
-    low: ['extraversion'],
-  },
-  assignmentCriteria:
-    'Alta Openness + baja Extraversion + funciones dominantes Ni o Ti. Relatos centrados en comprensión, análisis, preguntas filosóficas, o búsqueda de sentido.',
   icon: 'Brain',
 };
 
 /**
  * @source Pearson (1991) Awakening the Heroes Within
  * @reference ISBN 978-0062506788
- * @page_or_section "The Seeker / Explorer archetype — ch. 6"
  * @verbatim false
  */
 const explorer: ArchetypeDefinition = {
@@ -103,23 +71,12 @@ const explorer: ArchetypeDefinition = {
   coreMotivation:
     'Descubrir. Encontrar lo auténticamente propio. Ir más allá de lo familiar. Ser libre.',
   coreFear: 'Quedar atrapado. Conformismo. Perder la curiosidad. Dejar de crecer.',
-  associatedFunctions: {
-    primary: ['Ne', 'Se'],
-    secondary: ['Ti'],
-  },
-  bigFiveCorrelations: {
-    high: ['openness', 'extraversion'],
-    low: ['agreeableness'],
-  },
-  assignmentCriteria:
-    'Alta Openness + alta Extraversion + funciones dominantes Ne o Se. Relatos centrados en viajes, cambios, búsqueda, rechazo de lo establecido.',
   icon: 'Compass',
 };
 
 /**
  * @source Pearson (1991) Awakening the Heroes Within
  * @reference ISBN 978-0062506788
- * @page_or_section "The Creator archetype — ch. 9"
  * @verbatim false
  */
 const creator: ArchetypeDefinition = {
@@ -132,23 +89,12 @@ const creator: ArchetypeDefinition = {
   coreMotivation:
     'Crear algo con significado. Traer al mundo lo que visualizaron. Dejar una obra detrás.',
   coreFear: 'Mediocridad. Falta de visión. Que su expresión no sea vista o comprendida.',
-  associatedFunctions: {
-    primary: ['Ni', 'Ne'],
-    secondary: ['Fi'],
-  },
-  bigFiveCorrelations: {
-    high: ['openness'],
-    low: [],
-  },
-  assignmentCriteria:
-    'Alta Openness + funciones dominantes Ni o Ne + Fi marcado. Relatos centrados en proyectos creativos, visión estética, expresión personal única.',
   icon: 'Sparkle',
 };
 
 /**
  * @source Pearson (1991) Awakening the Heroes Within
  * @reference ISBN 978-0062506788
- * @page_or_section "The Altruist / Caregiver archetype — ch. 8"
  * @verbatim false
  */
 const caregiver: ArchetypeDefinition = {
@@ -161,23 +107,12 @@ const caregiver: ArchetypeDefinition = {
   coreMotivation:
     'Cuidar. Proteger. Ser necesario. Aliviar el sufrimiento. Que los demás estén bien.',
   coreFear: 'Egoísmo. Negligencia. Ser incapaz de ayudar. Perder a quien cuida.',
-  associatedFunctions: {
-    primary: ['Fe', 'Si'],
-    secondary: ['Fi'],
-  },
-  bigFiveCorrelations: {
-    high: ['agreeableness', 'conscientiousness'],
-    low: ['neuroticism'],
-  },
-  assignmentCriteria:
-    'Alta Agreeableness + alta Fe o Fi + baja Neuroticism. Relatos centrados en cuidado de otros, familia, servicio, empatía.',
   icon: 'Heart',
 };
 
 /**
  * @source Pearson (1991) Awakening the Heroes Within
  * @reference ISBN 978-0062506788
- * @page_or_section "The Destroyer / Outlaw archetype — ch. 10"
  * @verbatim false
  */
 const rebel: ArchetypeDefinition = {
@@ -190,16 +125,6 @@ const rebel: ArchetypeDefinition = {
   coreMotivation:
     'Transformar lo corrupto. Liberar lo reprimido. Derribar lo injusto. Reinventar.',
   coreFear: 'Ser cómplice del sistema. Perder su autenticidad. Conformismo. Pérdida de poder.',
-  associatedFunctions: {
-    primary: ['Ti', 'Ne'],
-    secondary: ['Fi'],
-  },
-  bigFiveCorrelations: {
-    high: ['openness'],
-    low: ['agreeableness'],
-  },
-  assignmentCriteria:
-    'Alta Openness + baja Agreeableness + funciones dominantes Ne o Ti. Relatos centrados en rechazo a la autoridad, crítica del sistema, transformación.',
   icon: 'Lightning',
 };
 
@@ -216,6 +141,6 @@ export function buildArchetypesBlock(): string {
   return buildKnowledgeBlock({
     items: ARCHETYPES,
     render: (a) =>
-      `## ${a.nameEs} (${a.key})\n**Fuente**: ${a.source}\n${a.definition}\n\n**Motivación**: ${a.coreMotivation}\n**Miedo central**: ${a.coreFear}\n**Funciones Jung asociadas**: ${a.associatedFunctions.primary.join(', ')} (primarias), ${a.associatedFunctions.secondary.join(', ')} (secundarias)\n**Correlaciones Big Five**: alto en ${a.bigFiveCorrelations.high.join(', ') || 'ninguno'}, bajo en ${a.bigFiveCorrelations.low.join(', ') || 'ninguno'}\n**Criterio de asignación**: ${a.assignmentCriteria}`,
+      `## ${a.nameEs} (${a.key})\nImagen adaptada por Umbra a partir del trabajo de Carol Pearson. ${a.definition}\nTema posible de la historia: ${a.coreMotivation}`,
   });
 }

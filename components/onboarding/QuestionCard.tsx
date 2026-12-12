@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { RevisionContext } from './RevisionContext';
 import { GlassCard } from '@/components/ui/Card';
 import type { OnboardingAnswer, OnboardingQuestion } from '@/types';
 import { OpenTextCard } from './cards/OpenTextCard';
@@ -14,9 +15,10 @@ interface QuestionCardProps {
   question: OnboardingQuestion;
   onSubmit: (answer: OnboardingAnswer) => void;
   submitting: boolean;
+  revision?: OnboardingAnswer | null;
 }
 
-export function QuestionCard({ question, onSubmit, submitting }: QuestionCardProps) {
+export function QuestionCard({ question, onSubmit, submitting, revision = null }: QuestionCardProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const previousQuestionId = useRef(question.id);
 
@@ -34,7 +36,10 @@ export function QuestionCard({ question, onSubmit, submitting }: QuestionCardPro
   return (
     <div ref={containerRef} className="scroll-mt-20">
       <GlassCard key={question.id} className="onboarding-card-enter p-5 md:p-8">
-        {renderInner(question, onSubmit, submitting)}
+        <RevisionContext.Provider value={revision}>
+          {revision?.questionId === question.id && <p role="status" className="revision-hint">Estás revisando tu respuesta. Al continuar, se guarda esta versión y la próxima pregunta puede cambiar.</p>}
+          {renderInner(question, onSubmit, submitting)}
+        </RevisionContext.Provider>
       </GlassCard>
     </div>
   );

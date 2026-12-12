@@ -7,29 +7,47 @@ test.describe('Landing page', () => {
     await page.evaluate(() => document.fonts.ready);
     await expect(page.getByRole('heading', { name: 'Tu cabeza, en palabras.', exact: true })).toBeVisible();
     await expect(page).toHaveTitle('Umbra — Tu cabeza, en palabras.');
-    await expect(page.getByText('Escribí sobre una decisión que te cuesta. Explorá tu lectura, sumá un cuestionario si querés y elegí un paso para esta semana.', { exact: true })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Empezar/i }).first()).toBeVisible();
+    await expect(page.getByText('Contá algo que te pasa. Mirá cómo te describís y qué interpreta la IA. Vos elegís qué querés probar.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Crear mi cuenta', exact: true }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'Ver cómo funciona', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     await page.screenshot({ path: testInfo.outputPath('approved-tagline.png') });
   });
 
-  test('explains each source and the user data controls', async ({ page }) => {
-    await page.goto('/');
-    // Use heading role so the pillar cards aren't confused with the hero
-    // copy paragraph that also mentions "Positive Computing".
+  test('explains each source and the user data controls', async ({ page }, info) => {
+    await page.goto('/#pilares');
+    // Until hydration the fallback document deliberately includes every
+    // section. Check the active section, then use the actual controls.
+    const active = page.locator('[data-guide-page]:not([hidden])');
+    await expect(active).toHaveCount(1);
+    const visit = async (id: string, title: string) => {
+      if (info.project.name === 'mobile') {
+        await page.getByRole('combobox', { name:'Tema de la guía' }).selectOption(id);
+      } else {
+        await page.getByRole('navigation', { name:'Temas de la guía' }).getByRole('link', { name: new RegExp(title) }).click();
+      }
+      await expect(page).toHaveURL(new RegExp('#'+id+'$'));
+      await expect(active.locator('#'+id)).toBeVisible();
+    };
     await expect(
-      page.getByRole('heading', { name: /Tus respuestas no son una adivinación/i }),
+      page.getByRole('heading', { name: /Quién hace la cuenta/i }),
     ).toBeVisible();
+    await visit('jung', 'Las ideas de Jung');
     await expect(
       page.getByRole('heading', { name: /Una imagen para pensar, no una etiqueta/i }),
     ).toBeVisible();
+    await visit('actividades', 'Las actividades');
     await expect(
       page.getByRole('heading', { name: /Actividades de reflexión/i }),
     ).toBeVisible();
+    await visit('preguntas', 'Preguntas frecuentes');
     await expect(
       page.getByRole('heading', { name: /Tus datos y tus decisiones/i }),
     ).toBeVisible();
+    await page.goBack();
+    await expect(active.locator('#actividades')).toBeVisible();
+    await page.goForward();
+    await expect(active.locator('#preguntas')).toBeVisible();
   });
 
   test('footer includes not-therapy disclaimer', async ({ page }) => {
@@ -41,9 +59,9 @@ test.describe('Landing page', () => {
     await expect(footer.getByText(/135/)).toBeVisible();
   });
 
-  test('Empezar link goes to /register', async ({ page }) => {
+  test('Crear mi cuenta link goes to /register', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: /Empezar/i }).first().click();
+    await page.getByRole('link', { name: 'Crear mi cuenta', exact: true }).first().click();
     await expect(page).toHaveURL(/\/register/);
   });
 });

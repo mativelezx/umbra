@@ -1,0 +1,170 @@
+/* One frame for the signed-in routes. The letter and the print surface
+   retain their own pagination. Nothing clips long text or large type. */
+.workspace {
+  --bar-height:76px;
+  --dock-height:0px;
+  --demo-height:0px;
+  --page-gap:clamp(20px,3.2vw,60px);
+  --leaf-height:calc(100svh - var(--bar-height) - var(--dock-height) - var(--demo-height));
+  --plate-width:clamp(308px,31%,500px);
+  min-height:100dvh;
+  background:var(--paper);
+  color:var(--ink);
+  padding-bottom:var(--dock-height);
+}
+.workspace:has(.workspace-demo) { --demo-height:34px; }
+.workspace-body { min-width:0; }
+.workspace-bar,.workspace-nav-item,.session-links,.workspace-account { display:flex; align-items:center; }
+.workspace-bar { position:sticky; top:0; z-index:20; min-height:var(--bar-height); padding:8px var(--page-gap); background:var(--paper); gap:6px; }
+.workspace-bar,.workspace-content { width:100%; max-width:1760px; margin-inline:auto; }
+.workspace-bar .brand-link { gap:8px; }
+.workspace-bar .brand-mark { width:28px; height:28px; }
+.workspace-bar .brand-wordmark { width:96px; height:auto; }
+.workspace-sidebar { flex:1; display:flex; justify-content:flex-end; }
+.workspace-routes { position:relative; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.workspace-sidebar ul { position:absolute; left:50%; transform:translateX(-50%); width:clamp(484px,39vw,640px); }
+.workspace-routes::before {
+  position:absolute; left:0; bottom:0; content:""; width:25%; height:2px; pointer-events:none;
+  background:linear-gradient(to right,transparent 23%,var(--ink) 23% 77%,transparent 77%);
+}
+.workspace-routes[data-active="-1"]::before { opacity:0; }
+.workspace-routes[data-active="1"]::before { transform:translateX(100%); }
+.workspace-routes[data-active="2"]::before { transform:translateX(200%); }
+.workspace-routes[data-active="3"]::before { transform:translateX(300%); }
+.workspace-nav-item { justify-content:center; gap:8px; color:#5c5c5c; font-size:14px; min-height:44px; padding:6px 4px; position:relative; white-space:nowrap; font-weight:450; }
+.workspace-nav-item[aria-current],.workspace-nav-item:hover { color:black; }
+.workspace-nav-item[aria-current] { font-weight:600; }
+.workspace-nav-item[aria-current] svg { stroke-width:1.8; }
+.workspace-account { min-width:44px; min-height:44px; gap:10px; border-radius:50px; justify-content:center; font-size:14px; }
+.workspace-account .fauna-seal { width:34px; height:34px; }
+.workspace-account:hover,.workspace-account[aria-current] { text-decoration:underline; text-underline-offset:4px; }
+@media (min-width:1024px) { .session-links > a { display:none; } }
+.session-links button:hover { background:#e8e8e8; }
+.workspace-content { min-height:var(--leaf-height); padding:18px var(--page-gap) 44px; }
+.workspace-transition { max-width:1160px; margin-inline:auto; }
+.workspace-demo { padding:6px var(--page-gap); min-height:34px; text-align:center; font-size:13px; background:#eaeae8; color:#444; }
+.workspace-tabbar { display:none; }
+.workspace .workspace-content h1 { font-size:clamp(25px,2.4vw,36px); font-weight:540; line-height:1.15; letter-spacing:-.03em; }
+.workspace-content :is(h1,h2,h3,h4,summary,input,button,a,[tabindex]) { scroll-margin-block-start:calc(var(--bar-height) + 10px); }
+.workspace-content:has([data-reader-focus]) { padding-top:0; }
+.workspace:has([data-reader-focus]) { --bar-height:0px; --dock-height:0px; background:var(--sheet-background,white); }
+.workspace .workspace-content:has(.open-spread) { padding-block:8px 28px; }
+.workspace .workspace-content:has([data-reader-focus]) { padding-top:0; }
+.workspace-transition:has(.open-spread) { max-width:none; }
+.open-spread {
+  display:grid;
+  grid-template-columns:var(--plate-width) minmax(0,1fr);
+  column-gap:clamp(32px,5vw,94px);
+  align-items:start;
+  min-height:calc(var(--leaf-height) - 36px);
+}
+.ink-plate {
+  color:white;
+  background:black;
+  position:sticky;
+  top:calc(var(--bar-height) + 8px);
+  padding:clamp(22px,2.25vw,42px);
+  border-radius:26px;
+  display:flex;
+  flex-direction:column;
+  min-height:calc(var(--leaf-height) - 36px);
+  max-height:none;
+  gap:20px;
+}
+.ink-plate :focus-visible { outline-color:#fff; }
+.ink-plate p { color:#c5c5c5; font-size:14px; line-height:1.55; }
+.ink-plate h1,.ink-plate h2 { color:#fff; }
+.sheet-body { width:100%; max-width:880px; justify-self:center; padding:12px 1vw 0 0; min-width:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .workspace-routes::before { transition:transform .46s cubic-bezier(.2,.73,.18,1),opacity .23s; }
+  .workspace-nav-item .nav-accent { transform-box:fill-box; transform-origin:50% 70%; transition:transform .35s var(--ease-flow); }
+  .workspace-nav-item[aria-current] .nav-accent { animation:nav-ink .55s var(--ease-flow); }
+  .workspace-nav-item:is(:hover,:focus-visible) .nav-accent { transform:translateY(-1px) scale(1.13); }
+  .workspace-nav-item:active svg { scale:.93; }
+  @keyframes nav-ink { 0% { transform:scale(.44) translateY(4px); } 70% { transform:scale(1.18); } }
+  .workspace-account,.workspace-nav-item { transition:color .2s,background .2s; }
+  .workspace-tabbar [aria-current] > svg { animation:dock .28s var(--ease-flow); }
+  .workspace-transition[data-workspace-motion='ready'] .open-spread .sheet-body { animation:folio-in .38s var(--ease-flow); }
+}
+@keyframes dock { from { transform:scale(.86) translateY(2px); } }
+@media (max-width:1023px) {
+  .workspace { --bar-height:64px; --dock-height:calc(72px + env(safe-area-inset-bottom)); --page-gap:clamp(18px,4vw,32px); }
+  .workspace-sidebar { display:none; }
+  .session-links { margin-left:auto; gap:3px; }
+  .workspace-bar .brand-link { gap:7px; }
+  .workspace-bar .brand-wordmark { width:86px; }
+  .workspace-bar .brand-mark { width:26px; height:26px; }
+  .workspace-account .fauna-seal { width:31px; height:31px; }
+  .workspace-tabbar {
+    display:block;
+    position:fixed;
+    z-index:30;
+    left:50%;
+    bottom:calc(8px + env(safe-area-inset-bottom));
+    width:min(480px,calc(100% - 28px));
+    transform:translateX(-50%);
+    background:rgba(255,255,255,.96);
+    border:1px solid #e1e1e1;
+    border-radius:32px;
+    box-shadow:0 4px 22px #00000013,0 1px 3px #00000009;
+    color:#5b5b5b;
+    overflow:hidden;
+  }
+  @supports (backdrop-filter:blur(14px)) {
+    .workspace-tabbar { background:rgba(255,255,255,.88); backdrop-filter:blur(14px); }
+  }
+  .workspace-tabbar .workspace-routes { isolation:isolate; }
+  .workspace-tabbar .workspace-routes::before { inset:0 auto 0 0; height:100%; z-index:-1; border:4px solid transparent; background:#efefed padding-box; border-radius:36px; }
+  .workspace-tabbar a { flex-direction:column; min-height:60px; gap:3px; padding-inline:1px; }
+  .workspace-tabbar a:focus-visible { outline-offset:-5px; border-radius:26px; }
+  .workspace-tabbar span:last-child { font-size:11px; line-height:1.2; }
+  .workspace-tabbar [aria-current] { color:black; font-weight:650; }
+  .workspace .workspace-content:has(.open-spread) { padding-block:4px 18px; }
+  .open-spread { grid-template-columns:minmax(0,1fr); gap:22px; min-height:auto; align-content:start; }
+  .ink-plate { border-radius:22px; position:relative; top:0; min-height:0; gap:14px; padding:20px 22px; }
+  .sheet-body { padding:0; max-width:700px; }
+  .workspace .profile-panel { margin:0; }
+}
+@media (max-width:374px) {
+  .workspace { --page-gap:14px; }
+  .workspace-tabbar { width:calc(100% - 12px); }
+  .workspace-tabbar a span:last-child { font-size:10.5px; }
+}
+@media (max-height:640px) and (min-width:1024px) {
+  .workspace { --bar-height:60px; }
+  .ink-plate { position:relative; top:0; }
+}
+@media print {
+  .workspace-bar,.workspace-demo,.workspace-tabbar { display:none; }
+  .workspace,.workspace-content { padding:0; }
+}
+.plan-empty { margin-block:auto; max-width:52ch; }
+.plan-empty h2 { font-size:clamp(24px,2.3vw,34px); font-weight:530; line-height:1.2; }
+.plan-empty p { margin-block:18px 24px; color:#545454; line-height:1.6; }
+.plan-empty button { border-radius:32px; }
+
+/* An unanswered questionnaire is a draft. Hide route shortcuts in this
+   one stage and keep explicit back, advance and discard actions in the form. */
+.workspace:has([data-assessment=items]) { --bar-height:0px; --dock-height:0px; }
+.workspace:has([data-assessment=items]) :is(.workspace-bar,.workspace-tabbar) { display:none; }
+.workspace .workspace-content:has([data-assessment=items]) { padding-block:0; }
+.workspace-transition:has([data-assessment=intro],[data-assessment=review]) { max-width:none; }
+.workspace .workspace-content:has([data-assessment=intro],[data-assessment=review]) { padding-block:8px 22px; }
+.questionnaire-page { padding:18px clamp(18px,3vw,48px); }
+.questionnaire-page:has([data-assessment=items]) { padding-block:0; }
+/* Disclosure rows use a single stroke that opens into a minus. */
+:is(.workspace,.writing-page) details:not(.chapter-index) > summary:not([title]) {
+  list-style:none; display:flex; align-items:center; gap:10px; cursor:pointer;
+}
+:is(.workspace,.writing-page) details:not(.chapter-index) > summary:not([title])::-webkit-details-marker { display:none; }
+:is(.workspace,.writing-page) details:not(.chapter-index) > summary:not([title])::after {
+  display:block; content:""; flex:none; width:14px; height:14px; margin-left:auto;
+  background:linear-gradient(currentColor,currentColor) center/100% 1.25px no-repeat,
+  linear-gradient(currentColor,currentColor) center/1.25px 100% no-repeat;
+}
+:is(.workspace,.writing-page) details[open]:not(.chapter-index) > summary:not([title])::after { background-size:100% 1.25px,1.25px 0; }
+@media (prefers-reduced-motion:no-preference) {
+  :is(.workspace,.writing-page) summary::after { transition:background-size .28s var(--ease-flow); }
+}
+.workspace-transition:has(.report-preview) { max-width:none; }
+.workspace .workspace-content:has(.report-preview) { padding-block:8px 18px; }

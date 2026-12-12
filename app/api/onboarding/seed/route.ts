@@ -35,5 +35,5 @@ export const POST = withErrorHandler(async (req) => {
   const session = await createSeededSession(
     service, user.id, emptyWorkingProfile(), body.rawText,
   );
-  return { sessionId: session.sessionId, workingProfile: session.workingProfile, seeded: true };
+  return { sessionId: session.sessionId, seeded: true };
 });

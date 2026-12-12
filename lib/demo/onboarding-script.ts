@@ -50,7 +50,7 @@ export const DEMO_ONBOARDING_SCRIPT: DemoStep[] = [
       id: 'demo-t1',
       turnIndex: 0,
       type: 'open_text',
-      prompt: '¿Qué te pasa cuando todo parece ir bien pero sentís que algo falta?',
+      prompt: '¿Cómo tomaste una decisión esta semana?',
       helper: 'No hay respuesta correcta. Escribí lo que te salga.',
       probe: { kind: 'open' },
       minWords: 20,
@@ -186,13 +186,13 @@ export const DEMO_ONBOARDING_SCRIPT: DemoStep[] = [
       options: [
         {
           id: 'a',
-          label: 'Le señalo los riesgos que veo, sin filtro',
+          label: 'Le cuento los riesgos que veo',
           meaning: 'alta Ti + baja Agreeableness, crítica directa',
           iconHint: 'Eye',
         },
         {
           id: 'b',
-          label: 'La bancó emocionalmente antes de opinar',
+          label: 'La escucho antes de opinar',
           meaning: 'alta Fe + Agreeableness, orientación relacional',
           iconHint: 'Heart',
         },
@@ -204,7 +204,7 @@ export const DEMO_ONBOARDING_SCRIPT: DemoStep[] = [
         },
         {
           id: 'd',
-          label: 'Le digo que pruebe, la vida es corta',
+          label: 'Le propongo hacer una prueba breve',
           meaning: 'alta Se + Openness, impulso a la acción',
           iconHint: 'Lightning',
         },

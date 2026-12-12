@@ -167,7 +167,7 @@ interface OnboardingQuestionBase {
   type: InteractionType;
   prompt: string;
   helper?: string;
-  probe: ProbeTarget;
+  probe?: ProbeTarget;
 }
 
 export interface OpenTextQuestion extends OnboardingQuestionBase {
@@ -180,7 +180,7 @@ export interface OpenTextQuestion extends OnboardingQuestionBase {
 export interface MultiChoiceOption {
   id: string;
   label: string;
-  meaning: string;
+  meaning?: string;
   iconHint?: string;
 }
 
@@ -199,7 +199,7 @@ export interface ScenarioQuestion extends OnboardingQuestionBase {
 export interface RankingItem {
   id: string;
   label: string;
-  meaning: string;
+  meaning?: string;
 }
 
 export interface RankingQuestion extends OnboardingQuestionBase {
@@ -210,9 +210,9 @@ export interface RankingQuestion extends OnboardingQuestionBase {
 
 export interface PolarityQuestion extends OnboardingQuestionBase {
   type: 'polarity';
-  axis: { dimension: ProfileDimension; invert?: boolean };
-  leftPole: { label: string; meaning: string };
-  rightPole: { label: string; meaning: string };
+  axis?: { dimension: ProfileDimension; invert?: boolean };
+  leftPole: { label: string; meaning?: string };
+  rightPole: { label: string; meaning?: string };
 }
 
 export interface MetaphorCard {
@@ -220,7 +220,7 @@ export interface MetaphorCard {
   title: string;
   description: string;
   iconHint: string;
-  meaning: string;
+  meaning?: string;
 }
 
 export interface MetaphorQuestion extends OnboardingQuestionBase {
@@ -247,23 +247,27 @@ export interface OpenTextAnswer extends AnswerBase {
   type: 'open_text';
   text: string;
 }
-export interface MultiChoiceAnswer extends AnswerBase {
+interface ChoiceAnswerBase extends AnswerBase {
+  /** Optional explanation by the respondent, separate from the option label. */
+  context?: string;
+}
+export interface MultiChoiceAnswer extends ChoiceAnswerBase {
   type: 'multi_choice';
   selectedIds: string[];
 }
-export interface ScenarioAnswer extends AnswerBase {
+export interface ScenarioAnswer extends ChoiceAnswerBase {
   type: 'scenario';
   selectedId: string;
 }
-export interface RankingAnswer extends AnswerBase {
+export interface RankingAnswer extends ChoiceAnswerBase {
   type: 'ranking';
   orderedIds: string[];
 }
-export interface PolarityAnswer extends AnswerBase {
+export interface PolarityAnswer extends ChoiceAnswerBase {
   type: 'polarity';
   value: number;
 }
-export interface MetaphorAnswer extends AnswerBase {
+export interface MetaphorAnswer extends ChoiceAnswerBase {
   type: 'metaphor';
   selectedId: string;
 }
@@ -348,8 +352,6 @@ export interface OnboardingNextRequest {
 export interface OnboardingNextResponse {
   sessionId: string;
   turn: OnboardingTurn;
-  workingProfile: WorkingProfile;
-  insights: InsightPing[];
   done: boolean;
   turnNumber: number;
   maxTurns: number;
@@ -400,13 +402,13 @@ export const ARCHETYPE_INFO: Record<
 
 // ─── API Payloads ───
 export interface AnalyzeRequest {
-  texts: string[];
-  mode: OnboardingMode;
-  areas?: string[];
+  mode: 'dynamic';
+  sessionId: string;
 }
 
-export interface AnalyzeSuccess extends AnalyzeResponse {
+export interface AnalyzeSuccess {
   profileId: string;
+  counts: { answered: number; written: number; imported: boolean };
 }
 
 export type DimensionStatus = 'ok' | 'low_confidence' | 'not_applicable';

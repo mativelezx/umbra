@@ -1,19 +1,13 @@
 'use client';
 
 import { useState, useEffect, useId, useRef } from 'react';
-import {
-  Brain,
-  Compass,
-  Heart,
-  Lightning,
-  ShieldStar,
-  Sparkle,
-  X,
-} from '@phosphor-icons/react';
+import { X } from '@phosphor-icons/react';
+import { ArchetypePrint } from './ArchetypePrint';
+import styles from './DashboardExperience.module.css';
 import { ARCHETYPE_INFO } from '@/types';
 import type { Archetype } from '@/types';
 import { ARCHETYPE_COMPARE } from '@/lib/dimensions/archetype-compare';
-import { cn } from '@/lib/utils';
+
 
 interface ArchetypeMapProps {
   userArchetype: Archetype;
@@ -28,21 +22,7 @@ const ARCHETYPE_ORDER: Archetype[] = [
   'rebel',
 ];
 
-const ICON_MAP: Record<Archetype, React.ReactNode> = {
-  hero: <ShieldStar size={28} weight="duotone" />,
-  sage: <Brain size={28} weight="duotone" />,
-  explorer: <Compass size={28} weight="duotone" />,
-  creator: <Sparkle size={28} weight="duotone" />,
-  caregiver: <Heart size={28} weight="duotone" />,
-  rebel: <Lightning size={28} weight="duotone" />,
-};
-
-/**
- * Grid of the 6 Pearson archetypes. The user's own archetype glows;
- * the other 5 are dimmed. Clicking any card opens a drawer that
- * explains how it compares to the user's archetype — learning by
- * contrast, not by academic definition.
- */
+/* Each print is a metaphor. The drawer compares characters, not people. */
 export function ArchetypeMap({ userArchetype }: ArchetypeMapProps) {
   const [selected, setSelected] = useState<Archetype | null>(null);
 
@@ -95,35 +75,12 @@ function ArchetypeTile({ archetype, isUser, onClick }: ArchetypeTileProps) {
     <button
       type="button"
       onClick={onClick}
-      className={cn(
-        'group relative flex flex-col gap-3 rounded-lg border p-5 text-left transition-all duration-300',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400',
-        isUser
-          ? 'border-violet-400/50 bg-violet-400/10  hover:-translate-y-0.5'
-          : 'border-violet-400/10 bg-white hover:border-violet-400/30',
-      )}
+      className={styles.figureChoice}
+      data-current={isUser || undefined}
     >
-      {isUser && (
-        <span className="absolute right-3 top-3 font-body text-sm normal-case tracking-normal text-violet-200">
-          Tu lectura
-        </span>
-      )}
-      <span
-        className={cn(
-          'transition-colors duration-300',
-          isUser ? 'text-violet-200' : 'text-text-3 group-hover:text-violet-300',
-        )}
-      >
-        {ICON_MAP[archetype]}
-      </span>
-      <h3
-        className={cn(
-          'font-heading font-semibold text-xl not-italic',
-          isUser ? 'text-text-1' : 'text-text-2',
-        )}
-      >
-        {info.name}
-      </h3>
+      <ArchetypePrint archetype={archetype} />
+      {isUser && <span>Tu lectura</span>}
+      <h3>{info.name}</h3>
       <p className="font-body text-xs leading-relaxed text-text-3">
         {compare.motto}
       </p>

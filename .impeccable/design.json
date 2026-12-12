@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-08T00:20:12Z",
+  "generatedAt": "2026-12-12T18:11:50Z",
   "title": "Design System: umbra",
   "extensions": {
     "colorMeta": {
@@ -379,24 +379,9 @@
         "purpose": "Transición de color de Button y confirmaciones breves."
       },
       {
-        "name": "card-border",
-        "value": "160ms ease-out",
-        "purpose": "Cambio de borde de card-lift; no desplaza la tarjeta."
-      },
-      {
-        "name": "choice-state",
-        "value": "220ms ease-out",
-        "purpose": "Fondo y borde de opciones de entrada y respuesta."
-      },
-      {
         "name": "goal-confirm",
         "value": "150ms cubic-bezier(.16, 1, .3, 1)",
         "purpose": "Confirmación del paso marcado; estado visible sin animación."
-      },
-      {
-        "name": "thinking-pulse",
-        "value": "1.2s ease-in-out infinite",
-        "purpose": "Indicador existente de espera; no representa avance porcentual."
       },
       {
         "name": "reduced-motion",
@@ -404,142 +389,103 @@
         "purpose": "Animaciones y transiciones globales se reducen a .01ms y una iteración; revelado, entrada y confirmación se eliminan. La selección pierde traslación, conserva contraste y texto. El campo ambiental queda estático."
       },
       {
-        "name": "workspace-route",
-        "value": "1240ms ease-in-out",
-        "purpose": "Portal negro en document.body sobre todo el viewport: símbolo y wordmark una sola vez al entrar al espacio de trabajo por documento, sin mover o remontar contenido ni navegación. MotionProvider conserva la entrada consumida entre rutas; movimiento reducido también la consume. Cede a tecla, foco, toque/presión, documento oculto, impresión o movimiento reducido. Símbolo de 1000 ms y recorte de palabra de 900 ms."
-      },
-      {
-        "name": "brand-aperture",
-        "value": "420ms",
-        "purpose": "Separa/gira el símbolo al interactuar. El lettering vectorial no se transforma. Quieto con movimiento reducido."
-      },
-      {
-        "name": "chapter-arrival",
-        "value": "1400ms / 1600ms cubic-bezier(.16, 1, .3, 1)",
-        "purpose": "Detalle de tinta y gesto propio por capítulo: libro, dirección, puente, facetas y puerta. SvgArtwork suspende fuera de pantalla o con pestaña oculta; se anula en movimiento reducido e impresión. Cascada efectiva sobre la llegada genérica de 1000 ms."
-      },
-      {
-        "name": "activity-goals",
-        "value": "800ms cubic-bezier(.2, .7, .2, 1)",
-        "purpose": "Transición del trazo que representa solo casilleros completados; sin movimiento con preferencia reducida."
-      },
-      {
         "name": "glossary-arrival",
         "value": "160ms ease-out",
         "purpose": "Entrada de la definición solo sin movimiento reducido."
       },
       {
-        "name": "passage-unfold",
-        "value": "420ms cubic-bezier(.16, 1, .3, 1)",
-        "purpose": "Despliegue compartido de paneles, pasajes y actividades; independiente del interludio de entrada al espacio de trabajo."
+        "name": "living-ink",
+        "value": "24fps",
+        "purpose": "Cadencia máxima de los grabados animados."
       },
       {
-        "name": "personal-paper-cycle",
-        "value": "8s cubic-bezier(.37, 0, .25, 1) infinite",
-        "purpose": "ReflectionScene sólo corre con reproducción habilitada, escena visible al menos 15 %, documento visible y sin movimiento reducido. Pausa/reproducción explícita; sin observador queda estática. El SVG compartido de impresión no reproduce el ciclo."
-      },
-      {
-        "name": "activity-art-response",
-        "value": "650ms cubic-bezier(.16, 1, .3, 1)",
-        "purpose": "Gestos de caminata, comida, escritura, conversación y apertura ante hover/foco; no representan datos nuevos y quedan estáticos con movimiento reducido o impresión."
+        "name": "page-turn",
+        "value": "420ms",
+        "purpose": "Cambio de hoja e indicador de navegación."
       }
     ],
     "breakpoints": [
       {
-        "name": "app-md",
-        "value": "768px"
-      },
-      {
-        "name": "app-lg-sidebar",
+        "name": "workspace-desktop",
         "value": "1024px"
       },
       {
-        "name": "landing-max-narrow",
-        "value": "360px"
+        "name": "guide-mobile",
+        "value": "820px"
       },
       {
-        "name": "landing-max-single-column",
-        "value": "760px"
-      },
-      {
-        "name": "landing-max-compact",
-        "value": "1050px"
-      },
-      {
-        "name": "landing-min-wide",
-        "value": "1500px"
-      },
-      {
-        "name": "access-two-column",
-        "value": "960px"
-      },
-      {
-        "name": "report-preview-compact",
-        "value": "600px"
+        "name": "compact",
+        "value": "370px"
       }
     ],
     "print": {
-      "source": "components/export/ReportContent.tsx; app/export/print.css",
+      "source": "components/export/ReportContent.tsx y ReportReader.tsx",
       "paper": "A4",
       "contentWidth": "182mm",
       "margins": "16mm 14mm 18mm 14mm",
       "finalSectionMarginBottom": "0",
-      "finalSpacingPurpose": "Secciones sin margen final y aperturas explícitas de página; veinte páginas definitivas revisadas: nueve habituales y once extensas, sin hojas vacías, títulos aislados ni contenido descartado.",
+      "finalSpacingPurpose": "Las secciones comienzan en hojas independientes y pueden extenderse según la cantidad de texto.",
       "flow": "Cabecera y primer bloque juntos; el área y su explicación se agrupan con la primera actividad. Acciones normales agrupadas; contenido mayor que una página puede fluir.",
       "exportLimitation": "La descarga actual rasteriza el documento; no se afirma PDF etiquetado ni texto seleccionable.",
       "sectionMarginBottom": "0",
-      "composition": "Vista previa blanca sin marco oliva, portada y aperturas negras, ocho siglas explicadas con ejemplos cotidianos y valores simbólicos guardados, actividades íntegras y tres espacios de notas. El contenido guardado se conserva."
+      "composition": "Portada, cuestionario y distribuciones de respuestas, lectura, actividades, otras miradas, modelo experimental y espacio de notas."
     },
     "provenance": {
-      "wordmark": "Young Serif Regular, SIL OFL 1.1; cinco glifos convertidos a contornos con espaciado óptico. No son letras originalmente dibujadas para Umbra.",
+      "wordmark": "Cinco letras SVG dibujadas para Umbra, diciembre de 2026.",
       "record": "public/brand/README.md",
-      "license": "public/brand/YOUNG-SERIF-LICENSE.txt",
-      "symbol": "BrandMark: dos aperturas independientes del lettering.",
-      "reference": "Stoic elegido por Matías; sin reutilizar sus activos.",
-      "legacyIdentifier": "29378ec1 no es una semilla aleatoria corroborada ni una aprobación visual."
+      "symbol": "BrandMark · luna sobre un libro abierto",
+      "reference": "Stoic en Mobbin · Today, Library y Writing. Referencia de jerarquía. Enlaces en DESIGN.md."
     },
     "evidence": {
-      "record": "docs/EXPERIENCIA-VERIFICACION-2026-09-07.md",
-      "screenshots": ".impeccable/review/personal-2026-09-07/",
-      "pdf": ".impeccable/review/personal-pdf-2026-09-07/",
-      "dataMode": "Capturas interiores y PDF sintéticos identificados como ejemplo; ingreso/movimiento real acotados sin guardar borradores ni leer o exportar narrativas personales.",
-      "reviewStatus": "Revisión visual independiente: ship / remaining clear sobre el alcance acordado. Veinte páginas definitivas: nueve habituales y once extensas, sin hojas vacías, títulos aislados ni contenido descartado.",
-      "approval": "Aceptación visual de Matías pendiente. El cierre no certifica la aplicación completa, aprobación CAE ni publicación.",
-      "detector": "Una ejecución; salida truncada por presupuesto de lectura. No se declara limpio ni revisión integral de avisos; no repetida por el documenter.",
-      "priorRecord": "docs/LECTURA-VERIFICACION-2026-09-07.md",
-      "finalPdfPages": [
-        "closed-regular",
-        "closed-long"
+      "record": "DESIGN.md",
+      "checks": [
+        "e2e/guided-experience.spec.ts",
+        "e2e/self-report.spec.ts",
+        "e2e/reading-experience.spec.ts",
+        "e2e/viewport.spec.ts"
       ],
-      "checks": "Registro de cierre: 294 pruebas / 52 archivos, lint/typecheck, 12 checks Chromium/WebKit y 4 checks PDF repetidos tras paginación. El documenter no los vuelve a ejecutar.",
-      "localBuild": "4_c2CSU2ObXCgmJdteoge: 4 checks nativos de ingreso/movimiento correctos en 3024 y repetidos en 3000. Verificación local, sin despliegue remoto."
+      "dataMode": "Pruebas sintéticas",
+      "reviewStatus": "La revisión técnica no equivale a una evaluación de usabilidad con participantes."
     },
     "personalScene": {
-      "source": "components/dashboard/DashboardIntro.tsx; ReflectionDiagram.tsx; ReflectionScene.tsx; DashboardExperience.module.css; app/art-motion.css",
-      "composition": "Apertura negra, texto y acción junto a tres hojas; dos columnas 1.1:1 desde 768 px y una columna móvil.",
-      "behavior": "Pausa local explícita; no inicia lecturas, inferencias, solicitudes ni cambios de datos. ReflectionDiagram se reutiliza quieto en la portada del informe.",
-      "semanticLimit": "Historia, interpretación y posible acción son metáforas visuales; las hojas no representan puntuaciones."
+      "source": "components/motion/LivingInk.tsx",
+      "composition": "Grabado, lienzo procedural y control de pausa.",
+      "behavior": "Las escenas acompañan cada capítulo y se detienen al perder visibilidad.",
+      "semanticLimit": "Las ilustraciones identifican un tema. No representan una evaluación."
     },
     "email": {
       "source": "lib/email/templates.ts",
       "surfaceBrief": ".impeccable/surfaces/lib-email-templates-ts.md",
       "generator": "scripts/build-email-templates.ts",
-      "variants": ["welcome", "confirmation", "invite", "recovery", "magic_link", "email_change", "reauthentication", "password_changed", "email_changed", "delete_confirmation"],
+      "variants": [
+        "welcome",
+        "confirmation",
+        "invite",
+        "recovery",
+        "magic_link",
+        "email_change",
+        "reauthentication",
+        "password_changed",
+        "email_changed",
+        "delete_confirmation"
+      ],
       "composition": "Carta fluida con tablas de presentación y estilos inline; cabecera grafito con marca e isotipo, cuerpo blanco con evento y acción o código, nota de seguridad y pie de papel. Bienvenida y confirmación agregan tres pasos del recorrido.",
       "adaptation": "Georgia y Arial con respaldos de sistema son adaptaciones del canal email. No reemplazan Bricolage en la app. Superficies planas, sin sombras ni movimiento; no se inventan estados de hover.",
       "contentBoundary": "HTML y texto plano conservan evento, acción o código, nota y enlaces legales. Los mensajes no incluyen respuestas del cuestionario, perfiles ni resultados de modelos.",
       "assets": [
-        { "path": "public/brand/email-lockup.png", "provenance": "public/brand/email-lockup.png.provenance.json", "role": "Marca de Umbra con texto alternativo umbra; rasterización de SVG existente." },
-        { "path": "public/brand/email-aperture.png", "provenance": "public/brand/email-aperture.png.provenance.json", "role": "Isotipo decorativo con alt vacío; rasterización de SVG existente." }
+        {
+          "path": "public/brand/email-lockup.png",
+          "provenance": "public/brand/email-lockup.png.provenance.json",
+          "role": "Marca de Umbra con texto alternativo umbra; rasterización de SVG existente."
+        },
+        {
+          "path": "public/brand/email-aperture.png",
+          "provenance": "public/brand/email-aperture.png.provenance.json",
+          "role": "Isotipo decorativo con alt vacío; rasterización de SVG existente."
+        }
       ],
-      "assetAttribution": "BrandMark original y lettering Young Serif en contornos, SIL OFL 1.1; public/brand/README.md y public/brand/YOUNG-SERIF-LICENSE.txt. Sin imágenes generadas.",
-      "evidence": {
-        "screenshots": ".impeccable/review/emails/",
-        "checks": "Pasada reportada: veinte comprobaciones, diez variantes a 720 y 390 px; imágenes cargadas, sin desborde horizontal y axe sin violaciones en el alcance configurado.",
-        "review": "email_finish_review: SHIP, sin correcciones materiales.",
-        "documentationCheck": "Fuente y captura móvil representativa contrastadas; el documenter no repitió la pasada de QA.",
-        "limits": "La revisión de navegador no certifica Gmail, Outlook, modo oscuro de clientes ni accesibilidad integral del correo. No demuestra instalación remota de plantillas ni SMTP de Supabase; Resend en sandbox está limitado al destinatario propio habilitado."
-      }
+      "assetAttribution": "Luna sobre las páginas y letras originales en SVG. Ver public/brand/README.md.",
+      "evidence": "La recepción pública depende del proveedor de correo."
     },
     "notCanonized": [
       "compactIntro y bienvenida anterior sin consumidores",
@@ -608,14 +554,6 @@
       "css": ".ds-badge{display:inline-flex;align-items:center;padding:.25rem .75rem;border:1px solid rgba(75,75,71,.1);border-radius:9999px;background:rgba(230,230,224,.5);color:#53534f;font-family:var(--font-bricolage,sans-serif);font-size:.875rem;line-height:1.45;font-weight:400}"
     },
     {
-      "name": "Navegación principal",
-      "kind": "nav",
-      "refersTo": "navigation-item",
-      "description": "Muestra textual de la navegación grafito y sus ayudas. Sidebar real: 232px y Phosphor; TabBar móvil mantiene rutas y estado.",
-      "html": "<nav class=\"ds-nav\" aria-label=\"Navegación principal\"><a class=\"ds-nav-item\" href=\"/dashboard\" aria-current=\"page\"><strong>Mi resultado</strong><span>Leé y explorá tu devolución</span></a><a class=\"ds-nav-item\" href=\"/plan\"><strong>Actividades</strong><span>Elegí un paso para probar</span></a><a class=\"ds-nav-item\" href=\"/chat\"><strong>Chat</strong><span>Conversá sobre tu lectura</span></a><a class=\"ds-nav-item\" href=\"/export\"><strong>Informe</strong><span>Llevate tu perfil en PDF</span></a></nav>",
-      "css": ".ds-nav{display:flex;flex-direction:column;gap:4px;padding:12px;background:#242424;font-family:var(--font-bricolage,sans-serif)}.ds-nav-item{display:flex;flex-direction:column;justify-content:center;min-height:68px;padding:14px 12px;border-radius:12px;color:#c4c4bc;font-size:14px;line-height:1.4;text-decoration:none;transition:background-color 180ms,color 180ms}.ds-nav-item strong{font-weight:600}.ds-nav-item span{display:block;margin-top:3px;font-size:11px;line-height:1.45}.ds-nav-item:hover{background:#33332f;color:#f7f7f4}.ds-nav-item[aria-current=page]{background:#f7f7f4;color:#242424}.ds-nav-item[aria-current=page] span{color:#62625c}.ds-nav-item:focus-visible{outline:2px solid #f7f7f4;outline-offset:4px}@media(prefers-reduced-motion:reduce){.ds-nav-item{transition:none}}"
-    },
-    {
       "name": "Índice de capítulos",
       "kind": "custom",
       "description": "Details nativo con títulos de la narrativa. La muestra conserva apertura por teclado y estilo de capítulo activo; el cambio de pasaje lo implementa SectionedNarrative.",
@@ -638,61 +576,27 @@
     }
   ],
   "narrative": {
-    "northStar": "Un espacio personal de reflexión",
-    "overview": "Umbra se presenta como un cuaderno personal de tinta y papel: cercano, expresivo y legible. La marca visible combina `umbra` en Young Serif Regular, convertida a contornos SVG con espaciado óptico, y un isotipo independiente de dos aperturas desplazadas sin formar letras. Bricolage Grotesque se conserva para los títulos y el texto de la interfaz. La composición aplica los principios de contraste, foco y agrupación elegidos por Matías al revisar Stoic Today y Library, con ilustraciones originales y la procedencia tipográfica declarada.\n\nLa portada usa un fondo oscuro, un libro ilustrado animado y una vista clara del recorrido. En el interior, un marco grafito continuo reúne navegación y cabecera alrededor de una hoja de trabajo clara. Una apertura personal negra enlaza historia, interpretación y acción mediante tres hojas SVG con reproducción controlable. La lectura continúa con índice de capítulos, diagramas y definiciones al alcance del texto; tres pestañas separan narrativa, datos experimentales y lectura simbólica. Las actividades usan escenas de su acción y se abren de a una. Un interludio negro de marca cubre la ventana una sola vez al entrar al espacio de trabajo por documento y cede al interactuar; no se repite en la navegación interna. El informe conserva el contenido guardado y agrega ejemplos conceptuales y espacio de reflexión en una composición A4 sobre blanco, con aperturas negras.",
+    "northStar": "Una situación, distintas miradas",
+    "overview": "Contar una experiencia, describir lo habitual, explorar interpretaciones y elegir una acción.",
     "keyCharacteristics": [
-      "Marco grafito continuo, hoja de trabajo clara y superficie blanca de lectura.",
-      "Bricolage Grotesque para la interfaz y Young Serif en contornos para el logo, con procedencia y licencia.",
-      "Isotipo independiente, tres hojas de reflexión, cinco diagramas de lectura y escenas propias de las actividades.",
-      "Navegación con icono, nombre y ayuda; capítulos, glosario contextual y una actividad elegida a la vez.",
-      "Interludio de marca finito, ambiente controlable en portada y apertura personal, y estados comprensibles sin animación."
+      "Grabados de paisaje y fauna, símbolo y letras originales.",
+      "Bricolage Grotesque en redonda.",
+      "Dibujos con seis puntos y promedio consultable."
     ],
     "rules": [
       {
-        "name": "The Tinta y papel Rule",
-        "body": "El énfasis principal se construye con contraste entre tinta y papel; los acentos de estado conservan su significado funcional.",
-        "section": "colors"
-      },
-      {
-        "name": "The Título primero Rule",
-        "body": "El nombre del contenido encabeza el bloque; la procedencia o atribución se presenta como apoyo cercano y no como un rótulo ornamental que compite con él.",
-        "section": "typography"
-      },
-      {
-        "name": "The Superficie por tarea Rule",
-        "body": "El grafito sostiene el marco y la escena; el papel organiza el trabajo y el blanco concentra la lectura o la actividad elegida, sin elevación ornamental.",
-        "section": "elevation"
-      },
-      {
-        "name": "The Posición verificable Rule",
-        "body": "La barra de lectura representa desplazamiento y la línea de actividad representa casilleros completados; ninguna se presenta como comprensión, capacidad o nueva puntuación personal.",
-        "section": "components"
-      },
-      {
-        "name": "The Acción de cuenta Rule",
-        "body": "En los correos, la marca encuadra el evento; el texto explica qué ocurrió y conserva una acción principal o un código, con su nota de seguridad y alternativa de texto.",
+        "name": "Lectura progresiva",
+        "body": "Abrir una dimensión muestra las palabras de la persona. La fórmula se puede solicitar por separado.",
         "section": "components"
       }
     ],
     "dos": [
-      "**Do** mantener `umbra` en contornos Young Serif con su atribución y licencia, el isotipo independiente de dos aperturas y Bricolage Grotesque para la interfaz.",
-      "**Do** empezar los bloques por su título y mantener la procedencia y los límites junto al contenido.",
-      "**Do** reutilizar controles, navegación y escenas SVG existentes antes de crear variantes locales.",
-      "**Do** conservar las pestañas que separan narrativa, datos del modelo y lectura simbólica, y ofrecer control del ritmo de lectura.",
-      "**Do** explicar las siglas mediante el glosario compartido y conservar los énfasis y citas del texto recibido.",
-      "**Do** abrir una actividad elegida con sus pasos y permitir regresar a la opción y posición previas.",
-      "**Do** conservar texto y marcas de estado además del color, con foco y operación por teclado.",
-      "**Do** mantener pausa, suspensión fuera de pantalla y alternativa estática en el libro de portada y las tres hojas de la apertura personal.",
-      "**Do** cancelar el interludio al interactuar y conservar lectura completa, glosario, actividades y espacio de notas en el informe.",
-      "**Do** contrastar los cambios de tokens con las pantallas de escritorio y móvil y actualizar este registro desde el código."
+      "Explicar qué se calcula y qué sugiere la IA.",
+      "Ofrecer pausa, movimiento reducido y alternativas de teclado."
     ],
     "donts": [
-      "**Don't** recuperar la paleta violeta, las transparencias o las fuentes anteriores a partir de nombres heredados.",
-      "**Don't** copiar la identidad, tipografía propietaria, ilustraciones, textos o capturas de Stoic al producto.",
-      "**Don't** usar ilustración, animación o una figura simbólica como evidencia de análisis real o validación clínica.",
-      "**Don't** presentar posición de desplazamiento como lectura completada ni conteos de casilleros como una nueva puntuación personal.",
-      "**Don't** convertir notas pequeñas, estilos locales del PDF o helpers sin consumidores en reglas generales.",
-      "**Don't** agregar funcionalidades, métricas o capas de tokens que el recorrido y la implementación no contienen."
+      "Presentar el promedio como un logro.",
+      "Deducir un símbolo a partir de una cifra."
     ]
   }
 }

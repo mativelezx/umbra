@@ -1,5 +1,5 @@
 {
-  "origin": "Rasterization of existing components/layout/BrandMark.tsx and BrandWordmark.tsx; original aperture; Young Serif outlined lettering under SIL OFL 1.1. No generated imagery.",
-  "source": "public/brand/README.md",
-  "operation": "SVG rasterization for email client compatibility"
+  "origin": "Custom vector moon, book and lowercase lettering drawn for Umbra on 2026-12-12.",
+  "source": "components/layout/BrandMark.tsx and components/layout/BrandWordmark.tsx",
+  "operation": "Rasterized on transparent background for email clients."
 }

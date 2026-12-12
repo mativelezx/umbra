@@ -3,8 +3,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Lock, Envelope, X } from '@phosphor-icons/react';
 import { formatDateEs } from '@/lib/utils';
-import type { Archetype, JungFunctions } from '@/types';
-import { ARCHETYPE_INFO } from '@/types';
 
 interface CartaFuturaCardProps {
   example?: boolean;
@@ -14,16 +12,12 @@ interface CartaFuturaCardProps {
     unlock_at: string;
     written_at: string;
   };
-  snapshot: {
-    archetype: Archetype;
-    jungFunctions: JungFunctions;
-  };
 }
 
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function CartaFuturaCard({ letter, snapshot, example = false }: CartaFuturaCardProps) {
+export function CartaFuturaCard({ letter, example = false }: CartaFuturaCardProps) {
   const [open, setOpen] = useState(false);
   const unlockDate = new Date(letter.unlock_at);
   const isUnlocked = unlockDate <= new Date();
@@ -33,11 +27,6 @@ export function CartaFuturaCard({ letter, snapshot, example = false }: CartaFutu
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
-
-  const topJung = Object.entries(snapshot.jungFunctions)
-    .sort(([, a], [, b]) => b - a)
-    .slice(0, 2)
-    .map(([k]) => k);
 
   const close = useCallback(() => setOpen(false), []);
 
@@ -188,11 +177,10 @@ export function CartaFuturaCard({ letter, snapshot, example = false }: CartaFutu
             </article>
             <div className="mt-10 rounded-md bg-umbra-shadow/50 p-4 font-body text-sm text-text-2">
               <p className="font-heading text-xs normal-case tracking-normal text-text-3 mb-2">
-                Cuando escribiste esto eras
+                Para volver a leerla hoy
               </p>
               <p>
-                {ARCHETYPE_INFO[snapshot.archetype].name} · funciones dominantes:{' '}
-                <span className="font-body">{topJung.join(', ')}</span>
+                ¿Qué sigue igual desde que escribiste la carta? ¿Qué cambió?
               </p>
             </div>
             <button

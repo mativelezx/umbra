@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { DownloadSimple } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -36,40 +35,10 @@ export default function SettingsExportPage() {
     <>
       <div className="flex flex-col gap-8 max-w-2xl">
         <div>
-          <p className="font-body text-sm normal-case tracking-normal text-text-3">
-            Configuración
-          </p>
           <h1 className="mt-2 font-heading font-semibold text-4xl not-italic text-text-1 md:text-5xl">
             Exportar tus datos
           </h1>
         </div>
-
-        <nav className="flex flex-wrap gap-2">
-          <Link
-            href="/settings/profile"
-            className="rounded-md border border-violet-400/10 px-3 py-1.5 font-heading text-xs text-text-2 hover:text-text-1 hover:bg-violet-400/5"
-          >
-            Perfil
-          </Link>
-          <Link
-            href="/settings/export"
-            className="rounded-md border border-violet-400/30 bg-violet-400/10 px-3 py-1.5 font-heading text-xs text-violet-200"
-          >
-            Exportar datos
-          </Link>
-          <Link
-            href="/settings/research-opt-out"
-            className="rounded-md border border-violet-400/10 px-3 py-1.5 font-heading text-xs text-text-2 hover:text-text-1 hover:bg-violet-400/5"
-          >
-            Investigación
-          </Link>
-          <Link
-            href="/settings/delete"
-            className="rounded-md border border-accent-rose/20 px-3 py-1.5 font-heading text-xs text-accent-rose hover:bg-accent-rose/5"
-          >
-            Eliminar cuenta
-          </Link>
-        </nav>
 
         <Card>
           <h2 className="font-heading font-semibold text-2xl not-italic text-text-1">

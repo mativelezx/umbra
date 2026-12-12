@@ -54,7 +54,7 @@ describe('landing example', () => {
     render(<HeroExperience />);
     const questions = screen.getByRole('tab', { name: 'Preguntas' });
     expect(questions).toHaveAttribute('aria-selected', 'true');
-    expect(within(screen.getByRole('tabpanel')).getByText(/¿Qué decisión venís postergando/)).toBeVisible();
+    expect(within(screen.getByRole('tabpanel')).getByText(/¿Qué te gustaría entender mejor/)).toBeVisible();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Lectura' }));
     expect(screen.getByRole('tabpanel', { name: 'Lectura' })).toHaveTextContent('Interpretación de ejemplo');

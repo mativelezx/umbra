@@ -23,7 +23,7 @@ interface QuickPromptChipsProps {
 interface QuickPrompt {
   /** What the user SEES — plain spanish, zero jargon */
   label: string;
-  /** What actually gets sent to Claude — can include the technical hint */
+  /** Suggested draft, always editable before sending */
   prompt: string;
   icon: React.ReactNode;
 }
@@ -41,8 +41,8 @@ export function QuickPromptChips({
   if (compact) {
     return (
       <div
-        className="mb-3 flex gap-2 overflow-x-auto pb-1"
-        aria-label="Ideas para empezar la conversación"
+        className="chat-shortcuts mb-3 flex gap-2 overflow-x-auto pb-1"
+        role="group" aria-label="Ideas para empezar la conversación"
       >
         {prompts.map((p, i) => (
           <button
@@ -64,7 +64,7 @@ export function QuickPromptChips({
   return (
     <div className="chat-starters mb-6 flex flex-col gap-3">
       <p className="font-body text-sm normal-case tracking-normal text-text-3">
-        Si no sabés por dónde empezar
+        Elegí una idea y editá el mensaje antes de enviarlo.
       </p>
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {prompts.map((p, i) => (

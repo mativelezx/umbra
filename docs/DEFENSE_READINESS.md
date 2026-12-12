@@ -1,6 +1,6 @@
 # Umbra — defense and TP2-TP4 readiness
 
-Estado de cierre del prototipo TP1 y base para TP2-TP4.
+Documento histórico de TP1 y base para TP2-TP4. La [guía de la versión de defensa](defensa-diciembre.md) describe la implementación y los límites vigentes en diciembre.
 
 ## Tesis central defendible
 
@@ -76,4 +76,3 @@ afirma validez psicométrica clínica. Integra:
 > autoconocimiento asistido que separa medición, interpretación y cuidado:
 > cuando una dimensión no alcanza umbral, el sistema la marca como baja
 > confianza y evita presentarla como evidencia cuantitativa fuerte.
-

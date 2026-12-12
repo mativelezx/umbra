@@ -62,7 +62,10 @@ describe('BigFiveDimensions — el tablero no muestra lo que no puede sostener (
       />,
     );
     expect(screen.getByTestId('bf-value-conscientiousness')).toHaveTextContent('54');
-    expect(screen.getAllByRole('progressbar')).toHaveLength(1);
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.getByTestId('bf-value-conscientiousness')).not.toBeVisible();
+    screen.getByText('Ver estimación').click();
+    expect(screen.getByTestId('bf-value-conscientiousness')).toBeVisible();
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
     expect(screen.getByRole('listitem', { name: 'Responsabilidad' })).toHaveAccessibleDescription(/organizar|compromisos/i);
     expect(screen.queryByTestId('bf-value-openness')).not.toBeInTheDocument();

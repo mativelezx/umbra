@@ -62,11 +62,17 @@ export const BFI2S_DOMAINS: { key: BigFiveDimension; label: string; description:
 
 export const BFI2SAnswersSchema = z.array(z.number().int().min(1).max(5)).length(30);
 
+/** Apply the published key once for charts, totals and explanations. */
+export function bfi2sContributions(answers: readonly number[], key: BigFiveDimension) {
+  return BFI2S_KEY[key].map(item => {
+    const response = answers[Math.abs(item) - 1];
+    return { number: Math.abs(item), response, inverted: item < 0,
+      contribution: item < 0 ? 6 - response : response };
+  });
+}
+
 export function bfi2sPoints(answers: readonly number[], key: BigFiveDimension) {
-  return BFI2S_KEY[key].reduce((sum, item) => {
-    const value = answers[Math.abs(item) - 1];
-    return sum + (item < 0 ? 6 - value : value);
-  }, 0);
+  return bfi2sContributions(answers, key).reduce((sum, item) => sum + item.contribution, 0);
 }
 
 export function scoreBfi2s(input: unknown): BigFive {

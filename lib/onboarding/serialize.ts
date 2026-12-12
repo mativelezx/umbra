@@ -1,107 +1,79 @@
-import type {
-  MetaphorQuestion,
-  MultiChoiceQuestion,
-  OnboardingQuestion,
-  OnboardingTurn,
-  PolarityQuestion,
-  RankingQuestion,
-  ScenarioQuestion,
-} from '@/types';
+import { IMPORT_LABEL } from './sources';
+import type { OnboardingTurn, OnboardingSessionState } from '@/types';
+import { matchesQuestion, polarityPosition } from './answer';
 
-/** ML language input excludes generated questions, option meanings and portraits. */
+/** Only the person's free answers reach ML. Context notes attached to
+ * selections are for the conversational reading, never for the model. */
 export function writtenResponses(turns: OnboardingTurn[]): string[] {
-  return turns.flatMap(turn => turn.answer?.type === 'open_text' && turn.answer.text.trim()
+  return turns.flatMap(turn => turn.answer?.type === 'open_text' && matchesQuestion(turn.question, turn.answer)
     ? [turn.answer.text.trim()] : []);
 }
 
-/**
- * Converts a completed dynamic transcript into the shape `/api/analyze`
- * expects (`{ texts[], areas[] }`). Each turn becomes one `texts[i]`
- * entry describing what was asked and what the user chose, so the
- * analyzer prompt can synthesize the canonical profile from a rich,
- * structured input instead of having to re-parse raw UI state.
- */
-export function serializeDynamicTranscript(turns: OnboardingTurn[]): {
-  texts: string[];
-  areas: string[];
-} {
+/** The conductor's private probe and inferred option meanings are guesses,
+ * not user evidence. Give the interpreter only what the respondent saw
+ * and explicitly answered. Number turns instead of priming a trait. */
+export function serializeDynamicTranscript(turns: OnboardingTurn[]): { texts: string[]; areas: string[] } {
   const texts: string[] = [];
   const areas: string[] = [];
-  for (const t of turns) {
-    if (!t.answer) continue;
-    areas.push(formatArea(t.question));
-    texts.push(formatTurn(t));
+  for (const turn of turns) {
+    const { answer, question } = turn;
+    if (!answer || !matchesQuestion(question, answer)) continue;
+    const scene = question.type === 'scenario' ? `\n[Escena propuesta] ${question.scene}` : '';
+    const note = answer.type === 'open_text' ? '' : answer.context?.trim();
+    const extra = note ? `\n[Aclaración propia]\n${note}` : '';
+    areas.push(`Respuesta ${areas.length + 1}`);
+    texts.push(`[Pregunta] ${question.prompt}${scene}\n${formatAnswer(turn)}${extra}`);
   }
   return { texts, areas };
 }
 
-function formatArea(q: OnboardingQuestion): string {
-  if (q.probe.kind === 'big_five') return `Big Five: ${q.probe.dimension}`;
-  if (q.probe.kind === 'jung') return `Jung: ${q.probe.func}`;
-  if (q.probe.kind === 'archetype') return `Arquetipo: ${q.probe.candidate}`;
-  return 'Apertura';
-}
-
-function formatTurn(t: OnboardingTurn): string {
-  const q = t.question;
-  const a = t.answer;
+function formatAnswer({ question: q, answer: a }: OnboardingTurn): string {
   if (!a) return '';
-  const header = `[Pregunta] ${q.prompt}`;
-  switch (a.type) {
-    case 'open_text':
-      return `${header}\n[Respuesta libre]\n${a.text}`;
-    case 'multi_choice': {
-      const sel = (q as MultiChoiceQuestion).options
-        .filter((o) => a.selectedIds.includes(o.id))
-        .map((o) => `"${o.label}" (${o.meaning})`)
-        .join(', ');
-      return `${header}\n[Selección] ${sel}`;
-    }
-    case 'scenario': {
-      const sq = q as ScenarioQuestion;
-      const opt = sq.options.find((o) => o.id === a.selectedId);
-      return `${header}\n[Escena] ${sq.scene}\n[Elección] "${opt?.label ?? '—'}" (${opt?.meaning ?? ''})`;
-    }
-    case 'ranking': {
-      const rq = q as RankingQuestion;
-      const ordered = a.orderedIds
-        .map((id) => {
-          const it = rq.items.find((i) => i.id === id);
-          return `"${it?.label ?? '—'}" (${it?.meaning ?? ''})`;
-        })
-        .join(' > ');
-      return `${header}\n[Ranking] ${ordered}`;
-    }
-    case 'polarity': {
-      const pq = q as PolarityQuestion;
-      const which =
-        a.value < 40
-          ? pq.leftPole.label
-          : a.value > 60
-            ? pq.rightPole.label
-            : 'punto medio';
-      const meaning = a.value < 40 ? pq.leftPole.meaning : pq.rightPole.meaning;
-      return `${header}\n[Polaridad ${a.value}/100] ${which} (${meaning})`;
-    }
-    case 'metaphor': {
-      const mq = q as MetaphorQuestion;
-      const card = mq.cards.find((c) => c.id === a.selectedId);
-      return `${header}\n[Metáfora] "${card?.title ?? '—'}" — ${card?.description ?? ''} (${card?.meaning ?? ''})`;
-    }
+  if (a.type === 'open_text') return `[Respuesta libre]\n${a.text}`;
+  if (q.type === 'multi_choice' && a.type === 'multi_choice') {
+    const labels = q.options.filter(o => a.selectedIds.includes(o.id)).map(o => JSON.stringify(o.label));
+    return `[Selección] ${labels.join(', ')}`;
   }
+  if (q.type === 'scenario' && a.type === 'scenario') {
+    return `[Elección hipotética] ${JSON.stringify(q.options.find(o => o.id === a.selectedId)?.label)}`;
+  }
+  if (q.type === 'ranking' && a.type === 'ranking') {
+    const labels = a.orderedIds.map(id => JSON.stringify(q.items.find(item => item.id === id)?.label));
+    return `[Orden relativo de las opciones] ${labels.join(' > ')}`;
+  }
+  if (q.type === 'polarity' && a.type === 'polarity') {
+    const position = polarityPosition(a.value);
+    const label = position === 'middle' ? 'punto medio, sin inclinación hacia ningún extremo'
+      : `más cerca de ${JSON.stringify(position === 'left' ? q.leftPole.label : q.rightPole.label)}`;
+    return `[Posición en la escala ${a.value}/100] ${label}`;
+  }
+  if (q.type === 'metaphor' && a.type === 'metaphor') {
+    const card = q.cards.find(c => c.id === a.selectedId);
+    return `[Metáfora elegida] ${JSON.stringify(card?.title)} — ${card?.description}`;
+  }
+  return '';
 }
 
-/**
- * Rough serialized-length helper (chars) for rate-limit estimation.
- */
 export function transcriptCharLength(turns: OnboardingTurn[]): number {
-  let total = 0;
-  for (const t of turns) {
-    total += t.question.prompt.length;
-    if (t.answer) {
-      if (t.answer.type === 'open_text') total += t.answer.text.length;
-      else total += 40;
-    }
+  return turns.reduce((total, { question, answer }) =>
+    total + question.prompt.length + (!answer ? 0 : answer.type === 'open_text'
+      ? answer.text.length : 40 + (answer.context?.length ?? 0)), 0);
+}
+
+/** Build both model inputs from the same, completed, owner-scoped session.
+ * Never trust client-provided roles, labels or pasted prose as writing. */
+export function analysisSources(session: Pick<OnboardingSessionState, 'status' | 'turns' | 'flags'>) {
+  if (session.status !== 'completed' || !Array.isArray(session.turns)
+    || !session.turns.length || session.turns.length > 16) return null;
+  const { texts, areas } = serializeDynamicTranscript(session.turns);
+  const writing = writtenResponses(session.turns);
+  const count = texts.length;
+  if (count !== session.turns.length || !writing.length) return null;
+  const { seeded, seedText } = session.flags ?? {};
+  const imported = seeded === true && typeof seedText === 'string' && seedText.trim().length > 0;
+  if (imported) {
+    texts.unshift(IMPORT_LABEL + '\n' + seedText);
+    areas.unshift('Retrato importado desde ChatGPT');
   }
-  return total;
+  return { texts, areas, writing, counts: { answered: count, written: writing.length, imported } };
 }

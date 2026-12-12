@@ -27,7 +27,7 @@ const DIMENSION_GUIDE = {
 
 /**
  * Componente cuantitativo del tablero (HU-06 / ADR-027):
- * muestra la cifra y la barra ÚNICAMENTE para las dimensiones cuyo
+ * muestra una estimación experimental ÚNICAMENTE para las dimensiones cuyo
  * estado de confianza lo respalda (`ok`). Agrupa las restantes por motivo,
  * sin cifras ni cinco tarjetas vacías que parezcan errores del usuario.
  */
@@ -40,14 +40,20 @@ export function BigFiveDimensions({ bigFive, status, hasSelfReport = false }: Bi
     <section className={styles.measurement} aria-label="Sobre el análisis de texto">
       <div className={styles.measurementIntro}>
         <h2 className="focus-title">{reportable.length ? 'El análisis de texto, por separado.' : '¿Por qué el análisis de texto no muestra puntajes?'}</h2>
-        <p className="reading-copy mt-5">El aprendizaje automático, o ML, es un modelo que aprende de ejemplos e intenta estimar rasgos de personalidad a partir de lo que escribís. No calcula tu cuestionario.</p>
-        {uncertain.length > 0 && <p className="reading-copy mt-4">Las pruebas todavía no muestran precisión suficiente para darte {reportable.length ? 'todas esas cifras' : 'esos números'}. Es un límite del modelo: no significa que hayas respondido mal ni que tengas un resultado bajo.</p>}
+        <p className="reading-copy mt-5">Pensá en «esta semana preferí estar a solas». Quizás necesitabas descansar. Quizás solés elegir momentos de soledad. Una misma frase admite varias explicaciones.</p>
+        {uncertain.length > 0 && <p className="reading-copy mt-4">Un modelo busca patrones en lo que escribiste. Las pruebas todavía no muestran precisión suficiente para darte {reportable.length ? 'todas esas cifras' : 'esos números'}. Es un límite del modelo: no significa que hayas respondido mal ni que tengas un resultado bajo.</p>}
         {reportable.length > 0 && <p className="reading-copy mt-4">Sólo se muestran las dimensiones que cumplen los criterios de evaluación del modelo. Son estimaciones experimentales de 0 a 100, no porcentajes de tu personalidad ni comparaciones con otras personas.</p>}
       </div>
       {(uncertain.length > 0 || unavailable.length > 0) && <div className={styles.evidenceDetail}>
         {uncertain.length > 0 && <p><strong>Sin precisión suficiente:</strong> {uncertain.map(key => BIG_FIVE_LABELS[key].label).join(', ')}.</p>}
         {unavailable.length > 0 && <p><strong>No pudieron evaluarse:</strong> {unavailable.map(key => BIG_FIVE_LABELS[key].label).join(', ')}. No hay un valor reportado para estas dimensiones.</p>}
       </div>}
+      <details className={styles.modelDisclose}>
+        <summary>Cómo trabaja el modelo y qué falta comprobar</summary>
+        <p>Usamos aprendizaje automático (ML). Un programa llamado DistilBERT representa el texto con una lista de números. Otro, llamado Ridge, aprende de ejemplos a combinar esos números para estimar cinco tendencias.</p>
+        <p>Los ejemplos de entrenamiento son ensayos en inglés. Las pruebas con traducciones ayudan a comparar idiomas, pero una traducción puede conservar la forma de escribir del original. Todavía falta contrastar las estimaciones con cuestionarios de personas que escriban espontáneamente en español.</p>
+        <p>El cuestionario sigue otra vía. Cada respuesta aporta al promedio según una clave publicada. La IA que propone una lectura también tiene un trabajo distinto. Puede ofrecerte otra explicación y puede equivocarse.</p>
+      </details>
       {reportable.length > 0 && <ul className={styles.dimensions} aria-label="Estimaciones Big Five que cumplen los criterios del modelo">
       {reportable.map((key) => {
         const label = BIG_FIVE_LABELS[key].label;
@@ -60,25 +66,10 @@ export function BigFiveDimensions({ bigFive, status, hasSelfReport = false }: Bi
               <span className={styles.dimensionLabel} id={`${id}-${key}-label`}>{label}</span>
               <p className={styles.dimensionDescription} id={`${id}-${key}-description`}>{description}</p>
             </div>
-                <span
-                  data-testid={`bf-value-${key}`}
-                  className={styles.dimensionValue}
-                >
-                  {Math.round(value)}
-                  <span> / 100</span>
-                </span>
-              <div
-                className={styles.dimensionBar}
-                role="progressbar"
-                aria-label={`${label}: ${Math.round(value)} sobre 100`}
-                aria-valuenow={Math.round(value)}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div
-                  style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
-                />
-              </div>
+            <details className={styles.dimensionValue}>
+              <summary>Ver estimación</summary>
+              <span data-testid={`bf-value-${key}`}>{Math.round(value)} en la escala experimental de 0 a 100</span>
+            </details>
           </li>
         );
       })}

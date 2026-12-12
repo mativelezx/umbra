@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
@@ -66,40 +65,10 @@ export default function SettingsProfilePage() {
     <>
       <div className="flex flex-col gap-8 max-w-2xl">
         <div>
-          <p className="font-body text-sm normal-case tracking-normal text-text-3">
-            Configuración
-          </p>
           <h1 className="mt-2 font-heading font-semibold text-4xl not-italic text-text-1 md:text-5xl">
             Tu perfil
           </h1>
         </div>
-
-        <nav className="flex flex-wrap gap-2">
-          <Link
-            href="/settings/profile"
-            className="rounded-md border border-violet-400/30 bg-violet-400/10 px-3 py-1.5 font-heading text-xs text-violet-200"
-          >
-            Perfil
-          </Link>
-          <Link
-            href="/settings/export"
-            className="rounded-md border border-violet-400/10 px-3 py-1.5 font-heading text-xs text-text-2 hover:text-text-1 hover:bg-violet-400/5"
-          >
-            Exportar datos
-          </Link>
-          <Link
-            href="/settings/research-opt-out"
-            className="rounded-md border border-violet-400/10 px-3 py-1.5 font-heading text-xs text-text-2 hover:text-text-1 hover:bg-violet-400/5"
-          >
-            Investigación
-          </Link>
-          <Link
-            href="/settings/delete"
-            className="rounded-md border border-accent-rose/20 px-3 py-1.5 font-heading text-xs text-accent-rose hover:bg-accent-rose/5"
-          >
-            Eliminar cuenta
-          </Link>
-        </nav>
 
         <Card>
           {loading ? (

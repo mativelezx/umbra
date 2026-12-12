@@ -1,4 +1,4 @@
-/* A4 uses one composition on every device. Only the preview viewport scrolls. */
+/* A4 uses one composition on every device. The enclosing preview may scale and browse it by section. */
 .report-preview { max-width: 100%; overflow: auto; background: #fff; padding: 0; border: 0; }
 .report-preview:focus-visible { outline: 2px solid #242424; outline-offset: 4px; }
 .report-preview-hint { font-size: 13px; color: #505050; }
@@ -14,15 +14,16 @@
 .pdf-root > .pdf-section:last-child { margin-bottom: 0; }
 .pdf-root .pdf-eyebrow { color: #595959; font-size: 12px; margin-bottom: 16px; }
 .pdf-root .pdf-note { color: #535353; font-size: 12px; line-height: 1.6; }
-.pdf-root .pdf-cover { min-height: 245mm; padding: 30px 34px 22px; break-after: page; background: #1d1d1d; color: #f1f1f1; }
-.pdf-brand { display: flex; align-items: center; gap: 14px; padding-bottom: 28px; }
-.pdf-brand .brand-wordmark { width: 164px; height: 48px; }
-.pdf-root .pdf-cover h1 { font-size: 55px; line-height: 1.04; margin: 0 0 20px; font-weight: 500; letter-spacing: -.025em; color: #f1f1f1; overflow-wrap: anywhere; }
+.pdf-root .pdf-cover { min-height: 245mm; padding: 30px 34px 22px; break-after: page; background: #000; color: #fff; }
+.pdf-brand { display: flex; align-items: center; gap: 10px; padding-bottom: 32px; }
+.pdf-brand .brand-mark { width: 34px; height: 34px; }
+.pdf-brand .brand-wordmark { width: 122px; height: 34px; }
+.pdf-root .pdf-cover h1 { font-size: 47px; line-height: 1.08; margin: 0 0 20px; font-weight: 500; letter-spacing: -.025em; color: #f1f1f1; overflow-wrap: anywhere; }
 .pdf-root .pdf-cover-deck { font-size: 15px; line-height: 1.6; margin-bottom: 0; color: #cfcfcf; }
 .pdf-root .pdf-cover .pdf-footer { margin-top: 12px; padding-top: 12px; font-size: 10px; color: #cfcfcf; border-color: #656565; }
 .pdf-root .pdf-cover .pdf-note { color: #cfcfcf; font-size: 11px; }
-.pdf-cover-visual { width: 350px; margin: 4px auto 8px; color: #cfcfcf; }
-.pdf-cover-visual svg { width: 350px; height: 250px; }
+.pdf-cover-visual { position:relative; width: 452px; margin: 14px auto 20px; }
+.pdf-cover-visual img { display:block; width:452px; height:auto; }
 .pdf-cover-art { display: grid; grid-template-columns: 200px 1fr; align-items: center; gap: 20px; padding: 24px 0; border-top: 1px solid #c6c6c6; border-bottom: 1px solid #c6c6c6; margin-bottom: 18px; }
 .pdf-cover-art svg { width: 200px; height: 150px; }
 .pdf-cover-art span { font-size: 12px; color: #595959; }
@@ -71,9 +72,8 @@
 .pdf-callout { margin: 18px 0 0; padding: 16px 20px; background: #ececec; break-inside: avoid; }
 .pdf-callout p { margin: 8px 0 0; font-size: 13px; }
 .pdf-function-header { display: flex; justify-content: space-between; font-size: 11px; color: #575757; padding-bottom: 10px; border-bottom: 1px solid #aaaaaa; }
-.pdf-function { display: grid; grid-template-columns: 48px 1fr 48px; gap: 16px; align-items: start; padding: 20px 0; border-bottom: 1px solid #d7d7d7; }
+.pdf-function { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: start; padding: 20px 0; border-bottom: 1px solid #d7d7d7; }
 .pdf-function-code { display: block; text-align: center; width: 44px; height: 44px; line-height: 24px; background: #1d1d1d; color: #f1f1f1; font-size: 22px; }
-.pdf-function-value { padding-top: 8px; font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; }
 .pdf-function h3 { font-size: 16px; margin-bottom: 4px; }
 .pdf-function p { margin: 0; font-size: 12px; }
 .pdf-root .pdf-function-example { display: flex; align-items: start; gap: 7px; margin-top: 10px; color: #575757; }
@@ -118,3 +118,9 @@
 }
 
 .pdf-root svg { filter:grayscale(1); }
+.pdf-key { display:flex; align-items:center; justify-content:space-between; min-height:23px; gap:14px; font-size:12px; color:#343434; }
+.pdf-plot { width:148px; }
+.pdf-plot > span:last-child { display:block; font-size:11px; line-height:16px; text-align:center; margin-top:3px; font-variant-numeric:tabular-nums; }
+.pdf-self-report .pdf-dimension { padding-block:9px; }
+.pdf-self-report .pdf-dimension h4 { font-size:16px; }
+.pdf-self-report .pdf-dimension p { max-width:385px; line-height:1.42; }

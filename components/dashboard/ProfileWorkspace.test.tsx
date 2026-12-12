@@ -47,6 +47,9 @@ describe('Explore a profile without losing context', () => {
     expect(screen.queryByText('Pasaje 1')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Tu lectura' }));
     expect(screen.getByRole('button', { name: 'Pasaje 1' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Ir a mi lectura' }));
+    expect(screen.getByRole('tabpanel', { name: 'Tu lectura' })).toHaveFocus();
+    fireEvent.click(screen.getByRole('tab', { name: 'Tu cuestionario' }));
     fireEvent.click(screen.getByRole('button', { name: 'Ver mi cuestionario' }));
     await waitFor(() => expect(screen.getByRole('tabpanel', { name: 'Tu cuestionario' })).toHaveFocus());
     expect(screen.getByRole('tab', { name: 'Tu cuestionario' })).toHaveAttribute('aria-selected', 'true');

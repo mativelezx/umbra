@@ -31,7 +31,7 @@ export interface ChatShellProfile {
   firstName: string | null;
   archetype: Archetype;
   bigFive: BigFive;
-  jungFunctions: JungFunctions;
+  jungFunctions?: JungFunctions;
   perDimensionStatus?: PerDimensionStatus;
 }
 
@@ -64,7 +64,7 @@ function AutonomyDial({
       role="radiogroup"
       aria-label="Modo de conversación"
     >
-      {AUTONOMY_OPTIONS.map((opt) => {
+      {AUTONOMY_OPTIONS.map((opt, index) => {
         const active = opt.value === value;
         return (
           <button
@@ -73,7 +73,16 @@ function AutonomyDial({
             role="radio"
             aria-checked={active}
             title={opt.helper}
+            tabIndex={active ? 0 : -1}
             onClick={() => onChange(opt.value)}
+            onKeyDown={event => {
+              const direction = ['ArrowRight','ArrowDown'].includes(event.key) ? 1 : ['ArrowLeft','ArrowUp'].includes(event.key) ? -1 : 0;
+              if (!direction) return;
+              event.preventDefault();
+              const next = (index + direction + AUTONOMY_OPTIONS.length) % AUTONOMY_OPTIONS.length;
+              onChange(AUTONOMY_OPTIONS[next].value);
+              event.currentTarget.parentElement?.querySelectorAll('button')[next].focus();
+            }}
             className={
               active
                 ? 'min-h-11 rounded-full bg-text-1 px-4 py-2 font-body text-sm text-white transition-colors duration-150'
@@ -313,8 +322,10 @@ export function ChatShell({ profile }: ChatShellProps) {
   return (
     <>
       <div className="chat-experience">
-      <h1 className="mb-4 font-bold">Chat</h1>
-      <CrisisBanner />
+      <div className="chat-heading">
+        <h1>Chat</h1>
+        <CrisisBanner />
+      </div>
       <div className="chat-tools">
         {profile && <button type="button" className="chat-context-toggle" aria-expanded={contextOpen}
           aria-controls="chat-context" onClick={() => { setContextOpen(!contextOpen); setHistoryOpen(false); }}>
@@ -327,12 +338,6 @@ export function ChatShell({ profile }: ChatShellProps) {
           <CaretDown size={18} aria-hidden="true" />
         </button>
       </div>
-      {profile && (
-        <div id="chat-context" data-expanded={contextOpen} className="chat-context flex flex-wrap items-center justify-between gap-3">
-          <ProfileContextPill profile={profile} />
-          <AutonomyDial value={autonomyMode} onChange={setAutonomyMode} />
-        </div>
-      )}
       <div className="chat-layout">
         <div id="chat-history" className={historyOpen ? 'chat-history is-open' : 'chat-history'}>
           <ConversationsSidebar
@@ -350,6 +355,15 @@ export function ChatShell({ profile }: ChatShellProps) {
           />
         </div>
         <div className="chat-reading-surface">
+          {profile && !crisis && (
+            <div id="chat-context" data-expanded={contextOpen} className="chat-context">
+              <ProfileContextPill profile={profile} />
+              <div className="chat-modes">
+                <AutonomyDial value={autonomyMode} onChange={setAutonomyMode} />
+                <p aria-live="polite">{AUTONOMY_OPTIONS.find(option => option.value === autonomyMode)?.helper}</p>
+              </div>
+            </div>
+          )}
           {crisis ? (
             <CrisisCard
               resources={crisis.resources}
@@ -367,13 +381,6 @@ export function ChatShell({ profile }: ChatShellProps) {
                   hideDefaultGreeting={profile != null}
                 />
               </div>
-              {profile && (
-                <QuickPromptChips
-                  profile={profile}
-                  onPick={(prompt) => handleSend(prompt)}
-                  compact={!isEmpty}
-                />
-              )}
               {loadingConversation && (
                 <div className="mb-4 rounded-md border border-violet-400/20 bg-umbra-shadow/40 px-4 py-3 font-body text-sm text-text-3">
                   Cargando conversación…
@@ -384,7 +391,11 @@ export function ChatShell({ profile }: ChatShellProps) {
                   {error}
                 </div>
               )}
-              <ChatInput onSend={handleSend} disabled={sending || loadingConversation} />
+              <ChatInput
+                onSend={handleSend}
+                disabled={sending || loadingConversation}
+                suggestions={profile ? pick => <QuickPromptChips profile={profile} onPick={pick} compact={!isEmpty} /> : undefined}
+              />
             </>
           )}
         </div>

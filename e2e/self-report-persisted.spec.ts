@@ -31,7 +31,7 @@ test('saved synthetic questionnaire remains distinct through dashboard activitie
   await expect(page.getByRole('checkbox').first()).toBeVisible();
   await page.goto('/export');
   await expect(page.locator('.pdf-root')).toContainText('Tu autoinforme BFI-2-S en español');
-  await expect(page.locator('.pdf-root').getByText('3,00 / 5', { exact: true })).toHaveCount(5);
+  await expect(page.locator('.pdf-root').getByText('Promedio · 3,00', { exact: true })).toHaveCount(5);
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Descargar PDF' }).click();
   const download = await downloading;

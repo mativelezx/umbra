@@ -3,6 +3,8 @@
 import { LazyMotion, domAnimation, MotionConfig } from 'framer-motion';
 import { createContext, useContext, useRef, type MutableRefObject, type ReactNode } from 'react';
 
+import { AmbientMotion } from './AmbientMotion';
+
 const WorkspaceEntranceContext = createContext<MutableRefObject<boolean> | null>(null);
 
 export function useWorkspaceEntrance() {
@@ -31,7 +33,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     <WorkspaceEntranceContext.Provider value={workspaceEntered}>
       <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user" transition={{ type: 'spring', damping: 26, stiffness: 320 }}>
-        {children}
+        <AmbientMotion>{children}</AmbientMotion>
       </MotionConfig>
       </LazyMotion>
     </WorkspaceEntranceContext.Provider>

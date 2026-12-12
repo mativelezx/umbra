@@ -1,30 +1,31 @@
 'use client';
 
 import { ArrowRight } from '@phosphor-icons/react';
-import { Brand } from '@/components/layout/Brand';
 import { ReflectionArt } from '@/components/ui/ReflectionArt';
+import { WritingRoom } from './WritingRoom';
 
 export type OnboardingEntryMode = 'dynamic' | 'chatgpt-seed';
 interface ModeSelectorProps { onPick: (mode: OnboardingEntryMode) => void; }
 
+const paths = [
+  { mode: 'dynamic', title: 'Responder preguntas', body: 'Hasta 8 preguntas sobre tu día a día. Podés escribir con una guía, elegir opciones y agregar matices.', art: 'dialogue' },
+  { mode: 'chatgpt-seed', title: 'Traer un texto de ChatGPT', body: 'Pegá y revisá tu texto. Después respondés hasta 3 preguntas. Al menos una la escribís vos.', art: 'pages' },
+] as const;
+
 export function ModeSelector({ onPick }: ModeSelectorProps) {
-  return <div className="focus-backdrop"><main className="focus-entry entry-choices mx-auto px-6 py-8 md:py-12">
-    <div className="flex justify-between items-center"><Brand /><span className="edition-label">Escritura</span></div>
-    <header className="mb-6 mt-8 md:mt-12">
-      <h1 className="text-3xl font-bold tracking-[-0.025em] md:text-4xl">¿Cómo querés empezar?</h1>
-      <p className="mt-4 max-w-xl text-base leading-relaxed text-text-2">Pensá en algo de esta semana. Por ejemplo, una vez que quisiste pedir ayuda y terminaste haciendo todo por tu cuenta.</p>
+  return <WritingRoom name="Escritura" art="libro" className="entry-choices">
+    <header>
+      <h1>¿Cómo querés empezar?</h1>
+      <p>Elegí una situación que recuerdes bien. Nos interesa qué pasó y cómo reaccionaste. Podés cambiar de idea y explicar por qué.</p>
     </header>
-    {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && <p className="mb-6 rounded-md border border-violet-400/20 p-4 text-sm leading-relaxed text-text-2">Ejemplo local. Las preguntas y el resultado están preparados con datos ficticios; tus respuestas no generan un análisis real.</p>}
+    {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && <p className="studio-note">Ejemplo local con preguntas y datos ficticios. Tus respuestas no generan un análisis real.</p>}
     <div className="mode-list">
-      {[
-        { mode: 'dynamic' as const, title: 'Responder preguntas', body: 'Hasta 8 preguntas sobre situaciones cotidianas. Podés escribir o elegir una respuesta.', art: 'dialogue' as const },
-        { mode: 'chatgpt-seed' as const, title: 'Traer un texto de ChatGPT', body: 'Pegá y revisá tu texto. Después respondés hasta 3 preguntas, al menos una con tus propias palabras.', art: 'pages' as const },
-      ].map(({ mode, title, body, art }) => <button key={mode} type="button" onClick={() => onPick(mode)} className={`mode-choice group grid w-full grid-cols-[1fr_72px] items-center gap-x-5 gap-y-4 rounded-2xl p-6 text-left md:grid-cols-[1fr_112px] md:p-8 ${mode === 'dynamic' ? 'dark-surface' : 'bg-white'}`}>
-        <span className="min-w-0"><span className="block text-2xl font-bold tracking-tight">{title}</span><span className={`mt-3 block text-sm leading-relaxed md:text-base ${mode === 'dynamic' ? 'text-white/80' : 'text-text-2'}`}>{body}</span></span>
-        <ReflectionArt variant={art} className="w-full" />
-        <span aria-hidden="true" className={`flex h-11 w-11 items-center justify-center rounded-full ${mode === 'dynamic' ? 'bg-white text-text-1' : 'bg-umbra-shadow'}`}><ArrowRight size={22} /></span>
+      {paths.map(({ mode, title, body, art }) => <button key={mode} type="button" onClick={() => onPick(mode)} className="mode-choice">
+        <ReflectionArt variant={art} />
+        <span><strong>{title}</strong><span>{body}</span></span>
+        <span aria-hidden="true"><ArrowRight size={18} /></span>
       </button>)}
     </div>
-    <p className="mt-8 text-sm leading-relaxed text-text-3">Después podés sumar un cuestionario opcional y ver tu lectura. La IA puede equivocarse: vos decidís qué te representa. No es terapia ni diagnóstico.</p>
-  </main></div>;
+    <p className="studio-note">Después podés sumar un cuestionario opcional y leer la interpretación de la IA. Puede equivocarse. Vos decidís qué te representa. No es terapia ni diagnóstico.</p>
+  </WritingRoom>;
 }

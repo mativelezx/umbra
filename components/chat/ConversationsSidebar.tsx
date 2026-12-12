@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { ChatCircleDots, Plus } from '@phosphor-icons/react';
+import { InkPrint } from '@/components/motion/InkPrint';
 import { cn } from '@/lib/utils';
 
 export interface ConversationsSidebarEntry {
@@ -149,6 +150,7 @@ export function ConversationsSidebar({
           );
         })}
       </ul>
+      <InkPrint art="encuentro" className="chat-print" />
     </aside>
   );
 }

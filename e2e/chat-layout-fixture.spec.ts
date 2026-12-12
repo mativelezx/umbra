@@ -24,7 +24,8 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
         resolveDir: process.cwd(), loader: 'tsx',
       },
       bundle: true, write: false, outfile: 'chat.js', format: 'iife', platform: 'browser', jsx: 'automatic',
-      define: { 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_DEMO_MODE': '"true"' },
+      // next/image checks optional framework flags in its standalone browser bundle.
+      define: { 'process.env': '{}', 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_DEMO_MODE': '"true"' },
       plugins: [{
         name: 'isolated-chat-fixture',
         setup(builder) {
@@ -46,6 +47,8 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
 
   for (const width of [390, 1152, 1440]) {
     test(`history and composer remain accessible at ${width}px`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', error => errors.push(error.message));
       await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.route('**/api/chat/conversations*', (route) => route.fulfill({
@@ -58,6 +61,7 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
       await page.setContent(`<html lang="es" class="${fontVariable ?? ''}"><head><title>Prueba aislada de ChatShell</title>${styles}<style>${fixtureStyles}</style></head><body class="${fontClass ?? ''}"><div role="note" style="padding:12px;background:#fff;color:#242424">Prueba aislada · datos y servicios simulados · no es una sesión real</div><div id="fixture-root"></div></body></html>`);
       await page.addScriptTag({ content: fixtureScript });
       await page.evaluate(() => document.fonts.ready);
+      expect(errors).toEqual([]);
       const toggle = page.getByRole('button', { name: 'Tus conversaciones' });
       const newChat = page.getByRole('button', { name: 'Empezar una conversación nueva' });
       if (width < 1280) {
@@ -77,6 +81,12 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
       await newChat.click();
       if (width < 1280) await expect(toggle).toHaveAttribute('aria-expanded', 'false');
       const input = page.getByRole('textbox', { name: 'Tu mensaje' });
+      const requests: string[] = [];
+      page.on('request', request => { if (request.method() === 'POST') requests.push(request.url()); });
+      await page.getByRole('button', { name: 'Quiero entender una decisión' }).click();
+      await expect(input).toHaveValue(/Quiero pensar una decisión/);
+      await expect(input).toBeFocused();
+      expect(requests).toEqual([]);
       await input.fill('Mensaje sintético que no se envía.');
       await expect(page.getByRole('button', { name: 'Enviar mensaje' })).toBeEnabled();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);

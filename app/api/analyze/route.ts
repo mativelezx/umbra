@@ -1,3 +1,4 @@
+import { analysisSources } from '@/lib/onboarding/serialize';
 import { z } from 'zod';
 import { createEdgeClient, createEdgeServiceClient } from '@/lib/supabase/edge';
 import { withErrorHandler } from '@/lib/api/with-error-handler';
@@ -11,7 +12,8 @@ import {
 import { claudeText, getModelId } from '@/lib/claude/client';
 import { costUsdCents } from '@/lib/claude/pricing';
 import { buildInterpretNarrativePrompt } from '@/lib/prompts/interpret-narrative';
-import { buildEvidencePrompt } from '@/lib/prompts/analyze-evidence';
+import { extractPerDimensionStatus } from '@/lib/profile/dimension-display';
+import { buildEvidencePrompt, evidenceTraits, filterHighlights } from '@/lib/prompts/analyze-evidence';
 import { computeHash, CURRENT_PEPPER_VERSION } from '@/lib/security/peppers';
 import { inferBigFive, MlApiUnavailableError, MlApiError } from '@/lib/ml-client';
 import { normalizeBigFiveForStorage } from '@/lib/profile/normalize-big-five';
@@ -22,18 +24,8 @@ export const runtime = 'nodejs';
 export const maxDuration = 120;
 
 const AnalyzeInputSchema = z.object({
-  texts: z.array(z.string().min(1).max(15000)).min(1).max(16),
-  mlTexts: z.array(z.string().trim().min(1).max(15000)).min(1).max(16).optional(),
-  mode: z.enum(['dynamic']),
-  areas: z.array(z.string().min(1).max(100)).optional(),
-  /**
-   * Optional onboarding session id. When provided and the session has
-   * `flags.seedText` (seeded from ChatGPT import per Fase 3 ChatGPT
-   * seed flow), the analyzer prepends that raw text to `texts` so the
-   * final profile is grounded in BOTH the imported portrait AND the
-   * refinement turns.
-   */
-  sessionId: z.string().uuid().optional(),
+  mode: z.literal('dynamic'),
+  sessionId: z.string().uuid(),
 });
 
 const InterpretResponseSchema = z.object({
@@ -100,26 +92,19 @@ export const POST = withErrorHandler(async (req) => {
   const today = new Date().toISOString().slice(0, 10);
   const model = getModelId();
 
-  // ChatGPT seed flow — recover original pasted portrait
-  const augmentedTexts = [...body.texts];
-  const augmentedAreas = body.areas ? [...body.areas] : undefined;
-  if (body.sessionId) {
-    const { data: seedRow } = await service
-      .from('onboarding_sessions')
-      .select('flags')
-      .eq('id', body.sessionId)
-      .eq('user_id', user.id)
-      .maybeSingle();
-    const flags = (seedRow?.flags ?? null) as
-      | { seeded?: boolean; seedText?: string }
-      | null;
-    if (flags?.seeded && typeof flags.seedText === 'string' && flags.seedText.length > 0) {
-      augmentedTexts.unshift(`Retrato importado desde ChatGPT (texto de otra IA, no autoinforme verificado):\n${flags.seedText}`);
-      if (augmentedAreas) {
-        augmentedAreas.unshift('Retrato importado desde ChatGPT');
-      }
-    }
-  }
+  // Read through the signed-in client (RLS) and bind the ID to the owner.
+  // Older clients may send a duplicated transcript. It is never used.
+  const { data: session, error: sessionError } = await supabase
+    .from('onboarding_sessions')
+    .select('turns, flags, status')
+    .eq('id', body.sessionId)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (sessionError) return Response.json({ ok: false, error: 'storage_unavailable' }, { status: 503 });
+  const sources = session && analysisSources(session);
+  if (!sources) return Response.json({ ok: false, error: 'session_incomplete' }, { status: 409 });
+  const { texts: augmentedTexts, areas: augmentedAreas, writing, counts } = sources;
+  const originalText = writing.join('\n\n');
 
   // Pass 1 — Big Five vía módulo ML propio (ADR-026).
   // Si el módulo ML cae, NO degradamos a Claude para Big Five (ADR-026
@@ -128,7 +113,7 @@ export const POST = withErrorHandler(async (req) => {
   let mlResult;
   try {
     // Imported AI prose must not stand in for the user's writing in our model.
-    mlResult = await inferBigFive((body.mlTexts ?? body.texts).join('\n\n'));
+    mlResult = await inferBigFive(originalText);
   } catch (e) {
     if (e instanceof MlApiUnavailableError) {
       throw new MlUnavailableError(
@@ -143,6 +128,8 @@ export const POST = withErrorHandler(async (req) => {
     throw e;
   }
 
+  // Apply the same scientific restrictions before generation as in the UI.
+  const perDimensionStatus = extractPerDimensionStatus({ ml: mlResult });
   // Estimate tokens + cost para la pasada narrativa (Pass 1.5 + Pass 2)
   const estInput = 3000 + Math.ceil(combinedText.length / 4);
   const estOutput = 1200;
@@ -173,7 +160,7 @@ export const POST = withErrorHandler(async (req) => {
     texts: augmentedTexts,
     areas: augmentedAreas,
     bigFive: mlResult.bigFive,
-    perDimensionStatus: mlResult.perDimensionStatus,
+    perDimensionStatus,
   });
 
   let actualInput = 0;
@@ -220,7 +207,7 @@ export const POST = withErrorHandler(async (req) => {
       archetypeSecondary: interpret.archetypeSecondary,
       confidence: interpret.confidence,
       reasoning: interpret.reasoning,
-      perDimensionStatus: mlResult.perDimensionStatus,
+      perDimensionStatus,
     };
 
     // Persist profile
@@ -240,11 +227,11 @@ export const POST = withErrorHandler(async (req) => {
           archetype_secondary: profile.archetypeSecondary,
           analysis_raw: {
             ...rawJson,
-          ml: {
-            inputSource: body.mlTexts ? 'user_open_answers' : 'legacy_transcript_without_import',
+            ml: {
+              inputSource: 'user_open_answers',
               modelVersion: mlResult.modelVersion,
               elapsedMs: mlResult.elapsedMs,
-              perDimensionStatus: mlResult.perDimensionStatus,
+              perDimensionStatus,
             },
           },
           input_mode: body.mode,
@@ -264,7 +251,11 @@ export const POST = withErrorHandler(async (req) => {
     const profileId = inserted.id;
 
     // Mark onboarding complete
-    await service.from('profiles').update({ onboarding_completed: true }).eq('id', user.id);
+    const { data: owner, error: completionError } = await service.from('profiles')
+      .update({ onboarding_completed: true }).eq('id', user.id).select('id').single();
+    if (completionError || !owner) {
+      return Response.json({ ok: false, error:'storage_unavailable' }, { status:503 });
+    }
 
     // Research dataset insert if opted in
     const { data: profileRow } = await service
@@ -278,7 +269,7 @@ export const POST = withErrorHandler(async (req) => {
       await service.from('research_dataset').insert({
         user_hash: userHash,
         pepper_version: CURRENT_PEPPER_VERSION,
-        input_text: combinedText,
+        input_text: originalText,
         generated_profile: profile,
       });
     }
@@ -286,21 +277,20 @@ export const POST = withErrorHandler(async (req) => {
     // Pass 2: evidence highlights (fire-and-forget, don't block response)
     runEvidencePass2({
       profileId,
-      originalText: combinedText,
+      // Evidence must be traceable to a person's own prose. Exclude the
+      // generated questions, option labels and any imported AI report.
+      originalText,
       bigFive: profile.bigFive,
-      jungFunctions: profile.jungFunctions,
-      perDimensionStatus: mlResult.perDimensionStatus,
+      perDimensionStatus,
       service,
     }).catch((e) => {
       console.warn('[analyze] Pass 2 evidence failed', e);
     });
 
-    return {
-      profileId,
-      ...profile,
-    };
+    // No raw estimates, symbolic weights or provider reasoning in the UI payload.
+    return { profileId, counts };
   } catch (e) {
-    console.error('[analyze] interpret pass or persist failed', e);
+    console.error('[analyze] interpret pass or persist failed', e instanceof Error ? e.name : 'invalid_output');
     throw new ClaudeError(e);
   } finally {
     try {
@@ -324,17 +314,12 @@ async function runEvidencePass2(args: {
   profileId: string;
   originalText: string;
   bigFive: AnalyzeResponse['bigFive'];
-  jungFunctions: AnalyzeResponse['jungFunctions'];
   perDimensionStatus: Parameters<typeof buildEvidencePrompt>[0]['perDimensionStatus'];
   service: ReturnType<typeof createEdgeServiceClient>;
 }) {
-  const { profileId, originalText, bigFive, jungFunctions, perDimensionStatus, service } = args;
-  const { system, prompt } = buildEvidencePrompt({
-    originalText,
-    bigFive,
-    jungFunctions,
-    perDimensionStatus,
-  });
+  if (!evidenceTraits(args).length) return;
+  const { profileId, service } = args;
+  const { system, prompt } = buildEvidencePrompt(args);
 
   const result = await claudeText({
     system,
@@ -354,8 +339,9 @@ async function runEvidencePass2(args: {
   const validated = EvidenceResponseSchema.safeParse(parsed);
   if (!validated.success) return;
 
-  await service.from('evidence_highlights').insert({
+  const highlights = filterHighlights(args, validated.data.highlights);
+  if (highlights.length) await service.from('evidence_highlights').insert({
     profile_id: profileId,
-    payload: validated.data,
+    payload: { highlights },
   });
 }

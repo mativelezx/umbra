@@ -1,5 +1,4 @@
-/* Shared, finite illustration gestures. Ambient loops belong only to the
-   controllable hero. No chart values or account states are animated here. */
+/* Responsive gestures and decorative loops share the reader's motion preference. */
 :root { --art-duration: 2400ms; --art-ease: cubic-bezier(.16, 1, .3, 1); }
 .svg-artwork { animation-play-state: paused; }
 .svg-artwork :is(.art-pen, .art-writing, .art-held-page, .art-back-page, .art-confirm, .art-sun, .art-arm, .art-leg-first, .art-leg-second) {
@@ -52,8 +51,8 @@
 .brand-mark { overflow: visible; flex-shrink: 0; }
 .brand-wordmark { display: block; flex-shrink: 0; }
 .brand-mark > path { transform-origin: 24px 24px; transition: transform 420ms var(--art-ease); }
-.brand-link:is(:hover, :focus-visible) .brand-aperture-left { transform: rotate(-9deg) translateX(-1px); }
-.brand-link:is(:hover, :focus-visible) .brand-aperture-right { transform: rotate(-9deg) translateX(1px); }
+.brand-link:is(:hover, :focus-visible) .brand-moon { transform: translateY(-2px); }
+.brand-link:is(:hover, :focus-visible) .brand-pages { transform: translateY(1px); }
 @keyframes brand-write { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 
 /* html2canvas uses screen styles, so it also needs the static artwork rule. */
@@ -68,27 +67,8 @@
   .mode-choice:hover .svg-artwork { transform: none !important; }
 }
 
-/* Tinta y papel: the only ambient interior scene has an explicit pause control. */
-.reflection-scene { min-width: 0; color: #d1d9c5; }
-.reflection-diagram { width: 100%; height: auto; display: block; overflow: visible; }
-.reflection-scene-caption { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: #c8cfc1; }
-.reflection-scene-caption button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 8px; font-size: 11px; border-radius: 8px; }
-.reflection-scene-caption button:hover { background: #343d30; }
-.reflection-scene-caption button:focus-visible { outline: 2px solid #f4f3ec; outline-offset: 2px; }
-.reflection-scene-caption button:disabled { cursor: default; }
+.analysis-film[data-paused] .turning-sheet { animation:none; }
 @media (prefers-reduced-motion: no-preference) {
-  .reflection-scene .reflection-sheet, .reflection-scene .reflection-aperture, .reflection-scene .reflection-spark { transform-box: fill-box; transform-origin: center; animation: paper-front 8s cubic-bezier(.37,0,.25,1) infinite; animation-play-state: paused; }
-  .reflection-scene .reflection-sheet-back { animation-name: paper-back; }
-  .reflection-scene .reflection-sheet-action { animation-name: paper-action; }
-  .reflection-scene .reflection-aperture { animation-name: lens-open; }
-  .reflection-scene .reflection-spark { animation-name: lens-light; }
-  .reflection-scene[data-scene-motion='running'] * { animation-play-state: running; }
-  .reflection-scene[data-scene-motion='reduced'] * { animation: none; }
-  @keyframes paper-back { 0%,100% { transform: rotate(0) translate(0); } 45%,65% { transform: rotate(-7deg) translate(-9px,3px); } }
-  @keyframes paper-front { 0%,100% { transform: translateY(0); } 45%,65% { transform: translateY(-7px); } }
-  @keyframes paper-action { 0%,100% { transform: rotate(0) translate(0); } 45%,65% { transform: rotate(7deg) translate(9px,5px); } }
-  @keyframes lens-open { 0%,100% { transform: scaleX(1); } 45%,65% { transform: scaleX(.82); } }
-  @keyframes lens-light { 0%,100% { opacity: .5; } 45%,65% { opacity: 1; } }
   .chapter-artwork svg > * { animation: ink-detail 1400ms var(--art-ease) both paused; transform-origin: center; transform-box: fill-box; }
   .chapter-artwork .reading-art-reveal { animation: book-open 1600ms var(--art-ease) both paused; }
   .chapter-artwork-1 .reading-art-reveal { animation-name: direction-settle; }
@@ -111,4 +91,30 @@
 }
 @media (prefers-reduced-motion: reduce), print {
   .reflection-scene *, .chapter-artwork *, .activity-illustration * { animation: none !important; transition: none !important; transform: none !important; }
+}
+.ink-print,.ink-print-frame { position:relative; }
+.ink-print-frame { display:block; width:100%; aspect-ratio:3/2; overflow:hidden; }
+.ink-print img { width:100%; height:100%; object-fit:contain; filter:grayscale(1); }
+.living-ink { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
+.motion-toggle { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; color:#ddd; }
+.ink-print > .motion-toggle { position:absolute; bottom:-10px; right:-10px; background:rgba(0,0,0,.55); }
+.motion-toggle:enabled:hover { color:white; background:#252525; }
+.motion-toggle:disabled { visibility:hidden; }
+.motion-toggle:focus-visible { outline:2px solid white; outline-offset:1px; }
+@media (prefers-reduced-motion:no-preference) {
+  .ink-print[data-playback='running'] .ink-print-frame { animation:ink-arrives .6s var(--art-ease); }
+  .ink-seal { transition:scale .25s var(--art-ease); }
+  .ink-seal g > * { transform-box:fill-box; transform-origin:center; animation:seal-press .56s var(--art-ease) backwards; }
+  .ink-seal g > :nth-child(2) { animation-delay:.08s; }
+  .ink-seal g > :nth-child(3) { animation-delay:.13s; }
+  :is(button,summary):hover .ink-seal { scale:1.065; }
+  @keyframes ink-arrives { from { opacity:.2; clip-path:ellipse(20% 34% at 50% 60%); } to { opacity:1; clip-path:ellipse(88% 88% at 50% 60%); } }
+  @keyframes seal-press { from { transform:translateY(5px); opacity:.45; } }
+}
+@media print { .living-ink,.motion-toggle { display:none; } }
+.progress-count { font:inherit; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.progress-count number-flow-react { display:inline-block; vertical-align:baseline; }
+@media (prefers-reduced-motion:no-preference) {
+  .question-progress [role=progressbar] span { transition:background .42s var(--art-ease); }
+  [data-assessment=items] progress::-webkit-progress-value { transition:width .42s var(--art-ease); }
 }

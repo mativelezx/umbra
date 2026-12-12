@@ -26,11 +26,35 @@ test('optional questionnaire works on desktop and mobile without ML or provider 
       await page.screenshot({ path: `.impeccable/review/self-report/${info.project.name}-questions.png`, fullPage: true });
       expect((await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
     }
-    await page.getByRole('button', { name: block < 4 ? 'Siguientes 6' : 'Ver mi resultado local' }).click();
+    await page.getByRole('button', { name: block < 4 ? 'Siguientes 6' : 'Revisar respuestas' }).click();
   }
+  const review = page.locator('[data-assessment=review]');
+  await expect(review.locator('select')).toHaveCount(30);
+  await review.locator('summary').first().click();
+  const correction = review.locator('select').first();
+  await correction.selectOption('4');
+  await expect(correction).toHaveValue('4');
+  await correction.selectOption('3');
+  expect(posts).toEqual([]);
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
+  await page.getByRole('button', { name: 'Ver mi resultado local' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Resultado de esta prueba local' })).toBeVisible();
   await expect(page.getByLabel(/: 3.00 sobre 5/)).toHaveCount(5);
-  await expect(page.getByText('El cuestionario no valida automáticamente el ML', { exact: false })).toBeVisible();
+  await expect(page.getByText('Tus respuestas describen cómo te ves.', { exact: false })).toBeVisible();
+  const equation = page.locator('summary[title="Cómo se calculó responsabilidad"]');
+  await equation.click();
+  await expect(equation.locator('..').locator('li')).toHaveCount(6);
+  await expect(equation.locator('..').getByRole('heading',{name:'Cómo se calculó responsabilidad'})).toBeHidden();
+  await expect(equation.locator('[data-item]')).toHaveCount(6);
+  const selected = equation.locator('..').locator('li button').filter({ hasText:/17\./ });
+  await selected.click();
+  await expect(equation.locator('[data-selected]')).toHaveAttribute('data-item','17');
+  await expect(equation).toBeInViewport();
+  await expect(selected).toHaveAttribute('aria-pressed','true');
+  await equation.locator('..').getByRole('button',{name:'Ver el cálculo'}).click();
+  await expect(equation.locator('..')).toContainText('6 − 3 = 3 (invertido)');
+  await expect(equation.locator('..')).toContainText('18 puntos ÷ 6 = 3,00');
+  await equation.click();
   await page.getByText('Elegí una pregunta para llevarlo a tu día', { exact: true }).click();
   await page.screenshot({ path: `.impeccable/review/self-report/${info.project.name}-result.png`, fullPage: true });
   expect((await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);

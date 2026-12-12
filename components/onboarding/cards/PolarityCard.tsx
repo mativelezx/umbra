@@ -1,126 +1,55 @@
 'use client';
 
-import { useState } from 'react';
-import { ArrowRight } from '@phosphor-icons/react';
-import { Button } from '@/components/ui/Button';
-import { cn } from '@/lib/utils';
-import type { PolarityAnswer, PolarityQuestion } from '@/types';
+import { useRevision } from '../RevisionContext';
 
-interface PolarityCardProps {
+import { useId, useState } from 'react';
+import { ArrowLeft, ArrowRight } from '@phosphor-icons/react';
+import type { OpenTextAnswer, PolarityAnswer, PolarityQuestion } from '@/types';
+import { ChoiceActions } from './ChoiceActions';
+
+export function PolarityCard({ question, onSubmit, submitting }: {
   question: PolarityQuestion;
-  onSubmit: (answer: PolarityAnswer) => void;
+  onSubmit: (answer: PolarityAnswer | OpenTextAnswer) => void;
   submitting: boolean;
-}
+}) {
+  const revision = useRevision(question.id);
+  const [choice, setChoice] = useState<number | null>(revision?.type === 'polarity' ? revision.value : null);
+  const help = useId();
+  const value = choice ?? 50;
+  const side = value < 50 ? question.leftPole.label : question.rightPole.label;
+  const description = choice === null ? 'Sin respuesta' : value === 50 ? 'En el medio, sin inclinarme por un lado'
+    : `${value === 0 || value === 100 ? 'Mucho' : 'Un poco'} más cerca de «${side}»`;
 
-function snap(value: number): number {
-  const ticks = [0, 25, 50, 75, 100];
-  let best = ticks[0];
-  let bestDist = Math.abs(value - best);
-  for (const t of ticks) {
-    const d = Math.abs(value - t);
-    if (d < bestDist) {
-      best = t;
-      bestDist = d;
-    }
-  }
-  return best;
-}
-
-export function PolarityCard({ question, onSubmit, submitting }: PolarityCardProps) {
-  const [value, setValue] = useState<number>(50);
-  const [touched, setTouched] = useState(false);
-
-  function handleRelease() {
-    setValue((v) => snap(v));
-    setTouched(true);
-  }
-
-  function handleSubmit() {
-    if (submitting) return;
-    onSubmit({
-      questionId: question.id,
-      type: 'polarity',
-      answeredAt: new Date().toISOString(),
-      value,
-    });
-  }
-
-  const leftActive = value < 40;
-  const rightActive = value > 60;
-
-  return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h2 className="font-heading font-bold text-3xl not-italic text-text-1 md:text-4xl">
-          {question.prompt}
-        </h2>
-        {question.helper && (
-          <p className="font-body text-sm text-text-3">{question.helper}</p>
-        )}
-      </header>
-
-      <div className="flex items-start justify-between gap-4">
-        <div
-          className={cn(
-            'flex-1 font-body text-sm transition-colors',
-            leftActive ? 'text-violet-200' : 'text-text-3',
-          )}
-        >
-          {question.leftPole.label}
-        </div>
-        <div
-          className={cn(
-            'flex-1 text-right font-body text-sm transition-colors',
-            rightActive ? 'text-violet-200' : 'text-text-3',
-          )}
-        >
-          {question.rightPole.label}
-        </div>
-      </div>
-
-      <div className="px-1">
-        <input
-          type="range"
-          min={0}
-          max={100}
-          step={1}
-          value={value}
-          onChange={(e) => setValue(Number(e.target.value))}
-          onMouseUp={handleRelease}
-          onTouchEnd={handleRelease}
-          onKeyUp={handleRelease}
-          className={cn(
-            'w-full cursor-pointer appearance-none rounded-full bg-umbra-shadow/70',
-            'h-2 [&::-webkit-slider-runnable-track]:h-2 [&::-webkit-slider-runnable-track]:rounded-full',
-            '[&::-webkit-slider-runnable-track]:bg-gradient-to-r [&::-webkit-slider-runnable-track]:from-violet-600 [&::-webkit-slider-runnable-track]:to-violet-400',
-            '[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:-mt-1.5',
-            '[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-violet-200 [&::-webkit-slider-thumb]:',
-            '[&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-violet-200',
-          )}
-          aria-label={question.prompt}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={value}
-        />
-        <div className="mt-2 flex items-center justify-between font-body text-sm normal-case tracking-normal text-text-3">
-          <span>{question.leftPole.label.split(' ').slice(0, 2).join(' ')}</span>
-          <span className="text-violet-300">{value}</span>
-          <span>{question.rightPole.label.split(' ').slice(0, 2).join(' ')}</span>
-        </div>
-      </div>
-
-      <div className="flex justify-end">
-        <Button
-          variant="primary"
-          size="lg"
-          onClick={handleSubmit}
-          disabled={!touched && value === 50}
-          loading={submitting}
-        >
-          Continuar
-          <ArrowRight size={18} weight="bold" />
-        </Button>
-      </div>
+  return <div className="polarity-question">
+    <header>
+      <h2>{question.prompt}</h2>
+      <p id={help}>Mové el control hacia la opción que más se acerque a tu experiencia. Hay cinco posiciones. También podés elegir el centro.</p>
+    </header>
+    <div className="pole-labels">
+      <button type="button" onClick={() => setChoice(0)} disabled={submitting}>{question.leftPole.label}</button>
+      <button type="button" onClick={() => setChoice(100)} disabled={submitting}>{question.rightPole.label}</button>
     </div>
-  );
+    <div className="pole-control">
+      <button type="button" aria-label="Acercarme a la izquierda" onClick={() => setChoice(value - 25)} disabled={submitting || value === 0}><ArrowLeft size={17} /></button>
+      <div className="pole-track" data-chosen={choice !== null}>
+        <div aria-hidden="true">{[0,25,50,75,100].map(tick => <i key={tick} />)}</div>
+        <input type="range" min={0} max={100} step={25} value={value}
+          onChange={event => setChoice(event.target.valueAsNumber)}
+          onClick={event => setChoice(event.currentTarget.valueAsNumber)}
+          disabled={submitting} aria-label={question.prompt} aria-describedby={help}
+          aria-valuetext={description} />
+      </div>
+      <button type="button" aria-label="Acercarme a la derecha" onClick={() => setChoice(value + 25)} disabled={submitting || value === 100}><ArrowRight size={17} /></button>
+    </div>
+    <div className="pole-decision">
+      <p role="status">{description}</p>
+      <button type="button" disabled={submitting} onClick={() => setChoice(50)}>Elegir el punto medio</button>
+    </div>
+    <ChoiceActions questionId={question.id} ready={choice !== null} submitting={submitting} onWrite={onSubmit}
+      onChoice={context => {
+        if (choice === null || submitting) return;
+        onSubmit({ questionId: question.id, type: 'polarity', answeredAt: new Date().toISOString(),
+          value: choice, ...(context ? { context } : {}) });
+      }} />
+  </div>;
 }

@@ -1,10 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  ArrowRight, BookOpenText, CaretDown, Compass, Eye, FilePdf,
+  ArrowRight, CaretDown, Compass, Eye,
   Footprints, Handshake, Heart, Lightbulb, ListChecks, Notebook,
-  PencilLine, Scales, UsersThree, Waves,
+  Scales, UsersThree, Waves,
 } from '@phosphor-icons/react/dist/ssr';
+import { Walkthrough } from '@/components/education/Walkthrough';
+import { FieldGuide } from './FieldGuide';
 import styles from './Education.module.css';
 
 const dimensions = [
@@ -45,45 +47,17 @@ const dimensions = [
   },
 ];
 
-export function LandingPossibilities() {
-  return (
-    <section className={`${styles.container} ${styles.possibilities}`} aria-labelledby="possibilities-title">
-      <div className={styles.intro}>
-        <h2 id="possibilities-title">Cuando querés cambiar algo, pero no sabés por dónde.</h2>
-        <p>Una decisión que postergás. Un hábito que repetís. Una relación que querés entender. No necesitás llegar con todo claro: podés empezar por una situación concreta.</p>
-      </div>
-      <div className={styles.possibilityList}>
-        <article>
-          <PencilLine size={30} aria-hidden="true" />
-          <h3>Ordenar lo que pensás</h3>
-          <p>Preguntas, una por vez, para contar lo que te pasa sin tener que empezar con una hoja en blanco.</p>
-        </article>
-        <article>
-          <BookOpenText size={30} aria-hidden="true" />
-          <h3>Mirarlo de otra manera</h3>
-          <p>Una lectura de tus respuestas para reconocer ideas, hacerte preguntas y decidir qué coincide con tu experiencia.</p>
-        </article>
-        <article>
-          <Footprints size={30} aria-hidden="true" />
-          <h3>Elegir qué hacer después</h3>
-          <p>Actividades con pasos concretos que podés adaptar, probar o dejar para otro momento.</p>
-        </article>
-        <article>
-          <FilePdf size={30} aria-hidden="true" />
-          <h3>Volver a tus ideas</h3>
-          <p>Guardá la lectura en tu cuenta o descargala en PDF para revisarla cuando te sirva.</p>
-        </article>
-      </div>
-    </section>
-  );
-}
-
 export function LandingEducation({ isDemo }: { isDemo: boolean }) {
   return (
-    <>
-      <section id="pilares" className={`${styles.container} ${styles.bigFive}`} aria-labelledby="big-five-title">
+    <FieldGuide>
+      <section id="como" className={`${styles.container} ${styles.case}`} aria-labelledby="possibilities-title">
+        <h2 tabIndex={-1} id="possibilities-title">Una situación, distintas miradas.</h2>
+        <p className={styles.intro}>Elegí un tema para ver qué contás vos, qué calcula Umbra y qué puede sugerir la IA. Nada de este ejemplo se guarda.</p>
+        <Walkthrough />
+      </section>
+      <section id="pilares" className={styles.container} aria-labelledby="big-five-title">
         <div className={styles.sectionHeading}>
-          <h2 id="big-five-title">Big Five, en palabras simples.</h2>
+          <h2 tabIndex={-1} id="big-five-title">Big Five, en palabras simples.</h2>
           <div>
             <p>Big Five significa «los cinco grandes». Es una forma de estudiar cinco aspectos de la personalidad, como la curiosidad o la manera de organizarte.</p>
             <p>El cuestionario de 30 afirmaciones es la referencia principal de tu resultado en Umbra. Resume cómo te describís vos: no te encasilla en un tipo de persona. Responderlo es opcional.</p>
@@ -105,8 +79,8 @@ export function LandingEducation({ isDemo }: { isDemo: boolean }) {
         <p className={styles.source}>Estos ejemplos explican ideas; no son preguntas de un test. Fuentes: <a href="https://www.colby.edu/wp-content/uploads/2013/08/Soto_John_2012.pdf">Soto y John, 2012 (PDF, inglés)</a> y <a href="https://www.colby.edu/wp-content/uploads/2013/08/Soto_John_2017.pdf">2017 (PDF, inglés)</a>.</p>
         <aside className={styles.modelNote} aria-labelledby="experimental-title">
           <div>
-            <h3 id="experimental-title">Tus respuestas no son una adivinación.</h3>
-            <p>El cuestionario y el ML son cosas distintas.</p>
+            <h3 id="experimental-title">¿Quién hace la cuenta?</h3>
+            <p>Los números que ves salen de tus respuestas.</p>
           </div>
           <div>
             <p>El cuestionario calcula cinco promedios de 1 a 5 a partir de lo que respondés. La IA no inventa esos números. Se usa el BFI-2-S en español, con sus preguntas y cálculo originales.</p>
@@ -116,7 +90,7 @@ export function LandingEducation({ isDemo }: { isDemo: boolean }) {
       </section>
 
       <section id="jung" className={styles.jungSection} aria-labelledby="jung-title">
-        <div className={`${styles.container} ${styles.jungLayout}`}>
+        <div className={styles.container}>
           <figure className={styles.portrait}>
             <Image
               src="/landing/jung-1909.jpg"
@@ -131,7 +105,7 @@ export function LandingEducation({ isDemo }: { isDemo: boolean }) {
             </figcaption>
           </figure>
           <div className={styles.jungCopy}>
-            <h2 id="jung-title">Jung: otra forma de hacerte preguntas.</h2>
+            <h2 tabIndex={-1} id="jung-title">Jung: otra forma de hacerte preguntas.</h2>
             <p className={styles.biography}>Carl Jung estudió cómo interpretamos lo que vivimos. Umbra toma algunas de sus ideas para ayudarte a mirar una situación desde distintos ángulos.</p>
             <p>No necesitás aprender siglas. Por ejemplo, ante una decisión podés preguntarte:</p>
             <dl className={styles.functionList}>
@@ -142,18 +116,18 @@ export function LandingEducation({ isDemo }: { isDemo: boolean }) {
             </dl>
             <div className={styles.jungLimit}>
               <h3>Una imagen para pensar, no una etiqueta.</h3>
-              <p>También podés encontrar figuras como «el Sabio»: una manera de hablar de la búsqueda de conocimiento. A estas imágenes se las llama arquetipos. Sirven como metáforas para la lectura, no para definir quién sos.</p>
-              <p>La interpretación la genera IA y podés no estar de acuerdo. No es una medición, un diagnóstico ni MBTI; no tiene el mismo respaldo que el Big Five.</p>
+              <p>También podés encontrar figuras como «el Sabio»: una manera de hablar de la búsqueda de conocimiento. Umbra adapta seis de las figuras que propone Carol Pearson. A estas imágenes se las llama arquetipos. Vos decidís si te sirven.</p>
+              <p>La interpretación la genera IA y podés no estar de acuerdo. Su propósito es abrir preguntas. No tiene el mismo respaldo que el modelo Big Five.</p>
             </div>
             <p className={styles.source}>Para conocer las ideas originales: <a href="https://www.jungpage.org/learn/jung-lexicon">Jung Lexicon, de Daryl Sharp (inglés)</a>. Sobre su vida: <a href="https://isapzurich.com/en/about/faq/">ISAPZURICH (inglés)</a>.</p>
           </div>
         </div>
       </section>
 
-      <section id="actividades" className={`${styles.container} ${styles.activities}`} aria-labelledby="activities-title">
+      <section id="actividades" className={styles.container} aria-labelledby="activities-title">
         <div className={styles.sectionHeading}>
           <div>
-            <h2 id="activities-title">Actividades de reflexión</h2>
+            <h2 tabIndex={-1} id="activities-title">Actividades de reflexión</h2>
             <p className={styles.activityLead}>Que no quede solo en leer.</p>
           </div>
           <p>La app propone actividades a partir de tus respuestas. Elegí una, abrí sus pasos y marcá lo que hiciste. Vos decidís el ritmo; no hay una personalidad ideal que alcanzar.</p>
@@ -196,9 +170,9 @@ export function LandingEducation({ isDemo }: { isDemo: boolean }) {
         </div>
       </section>
 
-      <section id="preguntas" className={`${styles.container} ${styles.faq}`} aria-labelledby="faq-title">
+      <section id="preguntas" className={styles.container} aria-labelledby="faq-title">
         <div className={styles.faqIntro}>
-          <h2 id="faq-title">Antes de empezar.</h2>
+          <h2 tabIndex={-1} id="faq-title">Antes de empezar.</h2>
           <p>Lo esencial para decidir si Umbra es lo que estás buscando.</p>
           <div className={styles.dataNote}>
             <h3>Tus datos y tus decisiones</h3>
@@ -229,12 +203,6 @@ export function LandingEducation({ isDemo }: { isDemo: boolean }) {
           </details>
         </div>
       </section>
-      <section className={`${styles.container} ${styles.closing}`} aria-labelledby="closing-title">
-        <h2 id="closing-title">No tenés que tener todo claro para empezar.</h2>
-        <p>Traé una situación que te importe. El primer paso es contarla.</p>
-        <Link href="/register" className={styles.action}>Empezar a conocerme<ArrowRight size={21} aria-hidden="true" /></Link>
-        <p className={styles.source}>Creá tu cuenta y revisá el uso de tus datos antes de responder.</p>
-      </section>
-    </>
+    </FieldGuide>
   );
 }

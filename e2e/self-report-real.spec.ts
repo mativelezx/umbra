@@ -26,6 +26,7 @@ test('real self-report persists independently and reaches reading activities and
     if (block<4) await page.getByRole('button', { name: 'Siguientes 6' }).click();
   }
   const saving = page.waitForResponse(response => new URL(response.url()).pathname === '/api/self-report');
+  await page.getByRole('button', { name: 'Revisar respuestas' }).click();
   await page.getByRole('button', { name: 'Guardar y ver mi resultado' }).click();
   const saved = await saving;
   expect(saved.ok(), await saved.text()).toBe(true);
@@ -41,6 +42,7 @@ test('real self-report persists independently and reaches reading activities and
   await page.getByRole('button', { name: 'Continuar', exact: true }).click();
   await page.waitForURL('**/dashboard');
   await page.getByRole('tab', { name: 'Tu lectura', exact: true }).click();
+    await page.getByRole('button', { name: 'Generar mi lectura' }).click();
   const reading = await narrative;
   expect(reading.ok()).toBe(true);
   const events = await reading.text();
@@ -62,7 +64,7 @@ test('real self-report persists independently and reaches reading activities and
   await expect(page.getByRole('main').getByRole('region')).toHaveCount(3);
   await page.goto('/export');
   await expect(page.locator('.pdf-root')).toContainText('Tu autoinforme BFI-2-S en español');
-  await expect(page.locator('.pdf-root').getByText('3,00 / 5', { exact: true })).toHaveCount(5);
+  await expect(page.locator('.pdf-root').getByText('Promedio · 3,00', { exact: true })).toHaveCount(5);
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Descargar PDF' }).click();
   const download = await downloading;

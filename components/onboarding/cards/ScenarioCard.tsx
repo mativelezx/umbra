@@ -1,8 +1,11 @@
 'use client';
 
+import { useRevision } from '../RevisionContext';
+
 import { useState } from 'react';
-import { ArrowRight, Check } from '@phosphor-icons/react';
-import { Button } from '@/components/ui/Button';
+import { Check } from '@phosphor-icons/react';
+import { ChoiceActions } from './ChoiceActions';
+import type { OpenTextAnswer } from '@/types';
 import { cn } from '@/lib/utils';
 import type {
   MultiChoiceOption,
@@ -13,17 +16,19 @@ import { PhosphorIcon } from './PhosphorIcon';
 
 interface ScenarioCardProps {
   question: ScenarioQuestion;
-  onSubmit: (answer: ScenarioAnswer) => void;
+  onSubmit: (answer: ScenarioAnswer | OpenTextAnswer) => void;
   submitting: boolean;
 }
 
 export function ScenarioCard({ question, onSubmit, submitting }: ScenarioCardProps) {
-  const [selected, setSelected] = useState<string | null>(null);
+  const revision = useRevision(question.id);
+  const [selected, setSelected] = useState<string | null>(revision?.type === 'scenario' ? revision.selectedId : null);
 
-  function handleSubmit() {
+  function handleSubmit(context?: string) {
     if (!selected || submitting) return;
     onSubmit({
       questionId: question.id,
+      ...(context ? { context } : {}),
       type: 'scenario',
       answeredAt: new Date().toISOString(),
       selectedId: selected,
@@ -39,6 +44,7 @@ export function ScenarioCard({ question, onSubmit, submitting }: ScenarioCardPro
         <h2 className="font-heading font-bold text-2xl not-italic leading-snug text-text-1 md:text-3xl">
           {question.scene}
         </h2>
+        <p className="text-sm text-text-3">Imaginá qué harías. La IA lo va a leer como una posibilidad, no como algo que ya pasó.</p>
       </header>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -52,18 +58,8 @@ export function ScenarioCard({ question, onSubmit, submitting }: ScenarioCardPro
         ))}
       </div>
 
-      <div className="flex justify-end">
-        <Button
-          variant="primary"
-          size="lg"
-          onClick={handleSubmit}
-          disabled={!selected}
-          loading={submitting}
-        >
-          Continuar
-          <ArrowRight size={18} weight="bold" />
-        </Button>
-      </div>
+      <ChoiceActions questionId={question.id} ready={!!selected} submitting={submitting}
+        onChoice={handleSubmit} onWrite={onSubmit} />
     </div>
   );
 }

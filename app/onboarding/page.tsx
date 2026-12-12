@@ -1,5 +1,7 @@
 'use client';
 
+import { WritingRoom } from '@/components/onboarding/WritingRoom';
+
 import { useState } from 'react';
 import { DynamicFlow } from '@/components/onboarding/DynamicFlow';
 import { CartaForm } from '@/components/onboarding/CartaForm';
@@ -47,10 +49,10 @@ function OnboardingContent() {
 
   if (stage === 'seed-copy') {
     return (
-      <div className="focus-backdrop"><div className="focus-entry mx-auto max-w-3xl p-6 md:p-10"><SeedFromChatgptFlow
+      <WritingRoom art="lechuza" name="Tu texto" className="seed-page"><SeedFromChatgptFlow
         onSeeded={handleSeeded}
         onBack={handleBackToModeSelect}
-      /></div></div>
+      /></WritingRoom>
     );
   }
 
@@ -64,14 +66,14 @@ function OnboardingContent() {
   }
 
   if (stage === 'assessment' && profileId) {
-    return <div className="focus-backdrop"><main className="focus-entry relative mx-auto max-w-3xl px-6 py-10 md:px-10"><SelfReportForm profileId={profileId} onContinue={() => setStage('carta')} /></main></div>;
+    return <main className="questionnaire-page"><SelfReportForm profileId={profileId} onContinue={() => setStage('carta')} /></main>;
   }
 
   if (stage === 'carta' && profileId) {
     return (
-      <div className="focus-backdrop"><main className="focus-entry relative mx-auto max-w-3xl px-6 py-16 md:px-10">
+      <WritingRoom art="salto" name="Carta al futuro" className="letter-page">
         <CartaForm profileId={profileId} />
-      </main></div>
+      </WritingRoom>
     );
   }
 

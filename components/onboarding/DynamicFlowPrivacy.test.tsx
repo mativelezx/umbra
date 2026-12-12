@@ -1,6 +1,5 @@
 import { act, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-vi.mock('@/components/onboarding/LiveProfilePanel', () => ({ LiveProfilePanel: () => null }));
 vi.mock('@/components/onboarding/QuestionCard', () => ({ QuestionCard: () => null }));
 import { DynamicFlow } from './DynamicFlow';
 import { useOnboardingStore } from '@/lib/store/onboarding-store';

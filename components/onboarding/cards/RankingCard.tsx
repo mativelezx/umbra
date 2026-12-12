@@ -1,19 +1,23 @@
 'use client';
 
+import { useRevision } from '../RevisionContext';
+
 import { useState } from 'react';
-import { ArrowRight, ArrowCounterClockwise } from '@phosphor-icons/react';
-import { Button } from '@/components/ui/Button';
+import { ArrowCounterClockwise } from '@phosphor-icons/react';
+import { ChoiceActions } from './ChoiceActions';
+import type { OpenTextAnswer } from '@/types';
 import { cn } from '@/lib/utils';
 import type { RankingAnswer, RankingQuestion } from '@/types';
 
 interface RankingCardProps {
   question: RankingQuestion;
-  onSubmit: (answer: RankingAnswer) => void;
+  onSubmit: (answer: RankingAnswer | OpenTextAnswer) => void;
   submitting: boolean;
 }
 
 export function RankingCard({ question, onSubmit, submitting }: RankingCardProps) {
-  const [ordered, setOrdered] = useState<string[]>([]);
+  const revision = useRevision(question.id);
+  const [ordered, setOrdered] = useState<string[]>(revision?.type === 'ranking' ? revision.orderedIds : []);
   const remaining = question.items.filter((i) => !ordered.includes(i.id));
   const complete = ordered.length === question.items.length;
 
@@ -26,10 +30,11 @@ export function RankingCard({ question, onSubmit, submitting }: RankingCardProps
     setOrdered([]);
   }
 
-  function handleSubmit() {
+  function handleSubmit(context?: string) {
     if (!complete || submitting) return;
     onSubmit({
       questionId: question.id,
+      ...(context ? { context } : {}),
       type: 'ranking',
       answeredAt: new Date().toISOString(),
       orderedIds: ordered,
@@ -54,7 +59,7 @@ export function RankingCard({ question, onSubmit, submitting }: RankingCardProps
             <button
               type="button"
               onClick={reset}
-              className="inline-flex items-center gap-1 font-body text-xs text-text-3 hover:text-violet-300"
+              className="inline-flex min-h-11 items-center gap-1 font-body text-sm text-text-3 hover:text-violet-300"
             >
               <ArrowCounterClockwise size={12} /> reiniciar
             </button>
@@ -81,7 +86,7 @@ export function RankingCard({ question, onSubmit, submitting }: RankingCardProps
       {remaining.length > 0 && (
         <div className="flex flex-col gap-2">
           <p className="font-body text-sm normal-case tracking-normal text-text-3">
-            {ordered.length === 0 ? 'Tocá en orden' : 'Disponibles'}
+            {ordered.length === 0 ? 'Elegí primero lo que más pesa para vos' : 'Disponibles'}
           </p>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {remaining.map((item) => (
@@ -101,18 +106,8 @@ export function RankingCard({ question, onSubmit, submitting }: RankingCardProps
         </div>
       )}
 
-      <div className="flex justify-end">
-        <Button
-          variant="primary"
-          size="lg"
-          onClick={handleSubmit}
-          disabled={!complete}
-          loading={submitting}
-        >
-          Continuar
-          <ArrowRight size={18} weight="bold" />
-        </Button>
-      </div>
+      <ChoiceActions questionId={question.id} ready={complete} submitting={submitting}
+        onChoice={handleSubmit} onWrite={onSubmit} />
     </div>
   );
 }

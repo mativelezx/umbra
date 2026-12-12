@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { t } from '@/lib/i18n/dict';
-import { Brand } from '@/components/layout/Brand';
+import { WritingRoom } from '@/components/onboarding/WritingRoom';
 import {
   CONSENT_VERSION_V2,
   CONSENT_LOCALE_V2,
@@ -58,8 +58,7 @@ export default function ConsentPage() {
   }
 
   return (
-    <div className="focus-backdrop"><main className="focus-entry relative mx-auto max-w-3xl px-6 py-8 md:px-10">
-      <Brand />
+    <WritingRoom name="Consentimiento" art="laguna" className="consent-page">
       <div className="mb-6 mt-8">
         <h1 className="text-balance text-3xl font-bold text-text-1 md:text-4xl">
           {t('consent.title')}
@@ -109,6 +108,6 @@ export default function ConsentPage() {
           {t('consent.cta')}
         </Button>
       </form>
-    </main></div>
+    </WritingRoom>
   );
 }

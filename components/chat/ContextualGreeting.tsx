@@ -1,6 +1,7 @@
 import { ARCHETYPE_INFO } from '@/types';
-import { JUNG_LABELS, BIG_FIVE_LABELS } from '@/lib/dimensions/labels';
-import type { BigFive, JungFunctions } from '@/types';
+import { InkPrint } from '@/components/motion/InkPrint';
+import { BIG_FIVE_LABELS } from '@/lib/dimensions/labels';
+import type { BigFive } from '@/types';
 import type { ChatShellProfile } from './ChatShell';
 import {
   quantitativeDimensions,
@@ -19,11 +20,6 @@ export function ContextualGreeting({ profile }: ContextualGreetingProps) {
   const archName = ARCHETYPE_INFO[profile.archetype].name;
   const firstName = profile.firstName ?? null;
 
-  const topJungKey = Object.entries(profile.jungFunctions).sort(
-    ([, a], [, b]) => b - a,
-  )[0][0] as keyof JungFunctions;
-  const topJung = JUNG_LABELS[topJungKey];
-
   const measured = quantitativeDimensions(profile.perDimensionStatus ?? RIDGE_V1_STATUS);
   const topBf = (
     Object.entries(profile.bigFive) as Array<[keyof BigFive, number]>
@@ -35,7 +31,8 @@ export function ContextualGreeting({ profile }: ContextualGreetingProps) {
   const isHigh = topBf ? topBf.v >= 50 : false;
 
   return (
-    <div className="relative border-b border-violet-400/15 pb-6">
+    <div className="chat-welcome">
+      <InkPrint art="encuentro" className="chat-vignette" />
       <p className="font-body text-sm normal-case tracking-normal text-text-3">
         {firstName ? `Hola, ${firstName}` : 'Hola'}
       </p>
@@ -43,9 +40,8 @@ export function ContextualGreeting({ profile }: ContextualGreetingProps) {
         ¿Sobre qué querés pensar hoy?
       </h2>
       <p className="mt-3 max-w-xl text-pretty font-body text-sm leading-relaxed text-text-2 md:text-base">
-        Podés traer una decisión, un hábito o algo que no te cierre del resultado. En tu lectura aparece {archName.toLowerCase()}, una imagen asociada con{' '}
-        <span className="text-violet-200">{topJung.label.toLowerCase()}</span>{' '}
-        — {topJung.short} — como una interpretación de IA para explorar, no una descripción definitiva de vos.{' '}
+        En tu lectura aparece {archName.toLowerCase()}. Es una interpretación de IA para explorar.
+        Podés contar qué te representa o en qué no coincidís.{' '}
         {topBf && topBfLabel ? (
           <>
             La estimación experimental de Big Five incluye{' '}
@@ -53,7 +49,6 @@ export function ContextualGreeting({ profile }: ContextualGreetingProps) {
             . Un ejemplo para contrastar con tu experiencia: «{isHigh ? topBfLabel.highExample : topBfLabel.lowExample}»{' '}
           </>
         ) : null}
-        No hace falta que estés de acuerdo: contá qué coincide con tu experiencia y qué no.
       </p>
     </div>
   );

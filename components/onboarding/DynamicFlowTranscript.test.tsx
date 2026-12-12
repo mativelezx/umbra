@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { OnboardingAnswer, OnboardingQuestion, OnboardingTurn } from '@/types';
-vi.mock('@/components/onboarding/LiveProfilePanel', () => ({ LiveProfilePanel: () => null }));
 vi.mock('@/components/onboarding/QuestionCard', () => ({
   QuestionCard: ({ question, onSubmit }: { question: OnboardingQuestion; onSubmit: (answer: OnboardingAnswer) => void }) =>
     <button onClick={() => onSubmit({ type: 'open_text', questionId: question.id, answeredAt: '2026-09-07T12:00:00Z', text: `Respuesta propia a ${question.id}` })}>Responder {question.id}</button>,
@@ -43,7 +42,7 @@ it.each(['json', 'hosting-text'] as const)('retries %s analysis failures with th
   expect(nextCalls).toBe(2); expect(attempts).toHaveLength(2); expect(attempts[1]).toEqual(attempts[0]);
 });
 
-it.each(['next_pending', 'last_answered'] as const)('sends each acknowledged answer once when the conductor finishes with %s', async finalTurn => {
+it.each(['next_pending', 'last_answered'] as const)('sends only the session pointer for completed cases ending with %s', async finalTurn => {
   vi.stubEnv('NEXT_PUBLIC_DEMO_MODE', 'false');
   useOnboardingStore.getState().bindUser('synthetic-transcript-owner');
   useOnboardingStore.getState().reset();
@@ -69,15 +68,12 @@ it.each(['next_pending', 'last_answered'] as const)('sends each acknowledged ans
   fireEvent.click(await screen.findByRole('button', { name: 'Responder q2' }));
   await waitFor(() => expect(onComplete).toHaveBeenCalledWith('synthetic-profile'));
   const analysis = calls.find(call => call.url === '/api/analyze');
-  expect(analysis?.body.texts).toEqual([
-    expect.stringContaining('Respuesta propia a q1'),
-    expect.stringContaining('Respuesta propia a q2'),
-  ]);
-  expect(analysis?.body.sessionId).toBe('synthetic-session');
-  expect(useOnboardingStore.getState().turns).toEqual([]);
+  expect(analysis?.body).toEqual({ sessionId: 'synthetic-session', mode: 'dynamic' });
+  expect(useOnboardingStore.getState().sessionId).toBeNull();
+  expect(localStorage.getItem('umbra-onboarding')).not.toContain('Respuesta propia');
 });
 
-it('keeps earlier answers after undo and analyzes the revised answer only once', async () => {
+it('reopens the previous card on undo without resending the removed text for analysis', async () => {
   vi.stubEnv('NEXT_PUBLIC_DEMO_MODE', 'false');
   useOnboardingStore.getState().bindUser('synthetic-transcript-owner');
   useOnboardingStore.getState().reset();
@@ -86,22 +82,22 @@ it('keeps earlier answers after undo and analyzes the revised answer only once',
     answer: answered ? { type: 'open_text', questionId: id, answeredAt: '2026-09-07T12:00:00Z', text: `Respuesta propia a ${id}` } : null,
     signals: [], insights: [],
   });
-  const nextTurns = [makeTurn('q1'), makeTurn('q2'), makeTurn('q3'), makeTurn('q2-revised'), makeTurn('q2-revised', true)];
+  const nextTurns = [makeTurn('q1'), makeTurn('q2'), makeTurn('q3'), makeTurn('q2-revised', true)];
   let nextRequest = 0;
-  let analysisTexts: string[] = [];
+  let analysisBody: unknown;
   const onComplete = vi.fn();
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
     if (url === '/api/analyze') {
-      analysisTexts = JSON.parse(init.body as string).texts;
+      analysisBody = JSON.parse(init.body as string);
       return Response.json({ ok: true, data: { profileId: 'synthetic-profile' } });
     }
     if (url === '/api/onboarding/undo') return Response.json({ ok: true, data: {
-      sessionId: 'synthetic-session', turns: [makeTurn('q1', true)],
+      sessionId: 'synthetic-session', turn: makeTurn('q2-revised'), turnNumber: 2, previousAnswer: makeTurn('q2',true).answer,
     } });
     const turn = nextTurns[nextRequest++];
     return Response.json({ ok: true, data: {
       sessionId: 'synthetic-session', workingProfile: emptyWorkingProfile(), insights: [],
-      done: nextRequest === 5, turnNumber: nextRequest, maxTurns: 8, turn,
+      done: nextRequest === 4, turnNumber: nextRequest, maxTurns: 8, turn,
     } });
   }));
   render(<DynamicFlow onComplete={onComplete} />);
@@ -111,8 +107,6 @@ it('keeps earlier answers after undo and analyzes the revised answer only once',
   fireEvent.click(screen.getByRole('button', { name: 'Revisar la respuesta anterior' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Responder q2-revised' }));
   await waitFor(() => expect(onComplete).toHaveBeenCalledWith('synthetic-profile'));
-  expect(analysisTexts).toEqual([
-    expect.stringContaining('Respuesta propia a q1'),
-    expect.stringContaining('Respuesta propia a q2-revised'),
-  ]);
+  expect(analysisBody).toEqual({ sessionId: 'synthetic-session', mode: 'dynamic' });
+  expect(nextRequest).toBe(4);
 });

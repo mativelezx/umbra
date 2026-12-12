@@ -16,7 +16,7 @@ La dirección preserva la identidad de DESIGN.md. No hubo cambio de mundo visual
 Contrato emitido como primer comentario del body de `renderUmbraEmail`:
 
 - THESIS: correo de cuenta Umbra, una acción clara.
-- OWN-WORLD: isotipo de apertura y logo en minúsculas en contornos; grafito y papel.
+- OWN-WORLD: luna sobre las páginas y letras minúsculas dibujadas para Umbra; grafito y papel.
 - STORY: entender el evento y actuar con seguridad.
 - FIRST VIEWPORT: carta de hasta 600 px, cabecera negra con marca, título amplio, cuerpo legible y acción en orden de lectura. En móvil, el cuerpo y la acción pueden continuar debajo del primer viewport según la longitud del mensaje.
 - FORM: extensión de la identidad vigente, sin mundo visual nuevo.

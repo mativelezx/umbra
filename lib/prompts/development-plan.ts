@@ -14,7 +14,7 @@ export function buildDevelopmentPlanPrompt(profile: PsychologicalProfile): {
   system: string;
   prompt: string;
 } {
-  const { bigFive, jungFunctions, archetype } = profile;
+  const { bigFive, archetype } = profile;
   const dimStatus = extractPerDimensionStatus(profile.analysisRaw);
   const measured = new Set(quantitativeDimensions(dimStatus));
   const bfLine = BIG_FIVE_KEYS.map((k) => {
@@ -24,12 +24,6 @@ export function buildDevelopmentPlanPrompt(profile: PsychologicalProfile): {
       : `${code}: sin cifra (${dimStatus[k] === 'not_applicable' ? 'no evaluable' : 'baja confianza'}; no infieras ni inventes rasgos o puntajes de esta dimensión)`;
   }).join(' ');
 
-  // Identify weakest 2 functions for development areas
-  const weakest = Object.entries(jungFunctions)
-    .sort(([, a], [, b]) => a - b)
-    .slice(0, 2)
-    .map(([k]) => k);
-
   const prompt = `${buildPersonalContext(profile)}
 
 ## Perfil del usuario
@@ -37,12 +31,7 @@ export function buildDevelopmentPlanPrompt(profile: PsychologicalProfile): {
 Big Five (solo las dimensiones con cifra pueden citarse como estimaciones experimentales; las demás no permiten inferencias individuales):
 ${bfLine}
 
-Funciones Jung (escala 0-100):
-Se=${jungFunctions.Se} Si=${jungFunctions.Si} Ne=${jungFunctions.Ne} Ni=${jungFunctions.Ni}
-Te=${jungFunctions.Te} Ti=${jungFunctions.Ti} Fe=${jungFunctions.Fe} Fi=${jungFunctions.Fi}
-
-Funciones con menor presencia en la interpretación simbólica: ${weakest.join(', ')}
-Arquetipo: ${archetype}
+Imagen opcional propuesta por otra IA: ${archetype}. No atribuyas cualidades a partir de esa imagen ni la relaciones con las cifras del cuestionario.
 
 ## Tarea
 

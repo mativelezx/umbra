@@ -35,7 +35,7 @@ test.describe('Authored hero and SVG motion', () => {
       await expect(hero).toHaveAttribute('data-motion', 'paused');
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await expect(hero).toHaveAttribute('data-motion', 'reduced');
-      await expect(page.getByRole('button', { name: 'Movimiento reducido' })).toBeDisabled();
+      await expect(page.getByRole('button', { name: 'Movimiento reducido', exact: true })).toBeDisabled();
       // Media-query changes reach React and the CSS animation timeline on
       // separate frames in WebKit. Assert the settled state, without filtering
       // animations or accepting short-running motion as a success.

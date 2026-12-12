@@ -5,7 +5,7 @@ import { emptyWorkingProfile, buildFallbackOpenTextQuestion } from '@/lib/prompt
 
 const fixture = vi.hoisted(() => ({
   session: null as OnboardingSessionState | null,
-  charge: vi.fn(), provider: vi.fn(), completed: vi.fn(), fallback: vi.fn(),
+  charge: vi.fn(), provider: vi.fn(), completed: vi.fn(), fallback: vi.fn(), commit:vi.fn(),
 }));
 vi.mock('@/lib/supabase/edge', () => ({
   createEdgeClient: () => ({
@@ -20,7 +20,7 @@ vi.mock('@/lib/supabase/edge', () => ({
 }));
 vi.mock('@/lib/onboarding/session-store', () => ({
   loadSession: async () => fixture.session,
-  createSession: vi.fn(), attachAnswer: vi.fn(), commitConductorTurn: vi.fn(),
+  createSession: vi.fn(), attachAnswer: vi.fn(), commitConductorTurn: fixture.commit,
   commitFallbackTurn: fixture.fallback, markCompleted: fixture.completed, markAbandoned: vi.fn(),
 }));
 vi.mock('@/lib/claude/client', () => ({ claudeText: fixture.provider, getHaikuModelId: () => 'unused', getModelId: () => 'unused' }));
@@ -68,6 +68,34 @@ it('resumes an old unanswered non-writing card without duplicating it', async ()
   }, answer: null, insights: [], signals: [] };
   fixture.session!.turns = [...Array.from({ length: 6 }, () => turn(false)), pending];
   const response = await run();
-  expect((await response.json()).data).toMatchObject({ done: false, turn: pending });
+  expect((await response.json()).data).toMatchObject({ done: false, turn: { question: { id: 'qa-pending', type: 'polarity', leftPole: { label: 'A' } }, answer: null } });
   expect(fixture.fallback).not.toHaveBeenCalled(); expect(fixture.charge).not.toHaveBeenCalled();
+});
+it('discards a proposed direction and private insight for an unqualified midpoint', async () => {
+  const midpoint = turn(false);
+  midpoint.question = {
+    id:question.id, turnIndex:0, type:'polarity', prompt:'Pregunta ficticia',
+    leftPole:{ label:'A' }, rightPole:{ label:'B' },
+  };
+  fixture.session!.flags = {};
+  fixture.session!.turns = [midpoint];
+  const next = buildFallbackOpenTextQuestion(1,[question.id]);
+  const response = {
+    updatedProfile:{ ...emptyWorkingProfile(), overallConfidence:89, turnsAnswered:1 },
+    signalsCaptured:[{ dimension:'openness', direction:'high', strength:90, source:{ questionId:question.id } }],
+    insights:[{ id:'i1', text:'Una hipótesis sin apoyo', tone:'discovery' }],
+    done:false, nextQuestion:next,
+  };
+  fixture.charge.mockResolvedValue({ data:{ allowed:true } });
+  fixture.provider.mockResolvedValue({ text:JSON.stringify(response), inputTokens:100, outputTokens:100 });
+  fixture.commit.mockResolvedValue({ ...fixture.session, turns:[midpoint, { question:next, answer:null, signals:[], insights:[] }] });
+  const result = await run();
+  expect(result.status).toBe(200);
+  expect(fixture.commit.mock.calls[0]?.[2]).toMatchObject({
+    insights:[], signalsCaptured:[], updatedProfile:{ overallConfidence:0, turnsAnswered:1 },
+  });
+  const data = await result.json();
+  expect(data.data.turn.question).not.toHaveProperty('probe');
+  expect(data.data).not.toHaveProperty('workingProfile');
+  expect(fixture.fallback).not.toHaveBeenCalled();
 });

@@ -5,6 +5,7 @@ import {
   ClaudeError,
   ConsentRequiredError,
   CrisisDetected,
+  QuestionChangedError,
   RateLimitError,
   SessionExpiredError,
 } from '@/lib/errors';
@@ -18,6 +19,7 @@ import {
   ConductorResponseSchema,
   DEFAULT_CONFIDENCE_THRESHOLD,
   DEFAULT_MAX_TURNS,
+  emptyWorkingProfile,
   normalizeConductorJson,
   OnboardingAnswerSchema,
 } from '@/lib/prompts/onboarding-conductor';
@@ -31,6 +33,8 @@ import {
   markCompleted,
 } from '@/lib/onboarding/session-store';
 import { transcriptCharLength } from '@/lib/onboarding/serialize';
+import { matchesQuestion, polarityPosition } from '@/lib/onboarding/answer';
+import { visibleTurn } from '@/lib/onboarding/visible';
 import { turnPolicy } from '@/lib/onboarding/turn-policy';
 import type { OnboardingNextResponse, OnboardingTurn } from '@/types';
 
@@ -103,12 +107,27 @@ export const POST = withErrorHandler(async (req) => {
     ? await loadSession(service, user.id, body.sessionId)
     : await createSession(service, user.id);
 
+  const sessionMaxTurns = session.flags?.seeded === true ? 3 : DEFAULT_MAX_TURNS;
+  const reply = (turn: OnboardingTurn, number: number, done: boolean): OnboardingNextResponse => ({
+    sessionId: session.sessionId, turn: visibleTurn(turn), done,
+    turnNumber: Math.min(number, sessionMaxTurns), maxTurns: sessionMaxTurns,
+  });
+  if (session.status === 'abandoned') {
+    return Response.json({ ok: false, error: 'session_closed' }, { status: 409 });
+  }
+  if (session.status === 'completed' && session.turns.length) {
+    return reply(session.turns[session.turns.length - 1], session.turns.length, true);
+  }
+
   if (body.previousAnswer) {
-    if (body.previousAnswer.type === 'open_text') {
+    const waiting = session.turns.find(turn => turn.answer === null);
+    if (!waiting || !matchesQuestion(waiting.question, body.previousAnswer)) {
+      return Response.json({ ok: false, error: 'question_changed' }, { status: 409 });
+    }
+    const writing = body.previousAnswer.type === 'open_text' ? body.previousAnswer.text : body.previousAnswer.context;
+    if (writing) {
       try {
-        await reviewInput(service, user.id, {
-          message: body.previousAnswer.text,
-        });
+        await reviewInput(service, user.id, { message: writing });
       } catch (e) {
         if (e instanceof CrisisDetected) {
           await markAbandoned(service, session.sessionId);
@@ -119,30 +138,22 @@ export const POST = withErrorHandler(async (req) => {
     session = await attachAnswer(service, session, body.previousAnswer);
   }
 
-  const sessionMaxTurns = session.flags?.seeded === true ? 3 : DEFAULT_MAX_TURNS;
   // Resuming must return the unanswered card, not append another one or
   // consume another provider call. This also recovers older long sessions.
   const pendingTurn = session.turns.find(turn => turn.answer === null);
   if (!body.previousAnswer && pendingTurn) {
-    return {
-      sessionId: session.sessionId, turn: pendingTurn, workingProfile: session.workingProfile,
-      insights: [], done: false,
-      turnNumber: Math.min(session.turns.indexOf(pendingTurn) + 1, sessionMaxTurns),
-      maxTurns: sessionMaxTurns,
-    } satisfies OnboardingNextResponse;
+    return reply(pendingTurn, session.turns.indexOf(pendingTurn) + 1, false);
   }
   const policy = turnPolicy(session.turns, sessionMaxTurns);
   if (policy.complete) {
-    await markCompleted(service, session.sessionId);
+    await markCompleted(service, session);
     const answered = session.turns.filter(turn => turn.answer !== null);
-    return { sessionId: session.sessionId, turn: answered[answered.length - 1], workingProfile: session.workingProfile,
-      insights: [], done: true, turnNumber: Math.min(answered.length, sessionMaxTurns), maxTurns: sessionMaxTurns } satisfies OnboardingNextResponse;
+    return reply(answered[answered.length - 1], answered.length, true);
   }
   if (policy.needsWriting) {
     const pending = session.turns.find(turn => turn.answer === null && turn.question.type === 'open_text');
-    const updated = pending ? session : await commitFallbackTurn(service, session, buildFallbackOpenTextQuestion(session.turns.length, []));
-    return { sessionId: updated.sessionId, turn: pending ?? updated.turns[updated.turns.length - 1], workingProfile: updated.workingProfile,
-      insights: [], done: false, turnNumber: sessionMaxTurns, maxTurns: sessionMaxTurns } satisfies OnboardingNextResponse;
+    const updated = pending ? session : await commitFallbackTurn(service, session, buildFallbackOpenTextQuestion(session.turns.length, session.turns.map(t => t.question.id)));
+    return reply(pending ?? updated.turns[updated.turns.length - 1], sessionMaxTurns, false);
   }
 
   const today = new Date().toISOString().slice(0, 10);
@@ -201,8 +212,32 @@ export const POST = withErrorHandler(async (req) => {
 
     const repaired = normalizeConductorJson(JSON.parse(json), turnNumber);
     const proposed = ConductorResponseSchema.parse(repaired);
+    // A midpoint on its own supplies no directional evidence. Forget any
+    // speculative labels the conductor may have assigned to it.
+    const last = session.turns[session.turns.length - 1]?.answer;
+    if (!last || (last.type === 'polarity' && polarityPosition(last.value) === 'middle' && !last.context)) {
+      proposed.signalsCaptured = [];
+      proposed.insights = [];
+      proposed.updatedProfile = last ? { ...session.workingProfile, turnsAnswered: session.turns.length } : emptyWorkingProfile();
+    }
+    if (!proposed.done && !proposed.nextQuestion) throw new Error('missing_question');
+    if (session.turns.length === 0 && proposed.nextQuestion?.type !== 'open_text') {
+      proposed.nextQuestion = buildFallbackOpenTextQuestion(0, []);
+      proposed.done = false;
+    }
+    const next = proposed.nextQuestion;
+    if (next) {
+      const options = next.type === 'multi_choice' || next.type === 'scenario' ? next.options
+        : next.type === 'metaphor' ? next.cards : next.type === 'ranking' ? next.items : [];
+      if (new Set(options.map(option => option.id)).size !== options.length) throw new Error('duplicate_options');
+      if (session.turns.some(turn => turn.question.id === next.id)) next.id = crypto.randomUUID();
+      if (next.type === 'open_text') {
+        next.minWords = Math.max(10, Math.min(next.minWords, 20));
+        next.maxWords = Math.max(120, next.maxWords);
+      }
+    }
     const parsed = proposed.done && !policy.hasWriting ? {
-      ...proposed, done: false, nextQuestion: buildFallbackOpenTextQuestion(turnNumber - 1, []),
+      ...proposed, done: false, nextQuestion: buildFallbackOpenTextQuestion(turnNumber - 1, session.turns.map(t => t.question.id)),
     } : proposed;
 
     const cleanInsights = parsed.insights.filter(
@@ -214,33 +249,19 @@ export const POST = withErrorHandler(async (req) => {
       insights: cleanInsights,
     });
 
-    if (parsed.done) {
-      await markCompleted(service, updated.sessionId);
-    }
-
     const latestTurn: OnboardingTurn | null =
       updated.turns[updated.turns.length - 1] ?? null;
     if (!latestTurn) {
       throw new Error('conductor_empty_state');
     }
 
-    const envelope: OnboardingNextResponse = {
-      sessionId: updated.sessionId,
-      turn: latestTurn,
-      workingProfile: updated.workingProfile,
-      insights: cleanInsights,
-      done: parsed.done,
-      turnNumber: updated.turns.length,
-      maxTurns: sessionMaxTurns,
-    };
-
-    return envelope;
+    return reply(latestTurn, updated.turns.length, parsed.done);
   } catch (e) {
     if (e instanceof CrisisDetected) throw e;
-    if (e instanceof RateLimitError) throw e;
+    if (e instanceof RateLimitError || e instanceof QuestionChangedError) throw e;
     if (e instanceof SessionExpiredError) throw e;
 
-    console.error('[onboarding/next] conductor failed, using fallback', e);
+    console.warn('[onboarding/next] conductor failed, using fallback', e instanceof Error ? e.name : 'invalid_output');
 
     const exclude = session.turns
       .map((t) => t.question.id)
@@ -249,18 +270,7 @@ export const POST = withErrorHandler(async (req) => {
     const updated = await commitFallbackTurn(service, session, fallback);
 
     // A new fallback still needs an answer; never finish on an unanswered card.
-    const done = false;
-
-    const envelope: OnboardingNextResponse = {
-      sessionId: updated.sessionId,
-      turn: updated.turns[updated.turns.length - 1],
-      workingProfile: updated.workingProfile,
-      insights: [],
-      done,
-      turnNumber: updated.turns.length,
-      maxTurns: sessionMaxTurns,
-    };
-    return envelope;
+    return reply(updated.turns[updated.turns.length - 1], updated.turns.length, false);
   } finally {
     try {
       await service.rpc('reconcile_rate_limit', {
