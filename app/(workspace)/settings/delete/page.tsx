@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Warning } from '@phosphor-icons/react';
-import { LayoutShell } from '@/components/layout/LayoutShell';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 
@@ -50,7 +49,7 @@ export default function SettingsDeletePage() {
   }
 
   return (
-    <LayoutShell>
+    <>
       <div className="flex max-w-2xl flex-col gap-8">
         <div>
           <p className="font-body text-sm normal-case tracking-normal text-text-3">
@@ -150,6 +149,6 @@ export default function SettingsDeletePage() {
           </div>
         </Card>
       </div>
-    </LayoutShell>
+    </>
   );
 }

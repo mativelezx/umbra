@@ -12,7 +12,7 @@ interface MessageBubbleProps {
 export function MessageBubble({ role, content, streaming = false }: MessageBubbleProps) {
   const isUser = role === 'user';
   return (
-    <div className={cn('flex gap-2 items-end', isUser ? 'justify-end' : 'justify-start')}>
+    <div className={cn('flex gap-2 items-end', isUser ? 'message-author justify-end' : 'message-reply justify-start')}>
       <div
         className={cn(
           'max-w-[85%] rounded-2xl px-5 py-3.5',

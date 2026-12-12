@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
-import { LayoutShell } from '@/components/layout/LayoutShell';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -64,7 +63,7 @@ export default function SettingsProfilePage() {
   }
 
   return (
-    <LayoutShell>
+    <>
       <div className="flex flex-col gap-8 max-w-2xl">
         <div>
           <p className="font-body text-sm normal-case tracking-normal text-text-3">
@@ -134,6 +133,6 @@ export default function SettingsProfilePage() {
           )}
         </Card>
       </div>
-    </LayoutShell>
+    </>
   );
 }

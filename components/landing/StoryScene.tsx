@@ -23,6 +23,9 @@ export function StoryScene({ selected }: { selected: number }) {
           <path d="M412 328C486 399 551 245 615 338" />
         </g>
         <g className={styles.storyBook}>
+          {/* Individual leaves under the spread catch light along the binding. */}
+          <path d="M119 134 295 185 501 95 487 348 294 422 112 367Z" fill="#0c0c0c" stroke="#808080" />
+          {Array.from({length: 6}, (_, i) => <path key={i} transform={`translate(0 ${-i*3})`} d="M123 132 295 183 495 99 484 347 Q382 351 294 412 Q213 359 116 362 Z" stroke="#646464" strokeWidth=".8" fill="#c6c6c6" />)}
           <path d="m126 126 170 43 188-75-8 243-182 74-171-55 3-230Z" fill="#888d7b" />
           <path d="M134 117c76-18 119 2 172 48 56-54 111-77 184-67l-14 229c-65-3-121 17-181 68-44-36-96-49-169-44l8-234Z" fill="#d4d7c9" />
           <g className={styles.storyLeftPage}>
@@ -48,6 +51,10 @@ export function StoryScene({ selected }: { selected: number }) {
               <path d="m427 151 11 5-7 10" />
             </g>
           </g>
+          <g className={styles.leaf} key={selected}>
+            <path d="M306 153Q408 68 495 81L484 317Q391 306 295 385Z" fill={`url(#${id}-fold)`}/>
+            <path d="M331 175Q408 119 471 114M330 187Q408 131 470 126M329 199Q406 143 468 138" stroke="#aaa" />
+          </g>
           <path d="m291 389 4 30 13-12 12 3-3-39-26 18Z" fill="#8c9e7b" />
         </g>
         <g className={styles.storyPen}>
@@ -55,10 +62,10 @@ export function StoryScene({ selected }: { selected: number }) {
           <path d="m196 231 98-137m-101 143-7 10" stroke="#35412d" strokeWidth="2" />
           <path d="m291 89 6-8c6-6 17 2 12 9l-6 8-12-9Z" fill="#e9eddf" />
         </g>
-        <g className={styles.storyWords} fill="#c4cabb" fontSize="13" fontWeight="400">
-          <text x="32" y="98" transform="rotate(-9 32 98)">lo que pienso</text>
-          <text x="409" y="45" transform="rotate(7 409 45)">lo que siento</text>
-          <text x="450" y="393" transform="rotate(-7 450 393)">lo que elijo</text>
+        <g className={styles.storyWords} fill="#c4cabb" fontSize="15" fontWeight="500">
+          <text x="32" y="98">lo que pienso</text>
+          <text x="409" y="45">lo que siento</text>
+          <text x="450" y="393">lo que elijo</text>
         </g>
       </svg>
     </div>

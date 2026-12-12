@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowClockwise, Footprints } from '@phosphor-icons/react';
-import { LayoutShell } from '@/components/layout/LayoutShell';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Skeleton } from '@/components/ui/LoadingDimension';
+import { PageTurn } from '@/components/onboarding/PageTurn';
 import { createClient } from '@/lib/supabase/client';
 import { ActivityWorkspace } from '@/components/plan/ActivityWorkspace';
 import type { DevelopmentArea as Area } from '@/types';
@@ -149,24 +148,20 @@ export default function PlanPage() {
   }
 
   return (
-    <LayoutShell>
+    <>
       <div className="plan-experience flex flex-col gap-8">
         <header className="activity-library-heading">
           <h1>Actividades</h1>
-          <p className="experience-lead">Una idea se vuelve un paso.</p>
-          <p className="experience-caption">Propuestas de reflexión generadas por IA. Elegí una que te sirva; no hace falta hacerlas todas.</p>
+          <p className="experience-caption">Elegí una propuesta de la IA para probar esta semana. Podés adaptarla o dejarla para otro momento.</p>
           <p className="activity-library-note"><Footprints size={20} aria-hidden="true" />{isDemo ? 'En este ejemplo, las casillas cambian solo en esta pantalla. No se guarda tu progreso.' : 'Marcá los pasos que hiciste. Tu progreso queda guardado, sin rachas ni metas obligatorias.'}</p>
         </header>
 
         {loading && (
-          <div className="flex flex-col gap-4">
-            <Skeleton className="h-32" />
-            <Skeleton className="h-32" />
-            <Skeleton className="h-32" />
-          </div>
+          <div className="paper-wait"><PageTurn /><p role="status">Buscando tus actividades…</p></div>
         )}
 
-        {!loading && !areas && (
+        {generating && !areas && <div className="paper-wait"><PageTurn /><p role="status">Preparando tus actividades…</p></div>}
+        {!loading && !areas && !generating && (
           <Card>
             <p className="font-body text-text-2">
               Todavía no generaste tu plan. Requiere que tu perfil esté listo.
@@ -208,6 +203,6 @@ export default function PlanPage() {
           </>
         )}
       </div>
-    </LayoutShell>
+    </>
   );
 }

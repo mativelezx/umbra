@@ -60,3 +60,28 @@
   .thumbnail > svg { width: 132px; }
   .optionCopy { padding: 16px 14px; }
 }
+
+.library :global(.field-progress) { gap:16px 36px; padding:22px 0; background:none; }
+.library :global(.field-progress) > div { flex:1 1 300px; }
+.library :global(.field-progress) progress { appearance:none; height:4px; background:#ddd; border:none; }
+.library :global(.field-progress) progress::-webkit-progress-bar { background:#ddd; }
+.library :global(.field-progress) progress::-webkit-progress-value { background:var(--ink); }
+.library :global(.field-progress) progress::-moz-progress-bar { background:var(--ink); }
+.viewBar { display:flex; gap:6px; margin:18px 0 28px; }
+.viewBar button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; gap:9px; padding:10px 19px; font-size:14px; font-weight:500; border-radius:32px; }
+.viewBar button[aria-pressed=true] { color:white; background:var(--ink); }
+.viewBar button[aria-pressed=false]:hover { background:var(--stone); }
+.library[data-compact] .options { grid-template-columns:1fr; gap:0; }
+.library[data-compact] .option { border-radius:0; border-top:1px solid var(--stone); background:transparent; }
+.library[data-compact] .option:hover { background:white; }
+.library[data-compact] .thumbnail { display:none; }
+.library[data-compact] .optionCopy { padding:18px 4px; }
+.library[data-compact] .optionTitle { font-size:20px; }
+.library[data-compact] .optionDescription { margin:6px 0 12px; max-width:72ch; }
+.library[data-compact] .optionFooter { border:none; padding:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .thumbnail svg { transition:transform .45s var(--ease-flow); }
+  .option:is(:focus-visible,:hover) .thumbnail svg { transform:scale(1.05) translateY(-3px); }
+  .optionCopy { animation:open-list .32s var(--ease-flow); }
+  @keyframes open-list { from { opacity:.5; transform:translateY(7px); } }
+}

@@ -12,6 +12,7 @@ import {
 import { slugFromHeading } from '@/lib/dimensions/narrative-sections';
 import { ExplainedText } from '@/components/ui/ExplainedText';
 import { ReadingPosition } from './ReadingPosition';
+import { useViewPreference } from '@/components/layout/WorkspaceViews';
 import { ReadingArt } from './ReadingArt';
 
 interface SectionedNarrativeProps {
@@ -141,8 +142,9 @@ export function SectionedNarrative({
   presentation = 'reader',
 }: SectionedNarrativeProps) {
   const sections = parseSections(content);
-  const [selected, setSelected] = useState(0);
-  const [showAll, setShowAll] = useState(false);
+  const [selected, setSelected] = useViewPreference('chapter', 0);
+  const [showAll, setShowAll] = useViewPreference('continuous', false);
+  const [largeType, setLargeType] = useViewPreference('large', false);
   const [copyState, setCopyState] = useState('');
   const passageRef = useRef<HTMLDivElement>(null);
   const focusPending = useRef(false);
@@ -173,10 +175,11 @@ export function SectionedNarrative({
     : <p key={index} className={index > 0 ? 'mt-4' : ''}><ExplainedText text={block.text} document={presentation === 'document'} /></p>;
 
   return (
-    <div className={presentation === 'document' ? 'reading-document' : 'reading-journey'}>
+    <div className={presentation === 'document' ? 'reading-document' : 'reading-journey'} data-large-type={largeType || undefined}>
       {presentation === 'reader' && sections.length > 1 && !streaming && <details className="chapter-index"><summary>Explorá los capítulos <span>{sections.length} miradas</span><CaretDown size={20} aria-hidden="true" /></summary><nav aria-label="Capítulos de tu lectura">{sections.map((section, index) => <button key={`${section.heading}-${index}`} type="button" aria-current={index === current && !showAll ? 'step' : undefined} onClick={() => { setShowAll(false); goTo(index); }}>{section.icon}<span>{section.heading || 'Tu lectura'}</span><ArrowRight size={18} aria-hidden="true" /></button>)}</nav></details>}
       {presentation === 'reader' && sections.length > 1 && !streaming && <div className="reading-controls">
         <p className="text-sm text-text-3" aria-live="polite">{showAll ? 'Lectura completa' : `Sección ${current + 1} de ${sections.length}`}</p>
+        <button type="button" className="quiet-button type-size" aria-pressed={largeType} onClick={() => setLargeType(!largeType)}>Letra grande</button>
         <button className="quiet-button" onClick={() => setShowAll(!showAll)}>{showAll ? 'Leer por secciones' : 'Ver lectura completa'}</button>
       </div>}
       {presentation === 'reader' && !streaming && <ReadingPosition revision={`${guided ? current : 'all'}-${content.length}`} />}

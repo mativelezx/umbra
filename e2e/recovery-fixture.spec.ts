@@ -15,13 +15,14 @@ test.describe('Recovery and question types — isolated synthetic fixtures', () 
       stdin: { resolveDir: process.cwd(), loader: 'tsx', contents: `
         import React from 'react'; import {createRoot} from 'react-dom/client';
         import {ChatShell} from './components/chat/ChatShell';
+          import { LayoutShell } from './components/layout/LayoutShell';
         import {SelfReportForm} from './components/assessment/SelfReportForm';
         import {QuestionCard} from './components/onboarding/QuestionCard';
         import {CartaForm} from './components/onboarding/CartaForm';
         import {DEMO_ONBOARDING_SCRIPT} from './lib/demo/onboarding-script';
         const kind = document.body.dataset.fixture;
         const finish = value => { document.getElementById('outcome').textContent = JSON.stringify(value ?? 'continued'); };
-        const component = kind === 'chat' ? <ChatShell profile={null}/> : kind === 'report' ? <SelfReportForm profileId="qa-profile" onContinue={()=>finish()}/> : kind === 'letter' ? <CartaForm profileId="qa-profile"/> : <QuestionCard question={DEMO_ONBOARDING_SCRIPT.find(x=>x.question.type===kind).question} onSubmit={finish} submitting={false}/>;
+        const component = kind === 'chat' ? <LayoutShell><ChatShell profile={null}/></LayoutShell> : kind === 'report' ? <SelfReportForm profileId="qa-profile" onContinue={()=>finish()}/> : kind === 'letter' ? <CartaForm profileId="qa-profile"/> : <QuestionCard question={DEMO_ONBOARDING_SCRIPT.find(x=>x.question.type===kind).question} onSubmit={finish} submitting={false}/>;
         createRoot(document.getElementById('fixture-root')).render(component);
       ` }, bundle: true, write: false, outfile: 'fixture.js', format: 'iife', platform: 'browser', jsx: 'automatic',
       define: { 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_DEMO_MODE': '"false"' },

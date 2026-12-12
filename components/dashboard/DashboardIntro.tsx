@@ -13,8 +13,8 @@ interface DashboardIntroProps {
 export function DashboardIntro({ onRead, firstName }: DashboardIntroProps) {
   return <section aria-label="Cómo recorrer tu resultado">
     <div className={styles.personalIntro}><div><div className="edition-label"><Companion /> Cuaderno personal</div>
-      <h2>{firstName ? `${firstName}, tu resultado` : 'Tu resultado'},<br /><em>paso a paso.</em></h2>
-      <p>Elegí una frase de tu lectura y pensá en una situación en la que no se cumpla. Esa diferencia también cuenta.</p>
+      <h2>{firstName ? `${firstName}, tu resultado` : 'Tu resultado'},<br />paso a paso.</h2>
+      <p>Empezá por tus respuestas. Después, contrastá la lectura con algo que te haya pasado.</p>
       <button className={styles.readButton} type="button" onClick={onRead}>Ver mi cuestionario <ArrowDown size={20} aria-hidden="true" /></button>
     </div><ReflectionScene /></div>
     <details className="guide-fold"><summary>Cómo leer cada parte</summary><ol className={styles.route} aria-label="Tres formas de usar Umbra">

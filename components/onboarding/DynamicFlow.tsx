@@ -1,5 +1,7 @@
 'use client';
 
+import { PageTurn } from './PageTurn';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -342,9 +344,9 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
   );
 
   return (
-    <div className="focus-backdrop"><main className="focus-entry relative z-10 mx-auto flex max-w-3xl flex-col gap-5 px-6 py-5 md:px-10 md:py-8">
-      <header>
-        <Brand />
+    <div className="focus-backdrop"><main className="focus-entry writing-desk relative z-10 mx-auto flex max-w-3xl flex-col gap-5 px-6 py-5 md:px-10 md:py-8">
+      <header className="writing-header">
+        <Brand /><span className="edition-label">Escritura</span>
         <h1 className="sr-only">
           Un momento para responder
         </h1>
@@ -362,7 +364,7 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
 
       <div className="grid grid-cols-1 gap-8">
         <div className="flex min-h-[420px] flex-col gap-3">
-          <div className="mb-1" aria-label="Tu recorrido">
+          <div className="question-progress" aria-label="Tu recorrido">
             <p className="text-sm text-text-2">Pregunta {turnNumber} de {maxTurns}</p>
             <div role="progressbar" aria-label="Preguntas completadas" aria-valuenow={Math.max(0, turnNumber - 1)} aria-valuemin={0} aria-valuemax={maxTurns} className="mb-4 mt-3 flex gap-1">
               {Array.from({ length: maxTurns }, (_, index) => <span key={index} aria-hidden="true" className={`h-1.5 min-w-0 flex-1 rounded-full ${index < turnNumber - 1 ? 'bg-text-1' : index === turnNumber - 1 ? 'bg-text-3' : 'bg-umbra-shadow'}`} />)}
@@ -454,19 +456,9 @@ function ErrorBanner({
 }
 
 function SynthesisReveal() {
-  return (
-    <div className="flex h-full min-h-[420px] flex-col items-center justify-center gap-6">
-      <p className="font-body text-sm normal-case tracking-normal text-text-3">
-        Listo
-      </p>
-      <h2 className="max-w-xl text-center font-heading font-semibold text-3xl not-italic text-text-1 md:text-4xl">
-        Estamos uniendo todo lo que contaste...
-      </h2>
-      <div className="flex items-center gap-1.5">
-        <span className="thinking-dot h-2 w-2 rounded-full bg-violet-300" />
-        <span className="thinking-dot h-2 w-2 rounded-full bg-violet-300" />
-        <span className="thinking-dot h-2 w-2 rounded-full bg-violet-300" />
-      </div>
-    </div>
-  );
+  return <div role="status" className="paper-wait">
+    <PageTurn />
+    <h2>Estamos uniendo todo lo que contaste...</h2>
+    <p>Cuando termine el análisis, vas a poder elegir si sumás el cuestionario.</p>
+  </div>;
 }

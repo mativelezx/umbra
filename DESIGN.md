@@ -410,3 +410,13 @@ Tras aprobar el lema se repitieron las 22 pruebas públicas sobre la build `1h2V
 - **Don't** agregar funcionalidades, métricas o capas de tokens que el recorrido y la implementación no contienen.
 
 No se canonizan como reglas futuras los tamaños auxiliares aislados, el foco sin contorno de `Textarea`, los aliases de efectos antiguos, `compactIntro`, la pseudo-cortina anterior de 960 ms, los selectores sin consumidores ni la sombra global sin uso: son límites o compatibilidad de esta implementación. Tampoco se canonizan rótulos decorativos, franjas laterales de llamada, espaciado que perjudica legibilidad, el ajuste óptico aislado de las siglas PDF para html2canvas ni la falsa atribución de letras originales. La revisión independiente de esta extensión cerró el alcance acordado; no sustituye la aceptación visual pendiente de Matías ni certifica la aplicación completa o su aprobación académica.
+
+## Diciembre de 2026 · Navegación y lectura
+
+Se conserva la marca vectorial y el libro original. La interfaz usa Bricolage Grotesque en redonda, negro, blanco y grises. Los avisos de seguridad conservan sus señales de atención. El informe mantiene la geometría A4 y un fondo de vista previa blanco.
+
+- La portada permite explorar los tres ejemplos con pestañas, teclado o un arrastre horizontal sobre el libro. Se respeta el desplazamiento vertical. El movimiento se puede pausar y responde a la preferencia del dispositivo.
+- El grupo de rutas `app/(workspace)` mantiene el menú y la barra de cuenta montados al navegar. La confirmación de eliminación sigue fuera del espacio privado. Los enlaces y las rutas públicas no cambian.
+- La pestaña, el capítulo, la vista de actividades, el tamaño de letra y la lectura continua viven en memoria mientras el espacio siga montado. Al recargar se descartan. El contexto de navegación no guarda respuestas, mensajes ni textos generados. El avatar conserva su almacenamiento de pestaña.
+- El modo de lectura se cierra con su botón o con Escape. El origen de la interpretación sigue visible. Las cifras del cuestionario se explican con la misma clave y suma que usa el puntaje. La vista compacta de actividades conserva el acceso a los detalles y al progreso real.
+- Las comprobaciones de `e2e/notebook.spec.ts` usan un perfil de ejemplo. Las pruebas con cuenta confirmada, proveedores y PDF se registran por separado.

@@ -1,5 +1,5 @@
 .container {
-  width: min(100% - 96px, 1280px);
+  width: min(100% - 2 * var(--gutter), 1360px);
   margin-inline: auto;
 }
 
@@ -65,7 +65,7 @@
 .functionList dt { display: flex; align-items: center; gap: 11px; font-size: 18px; font-weight: 500; }
 .functionList dt svg { flex-shrink: 0; }
 .functionList dd { margin-top: 10px; color: var(--landing-muted); font-size: 14px; line-height: 1.7; }
-.jungLimit { margin-top: 34px; padding-top: 28px; border-top: 1px solid #41443f; }
+.jungLimit { margin-top: 34px; padding-top: 28px; border-top: 1px solid #414141; }
 .jungLimit h3 { font-size: 22px; }
 .jungLimit p { margin-top: 13px; color: var(--landing-muted); font-size: 15px; line-height: 1.75; }
 .jungCopy .source { font-size: 13px; }
@@ -87,7 +87,7 @@
 .exampleLimit { color: var(--landing-body); font-size: 13px; line-height: 1.75; }
 .action { display: inline-flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 56px; margin-top: 26px; padding: 14px 20px; border-radius: 8px; background: var(--landing-ink); color: var(--landing-paper); font-size: 15px; font-weight: 500; }
 .action svg { flex-shrink: 0; }
-.action:hover { background: #31352f; }
+.action:hover { background: #313131; }
 .computingNote { display: grid; grid-template-columns: .8fr 1.5fr; gap: 42px; margin-top: 42px; padding-top: 30px; border-top: 1px solid var(--landing-line); }
 .computingNote h3 { max-width: 20ch; font-size: 23px; }
 .computingNote p { max-width: 70ch; color: var(--landing-body); font-size: 15px; line-height: 1.8; }
@@ -185,4 +185,15 @@
   .possibilityList p { grid-column: 2; margin-top: 0; }
   .functionList dd { margin-left: 31px; }
   .writingExample { padding: 23px; }
+}
+
+@supports (animation-timeline:view()) {
+  @media screen and (prefers-reduced-motion:no-preference) {
+    .dimension, .possibilityList article, .portrait, .writingExample {
+      animation:enter-page linear both;
+      animation-timeline:view();
+      animation-range: entry 0% entry 50%;
+    }
+    @keyframes enter-page { from { transform:translateY(16px); } }
+  }
 }

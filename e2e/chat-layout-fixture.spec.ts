@@ -16,9 +16,10 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
         contents: `import React from 'react';
           import { createRoot } from 'react-dom/client';
           import { ChatShell } from './components/chat/ChatShell';
+          import { LayoutShell } from './components/layout/LayoutShell';
           import { DEMO_BIG_FIVE, DEMO_JUNG_FUNCTIONS } from './lib/demo/seed';
           createRoot(document.getElementById('fixture-root')).render(
-            <ChatShell profile={{ firstName: 'Ana (prueba sintética)', archetype: 'sage', bigFive: DEMO_BIG_FIVE, jungFunctions: DEMO_JUNG_FUNCTIONS }} />
+            <LayoutShell><ChatShell profile={{ firstName: 'Ana (prueba sintética)', archetype: 'sage', bigFive: DEMO_BIG_FIVE, jungFunctions: DEMO_JUNG_FUNCTIONS }} /></LayoutShell>
           );`,
         resolveDir: process.cwd(), loader: 'tsx',
       },

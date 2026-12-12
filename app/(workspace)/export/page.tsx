@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { DownloadSimple } from '@phosphor-icons/react';
-import { LayoutShell } from '@/components/layout/LayoutShell';
 import { ReportContent } from '@/components/export/ReportContent';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/LoadingDimension';
@@ -186,27 +185,27 @@ export default function ExportPage() {
 
   if (loading) {
     return (
-      <LayoutShell>
+      <>
         <div className="flex flex-col gap-6">
           <Skeleton className="h-12 w-1/2" />
           <Skeleton className="h-64" />
         </div>
-      </LayoutShell>
+      </>
     );
   }
 
   if (error || !data) {
     return (
-      <LayoutShell>
+      <>
         <div className="rounded-md border border-accent-rose/30 bg-accent-rose/10 p-6 font-body text-text-2">
           {error ?? 'Error al cargar tu perfil.'}
         </div>
-      </LayoutShell>
+      </>
     );
   }
 
   return (
-    <LayoutShell>
+    <>
       <div className="flex flex-col gap-8">
         <div>
           <h1 className="mt-2 font-heading font-bold text-4xl not-italic text-text-1 md:text-5xl">
@@ -218,7 +217,7 @@ export default function ExportPage() {
           </p>
         </div>
 
-        <div className="dark-surface flex flex-wrap items-center justify-between gap-5 rounded-2xl p-6">
+        <div className="report-action dark-surface flex flex-wrap items-center justify-between gap-5 p-6">
           <p className="text-lg font-semibold">Tu lectura, para volver a ella.</p>
           <Button onClick={downloadPdf} loading={downloading} size="lg" variant="secondary">
             <DownloadSimple size={18} />
@@ -231,6 +230,6 @@ export default function ExportPage() {
           <div ref={pdfRef} className="pdf-root"><ReportContent data={data} /></div>
         </div>
       </div>
-    </LayoutShell>
+    </>
   );
 }

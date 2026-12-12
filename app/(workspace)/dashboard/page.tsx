@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { LayoutShell } from '@/components/layout/LayoutShell';
 import { ArchetypeCard } from '@/components/dashboard/ArchetypeCard';
 import { NarrativeSection } from '@/components/dashboard/NarrativeSection';
 import { BigFiveDimensions } from '@/components/dashboard/BigFiveDimensions';
@@ -55,12 +54,13 @@ interface DashboardData {
 
 function DashboardView({ data }: { data: DashboardData }) {
   return (
-    <LayoutShell>
+    <>
       <header className={styles.pageHeading}>
         <h1>Mi resultado</h1>
         <p><Info size={18} aria-hidden="true" /><span>Tus respuestas al cuestionario y la interpretación de IA se muestran por separado. No es una evaluación clínica ni una medida de tu valor personal.</span></p>
       </header>
       <ProfileWorkspace
+        hasReading={Boolean(data.narrativeContent)}
         firstName={data.fullName?.split(' ')[0]}
         questionnaire={<SelfReportSummary report={data.selfReport ?? null} />}
         reading={<NarrativeSection profileId={data.profileId} initialContent={data.narrativeContent} />}
@@ -77,7 +77,7 @@ function DashboardView({ data }: { data: DashboardData }) {
           {data.letter && <div className="mt-8"><CartaFuturaCard example={isDemoMode()} letter={data.letter} snapshot={{ archetype: data.archetype, jungFunctions: data.jungFunctions }} /></div>}
         </div>}
       />
-    </LayoutShell>
+    </>
   );
 }
 

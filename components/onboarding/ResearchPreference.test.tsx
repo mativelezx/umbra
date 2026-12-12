@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 vi.mock('@/components/layout/LayoutShell', () => ({ LayoutShell: ({ children }: { children: ReactNode }) => <>{children}</> }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({ auth: { getUser: async () => ({ data: { user: { id: 'fixture-user' } } }) }, from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: { research_opt_in: true }, error: null }) }) }) }) }) }));
-import ResearchPage from '@/app/settings/research-opt-out/page';
+import ResearchPage from '@/app/(workspace)/settings/research-opt-out/page';
 afterEach(() => vi.unstubAllGlobals());
 it('shows an incomplete purge and lets the user retry without restoring participation', async () => {
   const fetchMock = vi.fn()

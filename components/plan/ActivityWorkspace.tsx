@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, ListChecks } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, Check, ListChecks, List, SquaresFour } from '@phosphor-icons/react';
 import type { DevelopmentArea } from '@/types';
 import styles from './ActivityExperience.module.css';
 import { ActivityIllustration } from './ActivityIllustration';
+import { useViewPreference } from '@/components/layout/WorkspaceViews';
 import { ExplainedText } from '@/components/ui/ExplainedText';
 
 export interface ActivityWorkspaceProps {
@@ -14,6 +15,7 @@ export interface ActivityWorkspaceProps {
 }
 export function ActivityWorkspace({ areas, onToggle, saving = false }: ActivityWorkspaceProps) {
   const id = useId();
+  const [compact, setCompact] = useViewPreference('compact', false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const entryRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -64,7 +66,7 @@ export function ActivityWorkspace({ areas, onToggle, saving = false }: ActivityW
   const goals = options.flatMap(action => action.microGoals);
   const completedCount = goals.filter(goal => goal.completed).length;
   const started = options.find(action => action.microGoals.some(goal => goal.completed) && action.microGoals.some(goal => !goal.completed));
-  return <div className={styles.library}>
+  return <div className={styles.library} data-compact={compact || undefined}>
     {goals.length > 0 && <div className="field-progress">
       <div><strong>{completedCount} de {goals.length} pasos</strong>
         <progress value={completedCount} max={goals.length} aria-label="Pasos completados" />
@@ -72,6 +74,10 @@ export function ActivityWorkspace({ areas, onToggle, saving = false }: ActivityW
       </div>
       {started && <button type="button" onClick={() => entryRefs.current[started.id]?.click()}>Retomar {started.title} <ArrowRight aria-hidden="true" /></button>}
     </div>}
+    <div className={styles.viewBar} role="group" aria-label="Vista de actividades">
+      <button type="button" aria-pressed={!compact} onClick={() => setCompact(false)}><SquaresFour size={18} aria-hidden="true" /> Galería</button>
+      <button type="button" aria-pressed={compact} onClick={() => setCompact(true)}><List size={18} aria-hidden="true" /> Lista</button>
+    </div>
     {areas.map((area, areaIndex) => <section className={styles.group} key={area.id} aria-label={area.name}>
       <div className={styles.groupHeading}><h2>{area.name}</h2><span>{area.actions.length} {area.actions.length === 1 ? 'propuesta' : 'propuestas'}</span></div>
       <div className={styles.options}>{area.actions.map((action, actionIndex) => {

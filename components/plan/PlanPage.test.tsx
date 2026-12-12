@@ -31,7 +31,7 @@ vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({
   },
 }) }));
 
-import PlanPage from '@/app/plan/page';
+import PlanPage from '@/app/(workspace)/plan/page';
 
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_DEMO_MODE', 'false');

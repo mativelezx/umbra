@@ -24,7 +24,12 @@ export function SelfReportForm({ profileId, onContinue, existing = false }: Prop
   const [result, setResult] = useState<BigFiveSelfReport | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { active.current = true; return () => { active.current = false; abort.current?.abort(); }; }, []);
-  useEffect(() => { if (page >= 0) title.current?.focus(); }, [page]);
+  const confirmation = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const target = result ? confirmation.current : page >= 0 ? title.current : null;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView?.({ block: 'start' });
+  }, [page, result]);
   const currentOwner = demo || owner.current === user?.id;
   if (!currentOwner) return <p role="status">La sesión cambió. Volvé a abrir el cuestionario desde tu cuenta.</p>;
 
@@ -47,7 +52,7 @@ export function SelfReportForm({ profileId, onContinue, existing = false }: Prop
     finally { if (active.current) setSaving(false); }
   }
 
-  if (result) return <div className={styles.form}>
+  if (result) return <div ref={confirmation} tabIndex={-1} className={styles.form}>
     <p role="status" className={styles.confirmation}><Check size={22} />{demo ? 'Resultado de esta prueba local. No se guardó en una cuenta.' : 'Tus respuestas quedaron guardadas.'}</p>
     <SelfReportSummary report={result} />
     <Button onClick={onContinue}>Continuar <ArrowRight size={18} /></Button>

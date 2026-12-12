@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, Compass, ListChecks, ChatCircle, HandHeart, Waves } from '@phosphor-icons/react/dist/ssr';
-import { BFI2S_ATTRIBUTION, BFI2S_KEY, BFI2S_DOMAINS, BFI2S_SOURCE } from '@/lib/assessment/bfi2s';
+import { BFI2S_ATTRIBUTION, BFI2S_KEY, bfi2sPoints, BFI2S_DOMAINS, BFI2S_SOURCE } from '@/lib/assessment/bfi2s';
 import type { BigFiveSelfReport } from '@/types';
 import { formatDateEs } from '@/lib/utils';
 import styles from './SelfReport.module.css';
@@ -21,9 +21,9 @@ export function SelfReportSummary({ report }: { report: BigFiveSelfReport | null
           <summary>Cómo se calculó {domain.label.toLocaleLowerCase('es')}</summary>
           <ol>{BFI2S_KEY[domain.key].map(item => {
             const answer = report.answers[Math.abs(item) - 1];
-            return <li key={item}>Ítem {Math.abs(item)} · {item < 0 ? `6 − ${answer} = ${6-answer} (invertido)` : answer}</li>;
+            return <li key={item}><span>Ítem {Math.abs(item)}</span><span>{item < 0 ? `6 − ${answer} = ${6-answer} (invertido)` : answer}</span></li>;
           })}</ol>
-          <p>Sumamos esos seis valores y dividimos por seis. El resultado se muestra con dos decimales.</p>
+          <p>{bfi2sPoints(report.answers, domain.key)} puntos ÷ 6 = {report.scores[domain.key].toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} sobre 5. Usamos dos decimales.</p>
         </details>
       </div>; })}</div>
       <p>Leé cada cifra como un resumen de tus respuestas, no como una nota. Por ejemplo, 4 sobre 5 en responsabilidad significa que te describiste con mayor tendencia a organizarte y sostener tareas. No significa que seas «80 % responsable» ni que seas mejor que otra persona.</p>

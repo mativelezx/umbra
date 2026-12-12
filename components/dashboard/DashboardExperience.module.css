@@ -3,10 +3,9 @@
 .pageHeading > p { display: flex; gap: 8px; align-items: flex-start; max-width: 76ch; margin-top: 10px; color: var(--muted-ink); font-size: 13px; line-height: 1.5; }
 .pageHeading > p > svg { flex-shrink: 0; margin-top: 1px; }
 .workspace { min-width: 0; }
-.personalIntro { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 20px; padding: 32px 36px; margin-bottom: 28px; background: #1c201b; color: var(--paper); border-radius: 16px; overflow: hidden; }
+.personalIntro { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 20px; padding: 32px 36px; margin-bottom: 28px; background: #1d1d1d; color: var(--paper); border-radius: 16px; overflow: hidden; }
 .personalIntro h2 { font-size: clamp(1.8rem, 3.1vw, 2.8rem); line-height: 1.12; font-weight: 500; letter-spacing: -.03em; }
-.personalIntro h2 em { font-style: normal; color: #d1d9c5; }
-.personalIntro p { max-width: 39ch; margin-top: 16px; font-size: 14px; line-height: 1.65; color: #c8cfc1; }
+.personalIntro p { max-width: 39ch; margin-top: 16px; font-size: 14px; line-height: 1.65; color: #c8c8c8; }
 .personalIntro .readButton { margin-top: 22px; }
 @media (max-width: 767px) {
   .personalIntro { grid-template-columns: 1fr; gap: 6px; padding: 26px 24px 16px; margin-bottom: 20px; }
@@ -99,4 +98,46 @@
   .dimensionLabel { font-size: 17px; }
   .dimensionStatus, .dimensionValue { grid-column: 2; text-align: left; }
   .dimensionStatus { max-width: none; }
+}
+
+.pageHeading { display:flex; align-items:center; justify-content:space-between; gap:16px 32px; margin-bottom:20px; }
+.pageHeading > p { margin:0; max-width:60ch; }
+.personalIntro { grid-template-columns:minmax(0,1fr) minmax(240px,37%); padding:clamp(24px,2.6vw,38px); margin-bottom:4px; background:var(--surface-shell); border-radius:var(--folio-radius); }
+.personalIntro h2 { margin-top:12px; overflow-wrap:anywhere; letter-spacing:-.045em; }
+.personalIntro p { color:#d4d4d4; max-width:50ch; margin-top:12px; }
+.personalIntro .readButton { margin-top:20px; border-radius:32px; padding-inline:22px; }
+.personalIntro :global(.reflection-diagram) { height:clamp(180px,16vw,235px); width:100%; }
+.personalIntro :global(.reflection-scene-caption) { justify-content:flex-end; }
+.personalIntro :global(.reflection-scene-caption) > span { display:none; }
+.tabs { border-bottom:1px solid var(--stone); gap:0; }
+.tabs > button, .tabs > button[aria-selected='true'] { min-height:70px; border-radius:0; padding:14px 16px; }
+.tabs > button[aria-selected='true']::after { background:var(--ink); left:0; right:0; }
+.panel { scroll-margin-top:84px; }
+.readerTools { display:flex; justify-content:flex-end; margin-bottom:12px; }
+.readerTools button { display:inline-flex; gap:10px; align-items:center; border:1px solid var(--stone); min-height:44px; padding:8px 18px; border-radius:24px; font-weight:500; font-size:14px; }
+.readerTools button:hover, .workspace[data-reader-focus] .readerTools button { background:var(--ink); color:var(--paper); }
+.workspace[data-reader-focus] > :is(section, .tabs, .next) { display:none; }
+.workspace[data-reader-focus] .readerTools { position:sticky; top:8px; z-index:9; pointer-events:none; }
+.workspace[data-reader-focus] .readerTools button { pointer-events:auto; }
+.workspace[data-reader-focus] .panel { max-width:890px; margin-inline:auto; padding-top:0; }
+@media (prefers-reduced-motion: no-preference) {
+  .tabs > button[aria-selected='true']::after { animation:underline .34s var(--ease-flow); }
+  @keyframes underline { from { transform:scaleX(.18); } }
+}
+@media (max-width:767px) {
+  .pageHeading { display:block; margin-bottom:16px; }
+  .pageHeading > p { margin-top:8px; }
+  .personalIntro { grid-template-columns:minmax(0,1fr) 28%; gap:12px 6px; padding:20px; }
+  .personalIntro > div:first-child { display:contents; }
+  .personalIntro :global(.edition-label) { font-size:10px; gap:8px; }
+  .personalIntro h2 { font-size:clamp(1.52rem,6.2vw,2.15rem); margin:0; }
+  .personalIntro p, .personalIntro .readButton { grid-column:1/-1; margin:0; }
+  .personalIntro .readButton { margin-top:4px; font-size:14px; }
+  .personalIntro :global(.reflection-scene) { grid-column:2; grid-row:1/3; }
+  .personalIntro :global(.reflection-diagram) { height:auto; }
+  .personalIntro :global(.reflection-scene-caption) { justify-content:center; }
+  .personalIntro :global(.reflection-scene-caption) button { width:44px; }
+  .personalIntro :global(.reflection-scene-caption) button span { display:none; }
+  .tabs > button, .tabs > button[aria-selected='true'] { padding:10px 3px; gap:6px; min-height:74px; }
+  .workspace[data-reader-focus] .panel { padding-inline:0; }
 }

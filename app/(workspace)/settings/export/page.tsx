@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { DownloadSimple } from '@phosphor-icons/react';
-import { LayoutShell } from '@/components/layout/LayoutShell';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 
@@ -34,7 +33,7 @@ export default function SettingsExportPage() {
   }
 
   return (
-    <LayoutShell>
+    <>
       <div className="flex flex-col gap-8 max-w-2xl">
         <div>
           <p className="font-body text-sm normal-case tracking-normal text-text-3">
@@ -96,6 +95,6 @@ export default function SettingsExportPage() {
           </div>
         </Card>
       </div>
-    </LayoutShell>
+    </>
   );
 }

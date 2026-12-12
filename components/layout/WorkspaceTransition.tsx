@@ -10,6 +10,21 @@ import { useWorkspaceEntrance } from '@/components/motion/MotionProvider';
 export function WorkspaceTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const workspaceEntered = useWorkspaceEntrance();
+  const previous = useRef(pathname);
+  useEffect(() => {
+    const order = ['/dashboard', '/assessment', '/plan', '/chat', '/export', '/settings'];
+    const index = (path: string) => order.findIndex(route => path.startsWith(route));
+    const offset = index(pathname) < index(previous.current) ? -20 : 20;
+    const changed = previous.current !== pathname;
+    previous.current = pathname;
+    const surface = ref.current;
+    if (!changed || !surface?.animate || !window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) return;
+    const animation = surface.animate([
+      { transform: 'translateX(' + offset + 'px)', opacity: .65 },
+      { transform: 'translateX(0)', opacity: 1 },
+    ], { duration: 285, easing: 'cubic-bezier(.2,.75,.26,1)' });
+    return () => animation.cancel();
+  }, [pathname]);
   const ref = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const [portal, setPortal] = useState<HTMLElement | null>(null);
@@ -44,8 +59,10 @@ export function WorkspaceTransition({ children }: { children: ReactNode }) {
       overlay.dataset.transitionState = 'active';
       try {
         const entrance = overlay.animate([
-          { opacity: 0, offset: 0 }, { opacity: 1, offset: .14 },
-          { opacity: 1, offset: .54 }, { opacity: 0, offset: 1 },
+          { opacity: 0, clipPath: 'inset(0)', offset: 0 },
+          { opacity: 1, clipPath: 'inset(0)', offset: .12 },
+          { opacity: 1, clipPath: 'inset(0)', offset: .53 },
+          { opacity: 1, clipPath: 'inset(0 0 0 100%)', offset: 1 },
         ], { duration: 1240, easing: 'ease-in-out', iterations: 1, fill: 'none' });
         animations.push(entrance);
         const mark = overlay.querySelector('.brand-mark');

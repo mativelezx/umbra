@@ -62,7 +62,7 @@ export function QuickPromptChips({
   }
 
   return (
-    <div className="mb-6 flex flex-col gap-3">
+    <div className="chat-starters mb-6 flex flex-col gap-3">
       <p className="font-body text-sm normal-case tracking-normal text-text-3">
         Si no sabés por dónde empezar
       </p>

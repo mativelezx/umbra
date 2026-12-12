@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CaretDown, ChatCircleDots } from '@phosphor-icons/react';
-import { LayoutShell } from '@/components/layout/LayoutShell';
 import { CrisisBanner } from '@/components/chat/CrisisBanner';
 import { ChatThread } from '@/components/chat/ChatThread';
 import { ChatInput } from '@/components/chat/ChatInput';
@@ -311,12 +310,12 @@ export function ChatShell({ profile }: ChatShellProps) {
   const isEmpty = messages.length === 0;
 
   return (
-    <LayoutShell>
+    <>
       <div className="chat-experience">
       <h1 className="mb-4 font-bold">Chat</h1>
       <CrisisBanner />
       {profile && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="chat-context flex flex-wrap items-center justify-between gap-3">
           <ProfileContextPill profile={profile} />
           <AutonomyDial value={autonomyMode} onChange={setAutonomyMode} />
         </div>
@@ -390,6 +389,6 @@ export function ChatShell({ profile }: ChatShellProps) {
         </div>
       </div>
       </div>
-    </LayoutShell>
+    </>
   );
 }

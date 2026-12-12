@@ -62,12 +62,16 @@ export const BFI2S_DOMAINS: { key: BigFiveDimension; label: string; description:
 
 export const BFI2SAnswersSchema = z.array(z.number().int().min(1).max(5)).length(30);
 
-export function scoreBfi2s(input: unknown): BigFive {
-  const answers = BFI2SAnswersSchema.parse(input);
-  const score = (key: BigFiveDimension) => BFI2S_KEY[key].reduce((sum, item) => {
+export function bfi2sPoints(answers: readonly number[], key: BigFiveDimension) {
+  return BFI2S_KEY[key].reduce((sum, item) => {
     const value = answers[Math.abs(item) - 1];
     return sum + (item < 0 ? 6 - value : value);
-  }, 0) / 6;
+  }, 0);
+}
+
+export function scoreBfi2s(input: unknown): BigFive {
+  const answers = BFI2SAnswersSchema.parse(input);
+  const score = (key: BigFiveDimension) => bfi2sPoints(answers, key) / 6;
   return { openness: score('openness'), conscientiousness: score('conscientiousness'), extraversion: score('extraversion'), agreeableness: score('agreeableness'), neuroticism: score('neuroticism') };
 }
 

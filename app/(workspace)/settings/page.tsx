@@ -8,7 +8,6 @@ import {
   Trash,
   ArrowRight,
 } from '@phosphor-icons/react/dist/ssr';
-import { LayoutShell } from '@/components/layout/LayoutShell';
 
 export const metadata = {
   title: 'Configuración',
@@ -55,7 +54,7 @@ const ENTRIES: SettingsEntry[] = [
 
 export default function SettingsPage() {
   return (
-    <LayoutShell>
+    <>
       <div className="flex max-w-3xl flex-col gap-6">
         <div>
           <h1 className="mt-2 text-balance font-heading font-semibold text-4xl not-italic text-text-1 md:text-5xl">
@@ -111,6 +110,6 @@ export default function SettingsPage() {
           Umbra no es terapia. Si estás en crisis, llamá al 135 (CABA y GBA), al 911 o al 0800-999-0091 (urgencias de salud mental en Argentina, las 24 horas). Para otros derechos de la Ley 25.326, contactá al responsable del tratamiento desde la página de privacidad.
         </p>
       </div>
-    </LayoutShell>
+    </>
   );
 }

@@ -6,6 +6,7 @@ import { ThemeProvider } from '@/lib/providers/theme';
 import './globals.css';
 import './art-motion.css';
 import './reading-experience.css';
+import './notebook.css';
 const bricolage = Bricolage_Grotesque({ subsets: ['latin'], weight: 'variable', axes: ['opsz'], variable: '--font-bricolage', display: 'swap' });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';

@@ -24,7 +24,7 @@ export default function LandingPage() {
         </header>
         <section className={styles.hero} aria-labelledby="landing-title">
           <div className={styles.heroCopy}>
-            <h1 id="landing-title">Tu cabeza,{' '}<br /><span className={styles.titleEnding}>en palabras.<svg viewBox="0 0 520 34" fill="none" aria-hidden="true" focusable="false"><path pathLength="100" d="M5 22C132 3 358 1 510 11M21 30C170 15 361 15 478 21" /></svg></span></h1>
+            <h1 id="landing-title">Tu cabeza,{' '}<br /><span className={styles.titleEnding}>en palabras.</span></h1>
             <p className={styles.heroDescription}>Escribí sobre una decisión que te cuesta. Explorá tu lectura, sumá un cuestionario si querés y elegí un paso para esta semana.</p>
             <div className={styles.heroActions}>
               <Link href="/register" className={styles.primaryAction}>Empezar a conocerme <ArrowRight size={21} aria-hidden="true" /></Link>
