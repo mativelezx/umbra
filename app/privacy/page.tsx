@@ -13,24 +13,30 @@ export default function PrivacyPage() {
         Política de privacidad
       </h1>
       <p className="mt-3 font-body text-xs tabular-nums text-text-3">
-        Revisión: 7 de septiembre de 2026 · demostración académica con cuentas ficticias
+        Revisión del 12 de diciembre de 2026 · demostración académica
       </p>
       <p className="mt-6 max-w-2xl text-pretty font-body text-base leading-relaxed text-text-2">
-        Vamos al grano: lo que escribís en Umbra es tuyo. Esto explica qué hacemos con tus datos, dónde viven, quién los toca y cómo te los podés llevar.
+        Acá te explicamos qué información usa Umbra, dónde se guarda, quién tiene acceso y cómo descargarla.
       </p>
 
       <article className="prose prose-invert mt-10 space-y-8 font-body leading-relaxed text-text-2">
         <section>
           <h2 className="font-heading font-semibold text-2xl text-text-1">Quién es responsable</h2>
           <p className="mt-2 text-pretty">
-            Matías Velez. TFG de Ingeniería en Software, Universidad Siglo 21 (Córdoba, Argentina).
+            Matías Vélez. TFG de Ingeniería en Software, Universidad Siglo 21 (Córdoba, Argentina).
           </p>
         </section>
 
         <section>
-          <h2 className="font-heading font-semibold text-2xl text-text-1">Qué guardamos</h2>
+          <h2 className="font-heading font-semibold text-2xl text-text-1">Cuando elegís «Probar sin cuenta»</h2>
           <p className="mt-2 text-pretty">
-            Solo lo necesario para devolverte tu perfil: tu email, un nombre para saludarte, el texto que escribís durante el onboarding y en el chat, el perfil que el sistema arma con eso (puntajes Big Five, lectura de funciones cognitivas, arquetipo orientador), y datos técnicos mínimos (IP seudonimizada con HMAC y user agent) para auditoría de seguridad.
+            El cuestionario público calcula el resultado en la memoria de la pestaña. La aplicación no envía esas respuestas a un servidor, a la IA ni a tu perfil. Al recargar se descartan. Si compartís el dispositivo, elegí «Borrar y salir» al terminar. La carga de la página puede generar registros técnicos del alojamiento.
+          </p>
+        </section>
+        <section>
+          <h2 className="font-heading font-semibold text-2xl text-text-1">Qué guardamos si usás una cuenta</h2>
+          <p className="mt-2 text-pretty">
+            Guardamos tu correo, el nombre que elegís, el consentimiento, tus respuestas de escritura y opciones, el perfil generado, las conversaciones y las actividades que uses. Si completás y guardás el cuestionario en tu perfil, se conservan las 30 respuestas y sus cinco promedios. La IA puede recibir esos promedios para nuevas lecturas, actividades y conversaciones. También se registran datos técnicos para auditoría de seguridad, entre ellos la IP seudonimizada con HMAC y el identificador del navegador.
           </p>
         </section>
 

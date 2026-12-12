@@ -194,3 +194,18 @@
   .storyScene * { animation:none !important; }
   .folioTools { display:none; }
 }
+.register { color:#fff; white-space:nowrap; }
+.register:hover { text-decoration:underline; text-underline-offset:5px; }
+@media (max-width:600px) {
+  .headerNav { gap:clamp(10px,4vw,24px); font-size:13px; }
+  .header .loginLink { gap:6px; padding-inline:12px; font-size:13px; }
+  .header :global(.brand-wordmark) { width:76px; }
+  .header :global(.brand-mark) { width:25px; height:25px; }
+}
+@media (max-width:364px) {
+  .header :global(.brand-mark),.header .loginLink svg { display:none; }
+  .header :global(.brand-wordmark) { width:72px; }
+}
+@media (max-width:300px) {
+  .header { flex-wrap:wrap; }
+}

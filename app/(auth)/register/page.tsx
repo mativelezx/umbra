@@ -1,5 +1,7 @@
 'use client';
 
+import { GenerationNotice } from '@/components/ui/GenerationNotice';
+
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -81,6 +83,7 @@ export default function RegisterPage() {
           </p>
         </div>
 
+        <GenerationNotice offerQuestionnaire>El servicio de IA está en pausa. Crear una cuenta no habilita por ahora las preguntas guiadas ni una lectura nueva.</GenerationNotice>
         {confirmSent ? (
           <div className="flex flex-col gap-5">
             <div

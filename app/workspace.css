@@ -153,18 +153,18 @@
 .questionnaire-page { padding:18px clamp(18px,3vw,48px); }
 .questionnaire-page:has([data-assessment=items]) { padding-block:0; }
 /* Disclosure rows use a single stroke that opens into a minus. */
-:is(.workspace,.writing-page) details:not(.chapter-index) > summary:not([title]) {
+:is(.workspace,.writing-page,.questionnaire-page) details:not(.chapter-index) > summary:not([title]) {
   list-style:none; display:flex; align-items:center; gap:10px; cursor:pointer;
 }
-:is(.workspace,.writing-page) details:not(.chapter-index) > summary:not([title])::-webkit-details-marker { display:none; }
-:is(.workspace,.writing-page) details:not(.chapter-index) > summary:not([title])::after {
+:is(.workspace,.writing-page,.questionnaire-page) details:not(.chapter-index) > summary:not([title])::-webkit-details-marker { display:none; }
+:is(.workspace,.writing-page,.questionnaire-page) details:not(.chapter-index) > summary:not([title])::after {
   display:block; content:""; flex:none; width:14px; height:14px; margin-left:auto;
   background:linear-gradient(currentColor,currentColor) center/100% 1.25px no-repeat,
   linear-gradient(currentColor,currentColor) center/1.25px 100% no-repeat;
 }
-:is(.workspace,.writing-page) details[open]:not(.chapter-index) > summary:not([title])::after { background-size:100% 1.25px,1.25px 0; }
+:is(.workspace,.writing-page,.questionnaire-page) details[open]:not(.chapter-index) > summary:not([title])::after { background-size:100% 1.25px,1.25px 0; }
 @media (prefers-reduced-motion:no-preference) {
-  :is(.workspace,.writing-page) summary::after { transition:background-size .28s var(--ease-flow); }
+  :is(.workspace,.writing-page,.questionnaire-page) summary::after { transition:background-size .28s var(--ease-flow); }
 }
 .workspace-transition:has(.report-preview) { max-width:none; }
 .workspace .workspace-content:has(.report-preview) { padding-block:8px 18px; }

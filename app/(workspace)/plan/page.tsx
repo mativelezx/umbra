@@ -1,5 +1,7 @@
 'use client';
 
+import { GenerationNotice } from '@/components/ui/GenerationNotice';
+
 import { useEffect, useRef, useState } from 'react';
 import { ArrowClockwise } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/Button';
@@ -153,9 +155,9 @@ export default function PlanPage() {
         onToggle={toggleMicroGoal}
         saving={saving || generating}
         error={error}
-        footer={!isDemo && <Button variant="ghost" onClick={() => generatePlan(true)} loading={generating} disabled={saving}>
+        footer={!isDemo && <><GenerationNotice>La IA está en pausa. Podés seguir usando las actividades que ya guardaste.</GenerationNotice><Button variant="ghost" onClick={() => generatePlan(true)} loading={generating} disabled={saving}>
           <ArrowClockwise size={16} aria-hidden="true" /> Regenerar plan
-        </Button>}
+        </Button></>}
       />
     );
   }
@@ -170,6 +172,7 @@ export default function PlanPage() {
             <h2>Un primer paso para esta semana</h2>
             <p>La IA toma lo que contaste y propone actividades con pasos concretos. Abrí la que te interese y marcá los que vayas haciendo.</p>
             {error && <p role="alert">{error}</p>}
+            <GenerationNotice>La IA está en pausa. Mientras tanto, en «Tu cuestionario» hay preguntas para llevar a tu día.</GenerationNotice>
             <Button onClick={() => generatePlan(false)} disabled={!profileId}>Generar mi plan</Button>
           </>
         )}

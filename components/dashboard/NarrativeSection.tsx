@@ -1,5 +1,7 @@
 'use client';
 
+import { GenerationNotice } from '@/components/ui/GenerationNotice';
+
 import { useState, useCallback } from 'react';
 import type { describeSources } from '@/lib/onboarding/sources';
 import { ArrowClockwise, ArrowRight } from '@phosphor-icons/react';
@@ -90,6 +92,7 @@ export function NarrativeSection({ profileId, initialContent, sources, hasReport
       {!isDemo && !content && !streaming && !error && <div className="reading-start">
         <h3>Tu historia, en cinco partes.</h3>
         <p>La IA va a proponer una interpretación de lo que contaste. Podés leerla de a un capítulo o de corrido. Se guarda en tu cuenta.</p>
+        <GenerationNotice>El servicio de IA está en pausa. Podés revisar tu cuestionario y volver más tarde para generar una lectura.</GenerationNotice>
         <button type="button" onClick={() => generate(false)}>Generar mi lectura <ArrowRight size={18} aria-hidden="true" /></button>
       </div>}
       {streaming && <p role="status" className="mb-4 text-sm text-text-2">Preparando una nueva lectura…</p>}

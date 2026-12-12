@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { ProgressCount } from '@/components/motion/ProgressCount';
 
 import { AnalysisFilm } from './AnalysisFilm';
@@ -273,6 +274,7 @@ function ErrorBanner({
     return <div role="alert" ref={alert} className="writing-interruption">
       <h3>No pudimos revisar tu respuesta</h3>
       <p>El servicio de revisión falló. Tu respuesta sigue en esta pantalla y el recorrido quedó en pausa. Cuando quieras volver a intentarlo, tocá «Continuar».</p>
+      <p><Link href="/cuestionario" target="_blank" rel="noreferrer" className="underline underline-offset-4">Abrir el cuestionario sin IA en otra pestaña</Link></p>
       <p>Si necesitás ayuda ahora, podés consultar «Recursos de apoyo» arriba.</p>
     </div>;
   }

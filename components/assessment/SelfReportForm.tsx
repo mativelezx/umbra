@@ -15,8 +15,11 @@ import styles from './SelfReport.module.css';
 
 const blocks = ['moon', 'seed', 'leaf', 'flight', 'dawn'] as const;
 
-interface Props { profileId: string; onContinue: () => void; existing?: boolean }
-export function SelfReportForm({ profileId, onContinue, existing = false }: Props) {
+type Props = { onContinue: () => void } & (
+  | { localOnly: true; profileId?: never; existing?: never }
+  | { localOnly?: false; profileId: string; existing?: boolean }
+);
+export function SelfReportForm({ profileId, onContinue, existing = false, localOnly = false }: Props) {
   const { user } = useAuth();
   const owner = useRef(user?.id);
   const active = useRef(true);
@@ -33,18 +36,18 @@ export function SelfReportForm({ profileId, onContinue, existing = false }: Prop
   useEffect(() => { active.current = true; return () => { active.current = false; abort.current?.abort(); }; }, []);
   const confirmation = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const target = result ? confirmation.current : page >= 0 ? title.current : null;
+    const target = result ? confirmation.current : page >= 0 || start.current?.contains(document.activeElement) ? title.current : null;
     target?.focus({ preventScroll: true });
     (result ? confirmation.current : start.current)?.closest('.workspace,main.questionnaire-page')?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
   }, [page, result]);
-  const currentOwner = demo || owner.current === user?.id;
+  const currentOwner = localOnly || demo || owner.current === user?.id;
   if (!currentOwner) return <p role="status">La sesión cambió. Volvé a abrir el cuestionario desde tu cuenta.</p>;
 
   async function save() {
     if (saving || !accepted || answers.some(answer => answer === null)) return;
     setSaving(true); setError(null);
     try {
-      if (demo) { setResult(createSelfReport(answers, new Date().toISOString())); return; }
+      if (localOnly || demo) { setResult(createSelfReport(answers, new Date().toISOString())); return; }
       abort.current = new AbortController();
       const response = await fetch('/api/self-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: abort.current.signal, body: JSON.stringify({ profileId, instrument: BFI2S_VERSION, answers, accepted: true }) });
       const body = await response.json();
@@ -62,11 +65,14 @@ export function SelfReportForm({ profileId, onContinue, existing = false }: Prop
   if (result) return <div ref={confirmation} tabIndex={-1} className={styles.finish} data-assessment="result">
     <header><InkSeal motif="dawn" size={42} />
       <div><h1>Tu cuestionario</h1>
-        <p role="status" className={styles.confirmation}><Check size={16} aria-hidden="true" />{demo ? 'Resultado de esta prueba local. No se guardó en una cuenta.' : 'Tus respuestas quedaron guardadas.'}</p>
+        <p role="status" className={styles.confirmation}><Check size={16} aria-hidden="true" />{localOnly ? 'Solo en esta pestaña. Tus respuestas no se enviaron a una cuenta ni a la IA.' : demo ? 'Resultado de esta prueba local. No se guardó en una cuenta.' : 'Tus respuestas quedaron guardadas.'}</p>
       </div>
     </header>
-    <SelfReportSummary report={result} showRetake={false} />
-    <Button onClick={onContinue}>Continuar <ArrowRight size={18} /></Button>
+    <SelfReportSummary report={result} showRetake={false} localOnly={localOnly} />
+    {localOnly ? <div className={styles.actions}>
+      <Button onClick={() => { setResult(null); setPage(5); }}>Revisar y cambiar respuestas</Button>
+      <Button variant="ghost" onClick={onContinue}>Borrar y salir</Button>
+    </div> : <Button onClick={onContinue}>Continuar <ArrowRight size={18} /></Button>}
   </div>;
 
   if (page === 5) return <section ref={start} className={`${styles.form} ${styles.review}`} data-assessment="review">
@@ -76,7 +82,7 @@ export function SelfReportForm({ profileId, onContinue, existing = false }: Prop
         <p>Completaste las 30 afirmaciones. Todavía podés cambiar cualquier elección.</p>
       </div>
       <InkPrint art="libro" />
-      <p className={styles.boundary}>{demo ? 'Este ejemplo no guarda respuestas.' : existing ? 'Al guardar, vas a reemplazar el cuestionario anterior.' : 'Se guardan las 30 respuestas y los cinco promedios en tu cuenta.'}</p>
+      <p className={styles.boundary}>{localOnly ? 'El cálculo se hace en tu navegador. Al salir se descartan las respuestas.' : demo ? 'Este ejemplo no guarda respuestas.' : existing ? 'Al guardar, vas a reemplazar el cuestionario anterior.' : 'Se guardan las 30 respuestas y los cinco promedios en tu cuenta.'}</p>
     </div>
     <div className={styles.revise}>
       <h2>Cómo te describiste</h2>
@@ -102,8 +108,8 @@ export function SelfReportForm({ profileId, onContinue, existing = false }: Prop
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <div className={styles.actions}>
         <Button variant="secondary" type="button" disabled={saving} onClick={() => { setPage(4); setError(null); }}><ArrowLeft size={18} />Volver</Button>
-        <Button type="button" loading={saving} onClick={() => void save()}>{demo ? 'Ver mi resultado local' : 'Guardar y ver mi resultado'} <ArrowRight size={18} /></Button>
-        <Button variant="ghost" type="button" disabled={saving} onClick={onContinue}>Salir sin guardar</Button>
+        <Button type="button" loading={saving} onClick={() => void save()}>{localOnly ? 'Ver mis cinco dibujos' : demo ? 'Ver mi resultado local' : 'Guardar y ver mi resultado'} <ArrowRight size={18} /></Button>
+        <Button variant="ghost" type="button" disabled={saving} onClick={onContinue}>{localOnly ? 'Borrar y salir' : 'Salir sin guardar'}</Button>
       </div>
     </div>
   </section>;
@@ -113,31 +119,37 @@ export function SelfReportForm({ profileId, onContinue, existing = false }: Prop
     {page === -1 ? <>
       <div className={styles.print}>
         <div>
-          <h1>Tu voz también tiene una medida.</h1>
-          <p>Respondé 30 afirmaciones sobre cómo te describís habitualmente. Tus respuestas definen los cinco promedios de tu cuestionario Big Five.</p>
+          <h1 ref={title} tabIndex={-1}>{localOnly ? '¿Cómo te describís?' : 'Tu voz también tiene una medida.'}</h1>
+          <p>{localOnly ? '30 frases, cinco dibujos. En cada uno podés seguir tus respuestas hasta el cálculo de su promedio.' : 'Respondé 30 afirmaciones sobre cómo te describís habitualmente. Tus respuestas definen los cinco promedios de tu cuestionario Big Five.'}</p>
         </div>
         <InkPrint art="laguna" priority />
-        <p className={styles.boundary}>No es una evaluación clínica. Completarlo no valida la estimación experimental del modelo.</p>
+        <p className={styles.boundary}>{localOnly ? 'Cuestionario Big Five · BFI-2-S en español. Uso académico. No es una evaluación clínica.' : 'No es una evaluación clínica. Completarlo no valida la estimación experimental del modelo.'}</p>
       </div>
       <div className={styles.instructions}>
-        <h2>Vos decidís si sumarlo.</h2>
+        <h2>{localOnly ? 'Respondé a tu ritmo.' : 'Vos decidís si sumarlo.'}</h2>
         <p>Pensá en cómo solés actuar, incluso si hoy fue un día distinto. Elegí cuánto estás de acuerdo con cada frase, sin buscar la respuesta que suene mejor. No hay respuestas correctas.</p>
         <details className={styles.source}>
           <summary>Cómo usar los cinco niveles de acuerdo</summary>
           <p>Usamos el BFI-2-S en español. Cada frase completa «Me describo como alguien…». El número expresa acuerdo con esa frase, no frecuencia ni mérito.</p>
           <ol>{BFI2S_CHOICES.map((choice, i) => <li key={choice}>{i + 1} · {choice}</li>)}</ol>
-          <p>Si una frase está en negativo, respondé tal como está escrita. Umbra aplica la clave al final. Vas a poder revisar cada respuesta antes de guardar.</p>
+          <p>Si una frase está en negativo, respondé tal como está escrita. Umbra aplica la clave al final. Vas a poder revisar cada respuesta antes de {localOnly ? 'ver el resultado' : 'guardar'}.</p>
         </details>
         <div className={styles.consent}>
+          {localOnly ? <>
+            <h3>Sin cuenta y sin IA</h3>
+            <p>Las respuestas quedan en la memoria de esta pestaña. Al salir o recargar se pierden. Si ya tenés un perfil en Umbra, esta prueba lo deja tal como está.</p>
+            <label><input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />Tengo 18 años o más y quiero responder en este dispositivo.</label>
+          </> : <>
           <h3>Qué se guarda y quién lo usa</h3>
           <p>Guardamos tus 30 respuestas y sus cinco promedios en tu perfil de Supabase. La IA puede usar los promedios junto con lo que contaste en próximas lecturas, actividades y conversaciones.</p>
           <p>Las respuestas individuales no se envían al generador de texto ni se usan para entrenar el modelo de aprendizaje automático o sumar datos de investigación.</p>
           <p>Podés descargarlas con tus datos de cuenta, reemplazarlas al repetir el cuestionario o eliminarlas al borrar tu cuenta. Si salís o recargás antes de guardar, perdés el borrador.</p>
           {existing && <p>Esto reemplazará tu autoinforme anterior. Las lecturas y actividades anteriores quedarán fuera de la versión actual; las próximas se generarán con esta nueva referencia.</p>}
           <label><input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />Quiero responder y autorizo este uso de mis respuestas.</label>
+          </>}
         </div>
-        {demo && <p role="status" className={styles.note}>Modo de ejemplo. Podés responder y ver el cálculo. No se guarda ni se envía nada.</p>}
-        <div className={styles.actions}><Button disabled={!accepted} onClick={() => setPage(0)}>Empezar las 30 preguntas <ArrowRight size={18} /></Button><Button variant="ghost" onClick={onContinue}>Ahora no</Button></div>
+        {demo && !localOnly && <p role="status" className={styles.note}>Modo de ejemplo. Podés responder y ver el cálculo. No se guarda ni se envía nada.</p>}
+        <div className={styles.actions}><Button disabled={!accepted} onClick={() => setPage(0)}>Empezar las 30 preguntas <ArrowRight size={18} /></Button><Button variant="ghost" onClick={onContinue}>{localOnly && count ? 'Borrar y salir' : 'Ahora no'}</Button></div>
         <details className={styles.source}><summary>Instrumento original y permiso de uso</summary><p>{BFI2S_ATTRIBUTION}</p><a href={BFI2S_SOURCE} target="_blank" rel="noreferrer">Ver el formulario publicado por los autores</a></details>
       </div>
     </> : <>
@@ -157,7 +169,7 @@ export function SelfReportForm({ profileId, onContinue, existing = false }: Prop
           </ol>
         </div>
       </div>
-      <form key={page} onSubmit={event => { event.preventDefault(); if (page < 5) setPage(page + 1); }}>
+      <form autoComplete="off" key={page} onSubmit={event => { event.preventDefault(); if (page < 5) setPage(page + 1); }}>
         {BFI2S_ITEMS.slice(page*6, page*6+6).map((item, index) => {
           const position = page*6+index;
           return <fieldset key={position} className={styles.question} disabled={saving}><legend><span>{position+1}.</span> {item}</legend><div className={styles.options}>
@@ -168,7 +180,7 @@ export function SelfReportForm({ profileId, onContinue, existing = false }: Prop
         })}
         {error && <p role="alert" className={styles.error}>{error}</p>}
         <div className={styles.actions}><Button variant="secondary" type="button" disabled={saving} onClick={() => setPage(page-1)}><ArrowLeft size={18} />Volver</Button><Button type="submit" loading={saving} disabled={answers.slice(page*6,page*6+6).some(answer => answer === null)}>{page < 4 ? 'Siguientes 6' : 'Revisar respuestas'}<ArrowRight size={18} /></Button>
-        <Button variant="ghost" type="button" disabled={saving} onClick={onContinue}>Salir sin guardar</Button></div>
+        <Button variant="ghost" type="button" disabled={saving} onClick={onContinue}>{localOnly ? 'Borrar y salir' : 'Salir sin guardar'}</Button></div>
       </form>
     </>}
   </section>;

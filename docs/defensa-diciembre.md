@@ -24,6 +24,16 @@ Texto importado ───► con origen identificado  └► hipótesis y sugere
 
 La entrada del cuestionario no entrena el modelo ni corrige sus predicciones. La IA que propone preguntas, lectura o actividades puede equivocarse. Las estimaciones de trabajo que usa el conductor para elegir una próxima pregunta son provisionales. Las respuestas cerradas y las notas pueden influir en las preguntas siguientes. El cuidado del lenguaje y el punto medio reducen interpretaciones forzadas, sin demostrar ausencia de sesgos.
 
+## Probar sin cuenta
+
+La ruta pública `/cuestionario` comparte el formulario, las frases, la clave y los dibujos con `/assessment`. Exige confirmar la mayoría de edad y la participación voluntaria antes de responder. Calcula en el navegador. No guarda respuestas en una cuenta, en `localStorage` ni en `sessionStorage`. Tampoco las envía a la IA o al módulo ML. Al elegir un tema se abre una propuesta preescrita, independiente del promedio. Borrar y salir descarta el estado. No se traspasan respuestas a la versión guardada.
+
+La página con sesión requiere consentimiento y perfil. Permite guardar el cuestionario en esa cuenta y emplear sus cinco promedios como contexto de generaciones posteriores. La página pública no altera esos requisitos ni intenta sustituir las operaciones que necesitan revisión de texto.
+
+El 12 de diciembre la API del proveedor de IA informó un límite de uso. Se comprobó que la revisión fallida dejaba el borrador visible y la sesión sin avanzar. Se consultaron lecturas e historial existentes y se recuperó una actividad al recargar. La generación completa con una cuenta nueva debe volver a probarse con servicio disponible.
+
+Puede configurarse `NEXT_PUBLIC_GENERATION_NOTICE_UNTIL` en la compilación con un vencimiento de aviso en UTC. Es un aviso informativo de un incidente comprobado. Al vencer, deja de mostrarse al abrir o reenfocar la página. Si el servicio se recupera antes, volver a compilar sin esta variable. El aviso no modifica los controles ni certifica disponibilidad.
+
 ## Cómo leer un dibujo
 
 Seis puntos de igual tamaño representan seis aportes. El eje horizontal va de menor a mayor presencia declarada de la tendencia. La altura separa empates. Un rombo señala la media. Las frases con sentido opuesto se orientan mediante 6 − respuesta. La respuesta original queda disponible.

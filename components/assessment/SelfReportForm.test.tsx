@@ -52,3 +52,27 @@ it('retains answers after a network error so saving can be retried', async () =>
   expect(previous).toHaveLength(30);
   previous.forEach(field => expect(field).toHaveValue('3'));
 });
+it('keeps the on-device questionnaire out of the signed-in profile, even on recalculation', async () => {
+  const exit = vi.fn();
+  render(<SelfReportForm localOnly onContinue={exit} />);
+  expect(screen.getByText('Sin cuenta y sin IA')).toBeVisible();
+  expect(screen.queryByText(/Guardamos tus 30/)).toBeNull();
+  expect(screen.getByRole('button', { name: 'Empezar las 30 preguntas' })).toBeDisabled();
+  complete(false);
+  const calculate = () => fireEvent.click(screen.getByRole('button', {name:'Ver mis cinco dibujos'}));
+  calculate();
+  expect(screen.getAllByLabelText(/3.00 sobre 5/)).toHaveLength(5);
+  expect(screen.queryByRole('link', {name:'Ver mis actividades'})).toBeNull();
+  fireEvent.click(screen.getByText('Elegí una pregunta para llevarlo a tu día'));
+  fireEvent.change(screen.getByRole('combobox'), {target:{value:'extraversion'}});
+  expect(screen.getByText(/Recordá dos momentos/)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', {name:'Revisar y cambiar respuestas'}));
+  const choices = screen.getAllByRole('combobox', {hidden:true});
+  expect(choices[16]).toHaveValue('3');
+  fireEvent.change(choices[16], { target: { value: '2' } });
+  calculate();
+  expect(screen.getByLabelText(/Responsabilidad: 3.17 sobre 5/)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', {name:'Borrar y salir'}));
+  expect(exit).toHaveBeenCalledOnce();
+  expect(request).not.toHaveBeenCalled();
+});

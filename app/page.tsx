@@ -16,6 +16,7 @@ export default function LandingPage() {
           <nav aria-label="Navegación principal" className={styles.headerNav}>
             <a href="#pilares" className={styles.headerAbout}>Qué hay detrás</a>
             <a href="#preguntas" className={styles.headerAbout}>Preguntas frecuentes</a>
+            <Link href="/register" className={styles.register}>Crear mi cuenta</Link>
             <Link href="/login" className={styles.loginLink}>Ingresar <ArrowRight size={18} aria-hidden="true" /></Link>
           </nav>
         </header>
@@ -23,9 +24,9 @@ export default function LandingPage() {
           <HeroExperience>
             <div className={styles.heroCopy}>
               <h1 id="landing-title">Tu cabeza,{' '}<br /><span>en palabras.</span></h1>
-              <p className={styles.heroDescription}>Contá algo que te pasa. Mirá cómo te describís y qué interpreta la IA. Vos elegís qué querés probar.</p>
+              <p className={styles.heroDescription}>Mirá cómo te describís en 30 frases. Explorá cada respuesta y elegí una pregunta para tu día.</p>
               <div className={styles.heroActions}>
-                <Link href="/register" className={styles.primaryAction}>Crear mi cuenta <ArrowRight size={21} aria-hidden="true" /></Link>
+                <Link href="/cuestionario" className={styles.primaryAction}>Probar sin cuenta <ArrowRight size={21} aria-hidden="true" /></Link>
                 <a href="#como" className={styles.howLink}>Ver cómo funciona <ArrowDown size={17} aria-hidden="true" /></a>
               </div>
               {isDemo && <Link href="/onboarding" className={styles.demoLink}>Recorrer el ejemplo local <ArrowRight size={16} aria-hidden="true" /></Link>}

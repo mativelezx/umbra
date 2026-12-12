@@ -1,5 +1,7 @@
 'use client';
 
+import { GenerationNotice } from '@/components/ui/GenerationNotice';
+
 import { ArrowRight } from '@phosphor-icons/react';
 import { ReflectionArt } from '@/components/ui/ReflectionArt';
 import { WritingRoom } from './WritingRoom';
@@ -19,6 +21,7 @@ export function ModeSelector({ onPick }: ModeSelectorProps) {
       <p>Elegí una situación que recuerdes bien. Nos interesa qué pasó y cómo reaccionaste. Podés cambiar de idea y explicar por qué.</p>
     </header>
     {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && <p className="studio-note">Ejemplo local con preguntas y datos ficticios. Tus respuestas no generan un análisis real.</p>}
+    <GenerationNotice offerQuestionnaire>La IA está en pausa. Los dos recorridos de escritura necesitan ese servicio para revisar tus respuestas.</GenerationNotice>
     <div className="mode-list">
       {paths.map(({ mode, title, body, art }) => <button key={mode} type="button" onClick={() => onPick(mode)} className="mode-choice">
         <ReflectionArt variant={art} />

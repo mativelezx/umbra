@@ -11,6 +11,7 @@ test.describe('Visible controls and analysis artwork', () => {
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
     await expect(page.getByRole('link', { name: 'Crear mi cuenta' }).first()).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('link', { name: 'Probar sin cuenta' })).toBeInViewport({ ratio: 1 });
     await page.goto('/login');
     await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeInViewport({ ratio: 1 });
     await page.goto('/assessment');

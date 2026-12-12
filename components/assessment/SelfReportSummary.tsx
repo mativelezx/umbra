@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import { BFI2S_ATTRIBUTION, BFI2S_DOMAINS, BFI2S_SOURCE } from '@/lib/assessment/bfi2s';
+import { LocalReflection } from './LocalReflection';
 import { PlotKey } from './ResponsePlot';
 import { ResponseGroup } from './ResponseGroup';
 import type { BigFiveSelfReport } from '@/types';
 import { formatDateEs } from '@/lib/utils';
 import styles from './Scores.module.css';
 
-function Scores({ report }: { report: BigFiveSelfReport }) {
+function Scores({ report, localOnly }: { report: BigFiveSelfReport; localOnly: boolean }) {
   return (
     <>
       <p className={styles.stamp}>Autoinforme · {formatDateEs(report.completedAt)} · cuestionario Big Five</p>
@@ -22,22 +23,22 @@ function Scores({ report }: { report: BigFiveSelfReport }) {
           <p>El 1 representa menor presencia declarada y el 5, mayor presencia. Por ejemplo, un 4 en responsabilidad significa que te describiste con mayor tendencia a organizarte y sostener tareas. Ese 4 describe tus respuestas a seis frases. No equivale a un 80 % de responsabilidad.</p>
           <p>Cada cifra resume cómo te describiste. No es una nota, un diagnóstico ni una comparación con otras personas.</p>
         </details>
-        <details><summary>Elegí una pregunta para llevarlo a tu día</summary>
+        {localOnly ? <LocalReflection /> : <details><summary>Elegí una pregunta para llevarlo a tu día</summary>
           {BFI2S_DOMAINS.map(domain => <p key={domain.key}><strong>{domain.label}.</strong> {domain.question}</p>)}
           <p>Estas preguntas son invitaciones generales. Su eficacia para tu perfil no está comprobada.</p>
           <Link href="/plan">Ver mis actividades</Link>
-        </details>
+        </details>}
       </div>
-      <p className={styles.limit}>Tus respuestas describen cómo te ves. No demuestran que el modelo de texto acierte ni que la interpretación de la IA sea correcta.</p>
+      <p className={styles.limit}>{localOnly ? 'Podés volver a las frases y cambiar una elección. El cálculo resume tus respuestas de hoy y puede cambiar si respondés en otro momento.' : 'Tus respuestas describen cómo te ves. No demuestran que el modelo de texto acierte ni que la interpretación de la IA sea correcta.'}</p>
     </>
   );
 }
 
-export function SelfReportSummary({ report, showRetake = true }: { report: BigFiveSelfReport | null; showRetake?: boolean }) {
+export function SelfReportSummary({ report, showRetake = true, localOnly = false }: { report: BigFiveSelfReport | null; showRetake?: boolean; localOnly?: boolean }) {
   return (
     <section className={styles.summary} aria-labelledby="self-report-heading" data-state={report ? 'complete' : 'empty'}>
       <h2 id="self-report-heading">{report ? 'Así te describiste' : '¿Cómo te describís?'}</h2>
-      {report ? <Scores report={report} /> : (
+      {report ? <Scores report={report} localOnly={localOnly} /> : (
         <>
           <p>¿Qué te da curiosidad? ¿Cómo te organizás y te relacionás? El modelo Big Five reúne estas tendencias en cinco aspectos.</p>
           <p>Respondé 30 afirmaciones y mirá cómo se agrupan tus respuestas en cinco dibujos. Podés abrir cada uno para ver el cálculo. La IA no interviene en los promedios.</p>

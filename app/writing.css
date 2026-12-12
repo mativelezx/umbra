@@ -241,3 +241,9 @@
 .writing-interruption { scroll-margin-block:94px; margin-block:6px 14px; background:#fff; border-inline-start:3px solid #191919; padding:16px 20px; }
 .writing-interruption h3 { font-size:18px; line-height:1.3; font-weight:550; }
 .writing-interruption p { font-size:14px; color:#444; line-height:1.55; margin-top:8px; max-width:64ch; }
+.generation-notice { font-size:14px; line-height:1.5; color:#404040; margin:12px 0 18px; border-inline-start:2px solid #777; padding-inline-start:14px; max-width:70ch; }
+.generation-notice a { text-decoration:underline; text-underline-offset:3px; font-weight:520; }
+.generation-notice:has(+ form) { margin-bottom:12px; }
+@media (max-height:650px) {
+  .generation-notice { margin-block:6px; line-height:1.4; font-size:13px; }
+}

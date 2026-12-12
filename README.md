@@ -6,6 +6,10 @@ Prototipo de autoconocimiento para el Trabajo Final de Graduación de Ingenierí
 
 La rama `defensa-20261212` parte de `6a2e998`. Para la demostración se usa una cuenta ficticia ya confirmada. La fecha identifica la revisión, no la mesa. El acceso se conserva fuera de Git. Las cifras y publicaciones de septiembre, identificadas abajo, describen esa entrega.
 
+Desde la portada, [Probar sin cuenta](https://umbra-sigma.vercel.app/cuestionario) abre las 30 frases en el navegador. Este recorrido público se calcula sin IA, no guarda respuestas y permite revisar cómo cambia un dibujo. El perfil con sesión sigue siendo un recorrido distinto.
+
+En la verificación del 12/12 el proveedor de IA informó un límite de uso. Esto impidió completar una nueva sesión de escritura. Los cálculos del cuestionario, la consulta de contenidos guardados, los cambios de pasos y el informe siguieron disponibles. La demo identifica toda lectura recuperada como anterior y separa su consulta de la generación de texto nuevo.
+
 La [guía técnica de la versión](docs/defensa-diciembre.md) vincula la interfaz con la implementación y explica las diferencias con los diseños históricos.
 
 1. En `/#como` elegí un tema y recorré Contar, Describirme, Explorar y Elegir. En Mi resultado abrí una dimensión, señalá una frase y elegí «Ver el cálculo». Los seis puntos muestran sus aportes y el rombo marca el promedio.

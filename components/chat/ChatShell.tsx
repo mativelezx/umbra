@@ -1,5 +1,7 @@
 'use client';
 
+import { GenerationNotice } from '@/components/ui/GenerationNotice';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CaretDown, ChatCircleDots } from '@phosphor-icons/react';
 import { CrisisBanner } from '@/components/chat/CrisisBanner';
@@ -397,6 +399,7 @@ export function ChatShell({ profile }: ChatShellProps) {
                   {error}
                 </div>
               )}
+              <GenerationNotice>La IA está en pausa. Podés leer tu historial. Las respuestas nuevas dependen del servicio.</GenerationNotice>
               <ChatInput
                 key={conversationId ?? 'new'}
                 onSend={handleSend}
