@@ -1,8 +1,9 @@
 'use client';
 
+import { Companion } from '@/components/ui/Companion';
 import Link from 'next/link';
 import { useState } from 'react';
-import { SignOut, UserCircle, LockSimple } from '@phosphor-icons/react';
+import { SignOut, LockSimple } from '@phosphor-icons/react';
 import { useAuth } from '@/lib/providers/auth-context';
 import { Brand } from './Brand';
 
@@ -29,8 +30,8 @@ export function TopBar() {
     <header className="workspace-bar">
       <div className="lg:hidden"><Brand href="/dashboard" /></div>
       <p className="workspace-context hidden text-sm lg:flex"><LockSimple size={16} aria-hidden="true" /> Tu espacio de reflexión</p>
-      <div className="flex items-center gap-2">
-        <Link href="/settings" className="workspace-account lg:hidden"><UserCircle size={24} /><span>Mi cuenta</span></Link>
+      <div className="flex items-center gap-2"><Link href="/settings#avatar" className="hidden lg:flex items-center gap-3 text-sm workspace-account-avatar" aria-label="Cambiar mi avatar"><Companion /> Mi avatar</Link>
+        <Link href="/settings" className="workspace-account lg:hidden"><Companion /><span>Mi cuenta</span></Link>
         {user && <button onClick={() => void leaveAccount()} disabled={signingOut} aria-label="Cerrar sesión" className="workspace-account"><SignOut size={20} /></button>}
       </div>
     </header>

@@ -9,10 +9,10 @@ interface ModeSelectorProps { onPick: (mode: OnboardingEntryMode) => void; }
 
 export function ModeSelector({ onPick }: ModeSelectorProps) {
   return <div className="focus-backdrop"><main className="focus-entry mx-auto max-w-3xl px-6 py-8 md:py-12">
-    <Brand />
+    <div className="flex justify-between items-center"><Brand /><span className="edition-label">01 / Escritura</span></div>
     <header className="mb-6 mt-8 md:mt-12">
       <h1 className="text-3xl font-bold tracking-[-0.025em] md:text-4xl">¿Cómo querés empezar?</h1>
-      <p className="mt-4 max-w-xl text-base leading-relaxed text-text-2">Podés responder desde cero o traer un texto que ya tengas. Lo importante es sumar tu propia experiencia.</p>
+      <p className="mt-4 max-w-xl text-base leading-relaxed text-text-2">Pensá en algo de esta semana. Por ejemplo, una vez que quisiste pedir ayuda y terminaste haciendo todo por tu cuenta.</p>
     </header>
     {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && <p className="mb-6 rounded-md border border-violet-400/20 p-4 text-sm leading-relaxed text-text-2">Ejemplo local. Las preguntas y el resultado están preparados con datos ficticios; tus respuestas no generan un análisis real.</p>}
     <div className="space-y-4">

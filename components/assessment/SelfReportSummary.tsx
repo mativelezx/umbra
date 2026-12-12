@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, Compass, ListChecks, ChatCircle, HandHeart, Waves } from '@phosphor-icons/react/dist/ssr';
-import { BFI2S_ATTRIBUTION, BFI2S_DOMAINS, BFI2S_SOURCE } from '@/lib/assessment/bfi2s';
+import { BFI2S_ATTRIBUTION, BFI2S_KEY, BFI2S_DOMAINS, BFI2S_SOURCE } from '@/lib/assessment/bfi2s';
 import type { BigFiveSelfReport } from '@/types';
 import { formatDateEs } from '@/lib/utils';
 import styles from './SelfReport.module.css';
@@ -17,6 +17,14 @@ export function SelfReportSummary({ report }: { report: BigFiveSelfReport | null
         <strong aria-label={`${domain.label}: ${report.scores[domain.key].toFixed(2)} sobre 5`}>{report.scores[domain.key].toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}<small> / 5</small></strong>
         <div className={styles.scale} aria-hidden="true"><span style={{ width: `${(report.scores[domain.key]-1)*25}%` }} /></div>
         <div className={styles.scaleLabels} aria-hidden="true"><span>1 · menor presencia declarada</span><span>5 · mayor presencia declarada</span></div>
+        <details className={styles.calculation}>
+          <summary>Cómo se calculó {domain.label.toLocaleLowerCase('es')}</summary>
+          <ol>{BFI2S_KEY[domain.key].map(item => {
+            const answer = report.answers[Math.abs(item) - 1];
+            return <li key={item}>Ítem {Math.abs(item)} · {item < 0 ? `6 − ${answer} = ${6-answer} (invertido)` : answer}</li>;
+          })}</ol>
+          <p>Sumamos esos seis valores y dividimos por seis. El resultado se muestra con dos decimales.</p>
+        </details>
       </div>; })}</div>
       <p>Leé cada cifra como un resumen de tus respuestas, no como una nota. Por ejemplo, 4 sobre 5 en responsabilidad significa que te describiste con mayor tendencia a organizarte y sostener tareas. No significa que seas «80 % responsable» ni que seas mejor que otra persona.</p>
       <p className={styles.note}>Calculamos el promedio de seis respuestas por aspecto. Algunas afirmaciones describen la tendencia contraria; su puntuación se invierte según la clave del cuestionario antes de promediar. No es un diagnóstico ni una comparación con otras personas.</p>

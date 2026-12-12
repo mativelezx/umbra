@@ -229,3 +229,5 @@
   .storyScene *, .titleEnding path, .examplePanel:not([hidden]) > div { animation: none !important; transition: none !important; }
   .storyLeftPage, .storyRightPage { transform: none !important; }
 }
+
+.storyScene { filter: grayscale(1); }

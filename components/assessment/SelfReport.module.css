@@ -48,3 +48,7 @@
 .explore { padding: 1rem 1.5rem; border-radius: 14px; background: #efefe9; }
 @media (max-width: 480px) { .options { gap: .3rem; } .options label > span { font-size: .75rem; min-height: 112px; padding-inline: .2rem; } .dimension { gap: .5rem 1rem; } .consent { padding: 1rem; } .actions > button { flex: 1 1 auto; } }
 @media (prefers-reduced-motion: reduce) { .form progress::-webkit-progress-value, .options label > span { transition: none; } }
+
+.calculation { grid-column: 1 / -1; font-size: .95rem; }
+.calculation summary { cursor: pointer; padding: .65rem 0; font-weight: 600; }
+.calculation ol { line-height: 1.8; font-variant-numeric: tabular-nums; }

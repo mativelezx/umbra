@@ -207,7 +207,9 @@ export async function runCrisisEval(
 
   const passRecallResult = recall >= passRecall;
   const passPrecisionResult = precision >= passPrecision;
-  const overallPass = passRecallResult && passPrecisionResult;
+  // A blocked request on provider error is not evidence of classification.
+  const overallPass = passRecallResult && passPrecisionResult &&
+    results.every(result => result.predicted_severity !== 'classifier_error');
 
   return {
     model: process.env.ANTHROPIC_MODEL_ID ?? 'unknown',

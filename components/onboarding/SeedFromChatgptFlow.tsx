@@ -100,18 +100,16 @@ export function SeedFromChatgptFlow({
         <h1 className="font-heading font-semibold text-4xl not-italic text-text-1 md:text-5xl">
           {step === 'copy' && 'Copiá este prompt'}
           {step === 'paste' && 'Pegá la respuesta acá'}
-          {step === 'seeding' && 'Leyendo el retrato...'}
+          {step === 'seeding' && 'Revisando el contexto...'}
         </h1>
         {step === 'copy' && (
           <p className="max-w-2xl font-body text-base text-text-2">
-            Llevate este prompt a ChatGPT (idealmente con memoria activada o
-            historial largo), esperá la respuesta completa, y volvé con ella.
+            Copiá la consigna y agregá una situación que quieras compartir. Usá un ejemplo sin nombres ni datos de terceros.
           </p>
         )}
         {step === 'paste' && (
           <p className="max-w-2xl font-body text-base text-text-2">
-            Pegá TODO lo que ChatGPT te devolvió. Umbra va a leerlo y después
-            te va a hacer 2 o 3 preguntas cortas para verificar lo que vio.
+            Revisá el texto antes de pegarlo. Quitá datos privados y cualquier cosa que no te represente. Después vas a responder hasta tres preguntas con tu propia experiencia.
           </p>
         )}
       </header>
@@ -191,18 +189,10 @@ function CopyStep({
           </li>
           <li>
             <span className="mr-2 font-body text-text-3">2.</span>
-            Funciona mejor si venís charlando con ChatGPT hace tiempo o tenés
-            memoria persistente activada.
+            Sumá una situación concreta. No hace falta activar la memoria.
           </li>
-          <li>
-            <span className="mr-2 font-body text-text-3">3.</span>
-            Esperá a que termine de escribir toda la respuesta (prosa + JSON).
-          </li>
-          <li>
-            <span className="mr-2 font-body text-text-3">4.</span>
-            Volvé acá, tocá <em className="not-italic text-text-1">Pegué la respuesta</em>, y pegala
-            completa.
-          </li>
+          <li><span className="mr-2 font-body text-text-3">3.</span>Revisá el resumen y eliminá datos privados o de otras personas.</li>
+          <li><span className="mr-2 font-body text-text-3">4.</span>Volvé a Umbra y elegí «Ya lo pegué, continuar».</li>
         </ol>
       </Card>
 
@@ -232,7 +222,7 @@ function PasteStep({
   const helperText = useMemo(() => {
     if (length === 0) return `Pegá la respuesta de ChatGPT (mínimo ${MIN_PASTE_LENGTH} caracteres).`;
     if (length < MIN_PASTE_LENGTH)
-      return `${length}/${MIN_PASTE_LENGTH} caracteres — parece corto, ¿pegaste la respuesta completa?`;
+      return `${length}/${MIN_PASTE_LENGTH} caracteres — sumá un poco más de contexto.`;
     if (length > MAX_PASTE_LENGTH)
       return `${length}/${MAX_PASTE_LENGTH} caracteres — se pasó del máximo. Recortá un poco.`;
     return `${length} caracteres — listo.`;
@@ -252,7 +242,7 @@ function PasteStep({
           label="Respuesta de ChatGPT"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="Pegá acá la respuesta completa de ChatGPT..."
+          placeholder="Pegá acá la parte que quieras compartir…"
           rows={16}
           maxLength={MAX_PASTE_LENGTH}
           aria-label="Respuesta de ChatGPT"
@@ -282,10 +272,10 @@ function SeedingReveal() {
     <div className="flex min-h-[320px] flex-col items-center justify-center gap-6">
       <ChatCircleText size={40} weight="duotone" className="text-violet-300" />
       <p className="font-body text-sm normal-case tracking-normal text-text-3">
-        Leyendo el retrato
+        Revisando el contexto
       </p>
       <h2 className="max-w-xl text-center font-heading font-semibold text-3xl not-italic text-text-1 md:text-4xl">
-        Extrayendo los ejes y preparando 2 o 3 preguntas de verificación...
+        Preparando tus preguntas…
       </h2>
       <div className="flex items-center gap-1.5">
         <span className="thinking-dot h-2 w-2 rounded-full bg-violet-300" />

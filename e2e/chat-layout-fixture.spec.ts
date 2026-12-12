@@ -8,6 +8,7 @@ import AxeBuilder from '@axe-core/playwright';
 test.describe('Chat layout — isolated synthetic fixture', () => {
   test.skip(process.env.E2E_DEMO_MODE !== 'true', 'Requires explicit local fixture mode');
   let fixtureScript: string;
+  let fixtureStyles: string;
 
   test.beforeAll(async () => {
     const result = await build({
@@ -21,7 +22,7 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
           );`,
         resolveDir: process.cwd(), loader: 'tsx',
       },
-      bundle: true, write: false, format: 'iife', platform: 'browser', jsx: 'automatic',
+      bundle: true, write: false, outfile: 'chat.js', format: 'iife', platform: 'browser', jsx: 'automatic',
       define: { 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_DEMO_MODE': '"true"' },
       plugins: [{
         name: 'isolated-chat-fixture',
@@ -38,7 +39,8 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
         },
       }],
     });
-    fixtureScript = result.outputFiles[0].text;
+    fixtureScript = result.outputFiles.find(file => file.path.endsWith('.js'))!.text;
+    fixtureStyles = result.outputFiles.find(file => file.path.endsWith('.css'))?.text ?? '';
   });
 
   for (const width of [390, 1152, 1440]) {
@@ -52,7 +54,7 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
       const styles = await page.locator('link[rel="stylesheet"]').evaluateAll((links) => links.map((link) => link.outerHTML).join(''));
       const fontClass = await page.locator('body').getAttribute('class');
       const fontVariable = await page.locator('html').getAttribute('class');
-      await page.setContent(`<html lang="es" class="${fontVariable ?? ''}"><head><title>Prueba aislada de ChatShell</title>${styles}</head><body class="${fontClass ?? ''}"><div role="note" style="padding:12px;background:#fff;color:#242424">Prueba aislada · datos y servicios simulados · no es una sesión real</div><div id="fixture-root"></div></body></html>`);
+      await page.setContent(`<html lang="es" class="${fontVariable ?? ''}"><head><title>Prueba aislada de ChatShell</title>${styles}<style>${fixtureStyles}</style></head><body class="${fontClass ?? ''}"><div role="note" style="padding:12px;background:#fff;color:#242424">Prueba aislada · datos y servicios simulados · no es una sesión real</div><div id="fixture-root"></div></body></html>`);
       await page.addScriptTag({ content: fixtureScript });
       await page.evaluate(() => document.fonts.ready);
       const toggle = page.getByRole('button', { name: 'Tus conversaciones' });

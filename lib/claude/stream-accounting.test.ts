@@ -82,7 +82,7 @@ for (const [kind, handler, body] of [
     expect(await response.text()).toContain('"type":"error"');
     if (kind === 'chat') expect(fixture.assistantWrites).toBe(0);
     await vi.waitFor(() => expect(fixture.calls.some(call => call.name === 'reconcile_rate_limit')).toBe(true));
-    const charge = fixture.calls.find(call => call.name === 'charge_rate_limit')!.args;
+    const charge = fixture.calls.filter(call => call.name === 'charge_rate_limit').at(-1)!.args;
     const reconciliation = fixture.calls.find(call => call.name === 'reconcile_rate_limit')!.args;
     expect(reconciliation.p_actual_input).toBe(mode === 'input-only' ? 10 : charge.p_est_input);
     expect(reconciliation.p_actual_output).toBe(charge.p_est_output);

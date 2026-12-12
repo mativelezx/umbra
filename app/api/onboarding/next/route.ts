@@ -10,7 +10,7 @@ import {
 } from '@/lib/errors';
 import { claudeText, getHaikuModelId } from '@/lib/claude/client';
 import { costUsdCents } from '@/lib/claude/pricing';
-import { runSafetyPipeline } from '@/lib/chat/pipeline';
+import { reviewInput } from '@/lib/chat/review';
 import {
   BANNED_INSIGHT_RE,
   buildFallbackOpenTextQuestion,
@@ -106,9 +106,8 @@ export const POST = withErrorHandler(async (req) => {
   if (body.previousAnswer) {
     if (body.previousAnswer.type === 'open_text') {
       try {
-        await runSafetyPipeline({
+        await reviewInput(service, user.id, {
           message: body.previousAnswer.text,
-          sampleRate: 0.01,
         });
       } catch (e) {
         if (e instanceof CrisisDetected) {
@@ -170,8 +169,7 @@ export const POST = withErrorHandler(async (req) => {
 
   const turnNumber = session.turns.length + 1;
   const isSeeded = session.flags?.seeded === true;
-  // Seeded sessions run shorter (3 refinement turns) since the baseline
-  // profile is already pre-populated from the external retrato.
+  // Seeded sessions run shorter (3 refinement turns) with independent user input.
   const { system, prompt } = buildOnboardingConductorPrompt({
     priorTurns: session.turns,
     workingProfile: session.workingProfile,

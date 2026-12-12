@@ -59,8 +59,7 @@ function ConfirmContent() {
           <div>
             <h1 className="font-heading font-semibold text-3xl not-italic text-text-1">Cuenta eliminada</h1>
             <p className="mt-3 font-body text-sm text-text-2">
-              Tus datos fueron borrados. Gracias por haber usado Umbra. Te estamos
-              redirigiendo al inicio.
+              Se eliminó tu cuenta de Umbra. Volvemos al inicio.
             </p>
           </div>
         </div>
@@ -77,8 +76,7 @@ function ConfirmContent() {
             Confirmá la eliminación
           </h1>
           <p className="mt-3 font-body text-sm text-text-2">
-            Este link tiene validez de 5 minutos. Al confirmar, eliminamos
-            irreversiblemente tu cuenta y todos los datos personales asociados.
+            El enlace vence en cinco minutos. La eliminación de tu cuenta y sus registros asociados es irreversible. Si participaste en investigación, tu aporte seudonimizado se conserva salvo que marques la opción de abajo.
           </p>
         </div>
       </div>
@@ -91,7 +89,7 @@ function ConfirmContent() {
           className="mt-1 h-5 w-5 accent-accent-rose cursor-pointer"
         />
         <span className="font-body text-sm text-text-2">
-          También purgar mi contribución al dataset de investigación.
+          Retirar también mi aporte a investigación.
         </span>
       </label>
 

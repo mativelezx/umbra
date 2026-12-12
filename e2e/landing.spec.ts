@@ -7,7 +7,7 @@ test.describe('Landing page', () => {
     await page.evaluate(() => document.fonts.ready);
     await expect(page.getByRole('heading', { name: 'Tu cabeza, en palabras.', exact: true })).toBeVisible();
     await expect(page).toHaveTitle('Umbra — Tu cabeza, en palabras.');
-    await expect(page.getByText('Poné en palabras lo que te pasa. Conocé cómo te describís con un cuestionario de personalidad y elegí actividades para llevarlo a tu día.', { exact: true })).toBeVisible();
+    await expect(page.getByText('Escribí sobre una decisión que te cuesta. Explorá tu lectura, sumá un cuestionario si querés y elegí un paso para esta semana.', { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: /Empezar/i }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'Ver cómo funciona', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);

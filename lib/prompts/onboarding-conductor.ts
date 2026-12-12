@@ -18,8 +18,8 @@ export interface ConductorPromptParams {
   confidenceThreshold: number;
   /**
    * When true, the session was seeded externally (e.g. from a ChatGPT
-   * retrato). The conductor should treat turn 1 as a refinement question
-   * on the lowest-confidence dimension, not the default open_text opener.
+   * summary). Start from a personal example to keep the sources separate.
+   * Imported material does not initialize scores.
    */
   seeded?: boolean;
 }
@@ -48,12 +48,12 @@ const DECISION_RULES = (
 - Elegí el tipo de interacción que maximiza information gain dada la incertidumbre actual. Mirá las dimensiones con MENOR confianza primero.
 - NO repitas el mismo tipo en turnos consecutivos.${
   seeded
-    ? `\n- La sesión ya viene SEMBRADA con un retrato externo (working profile pre-cargado). NO arranques con open_text baseline — el baseline ya existe. Elegí un tipo interactivo (scenario, polarity, ranking, metaphor, multi_choice) que permita contrastar la dimensión con MENOR confianza actual. El retrato es una fuente aportada, no un resultado validado.\n- El objetivo de esta sesión seeded es revisar el retrato, no medir personalidad. ${maxTurns} turnos totales.`
+    ? `\n- La persona aportó un texto externo. No le atribuyas rasgos a partir de ese texto. Usá hasta ${maxTurns} preguntas para conocer ejemplos propios y reservá espacio para una respuesta abierta.`
     : '\n- El primer turno SIEMPRE es open_text (apertura, baseline).'
 }
 - Variá entre los 6 tipos disponibles (open_text, multi_choice, scenario, ranking, polarity, metaphor). ${
   seeded
-    ? 'En sesión seeded priorizá los tipos interactivos por encima de open_text.'
+    ? 'En la sesión breve, empezá con open_text y luego ofrecé elecciones sobre la situación.'
     : `Buscá al menos 4 tipos distintos en ${maxTurns} turnos.`
 }
 - Para multi_choice / scenario / ranking / metaphor: cada opción DEBE tener un campo "meaning" privado que describa qué señal codifica (ej: "alta Ne + baja Si"). NUNCA se muestran al usuario.
@@ -286,7 +286,7 @@ export function buildOnboardingConductorPrompt(params: ConductorPromptParams): {
   sections.push(
     `## Tu tarea ahora\n\nEstás en el turno ${turnNumber} de un máximo de ${maxTurns}.${
       seeded && turnNumber === 1
-        ? ' La sesión está SEMBRADA por un retrato externo (ChatGPT). El working profile ya tiene datos iniciales. Tu job es verificar/refinar: elegí un tipo interactivo (scenario, polarity, ranking, metaphor o multi_choice) que pruebe la dimensión con MENOR confianza. NO uses open_text para este primer turno — el baseline ya existe.'
+        ? ' La persona trajo contexto de otra IA. Pedile que cuente una situación en sus propias palabras con una pregunta abierta. No asumas que está de acuerdo con ese texto.'
         : turnNumber === 1
           ? ' Este es el turno de apertura — nextQuestion DEBE ser open_text. No evalúes respuesta previa (no hay).'
           : ' Procesá la respuesta más reciente, actualizá el perfil y decidí la próxima interacción (o marcá done).'

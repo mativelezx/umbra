@@ -8,8 +8,8 @@ import styles from './DashboardExperience.module.css';
 
 const SECTIONS = [
   { label: 'Tu cuestionario', description: 'Cómo te describís vos', icon: ListChecks },
-  { label: 'Tu lectura', description: 'Un texto para reflexionar', icon: BookOpen },
-  { label: 'Otras miradas', description: 'Símbolos y ML experimental', icon: CirclesFour },
+  { label: 'Tu lectura', description: 'Interpretación generada por IA', icon: BookOpen },
+  { label: 'Otras miradas', description: 'Interpretación y modelo experimental', icon: CirclesFour },
 ] as const;
 
 export function ProfileWorkspace({ questionnaire, reading, measurement, interpretation, firstName }: { questionnaire: ReactNode; reading: ReactNode; measurement: ReactNode; interpretation: ReactNode; firstName?: string }) {

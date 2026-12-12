@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/Button';
 
 export default function SettingsDeletePage() {
   const [confirm, setConfirm] = useState(false);
-  const [purgeResearch, setPurgeResearch] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [devLink, setDevLink] = useState<string | null>(null);
@@ -23,10 +22,11 @@ export default function SettingsDeletePage() {
       const res = await fetch('/api/account/delete/request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ purgeResearch }),
+        body: JSON.stringify({}),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
+        if (data.error === 'email_not_configured') { setError('El correo de confirmación no está disponible. La cuenta sigue activa.'); return; }
         throw new Error(data.error ?? 'delete_request_failed');
       }
       if (data.data?.emailSent) {
@@ -60,7 +60,7 @@ export default function SettingsDeletePage() {
             Eliminar tu cuenta
           </h1>
           <p className="mt-3 max-w-xl text-pretty font-body leading-relaxed text-text-2">
-            Te mandamos un link único de un solo uso a tu email. Confirmás vos haciendo clic, y desaparece todo en cascada. El link vence en 5 minutos para evitar borrados accidentales por email reenviado.
+            Te enviamos un enlace que vence en cinco minutos. Abrilo con tu sesión iniciada. En la pantalla final podés elegir si querés retirar también tu aporte a investigación.
           </p>
         </div>
 
@@ -97,24 +97,12 @@ export default function SettingsDeletePage() {
             <div>
               <h2 className="text-balance font-heading font-semibold text-2xl not-italic text-text-1">Esto es irreversible</h2>
               <p className="mt-3 text-pretty font-body text-sm leading-relaxed text-text-2">
-                Si confirmás, borramos tu cuenta y todos tus datos personales: perfil psicológico, narrativas, conversaciones, plan, carta al futuro y tu historial de consentimientos. Es tu derecho de cancelación bajo Ley 25.326.
+                Al confirmar se eliminan la cuenta y sus registros asociados en Umbra. El proceso tiene varios pasos y puede fallar. No alcanza a copias que hayas descargado.
               </p>
             </div>
           </div>
 
           <div className="mt-6 flex flex-col gap-3">
-            <label className="group flex cursor-pointer items-start gap-3 rounded-xl border border-violet-400/15 bg-umbra-fog/30 p-4 transition-[border-color] duration-150 hover:border-violet-400/30">
-              <input
-                type="checkbox"
-                checked={purgeResearch}
-                onChange={(e) => setPurgeResearch(e.target.checked)}
-                className="mt-1 h-5 w-5 cursor-pointer accent-accent-rose"
-              />
-              <span className="text-pretty font-body text-sm leading-relaxed text-text-2">
-                También quitar mi contribución del dataset de investigación (si había optado por participar). Sin esto, los datos de investigación quedan seudonimizados pero presentes.
-              </span>
-            </label>
-
             <label className="group flex cursor-pointer items-start gap-3 rounded-xl border border-accent-rose/25 bg-accent-rose/5 p-4 transition-[border-color] duration-150 hover:border-accent-rose/50">
               <input
                 type="checkbox"

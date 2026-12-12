@@ -23,7 +23,7 @@ vi.mock('@/lib/onboarding/session-store', () => ({
   createSession: vi.fn(), attachAnswer: vi.fn(), commitConductorTurn: vi.fn(),
   commitFallbackTurn: fixture.fallback, markCompleted: fixture.completed, markAbandoned: vi.fn(),
 }));
-vi.mock('@/lib/claude/client', () => ({ claudeText: fixture.provider, getHaikuModelId: () => 'unused' }));
+vi.mock('@/lib/claude/client', () => ({ claudeText: fixture.provider, getHaikuModelId: () => 'unused', getModelId: () => 'unused' }));
 vi.mock('@/lib/chat/pipeline', () => ({ runSafetyPipeline: vi.fn() }));
 import { POST } from '@/app/api/onboarding/next/route';
 

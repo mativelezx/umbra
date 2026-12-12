@@ -60,7 +60,18 @@ export function ActivityWorkspace({ areas, onToggle, saving = false }: ActivityW
     </div>
   </section>;
 
+  const options = areas.flatMap(area => area.actions);
+  const goals = options.flatMap(action => action.microGoals);
+  const completedCount = goals.filter(goal => goal.completed).length;
+  const started = options.find(action => action.microGoals.some(goal => goal.completed) && action.microGoals.some(goal => !goal.completed));
   return <div className={styles.library}>
+    {goals.length > 0 && <div className="field-progress">
+      <div><strong>{completedCount} de {goals.length} pasos</strong>
+        <progress value={completedCount} max={goals.length} aria-label="Pasos completados" />
+        <p>{completedCount === goals.length ? 'Terminaste todas las propuestas. ¿Qué te gustaría conservar?' : 'Elegí lo que te sirva. Podés dejar el resto para otro momento.'}</p>
+      </div>
+      {started && <button type="button" onClick={() => entryRefs.current[started.id]?.click()}>Retomar {started.title} <ArrowRight aria-hidden="true" /></button>}
+    </div>}
     {areas.map((area, areaIndex) => <section className={styles.group} key={area.id} aria-label={area.name}>
       <div className={styles.groupHeading}><h2>{area.name}</h2><span>{area.actions.length} {area.actions.length === 1 ? 'propuesta' : 'propuestas'}</span></div>
       <div className={styles.options}>{area.actions.map((action, actionIndex) => {

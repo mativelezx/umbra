@@ -11,3 +11,7 @@ e2e
 test-results
 playwright-report
 .env*
+
+eval-results
+.next
+node_modules

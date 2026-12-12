@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createEdgeClient, createEdgeServiceClient } from '@/lib/supabase/edge';
-import { CrisisDetected, SessionExpiredError } from '@/lib/errors';
-import { runSafetyPipeline } from '@/lib/chat/pipeline';
+import { CrisisDetected, RateLimitError, SessionExpiredError } from '@/lib/errors';
+import { reviewInput } from '@/lib/chat/review';
 import { claudeStream, getModelId } from '@/lib/claude/client';
 import { costUsdCents } from '@/lib/claude/pricing';
 import { buildChatSystemPrompt } from '@/lib/prompts/chat-context';
@@ -125,12 +125,12 @@ export async function POST(req: Request) {
 
   // === STAGE 1 + 2: Crisis safety pipeline ===
   try {
-    await runSafetyPipeline({
+    await reviewInput(service, user.id, {
       message: body.message,
       priorAssistantTurn,
-      sampleRate: 0.01,
     });
   } catch (e) {
+    if (e instanceof RateLimitError) return Response.json({ ok: false, error: 'rate_limited' }, { status: 429 });
     if (e instanceof CrisisDetected) {
       // Log crisis event with hashed payload
       const userHash = await computeHash('crisis', user.id);

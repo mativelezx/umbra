@@ -59,7 +59,7 @@ export async function createSession(svc: Svc, userId: string): Promise<Onboardin
 
 /**
  * Creates a seeded session from an external retrato (ChatGPT output). The
- * working profile is pre-populated from the parser output; flags mark the
+ * working profile starts empty. Source flags mark the
  * session so the conductor knows to run in refinement mode.
  */
 export async function createSeededSession(

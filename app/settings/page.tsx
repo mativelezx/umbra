@@ -1,3 +1,4 @@
+import { CompanionPicker } from '@/components/ui/Companion';
 import Link from 'next/link';
 import type { Icon } from '@phosphor-icons/react';
 import {
@@ -47,7 +48,7 @@ const ENTRIES: SettingsEntry[] = [
     icon: Trash,
     title: 'Eliminar mi cuenta',
     description:
-      'Borra tu perfil, narrativa, conversaciones, plan y carta al futuro. Irreversible. Derecho de cancelación bajo Ley 25.326.',
+      'Consultá qué se elimina y cómo confirmar la solicitud por correo.',
     accent: 'danger',
   },
 ];
@@ -65,6 +66,7 @@ export default function SettingsPage() {
           </p>
         </div>
 
+        <div id="avatar"><CompanionPicker /></div>
         <div className="overflow-hidden rounded-2xl bg-white divide-y divide-violet-400/15">
           {ENTRIES.map((entry) => {
             const Icon = entry.icon;

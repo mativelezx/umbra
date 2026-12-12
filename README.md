@@ -2,7 +2,20 @@
 
 Prototipo de autoconocimiento para el Trabajo Final de Graduación de Ingeniería en Software, Universidad Siglo 21. Reúne escritura personal, un cuestionario opcional, una lectura orientativa y actividades para elegir. No es terapia, diagnóstico ni una medición psicológica validada.
 
-## Acceso y versión
+## Revisión técnica para la defensa · 12 de diciembre de 2026
+
+La rama `defensa-20261212` parte de `6a2e998`. Para la demostración se usa una cuenta ficticia ya confirmada. La fecha identifica la revisión, no la mesa. El acceso se conserva fuera de Git. Las cifras y publicaciones de septiembre, identificadas abajo, describen esa entrega.
+
+1. En el resultado abrí el cálculo de una dimensión. Se ven los seis valores y la inversión según la clave del cuestionario.
+2. Compará la lectura generada con el módulo experimental. Las predicciones con evidencia insuficiente se ocultan. El texto importado ya no inicializa puntuaciones. El servicio ML conserva sus pesos.
+3. En actividades, completá un paso y recargá para comprobar la persistencia. En ajustes se puede elegir una ilustración de fauna generada con IA. La selección dura en la pestaña y queda fuera del análisis.
+4. Contrastá el historial de conversación y la exportación del informe usando solo información ficticia.
+
+Se revisan todas las entradas de texto que pasan por el control de chat, importación y respuestas abiertas. En 100 casos sintéticos, reglas solas dieron 13 aciertos positivos, 12 omisiones y 0 alertas indebidas. La revisión completa dio 25 aciertos positivos, 0 omisiones y 4 alertas indebidas. No hay validación profesional. Las consultas adicionales consumen cuota.
+
+Con PostgreSQL 17 en PATH, `bash scripts/restore-drill.sh` crea un clúster temporal sin TCP, usa dos identidades de prueba y verifica restauración y aislamiento. La prueba no cubre el entorno remoto. El correo de ensayo llegó al titular del proveedor en sandbox. No dar por resuelto el envío público.
+
+## Antecedentes de septiembre de 2026
 
 Demo publicada: https://umbra-sigma.vercel.app. Código de reentrega: rama `codex/reentrega-final-2026-09-07`. Se probó el recorrido remoto con cuenta ficticia: ingreso, consentimiento, escritura con Claude, análisis ML, cuestionario, lectura y actividades guardadas. La cuenta se confirmó por administración; el correo externo sigue pendiente. Usar sólo datos ficticios para esta demostración académica.
 
@@ -10,7 +23,7 @@ No hace falta un ZIP para consultar este repositorio. Las instrucciones siguient
 
 [Tesis vigente con cronograma incremental](https://github.com/mativelezx/umbra/releases/tag/entrega-cae-cronograma-2026-09-08) y [detalle de la corrección](plans/cronograma-incremental-2026-09-08.md). El [cierre integral](plans/cierre-integral-2026-09-08.md) conserva la evidencia funcional y del experimento PersonText; su Gantt anterior queda sustituido por esta revisión. El cuestionario es la referencia principal del resultado; la lectura de IA, Jung y el ML experimental conservan su origen y sus límites. La [guía BFI](docs/ENTREGA-BFI-2026-09-08.md), sus 52 capturas y las publicaciones anteriores se conservan como antecedentes identificados. El acceso de la cuenta ficticia se comparte por separado y no se versiona. La carpeta `thesis/` conserva un esqueleto histórico, no la versión de entrega.
 
-La aplicación publicada corresponde a `1e57acd261deee87602514417459abe8813f5e2b`: 414 pruebas web en 67 archivos, tipos y lint aprobados de nuevo el 8/9. La [nota de presentación didáctica](plans/resultado-didactico-2026-09-08.md) registra build y cuatro recorridos locales aprobados de esa versión. El barrido publicado de cuatro recorridos y 52 estados pertenece a `faa991a35e131dd6e01e116837e1064b6f0ead04`, y los 167 controles documentales/181 destinos de índice corresponden al PDF BFI anterior; no se atribuyen al documento integral. La fecha del autoinforme usa el mismo huso argentino en pantalla y PDF. Los commits posteriores de documentación no cambian el runtime. El correo externo sigue requiriendo configuración y verificación.
+La aplicación publicada en septiembre correspondía a `1e57acd261deee87602514417459abe8813f5e2b`: 414 pruebas web en 67 archivos, tipos y lint aprobados de nuevo el 8/9. La [nota de presentación didáctica](plans/resultado-didactico-2026-09-08.md) registra build y cuatro recorridos locales aprobados de esa versión. El barrido publicado de cuatro recorridos y 52 estados pertenece a `faa991a35e131dd6e01e116837e1064b6f0ead04`, y los 167 controles documentales/181 destinos de índice corresponden al PDF BFI anterior; no se atribuyen al documento integral. La fecha del autoinforme usa el mismo huso argentino en pantalla y PDF. Los commits posteriores de documentación no cambian el runtime. El correo externo sigue requiriendo configuración y verificación.
 
 ## Qué hace cada componente
 

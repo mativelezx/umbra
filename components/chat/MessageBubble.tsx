@@ -1,3 +1,4 @@
+import { Companion } from '@/components/ui/Companion';
 import type { MessageRole } from '@/types';
 import { cn } from '@/lib/utils';
 import { ExplainedText } from '@/components/ui/ExplainedText';
@@ -11,7 +12,7 @@ interface MessageBubbleProps {
 export function MessageBubble({ role, content, streaming = false }: MessageBubbleProps) {
   const isUser = role === 'user';
   return (
-    <div className={cn('flex', isUser ? 'justify-end' : 'justify-start')}>
+    <div className={cn('flex gap-2 items-end', isUser ? 'justify-end' : 'justify-start')}>
       <div
         className={cn(
           'max-w-[85%] rounded-2xl px-5 py-3.5',
@@ -27,6 +28,7 @@ export function MessageBubble({ role, content, streaming = false }: MessageBubbl
           )}
         </p>
       </div>
+      {isUser && <Companion />}
     </div>
   );
 }
