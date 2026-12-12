@@ -96,6 +96,7 @@ export function ChatShell({ profile }: ChatShellProps) {
   const [error, setError] = useState<string | null>(null);
   const [loadingConversation, setLoadingConversation] = useState(false);
   const [autonomyMode, setAutonomyMode] = useState<AutonomyMode>('guide');
+  const [contextOpen, setContextOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const historyToggleRef = useRef<HTMLButtonElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -314,24 +315,24 @@ export function ChatShell({ profile }: ChatShellProps) {
       <div className="chat-experience">
       <h1 className="mb-4 font-bold">Chat</h1>
       <CrisisBanner />
+      <div className="chat-tools">
+        {profile && <button type="button" className="chat-context-toggle" aria-expanded={contextOpen}
+          aria-controls="chat-context" onClick={() => { setContextOpen(!contextOpen); setHistoryOpen(false); }}>
+          Contexto <CaretDown size={16} aria-hidden="true" />
+        </button>}
+        <button ref={historyToggleRef} type="button" className="chat-history-toggle"
+          aria-expanded={historyOpen} aria-controls="chat-history"
+          onClick={() => { setHistoryOpen(!historyOpen); setContextOpen(false); }}>
+          <ChatCircleDots size={20} aria-hidden="true" /> Tus conversaciones
+          <CaretDown size={18} aria-hidden="true" />
+        </button>
+      </div>
       {profile && (
-        <div className="chat-context flex flex-wrap items-center justify-between gap-3">
+        <div id="chat-context" data-expanded={contextOpen} className="chat-context flex flex-wrap items-center justify-between gap-3">
           <ProfileContextPill profile={profile} />
           <AutonomyDial value={autonomyMode} onChange={setAutonomyMode} />
         </div>
       )}
-      <button
-        ref={historyToggleRef}
-        type="button"
-        className="chat-history-toggle"
-        aria-expanded={historyOpen}
-        aria-controls="chat-history"
-        onClick={() => setHistoryOpen((open) => !open)}
-      >
-        <ChatCircleDots size={20} aria-hidden="true" />
-        Tus conversaciones
-        <CaretDown size={18} aria-hidden="true" />
-      </button>
       <div className="chat-layout">
         <div id="chat-history" className={historyOpen ? 'chat-history is-open' : 'chat-history'}>
           <ConversationsSidebar

@@ -381,3 +381,32 @@ body { background:var(--paper); }
   .entry-choices .mode-choice > span:first-child > span:first-child { font-size:20px; }
   .entry-choices .mode-choice > span:first-child > span:last-child { line-height:1.35; }
 }
+
+/* Short screens share a row for chat tools. Safety contacts remain outside it. */
+.chat-context-toggle { display:none; }
+@media (min-width:761px) { .chat-experience .chat-tools { order:1; } .chat-experience .chat-layout { order:2; } }
+@media (max-width:760px) {
+  .workspace-body:has(.chat-experience) { min-height:0; }
+  .chat-experience .chat-tools { display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid var(--stone); }
+  .chat-tools .chat-context-toggle, .chat-tools .chat-history-toggle { display:flex; width:auto; align-items:center; gap:6px; min-height:44px; margin:0; font-size:14px; font-weight:500; border:none; }
+  .chat-tools .chat-history-toggle > svg:first-child { display:none; }
+  .chat-context-toggle[aria-expanded=true] svg { transform:rotate(180deg); }
+  .chat-context[data-expanded=false] { display:none; }
+  .workspace .chat-experience .chat-reading-surface { min-height:248px; }
+  .chat-experience .chat-layout { margin-top:0; }
+  .chat-experience .chat-context[data-expanded=true] { padding-bottom:10px; }
+}
+@media (max-width:374px) {
+  .workspace-tabbar a span:last-child { font-size:11px; text-align:center; white-space:nowrap; }
+  .workspace-tabbar a { min-width:0; }
+  .chat-tools .chat-context-toggle, .chat-tools .chat-history-toggle { font-size:13px; }
+}
+@media (max-width:760px) and (max-height:680px) {
+  .workspace:has(.chat-experience) .workspace-bar { min-height:54px; padding-block:5px; }
+  .workspace .workspace-content:has(.chat-experience) { padding-top:0; }
+  .workspace .chat-experience h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .chat-experience [aria-label='Aviso de seguridad permanente'] p { line-height:1.44; }
+  .workspace .chat-experience .chat-reading-surface { min-height:230px; padding-block:8px; }
+  .chat-experience .chat-messages { min-height:74px; }
+  .chat-experience .chat-composer { padding-block:5px; }
+}

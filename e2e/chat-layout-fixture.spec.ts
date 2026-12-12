@@ -84,6 +84,24 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
       expect(a11y.violations).toEqual([]);
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: `.impeccable/review/polish-2026-09-07/${test.info().project.name}/${width}-chat-fixture.png`, fullPage: true });
+      if (width === 390) {
+        // The fixture note and demo banner are absent in an authenticated session.
+        // Measure that geometry after saving the explicitly labeled fixture above.
+        await page.addStyleTag({ content: 'body > [role="note"], .workspace-demo { display:none; }' });
+        const context = page.getByRole('button', { name: 'Contexto', exact: true });
+        await context.click();
+        await expect(page.getByRole('radiogroup', { name: 'Modo de conversación' })).toBeVisible();
+        await context.click();
+        for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 390, height: 844 }]) {
+          await page.setViewportSize(size);
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await expect(page.getByRole('complementary', { name: 'Aviso de seguridad permanente' })).toBeInViewport({ ratio: 1 });
+          const dock = await page.getByRole('navigation', { name: 'Navegación móvil' }).boundingBox();
+          const field = await input.boundingBox();
+          expect(field!.y + field!.height, String(size.width)).toBeLessThan(dock!.y);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+        }
+      }
     });
   }
 });
