@@ -40,7 +40,7 @@ it('saves exactly 30 responses, without client scores or ML fields', async () =>
   render(<SelfReportForm profileId="fixture" onContinue={() => {}} />); complete();
   await screen.findByText('Tus respuestas quedaron guardadas.');
   expect(JSON.parse(request.mock.calls[0][1].body)).toEqual({ profileId:'fixture', instrument:'bfi-2-s-es-30-v1', answers:Array(30).fill(3), accepted:true });
-  expect(screen.getAllByLabelText(/sobre 5/)).toHaveLength(5);
+  expect(screen.getAllByLabelText(/promedio de 3,00 en la escala de 1 a 5/)).toHaveLength(5);
   expect(screen.getByText(/Autoinforme · 6 de septiembre de 2026/)).toBeVisible();
 });
 it('retains answers after a network error so saving can be retried', async () => {
@@ -61,7 +61,7 @@ it('keeps the on-device questionnaire out of the signed-in profile, even on reca
   complete(false);
   const calculate = () => fireEvent.click(screen.getByRole('button', {name:'Ver mis cinco dibujos'}));
   calculate();
-  expect(screen.getAllByLabelText(/3.00 sobre 5/)).toHaveLength(5);
+  expect(screen.getAllByLabelText(/promedio de 3,00 en la escala de 1 a 5/)).toHaveLength(5);
   expect(screen.queryByRole('link', {name:'Ver mis actividades'})).toBeNull();
   fireEvent.click(screen.getByText('Elegí una pregunta para llevarlo a tu día'));
   fireEvent.change(screen.getByRole('combobox'), {target:{value:'extraversion'}});
@@ -71,7 +71,7 @@ it('keeps the on-device questionnaire out of the signed-in profile, even on reca
   expect(choices[16]).toHaveValue('3');
   fireEvent.change(choices[16], { target: { value: '2' } });
   calculate();
-  expect(screen.getByLabelText(/Responsabilidad: 3.17 sobre 5/)).toBeVisible();
+  expect(screen.getByLabelText(/Responsabilidad\..*promedio de 3,17 en la escala de 1 a 5/)).toBeVisible();
   fireEvent.click(screen.getByRole('button', {name:'Borrar y salir'}));
   expect(exit).toHaveBeenCalledOnce();
   expect(request).not.toHaveBeenCalled();

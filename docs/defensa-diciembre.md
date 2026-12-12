@@ -38,6 +38,8 @@ Puede configurarse `NEXT_PUBLIC_GENERATION_NOTICE_UNTIL` en la compilación con 
 
 Seis puntos de igual tamaño representan seis aportes. El eje horizontal va de menor a mayor presencia declarada de la tendencia. La altura separa empates. Un rombo señala la media. Las frases con sentido opuesto se orientan mediante 6 − respuesta. La respuesta original queda disponible.
 
+En «Describirme» se puede elegir otro valor en una frase ficticia. En el resultado del cuestionario se puede tocar una frase invertida antes de abrir «Ver el cálculo». En ambos recorridos, «¿Por qué aparece dos veces el 6?» traza una línea desde la elección hasta su aporte. Para invertir, se usa 6 porque 1 y 5 son los extremos de la escala. El 3 permanece en su lugar. Para promediar, se divide por 6 porque se respondieron seis frases de ese aspecto. La línea usa el mismo aporte que el dibujo y la cuenta. El signo ≈ señala cuándo se redondeó la media. Las opciones sin responder no reciben un valor automático.
+
 En el ejemplo de responsabilidad se usan los ítems 4, 9, 11, 17, 23 y 25. Las respuestas 4, 4, 4, 4, 3 y 4 aportan 4, 4, 4, 2, 3 y 2. Su suma de 19 da 3,17 al dividir por 6 y redondear. Si se cambia solo el ítem 17 de 4 a 2, su aporte pasa de 2 a 4 y la media a 3,50. La dirección indica la redacción del ítem, sin valor moral ni umbrales diagnósticos. La [clave original en español](https://www.colby.edu/wp-content/uploads/2022/07/bfi2s-form-spanish.pdf) se encuentra en la página 3. La administración web de Umbra no se ha validado de forma independiente.
 
 ## Contratos del prototipo
@@ -61,3 +63,12 @@ Las pruebas sintéticas comprueban reglas y recorridos reproducibles. Hace falta
 ## Verificación
 
 El README explica la configuración del entorno. Ejecutar `pnpm typecheck`, `pnpm lint`, `pnpm test` y `pnpm build`. Con un servidor local compilado en modo demo y sin credenciales reales, definir `PLAYWRIGHT_BASE_URL`, `E2E_DEMO_MODE=true` y, cuando corresponda, `E2E_COMPONENT_FIXTURES=true`. Ejecutar `pnpm exec playwright test e2e/guided-experience.spec.ts e2e/self-report.spec.ts`. La persistencia remota necesita una cuenta sintética independiente. Los ensayos locales no constituyen evidencia de un despliegue.
+
+Los controles de redirección de visitante se ejecutan contra la web con autenticación. El servidor de demostración simula una sesión y omite el control del middleware. Para reproducir las dos ejecuciones, definir primero la URL del servidor local de demostración, sin usar secretos de producción.
+
+```sh
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:38927 E2E_DEMO_MODE=true E2E_COMPONENT_FIXTURES=true pnpm exec playwright test --workers=2 --grep-invert 'redirects to /login'
+PLAYWRIGHT_BASE_URL=https://umbra-sigma.vercel.app pnpm exec playwright test --workers=2 e2e/landing.spec.ts e2e/phase7.spec.ts e2e/on-device.spec.ts e2e/protected-routes.spec.ts
+```
+
+El segundo comando usa datos de prueba en el cuestionario local del navegador y verifica la redirección sin iniciar sesión. No crea cuentas ni envía respuestas al servidor. Ejecutar sin variables de modo demo en la terminal de la segunda prueba.

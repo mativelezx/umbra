@@ -13,7 +13,7 @@ test('saved synthetic questionnaire remains distinct through dashboard activitie
   await page.getByLabel('Contraseña').fill('UmbraE2E-Test-1234!');
   await page.getByRole('button', { name: /^Entrar$/ }).click();
   await page.waitForURL('**/dashboard');
-  await expect(page.getByLabel(/: 3.00 sobre 5/)).toHaveCount(5);
+  await expect(page.getByLabel(/promedio de 3,00 en la escala de 1 a 5/)).toHaveCount(5);
   const response = await page.request.get('/api/account/export');
   expect(response.ok()).toBe(true);
   const saved = await response.json();

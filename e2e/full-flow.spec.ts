@@ -243,7 +243,7 @@ test.describe('Umbra full-flow happy path (dynamic onboarding)', () => {
     const savedQuestionnaire = await questionnaireResponse;
     expect(savedQuestionnaire.ok()).toBe(true);
     expect((await savedQuestionnaire.json()).data.selfReport.scores.openness).toBe(3);
-    await expect(page.getByLabel(/: 3.00 sobre 5/)).toHaveCount(5);
+    await expect(page.getByLabel(/promedio de 3,00 en la escala de 1 a 5/)).toHaveCount(5);
     await page.screenshot({ path: testInfo.outputPath('self-report-real.png') });
     await page.getByRole('button', { name: 'Continuar', exact: true }).click();
 

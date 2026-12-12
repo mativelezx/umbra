@@ -12,7 +12,7 @@ function Scores({ report, localOnly }: { report: BigFiveSelfReport; localOnly: b
   return (
     <>
       <p className={styles.stamp}>Autoinforme · {formatDateEs(report.completedAt)} · cuestionario Big Five</p>
-      <p>Cada dibujo reúne seis frases. Los puntos cercanos indican respuestas parecidas una vez aplicado el cálculo. Abrí un aspecto para ver qué marcaste.</p>
+      <p>Cada dibujo reúne seis frases. Si dos aportan lo mismo, sus puntos se apilan. La altura solo ayuda a contarlos. Abrí un aspecto para ver qué marcaste.</p>
       <div className={styles.legend}><PlotKey /><span>Ningún extremo es mejor.</span></div>
       <div className={styles.scores}>
         <div className={styles.axis} aria-hidden="true"><span>En tus respuestas</span><span><span>Menos<span> presente</span></span><span>Más<span> presente</span></span></span></div>

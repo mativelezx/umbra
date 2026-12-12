@@ -132,6 +132,7 @@ export function SelfReportForm({ profileId, onContinue, existing = false, localO
           <summary>Cómo usar los cinco niveles de acuerdo</summary>
           <p>Usamos el BFI-2-S en español. Cada frase completa «Me describo como alguien…». El número expresa acuerdo con esa frase, no frecuencia ni mérito.</p>
           <ol>{BFI2S_CHOICES.map((choice, i) => <li key={choice}>{i + 1} · {choice}</li>)}</ol>
+          <p>El 2 y el 4 expresan una inclinación leve. Reservá el 1 y el 5 para un desacuerdo o acuerdo fuerte. El 3 es una respuesta neutral. Ninguna opción se marca por vos.</p>
           <p>Si una frase está en negativo, respondé tal como está escrita. Umbra aplica la clave al final. Vas a poder revisar cada respuesta antes de {localOnly ? 'ver el resultado' : 'guardar'}.</p>
         </details>
         <div className={styles.consent}>

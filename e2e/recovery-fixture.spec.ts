@@ -129,7 +129,7 @@ test.describe('Recovery and question types — isolated synthetic fixtures', () 
       await page.getByRole('button', { name: 'Guardar y ver mi resultado' }).click();
       await expect(page.getByRole('status').filter({ hasText: 'Tus respuestas quedaron guardadas.' })).toBeVisible();
       expect(submissions).toHaveLength(2); expect(submissions[1]).toEqual(submissions[0]);
-      await expect(page.getByLabel(/: 3.00 sobre 5/)).toHaveCount(5);
+      await expect(page.getByLabel(/promedio de 3,00 en la escala de 1 a 5/)).toHaveCount(5);
       if (error === 'unavailable') {
         expect((await new AxeBuilder({ page }).include('#fixture-root').withTags(['wcag2a', 'wcag2aa']).analyze()).violations).toEqual([]);
         await page.screenshot({ path: `artifacts/audits/e2e-2026-09-07/${test.info().project.name}-recovered-report.png`, fullPage: true });

@@ -41,6 +41,7 @@
 .example table { font-size:13px; width:100%; border-collapse:collapse; }
 .example :is(td,th) { border-bottom:1px solid #ddd; font-weight:400; text-align:left; padding:10px 5px; }
 .example thead th { font-weight:600; }
+.example thead th:not(:first-child) { white-space:nowrap; }
 .example td { white-space:nowrap; font-variant-numeric:tabular-nums; }
 .trial,.total,.controls { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
 .trial { font-size:15px; font-weight:500; margin-top:18px; }

@@ -47,7 +47,12 @@ test('a visitor can complete and revise the real questionnaire without sending o
   await section.locator('li button').nth(3).click();
   await expect(section.locator('[data-selected]')).toHaveAttribute('data-item','17');
   await section.getByRole('button',{name:'Ver el cálculo'}).click();
-  await expect(section).toContainText('19 puntos ÷ 6 = 3,17');
+  await expect(section).toContainText('19 puntos ÷ 6 ≈ 3,17');
+  const key = section.locator('[data-scale-explanation]');
+  await key.locator('summary').click();
+  await expect(key).toContainText('La frase aporta 2 porque 6 − 4 = 2.');
+  await check();
+  await key.locator('summary').click();
   await summary.click();
   await page.getByText('Elegí una pregunta para llevarlo a tu día',{exact:true}).click();
   await page.getByRole('combobox').selectOption('extraversion');
@@ -59,7 +64,7 @@ test('a visitor can complete and revise the real questionnaire without sending o
   await expect(item).toHaveValue('4');
   await item.selectOption('2');
   await button('Ver mis cinco dibujos').click();
-  await expect(page.locator('[data-response-plot="conscientiousness"]')).toHaveAccessibleName(/3.50 sobre 5/);
+  await expect(page.locator('[data-response-plot="conscientiousness"]')).toHaveAccessibleName(/promedio de 3,50 en la escala de 1 a 5/);
   await summary.click();
   await section.getByRole('button',{name:'Ver el cálculo'}).click();
   await expect(section).toContainText('21 puntos ÷ 6 = 3,50');

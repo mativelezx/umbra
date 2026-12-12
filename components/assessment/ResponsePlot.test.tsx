@@ -31,7 +31,7 @@ describe('item distributions, not grades', () => {
     const view = render(<ResponsePlot domain="conscientiousness" answers={steady} />);
     expect(countAt(screen.getByRole('img'), 3)).toBe(6);
     view.rerender(<ResponsePlot domain="conscientiousness" answers={varied} />);
-    expect(screen.getByRole('img')).toHaveAccessibleName(/3.00 sobre 5/);
+    expect(screen.getByRole('img')).toHaveAccessibleName(/promedio de 3,00 en la escala de 1 a 5/);
     expect(countAt(screen.getByRole('img'), 3)).toBe(0);
     expect(countAt(screen.getByRole('img'), 5)).toBe(2);
   });

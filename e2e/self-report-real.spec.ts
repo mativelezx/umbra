@@ -49,7 +49,7 @@ test('real self-report persists independently and reaches reading activities and
   expect(events).toContain('"type":"done"');
   expect(events).not.toContain('"type":"error"');
   await page.reload();
-  await expect(page.getByLabel(/: 3.00 sobre 5/)).toHaveCount(5);
+  await expect(page.getByLabel(/promedio de 3,00 en la escala de 1 a 5/)).toHaveCount(5);
   expect((await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
   await page.screenshot({ path: '.impeccable/review/self-report/real-dashboard.png', fullPage: true });
   await page.getByRole('tab', { name: 'Otras miradas' }).click();

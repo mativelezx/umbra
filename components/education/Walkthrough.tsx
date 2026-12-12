@@ -5,11 +5,13 @@ import { m } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowCounterClockwise, CaretDown, Eye, Heart, Lightbulb, Scales } from '@phosphor-icons/react';
 import { usePageTurn } from '@/components/motion/usePageTurn';
 import { PrintSeal } from '@/components/ui/PrintSeal';
+import { ScaleExplanation } from '@/components/assessment/ScaleExplanation';
 import { ResponsePlot, PlotKey } from '@/components/assessment/ResponsePlot';
 import { ArchetypePrint } from '@/components/dashboard/ArchetypePrint';
 import { BFI2S_CHOICES, BFI2S_ITEMS, BFI2S_KEY, BFI2S_SOURCE, bfi2sContributions, bfi2sPoints } from '@/lib/assessment/bfi2s';
 import { stories } from './stories';
 import { GuidePage } from './GuidePage';
+import { meanResult } from '@/components/assessment/meanText';
 import styles from './Walkthrough.module.css';
 
 const pages = [
@@ -24,25 +26,26 @@ const views = [
 ] as const;
 const figures = { 'El Explorador':'explorer', 'El Sabio':'sage', 'El Cuidador':'caregiver', 'El Creador':'creator' } as const;
 const domain = 'conscientiousness';
-const format = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // Same published key as the questionnaire. The simulation neither reads
 // a person's answers nor saves any of its choices.
 function ExampleScore() {
   const [answer, setAnswer] = useState(4);
+  const [trying, setTrying] = useState(false);
   const sample = [4, 4, 4, answer, 3, 4];
   const answers = Array<number>(30).fill(3);
   BFI2S_KEY[domain].forEach((item, index) => { answers[Math.abs(item) - 1] = sample[index]; });
   const points = bfi2sPoints(answers, domain);
   const items = bfi2sContributions(answers, domain);
+  const example = items.find(item => item.number === 17)!;
   return <>
     <p>Una historia cuenta una ocasión. Para mirar lo habitual, podés responder 30 frases sobre vos. El cuestionario Big Five las reúne en cinco aspectos. Este es uno de ellos.</p>
     <div className={styles.plot}>
       <div><strong>Responsabilidad</strong><span>Organización y constancia</span><PlotKey /></div>
-      <div><ResponsePlot answers={answers} domain={domain} /><span className={styles.ends}><span>Menos presente</span><span>Más presente</span></span></div>
+      <div><ResponsePlot answers={answers} domain={domain} selected={trying ? example.number : null} /><span className={styles.ends}><span>Menos presente</span><span>Más presente</span></span></div>
     </div>
     <p>Las seis respuestas son ficticias. Se leen de izquierda a derecha. Ningún extremo es mejor.</p>
-    <details><summary>Probá cambiar una respuesta</summary>
+    <details onToggle={event => setTrying(event.currentTarget.open)}><summary>Probá cambiar una respuesta</summary>
       <label className={styles.trial}>
         <span>17. «{BFI2S_ITEMS[16]}»</span>
         <select aria-label="Respuesta de ejemplo a la frase 17" value={answer} onChange={e => setAnswer(Number(e.target.value))}>
@@ -50,10 +53,11 @@ function ExampleScore() {
         </select>
       </label>
       <div className={styles.math} aria-live="polite" aria-atomic="true">
-        <div>La frase va en sentido contrario. Marcaste {answer} en el ejemplo. Para que todas apunten en la misma dirección, se calcula 6 − {answer} = {6 - answer}.</div>
+        <div>La frase habla de desorganización. Cuanto más de acuerdo estés, menos aporta a la tendencia a organizarte. El punto con borde muestra ese aporte. En el ejemplo, 6 − {answer} = {example.contribution}.</div>
         <div className={styles.total}><span>{items.map(i => i.contribution).join(' + ')} = {points}</span>
-          <strong>{points} ÷ 6 ≈ {format.format(points / 6)}</strong></div>
+          <strong>{points} ÷ {items.length} {meanResult(points, items.length)}</strong></div>
       </div>
+      <ScaleExplanation entry={example} />
       <table><thead><tr><th>Frase</th><th>Elección</th><th>Aporte</th></tr></thead>
         <tbody>{items.map(({ number, response, contribution, inverted }) => <tr key={number}>
           <th scope="row">{number}. {BFI2S_ITEMS[number - 1]}</th>

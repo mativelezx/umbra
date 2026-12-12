@@ -12,7 +12,7 @@ En la verificación del 12/12 el proveedor de IA informó un límite de uso. Est
 
 La [guía técnica de la versión](docs/defensa-diciembre.md) vincula la interfaz con la implementación y explica las diferencias con los diseños históricos.
 
-1. En `/#como` elegí un tema y recorré Contar, Describirme, Explorar y Elegir. En Mi resultado abrí una dimensión, señalá una frase y elegí «Ver el cálculo». Los seis puntos muestran sus aportes y el rombo marca el promedio.
+1. En `/#como` elegí un tema y recorré Contar, Describirme, Explorar y Elegir. En Mi resultado abrí una dimensión, señalá una frase y elegí «Ver el cálculo». Los seis puntos muestran sus aportes y el rombo marca el promedio. Abrí «¿Por qué aparece dos veces el 6?» para distinguir la inversión de una respuesta del cálculo de la media.
 2. Compará la lectura generada con el módulo experimental. Las predicciones con evidencia insuficiente se ocultan. El texto importado ya no inicializa puntuaciones. El servicio ML conserva sus pesos.
 3. En actividades, completá un paso y recargá para comprobar la persistencia. En ajustes se puede elegir una ilustración de fauna generada con IA. La selección dura en la pestaña y queda fuera del análisis.
 4. Contrastá el historial de conversación y la exportación del informe usando solo información ficticia.

@@ -39,7 +39,7 @@ test('optional questionnaire works on desktop and mobile without ML or provider 
   expect((await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
   await page.getByRole('button', { name: 'Ver mi resultado local' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Resultado de esta prueba local' })).toBeVisible();
-  await expect(page.getByLabel(/: 3.00 sobre 5/)).toHaveCount(5);
+  await expect(page.getByLabel(/promedio de 3,00 en la escala de 1 a 5/)).toHaveCount(5);
   await expect(page.getByText('Tus respuestas describen cómo te ves.', { exact: false })).toBeVisible();
   const equation = page.locator('summary[title="Cómo se calculó responsabilidad"]');
   await equation.click();
