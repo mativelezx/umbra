@@ -197,3 +197,10 @@
     @keyframes enter-page { from { transform:translateY(16px); } }
   }
 }
+
+@media (min-width:960px) {
+  .possibilities, .faq { min-height:80svh; align-content:center; padding-block:clamp(40px,8svh,100px); }
+  .bigFive, .activities { padding-block:clamp(40px,7svh,90px); }
+  .activities { min-height:95svh; display:grid; align-content:center; }
+  .intro, .faqIntro { position:sticky; align-self:start; top:9svh; }
+}

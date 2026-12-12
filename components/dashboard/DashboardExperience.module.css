@@ -141,3 +141,17 @@
   .tabs > button, .tabs > button[aria-selected='true'] { padding:10px 3px; gap:6px; min-height:74px; }
   .workspace[data-reader-focus] .panel { padding-inline:0; }
 }
+
+@media (max-height:820px) {
+  .personalIntro { padding:22px 28px; }
+  .personalIntro h2 { font-size:clamp(26px,4.9svh,40px); margin-top:8px; }
+  .personalIntro p { margin-top:8px; }
+  .personalIntro .readButton { margin-top:12px; }
+  .personalIntro :global(.reflection-diagram) { height:clamp(120px,22svh,184px); }
+}
+@media (max-width:767px) {
+  .personalIntro { padding:18px; }
+  .personalIntro h2 { margin:0; font-size:clamp(23px,6vw,30px); }
+  .personalIntro p, .personalIntro .readButton { margin-top:0; }
+  .personalIntro :global(.reflection-diagram) { height:auto; }
+}

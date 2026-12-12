@@ -296,3 +296,88 @@ body { background:var(--paper); }
   .workspace-body:has(.chat-experience) { min-height:690px; }
   .chat-experience .chat-layout:has(.is-open) { flex:none; }
 }
+
+/* Sierras. Keep all decoration out of the text and interaction layers. */
+.access-layout .access-prelude { background:#000; color:#fff; }
+.access-prelude .sierras-night { width:100%; background:url('/sierras/condor.webp') center 16% / cover no-repeat; filter:grayscale(1); }
+@media (min-width:960px) {
+  .access-layout .access-prelude { min-height:100svh; padding:0; justify-content:space-between; overflow:hidden; }
+  .access-prelude h2, .access-prelude > p { margin-inline:clamp(40px,4.8vw,88px); }
+  .access-prelude h2 { margin-top:clamp(36px,7svh,110px); font-size:clamp(38px,min(4.1vw,6.6svh),74px); line-height:1.04; letter-spacing:-.038em; }
+  .access-prelude > p { margin-block:20px 10px; color:#ddd; }
+  .access-prelude .sierras-night { flex:1; min-height:240px; margin-top:6px; background-size:100% auto; background-position:bottom; }
+  .access-prelude .access-boundary { margin-block:18px 24px; line-height:1.5; }
+}
+@media (max-width:959px) {
+  .access-layout { display:flex; flex-direction:column; justify-content:center; padding:0 24px; gap:0; }
+  .access-layout .access-prelude { display:block; width:calc(100% + 48px); margin-bottom:auto; }
+  .access-layout .access-prelude > :not(.sierras-night) { display:none; }
+  .access-prelude .sierras-night { height:clamp(94px,25svh,265px); background-position:center top; }
+  .access-layout > .auth-entry { margin-block:auto; max-width:440px; }
+  .access-layout .auth-entry > div { padding-block:24px; }
+}
+.analysis-film { width:min(100%,46svh,460px); aspect-ratio:25/16; display:grid; place-items:center; overflow:hidden; border-radius:var(--folio-radius); }
+.analysis-film video { width:100%; height:100%; object-fit:cover; filter:grayscale(1); }
+.analysis-film .page-turn { grid-area:1/1; }
+.workspace .trail-heading {
+  background:#000 url('/sierras/zorro.webp') right center / auto 100% no-repeat;
+  color:white; border-radius:var(--folio-radius); padding:clamp(24px,3vw,40px);
+  display:flex; flex-direction:column; justify-content:center; min-height:clamp(160px,22svh,245px);
+  isolation:isolate; position:relative; overflow:hidden; filter:grayscale(1);
+}
+.trail-heading::before { content:''; inset:0; position:absolute; z-index:-1; background:linear-gradient(90deg,#000 12%,#000 30%,transparent 70%); }
+.workspace .trail-heading .experience-caption { margin-top:12px; max-width:min(42ch,50%); color:#eee; font-size:16px; }
+.workspace .activity-library-note { margin-top:12px; padding-top:0; border:none; }
+.workspace .plan-experience { gap:16px; }
+.workspace .plan-experience .field-progress { padding-block:16px; }
+.workspace .plan-experience .field-progress strong { font-size:20px; }
+.workspace .plan-experience .field-progress progress { margin-block:8px; }
+.workspace .report-action { background:#080808; }
+.report-action > p { display:flex; gap:18px; align-items:center; }
+.report-action > p::before { content:''; width:110px; height:55px; flex:none; background:url('/sierras/senda.svg') center / contain no-repeat; filter:invert(1); }
+@media (max-width:760px) {
+  .workspace .trail-heading { padding:20px; min-height:136px; background-size:auto 100%; background-position:calc(100% + 24px) center; }
+  .trail-heading::before { background:linear-gradient(90deg,#000 0%,rgba(0,0,0,.92) 55%,transparent 75%); }
+  .workspace .trail-heading .experience-caption { font-size:14px; margin-top:8px; line-height:1.42; max-width:55%; }
+  .workspace .activity-library-note { font-size:13px; line-height:1.45; padding-bottom:0; }
+  .workspace .plan-experience { gap:14px; }
+  .workspace .report-action { padding:18px; gap:12px; }
+  .report-action > p::before { width:62px; }
+  .report-action > button { width:100%; }
+}
+@media (max-width:480px) {
+  .workspace .trail-heading { background-position:63% center; background-size:135% auto; }
+  .workspace .trail-heading h1 { font-size:26px; }
+}
+@media (max-height:790px) {
+  .focus-entry { padding-top:20px; padding-bottom:28px; }
+  .writing-desk .question-progress { margin-top:16px; }
+  .writing-desk .onboarding-card-enter textarea { min-height:clamp(104px,18svh,170px); }
+  .entry-choices header { margin-block:24px; }
+  .entry-choices .mode-choice { padding:22px; gap:18px; }
+  .writing-header { padding-bottom:12px; }
+  .workspace .workspace-content:not(:has(.chat-experience)) { padding-top:20px; }
+}
+@media (max-width:760px) {
+  .entry-choices .mode-list .mode-choice { grid-template-columns:64px minmax(0,1fr) 36px; align-items:center; gap:12px; padding:20px 16px; }
+  .entry-choices .mode-list .mode-choice .reflection-art { width:60px; height:64px; }
+  .entry-choices .mode-choice > span:first-child { grid-column:2; grid-row:1; }
+  .entry-choices .mode-choice > span:first-child > span:first-child { font-size:21px; }
+  .entry-choices .mode-choice > span:first-child > span:last-child { font-size:14px; margin-top:7px; line-height:1.42; }
+  .entry-choices .mode-choice > span:last-child { width:36px; height:36px; }
+}
+@media (max-width:375px) {
+  .entry-choices .mode-list .mode-choice { grid-template-columns:minmax(0,1fr) 36px; }
+  .entry-choices .mode-list .mode-choice .reflection-art { display:none; }
+  .entry-choices .mode-choice > span:first-child { grid-column:1; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .analysis-film video { display:none; }
+}
+@media (max-width:620px) {
+  .writing-desk .onboarding-card-enter textarea { min-height:clamp(110px,18svh,190px); }
+  .writing-desk .question-progress { margin-top:16px; }
+  .entry-choices .mode-list .mode-choice { gap:10px; padding:16px 14px; }
+  .entry-choices .mode-choice > span:first-child > span:first-child { font-size:20px; }
+  .entry-choices .mode-choice > span:first-child > span:last-child { line-height:1.35; }
+}

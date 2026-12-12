@@ -85,3 +85,15 @@
   .optionCopy { animation:open-list .32s var(--ease-flow); }
   @keyframes open-list { from { opacity:.5; transform:translateY(7px); } }
 }
+@media (min-width:900px) {
+  .library { display:grid; grid-template-columns:1fr auto; gap:24px 30px; }
+  .library :global(.field-progress) { margin:0; border:none; }
+  .library .viewBar { align-self:center; margin:0; }
+  .library .group { grid-column:1/-1; }
+  .library .group + .group { margin-top:10px; }
+  .thumbnail { min-height:clamp(112px,17svh,170px); }
+  .thumbnail > svg { height:clamp(108px,16svh,164px); }
+}
+@media (max-width:899px) {
+  .viewBar { margin:12px 0 18px; }
+}

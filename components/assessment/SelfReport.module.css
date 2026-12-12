@@ -62,3 +62,39 @@
   .calculation[open] ol { animation:breakdown .32s var(--ease-flow); }
   @keyframes breakdown { from { transform:translateY(-4px); opacity:.4; } }
 }
+
+.form[data-assessment='items'] h1 { font-size:clamp(28px,3vw,40px); margin:12px 0 6px; }
+.form[data-assessment='items'] h1 + p { margin:0 0 14px; }
+.form[data-assessment='items'] .actions { gap:12px; margin:16px 0; }
+.form[data-assessment='items'] .actions > button:last-child { margin-left:auto; }
+.tracker { position:sticky; z-index:3; top:0; padding:12px 0; background:var(--paper); }
+.tracker progress { margin:10px 0 0; height:3px; }
+.question { padding-block:10px 18px; scroll-margin:88px 0; }
+.question legend { padding-top:12px; margin:0; }
+.options label > span { border-radius:6px; }
+@media (min-width:880px) {
+  .form[data-assessment='items'] { max-width:1060px; }
+  .form[data-assessment='items'] .question { padding-block:8px; }
+  .question legend { float:left; width:39%; padding:8px 20px 6px 0; font-size:16px; font-weight:500; }
+  .options { width:61%; }
+  .options label > span { padding:6px 4px; font-size:12px; min-height:66px; gap:0; line-height:1.25; }
+  .options b { font-size:16px; }
+}
+@media (max-width:620px) {
+  .form[data-assessment='items'] .actions > button:last-child { margin:0; }
+  .form[data-assessment='items'] .actions { gap:8px; }
+  .form[data-assessment='items'] .actions > button { padding-inline:14px; }
+  .options label > span { min-height:104px; overflow-wrap:anywhere; }
+}
+.form[data-assessment='items'] h1 { scroll-margin-top:68px; }
+.scaleGuide { display:none; }
+@media (max-width:620px) {
+  .form[data-assessment='items'] h1 { scroll-margin-top:148px; }
+  .scaleGuide { display:grid; grid-template-columns:1fr 1fr; column-gap:10px; row-gap:3px; font-size:12px; line-height:1.35; margin-top:8px; }
+  .scaleGuide b { font-variant-numeric:tabular-nums; margin-right:3px; }
+  .options label > span > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .options label > span { min-height:48px; border-radius:6px; }
+  .options b { font-size:17px; }
+  .question { padding-block:10px 14px; scroll-margin-top:144px; }
+  .question legend { font-size:16px; }
+}

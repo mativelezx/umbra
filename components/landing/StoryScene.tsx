@@ -22,6 +22,7 @@ export function StoryScene({ selected }: { selected: number }) {
           <path d="M418 314C510 385 528 208 632 300" />
           <path d="M412 328C486 399 551 245 615 338" />
         </g>
+        <image href="/sierras/filo.svg" width="740" height="170" x="-70" y="171" opacity=".45" />
         <g className={styles.storyBook}>
           {/* Individual leaves under the spread catch light along the binding. */}
           <path d="M119 134 295 185 501 95 487 348 294 422 112 367Z" fill="#0c0c0c" stroke="#808080" />

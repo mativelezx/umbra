@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { ArrowClockwise } from '@phosphor-icons/react';
-import { PageTurn } from '@/components/onboarding/PageTurn';
+import { AnalysisFilm } from '@/components/onboarding/AnalysisFilm';
 import { SectionedNarrative } from './SectionedNarrative';
 
 interface NarrativeSectionProps {
@@ -92,7 +92,7 @@ export function NarrativeSection({ profileId, initialContent }: NarrativeSection
       {streaming && <p role="status" className="mb-4 text-sm text-text-2">Preparando una nueva lectura…</p>}
 
       {streaming && !content && (
-        <div className="paper-wait"><PageTurn /></div>
+        <div className="paper-wait"><AnalysisFilm /></div>
       )}
 
       {error && (

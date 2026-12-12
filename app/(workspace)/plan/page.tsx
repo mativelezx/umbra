@@ -151,8 +151,8 @@ export default function PlanPage() {
     <>
       <div className="plan-experience flex flex-col gap-8">
         <header className="activity-library-heading">
-          <h1>Actividades</h1>
-          <p className="experience-caption">Elegí una propuesta de la IA para probar esta semana. Podés adaptarla o dejarla para otro momento.</p>
+          <div className="trail-heading"><h1>Actividades</h1>
+          <p className="experience-caption">Elegí una propuesta de la IA para probar esta semana. Podés adaptarla o dejarla para otro momento.</p></div>
           <p className="activity-library-note"><Footprints size={20} aria-hidden="true" />{isDemo ? 'En este ejemplo, las casillas cambian solo en esta pantalla. No se guarda tu progreso.' : 'Marcá los pasos que hiciste. Tu progreso queda guardado, sin rachas ni metas obligatorias.'}</p>
         </header>
 

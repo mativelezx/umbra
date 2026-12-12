@@ -420,3 +420,9 @@ Se conserva la marca vectorial y el libro original. La interfaz usa Bricolage Gr
 - La pestaña, el capítulo, la vista de actividades, el tamaño de letra y la lectura continua viven en memoria mientras el espacio siga montado. Al recargar se descartan. El contexto de navegación no guarda respuestas, mensajes ni textos generados. El avatar conserva su almacenamiento de pestaña.
 - El modo de lectura se cierra con su botón o con Escape. El origen de la interpretación sigue visible. Las cifras del cuestionario se explican con la misma clave y suma que usa el puntaje. La vista compacta de actividades conserva el acceso a los detalles y al progreso real.
 - Las comprobaciones de `e2e/notebook.spec.ts` usan un perfil de ejemplo. Las pruebas con cuenta confirmada, proveedores y PDF se registran por separado.
+
+### Escala y recursos de las sierras
+
+La portada distribuye el alto disponible entre cabecera, ejemplo y acciones. La escritura mantiene una sola columna. En pantallas grandes el BFI-2-S presenta una fila por afirmación y en celulares conserva la clave de respuesta junto al avance. Los textos largos y el zoom pueden aumentar el alto de la página. La navegación fija deja espacio para los controles, el teclado y las áreas seguras.
+
+Los grabados generados para Umbra representan las sierras de Córdoba. El cóndor acompaña el acceso y el zorro abre las actividades. Los dos SVG originales `filo.svg` y `senda.svg` retoman ese paisaje. El libro de la espera se modeló en 3D. El video local dura cuatro segundos, se reproduce una vez sin sonido y se omite con movimiento reducido. Un dibujo vectorial sostiene la espera cuando el video no está disponible. Las ilustraciones son decorativas y no indican rasgos ni progreso del análisis.

@@ -1,6 +1,6 @@
 'use client';
 
-import { PageTurn } from './PageTurn';
+import { AnalysisFilm } from './AnalysisFilm';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Card } from '@/components/ui/Card';
@@ -457,7 +457,7 @@ function ErrorBanner({
 
 function SynthesisReveal() {
   return <div role="status" className="paper-wait">
-    <PageTurn />
+    <AnalysisFilm />
     <h2>Estamos uniendo todo lo que contaste...</h2>
     <p>Cuando termine el análisis, vas a poder elegir si sumás el cuestionario.</p>
   </div>;

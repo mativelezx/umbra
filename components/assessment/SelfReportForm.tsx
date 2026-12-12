@@ -58,7 +58,7 @@ export function SelfReportForm({ profileId, onContinue, existing = false }: Prop
     <Button onClick={onContinue}>Continuar <ArrowRight size={18} /></Button>
   </div>;
 
-  return <section className={styles.form}>
+  return <section className={styles.form} data-assessment={page === -1 ? "intro" : "items"}>
     {page === -1 ? <>
       <Fingerprint size={56} weight="light" aria-hidden="true" />
       <h1>Tu voz también<br />tiene una medida.</h1>
@@ -76,20 +76,22 @@ export function SelfReportForm({ profileId, onContinue, existing = false }: Prop
       <div className={styles.actions}><Button disabled={!accepted} onClick={() => setPage(0)}>Empezar las 30 preguntas <ArrowRight size={18} /></Button><Button variant="ghost" onClick={onContinue}>Ahora no</Button></div>
       <details className={styles.source}><summary>Instrumento original y permiso de uso</summary><p>{BFI2S_ATTRIBUTION}</p><a href={BFI2S_SOURCE} target="_blank" rel="noreferrer">Ver el formulario publicado por los autores</a></details>
     </> : <>
-      <div className={styles.progress}><span>Bloque {page + 1} de 5</span><span aria-live="polite">{answers.filter(answer => answer !== null).length} de 30 respondidas</span></div>
+      <div className={styles.tracker}><div className={styles.progress}><span>Bloque {page + 1} de 5</span><span aria-live="polite">{answers.filter(answer => answer !== null).length} de 30 respondidas</span></div>
       <progress value={answers.filter(answer => answer !== null).length} max={30} aria-label="Afirmaciones respondidas" />
+        <ol aria-hidden="true" className={styles.scaleGuide}>{BFI2S_CHOICES.map((label, index) => <li key={label}><b>{index + 1}</b> {label}</li>)}</ol>
+      </div>
       <h1 ref={title} tabIndex={-1}>¿Cuánto estás de acuerdo?</h1>
       <p>Me describo como alguien…</p>
       <form onSubmit={event => { event.preventDefault(); if (page < 4) setPage(page+1); else void save(); }}>
         {BFI2S_ITEMS.slice(page*6, page*6+6).map((item, index) => {
           const position = page*6+index;
           return <fieldset key={position} className={styles.question} disabled={saving}><legend><span>{position+1}.</span> {item}</legend><div className={styles.options}>
-            {BFI2S_CHOICES.map((choice, choiceIndex) => <label key={choice}><input type="radio" name={`item-${position+1}`} value={choiceIndex+1} checked={answers[position] === choiceIndex+1} onChange={() => setAnswers(previous => previous.map((value, i) => i === position ? choiceIndex+1 : value))} required /><span><b aria-hidden="true">{choiceIndex+1}</b>{choice}</span></label>)}
+            {BFI2S_CHOICES.map((choice, choiceIndex) => <label key={choice}><input type="radio" name={`item-${position+1}`} value={choiceIndex+1} checked={answers[position] === choiceIndex+1} onChange={() => setAnswers(previous => previous.map((value, i) => i === position ? choiceIndex+1 : value))} required /><span><b aria-hidden="true">{choiceIndex+1}</b><span>{choice}</span></span></label>)}
           </div></fieldset>;
         })}
         {error && <p role="alert" className={styles.error}>{error}</p>}
-        <div className={styles.actions}><Button variant="secondary" type="button" disabled={saving} onClick={() => setPage(page-1)}><ArrowLeft size={18} />Volver</Button><Button type="submit" loading={saving} disabled={answers.slice(page*6,page*6+6).some(answer => answer === null)}>{page < 4 ? 'Siguientes 6' : demo ? 'Ver mi resultado local' : 'Guardar y ver mi resultado'}<ArrowRight size={18} /></Button></div>
-        <Button variant="ghost" type="button" disabled={saving} onClick={onContinue}>Salir sin guardar</Button>
+        <div className={styles.actions}><Button variant="secondary" type="button" disabled={saving} onClick={() => setPage(page-1)}><ArrowLeft size={18} />Volver</Button><Button type="submit" loading={saving} disabled={answers.slice(page*6,page*6+6).some(answer => answer === null)}>{page < 4 ? 'Siguientes 6' : demo ? 'Ver mi resultado local' : 'Guardar y ver mi resultado'}<ArrowRight size={18} /></Button>
+        <Button variant="ghost" type="button" disabled={saving} onClick={onContinue}>Salir sin guardar</Button></div>
       </form>
     </>}
   </section>;
