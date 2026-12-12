@@ -14,6 +14,7 @@ test.describe('Recovery and question types — isolated synthetic fixtures', () 
     const result = await build({
       stdin: { resolveDir: process.cwd(), loader: 'tsx', contents: `
         import React from 'react'; import {createRoot} from 'react-dom/client';
+        import {DynamicFlow} from './components/onboarding/DynamicFlow';
         import {ChatShell} from './components/chat/ChatShell';
           import { LayoutShell } from './components/layout/LayoutShell';
         import {SelfReportForm} from './components/assessment/SelfReportForm';
@@ -22,7 +23,7 @@ test.describe('Recovery and question types — isolated synthetic fixtures', () 
         import {DEMO_ONBOARDING_SCRIPT} from './lib/demo/onboarding-script';
         const kind = document.body.dataset.fixture;
         const finish = value => { document.getElementById('outcome').textContent = JSON.stringify(value ?? 'continued'); };
-        const component = kind === 'chat' ? <LayoutShell><ChatShell profile={null}/></LayoutShell> : kind === 'report' ? <SelfReportForm profileId="qa-profile" onContinue={()=>finish()}/> : kind === 'letter' ? <CartaForm profileId="qa-profile"/> : <QuestionCard question={DEMO_ONBOARDING_SCRIPT.find(x=>x.question.type===kind).question} onSubmit={finish} submitting={false}/>;
+        const component = kind === 'guided' ? <DynamicFlow onComplete={finish}/> : kind === 'chat' ? <LayoutShell><ChatShell profile={null}/></LayoutShell> : kind === 'report' ? <SelfReportForm profileId="qa-profile" onContinue={()=>finish()}/> : kind === 'letter' ? <CartaForm profileId="qa-profile"/> : <QuestionCard question={DEMO_ONBOARDING_SCRIPT.find(x=>x.question.type===kind).question} onSubmit={finish} submitting={false}/>;
         createRoot(document.getElementById('fixture-root')).render(component);
       ` }, bundle: true, write: false, outfile: 'fixture.js', format: 'iife', platform: 'browser', jsx: 'automatic',
       // next/image checks optional framework flags in its standalone browser bundle.
@@ -175,9 +176,53 @@ test.describe('Recovery and question types — isolated synthetic fixtures', () 
     await page.route('**/api/chat', route => route.fulfill({ status: 451, json: { error: 'crisis', severity: 'high', resources: [{ type: 'phone', label: 'Recurso simulado, no llamar', value: '000' }] } }));
     await page.getByRole('textbox', { name: 'Tu mensaje' }).fill('Mensaje ficticio: el servidor de esta prueba simula un bloqueo de seguridad.');
     await page.getByRole('button', { name: 'Enviar mensaje' }).click();
-    await expect(page.getByRole('heading', { name: 'Lo que estás escribiendo me preocupa' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Hagamos una pausa' })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Tu mensaje' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: /Recurso simulado/ })).toHaveAttribute('href', 'tel:000');
+  });
+
+  test('a service outage leaves the question and draft intact and rechecks on explicit retry', async ({ page }) => {
+    // The first request intentionally hits the catchall. Then test a review outage and explicit retry.
+    const attempts: unknown[] = [];
+    await mount(page, 'guided');
+    await expect(page.getByRole('button',{ name:'Reintentar' })).toBeVisible();
+    await page.route('**/api/onboarding/next', route => {
+      const previous = route.request().postDataJSON().previousAnswer;
+      attempts.push(previous);
+      if (attempts.length === 2) return route.fulfill({ status:451, json:{ error:'crisis', severity:'classifier_error', resources:[] } });
+      const turnNumber = previous ? 2 : 1;
+      return route.fulfill({ json:{ ok:true, data:{ sessionId:'qa-session', turnNumber, done:false, maxTurns:8, turn:{ question:{ id:'q'+turnNumber, type:'open_text', prompt:'Pregunta '+turnNumber, minWords:8, maxWords:120 } } } } });
+    });
+    await page.getByRole('button',{ name:'Reintentar' }).click();
+    const draft = page.locator('textarea');
+    await draft.fill(reflection);
+    const submit = page.getByRole('button',{ name:'Continuar', exact:true });
+    await submit.click();
+    await expect(page.getByRole('alert')).toContainText('No pudimos revisar tu respuesta');
+    await expect(draft).toHaveValue(reflection);
+    await expect(page.getByRole('button',{ name:'Empezar de nuevo' })).toHaveCount(0);
+    expect(attempts).toHaveLength(2);
+    await submit.click();
+    await expect(page.getByRole('heading',{ name:'Pregunta 2' })).toBeVisible();
+    expect(attempts[2]).toMatchObject({ text:reflection, questionId:'q1' });
+    expect(attempts).toHaveLength(3);
+  });
+
+  test('an unavailable chat review allows a draft to be recovered without sending it automatically', async ({ page }) => {
+    await mount(page, 'chat');
+    let requests = 0;
+    await page.route('**/api/chat', route => {
+      requests++;
+      return route.fulfill({ status:451, json:{ error:'crisis', severity:'classifier_error', resources:[] } });
+    });
+    const draft = page.getByRole('textbox',{ name:'Tu mensaje' });
+    await draft.fill(reflection);
+    await page.getByRole('button',{ name:'Enviar mensaje' }).click();
+    await expect(page.getByRole('heading',{ name:'No pudimos revisar tu mensaje' })).toBeVisible();
+    await expect(draft).toHaveCount(0);
+    await page.getByRole('button',{ name:'Volver a mi borrador' }).click();
+    await expect(draft).toHaveValue(reflection);
+    expect(requests).toBe(1);
   });
 
   test('letter keeps its text after an outage and can be skipped', async ({ page }) => {

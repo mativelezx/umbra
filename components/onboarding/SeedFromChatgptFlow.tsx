@@ -19,6 +19,7 @@ type Step = 'copy' | 'paste' | 'seeding';
 type SeedError =
   | { kind: 'rate_limited' }
   | { kind: 'crisis' }
+  | { kind: 'review_unavailable' }
   | { kind: 'consent' }
   | { kind: 'generic'; message: string };
 
@@ -73,7 +74,7 @@ export function SeedFromChatgptFlow({
       if (!res.ok || !data.ok) {
         const code = data.error ?? 'generic';
         if (code === 'rate_limited') setError({ kind: 'rate_limited' });
-        else if (code === 'crisis') setError({ kind: 'crisis' });
+        else if (code === 'crisis') setError({ kind: data.severity === 'classifier_error' ? 'review_unavailable' : 'crisis' });
         else if (code === 'consent_required') setError({ kind: 'consent' });
         else setError({ kind: 'generic', message: code });
         setStep('paste');
@@ -290,11 +291,13 @@ function ErrorBanner({ error }: { error: SeedError }) {
   const message =
     error.kind === 'rate_limited'
       ? 'Ya usamos lo del día. Probá mañana para continuar.'
+      : error.kind === 'review_unavailable'
+        ? 'El servicio no pudo revisar el texto. La importación quedó en pausa. Conservamos tu borrador en esta pantalla para que puedas volver a intentarlo.'
       : error.kind === 'crisis'
-        ? 'Detectamos señales que nos preocupan. Buscá apoyo profesional o llamá a una línea de escucha.'
+        ? 'La revisión automática detuvo la importación. Puede equivocarse. Si necesitás apoyo, consultá los recursos disponibles o buscá ayuda profesional.'
         : error.kind === 'consent'
           ? 'Necesitamos que aceptes los términos antes de empezar.'
-          : `Algo falló: ${error.message}. Probá de nuevo.`;
+          : 'No se pudo importar el texto. Revisá tu conexión y volvé a intentarlo.';
 
   return (
     <Card className="border-accent-rose/30 bg-accent-rose/10">

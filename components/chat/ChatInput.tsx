@@ -7,13 +7,14 @@ import { cn } from '@/lib/utils';
 interface ChatInputProps {
   onSend: (message: string) => void;
   disabled?: boolean;
+  initialDraft?: string;
   placeholder?: string;
   suggestions?: (pick: (text: string) => void) => ReactNode;
 }
 
-export function ChatInput({ onSend, disabled, suggestions, placeholder = 'Escribí un mensaje…' }: ChatInputProps) {
+export function ChatInput({ onSend, disabled, initialDraft = '', suggestions, placeholder = 'Escribí un mensaje…' }: ChatInputProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(initialDraft);
 
   function handleSend() {
     const trimmed = value.trim();

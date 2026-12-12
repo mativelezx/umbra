@@ -44,6 +44,8 @@ En el ejemplo de responsabilidad se usan los ítems 4, 9, 11, 17, 23 y 25. Las r
 
 El servicio desplegado conserva sus pesos. El ensayo separado con transcripciones de PersonText no los sustituyó. En las cinco dimensiones, el candidato obtuvo mayor error absoluto medio que predecir la media del grupo de desarrollo. No corresponde emplear ese resultado como una validación individual.
 
+Ante un fallo del servicio de revisión, el sistema interrumpe el procesamiento y conserva la pregunta en curso. El borrador se mantiene en la pantalla y la persona puede volver a enviarlo para una nueva revisión. El chat ofrece recuperarlo sin enviarlo automáticamente. Una alerta interrumpe el recorrido y muestra los recursos de apoyo. Una interrupción por sí sola no permite evaluar el estado de una persona.
+
 Las pruebas sintéticas comprueban reglas y recorridos reproducibles. Hace falta evidencia adicional de comprensión con usuarios, evaluación de seguridad independiente, operación del correo hacia terceros y restauración remota. El informe de defensa distingue el simulacro de restauración local y el correo de prueba en entorno restringido de la operación plena. No hay certificación de aptitud clínica.
 
 ## Verificación

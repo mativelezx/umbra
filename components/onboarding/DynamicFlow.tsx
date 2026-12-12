@@ -36,7 +36,8 @@ interface DynamicFlowProps {
 
 type FlowError =
   | { kind: 'rate_limited' }
-  | { kind: 'crisis'; resources?: unknown }
+  | { kind: 'crisis' }
+  | { kind: 'review_unavailable' }
   | { kind: 'consent' }
   | { kind: 'generic'; message: string; retry?: 'analysis' | 'undo' };
 
@@ -110,11 +111,13 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
       if (!res.ok || !data.ok) {
         const code = data.error ?? 'generic';
         if (code === 'rate_limited') setError({ kind: 'rate_limited' });
-        else if (code === 'crisis' || code === 'session_closed') {
+        else if (code === 'crisis' && data.severity === 'classifier_error') {
+          setError({ kind: 'review_unavailable' });
+        } else if (code === 'crisis' || code === 'session_closed') {
           api.reset();
           setCurrentQuestion(null);
           setRevision(null);
-          setError(code === 'crisis' ? { kind: 'crisis', resources: data.resources } : { kind: 'generic', message: code });
+          setError(code === 'crisis' ? { kind: 'crisis' } : { kind: 'generic', message: code });
         } else if (code === 'consent_required') setError({ kind: 'consent' });
         else setError({ kind: 'generic', message: code });
         return;
@@ -214,7 +217,7 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
         else void fetchNext(null);
       }} />}
 
-      <div className="grid grid-cols-1 gap-3">
+      {error?.kind !== 'crisis' && <div className="grid grid-cols-1 gap-3">
         <div className="flex flex-col gap-1">
           <div className="question-progress" aria-label="Tu recorrido">
             <p className="text-sm text-text-2" aria-live="polite"><ProgressCount value={turnNumber} before="Pregunta " after={isDemo ? ` de ${maxTurns}` : ` · hasta ${maxTurns}`} /></p>
@@ -250,7 +253,7 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
         </div>
 
         <WritingSources demo={isDemo} />
-      </div>
+      </div>}
     </WritingRoom>
   );
 }
@@ -262,22 +265,30 @@ function ErrorBanner({
   error: FlowError;
   onRetry: () => void;
 }) {
+  const alert = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    alert.current?.scrollIntoView?.({ block:'nearest' });
+  }, [error]);
+  if (error.kind === 'review_unavailable') {
+    return <div role="alert" ref={alert} className="writing-interruption">
+      <h3>No pudimos revisar tu respuesta</h3>
+      <p>El servicio de revisión falló. Tu respuesta sigue en esta pantalla y el recorrido quedó en pausa. Cuando quieras volver a intentarlo, tocá «Continuar».</p>
+      <p>Si necesitás ayuda ahora, podés consultar «Recursos de apoyo» arriba.</p>
+    </div>;
+  }
   if (error.kind === 'crisis') {
     return (
-      <Card className="border-accent-rose/40 bg-accent-rose/10">
-        <h3 className="font-heading text-sm text-accent-rose">
-          Recursos de apoyo
-        </h3>
+      <div role="alert" ref={alert} className="writing-interruption">
+        <h3>Hagamos una pausa</h3>
         <p className="mt-2 font-body text-sm text-text-2">
-          Detectamos señales que nos preocupan. Si estás en crisis, buscá ayuda profesional
-          o llamá a una línea de escucha.
+          La revisión automática encontró algo que podría necesitar atención y detuvo el recorrido. Puede equivocarse. Si necesitás ayuda, abrí «Recursos de apoyo» o buscá asistencia profesional.
         </p>
         <div className="mt-4">
           <Button variant="secondary" size="sm" onClick={onRetry}>
             Empezar de nuevo
           </Button>
         </div>
-      </Card>
+      </div>
     );
   }
 

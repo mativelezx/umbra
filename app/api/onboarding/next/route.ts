@@ -129,7 +129,9 @@ export const POST = withErrorHandler(async (req) => {
       try {
         await reviewInput(service, user.id, { message: writing });
       } catch (e) {
-        if (e instanceof CrisisDetected) {
+        // An unavailable review is not a finding about the person. Do
+        // not attach the draft, advance or abandon their earlier answers.
+        if (e instanceof CrisisDetected && e.severity !== 'classifier_error') {
           await markAbandoned(service, session.sessionId);
         }
         throw e;

@@ -1,10 +1,12 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from 'vitest';
+import { CrisisDetected } from '@/lib/errors';
 import type { OnboardingSessionState, OnboardingTurn } from '@/types';
 import { emptyWorkingProfile, buildFallbackOpenTextQuestion } from '@/lib/prompts/onboarding-conductor';
 
 const fixture = vi.hoisted(() => ({
   session: null as OnboardingSessionState | null,
+  abandon:vi.fn(), attach:vi.fn(), review:vi.fn(),
   charge: vi.fn(), provider: vi.fn(), completed: vi.fn(), fallback: vi.fn(), commit:vi.fn(),
 }));
 vi.mock('@/lib/supabase/edge', () => ({
@@ -20,11 +22,11 @@ vi.mock('@/lib/supabase/edge', () => ({
 }));
 vi.mock('@/lib/onboarding/session-store', () => ({
   loadSession: async () => fixture.session,
-  createSession: vi.fn(), attachAnswer: vi.fn(), commitConductorTurn: fixture.commit,
-  commitFallbackTurn: fixture.fallback, markCompleted: fixture.completed, markAbandoned: vi.fn(),
+  createSession: vi.fn(), attachAnswer: fixture.attach, commitConductorTurn: fixture.commit,
+  commitFallbackTurn: fixture.fallback, markCompleted: fixture.completed, markAbandoned: fixture.abandon,
 }));
 vi.mock('@/lib/claude/client', () => ({ claudeText: fixture.provider, getHaikuModelId: () => 'unused', getModelId: () => 'unused' }));
-vi.mock('@/lib/chat/pipeline', () => ({ runSafetyPipeline: vi.fn() }));
+vi.mock('@/lib/chat/review', () => ({ reviewInput: fixture.review }));
 import { POST } from '@/app/api/onboarding/next/route';
 
 const sessionId = '00000000-0000-4000-8000-000000000002';
@@ -98,4 +100,18 @@ it('discards a proposed direction and private insight for an unqualified midpoin
   expect(data.data.turn.question).not.toHaveProperty('probe');
   expect(data.data).not.toHaveProperty('workingProfile');
   expect(fixture.fallback).not.toHaveBeenCalled();
+});
+it.each(['classifier_error', 'high'] as const)('blocks downstream processing on %s and preserves the active session only for an outage', async severity => {
+  fixture.session!.turns = [{ question, signals:[], insights:[], answer:null }];
+  fixture.review.mockRejectedValueOnce(new CrisisDetected(severity));
+  const response = await POST(new Request('http://localhost/api/onboarding/next', {
+    method:'POST', headers:{ 'content-type':'application/json' },
+    body:JSON.stringify({ sessionId, previousAnswer:turn(true).answer }),
+  }));
+  expect(response.status).toBe(451);
+  expect(await response.json()).toMatchObject({ ok:false, error:'crisis', severity });
+  expect(fixture.abandon).toHaveBeenCalledTimes(severity === 'classifier_error' ? 0 : 1);
+  expect(fixture.attach).not.toHaveBeenCalled();
+  expect(fixture.commit).not.toHaveBeenCalled();
+  expect(fixture.provider).not.toHaveBeenCalled();
 });

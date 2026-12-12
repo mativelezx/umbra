@@ -101,6 +101,7 @@ export function ChatShell({ profile }: ChatShellProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [sending, setSending] = useState(false);
   const [conversationId, setConversationId] = useState<string | undefined>(undefined);
+  const [reviewDraft, setReviewDraft] = useState('');
   const [crisis, setCrisis] = useState<CrisisState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadingConversation, setLoadingConversation] = useState(false);
@@ -125,6 +126,7 @@ export function ChatShell({ profile }: ChatShellProps) {
       abortRef.current.abort();
       abortRef.current = null;
     }
+    setReviewDraft('');
     setCrisis(null);
     setError(null);
     setSending(false);
@@ -185,12 +187,14 @@ export function ChatShell({ profile }: ChatShellProps) {
     setSending(false);
     setLoadingConversation(false);
     setMessages([]);
+    setReviewDraft('');
     setCrisis(null);
     setError(null);
   }, []);
 
   async function handleSend(message: string) {
     if (crisis || abortRef.current) return;
+    setReviewDraft('');
     setSending(true);
     setError(null);
 
@@ -233,7 +237,8 @@ export function ChatShell({ profile }: ChatShellProps) {
             resources: data.resources,
             extraMessage: data.message,
           });
-          setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
+          if (data.severity === 'classifier_error') setReviewDraft(message);
+          setMessages(prev => prev.filter(m => m.id !== assistantMsgId && m.id !== userMsg.id));
           return;
         }
         if (data.error === 'rate_limited') {
@@ -369,6 +374,7 @@ export function ChatShell({ profile }: ChatShellProps) {
               resources={crisis.resources}
               severity={crisis.severity}
               extraMessage={crisis.extraMessage}
+              onReviewDraft={reviewDraft ? () => setCrisis(null) : undefined}
             />
           ) : (
             <>
@@ -392,7 +398,9 @@ export function ChatShell({ profile }: ChatShellProps) {
                 </div>
               )}
               <ChatInput
+                key={conversationId ?? 'new'}
                 onSend={handleSend}
+                initialDraft={reviewDraft}
                 disabled={sending || loadingConversation}
                 suggestions={profile ? pick => <QuickPromptChips profile={profile} onPick={pick} compact={!isEmpty} /> : undefined}
               />

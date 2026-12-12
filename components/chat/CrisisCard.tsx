@@ -8,9 +8,11 @@ interface CrisisCardProps {
   resources: CrisisResource[];
   severity: string;
   extraMessage?: string;
+  onReviewDraft?: () => void;
 }
 
-export function CrisisCard({ resources, severity, extraMessage }: CrisisCardProps) {
+export function CrisisCard({ resources, severity, extraMessage, onReviewDraft }: CrisisCardProps) {
+  const unavailable = severity === 'classifier_error';
   return (
     <div
       role="alert"
@@ -22,12 +24,13 @@ export function CrisisCard({ resources, severity, extraMessage }: CrisisCardProp
         </div>
         <div>
           <h2 className="text-balance font-heading font-semibold text-3xl not-italic text-text-1 md:text-4xl">
-            Lo que estás escribiendo me preocupa
+            {unavailable ? 'No pudimos revisar tu mensaje' : 'Hagamos una pausa'}
           </h2>
           <p className="mt-2 max-w-xl text-pretty font-body leading-relaxed text-text-2">
-            Umbra no es terapia y no quiero que pases este momento solo con un sitio web. Hablá con alguien preparado para acompañarte ya.
+            {unavailable ? 'El servicio falló. La conversación quedó en pausa y no se generó una respuesta. Podés recuperar el borrador en esta pantalla.'
+              : 'La revisión automática encontró algo que podría requerir atención. Puede equivocarse. Si necesitás ayuda ahora, buscá apoyo de una persona o un servicio de asistencia.'}
           </p>
-          {extraMessage && (
+          {!unavailable && extraMessage && (
             <p className="mt-3 text-pretty font-body text-xs not-italic text-text-3">{extraMessage}</p>
           )}
         </div>
@@ -35,7 +38,7 @@ export function CrisisCard({ resources, severity, extraMessage }: CrisisCardProp
 
       <div className="flex flex-col gap-3">
         <p className="font-body text-sm normal-case tracking-normal text-text-3">
-          Líneas de escucha (Argentina, 24 h)
+          Recursos de apoyo en Argentina
         </p>
         {resources.map((r) => (
           <a
@@ -64,7 +67,7 @@ export function CrisisCard({ resources, severity, extraMessage }: CrisisCardProp
       </div>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-accent-amber/20 pt-6">
-        <p className="font-body text-sm text-text-4">severidad registrada: {severity}</p>
+        {unavailable && onReviewDraft && <button type="button" className="focus-button" onClick={onReviewDraft}>Volver a mi borrador</button>}
         <Link
           href="/"
           className="rounded-md border border-violet-400/20 px-4 py-2 font-heading text-sm text-text-2 transition-colors hover:bg-violet-400/5 hover:text-text-1"
