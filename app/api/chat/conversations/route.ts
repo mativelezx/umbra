@@ -1,4 +1,4 @@
-import { createEdgeClient, createEdgeServiceClient } from '@/lib/supabase/edge';
+import { createEdgeClient } from '@/lib/supabase/edge';
 import { withErrorHandler } from '@/lib/api/with-error-handler';
 import { SessionExpiredError } from '@/lib/errors';
 
@@ -35,14 +35,14 @@ export const GET = withErrorHandler(async (req) => {
   } = await supabase.auth.getUser();
   if (!user) throw new SessionExpiredError();
 
-  const service = createEdgeServiceClient();
-
-  const { data: rows } = await service
+  // The owner session and row policies apply to both reads.
+  const { data: rows, error: listError } = await supabase
     .from('conversations')
     .select('id, created_at')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
     .limit(50);
+  if (listError) throw new Error('conversation_list_unavailable');
 
   const conversations = (rows ?? []) as ConversationRow[];
   const ids = conversations.map((c) => c.id);
@@ -53,11 +53,12 @@ export const GET = withErrorHandler(async (req) => {
   // Fetch aggregates per conversation in a single round-trip. We pull
   // the first user message for title and the latest message timestamp
   // for ordering.
-  const { data: messagesRaw } = await service
+  const { data: messagesRaw, error: messageError } = await supabase
     .from('messages')
     .select('conversation_id, role, content, created_at')
     .in('conversation_id', ids)
     .order('created_at', { ascending: true });
+  if (messageError) throw new Error('conversation_summaries_unavailable');
 
   const byConversation = new Map<string, MessageAggregate>();
   for (const m of messagesRaw ?? []) {

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { createEdgeClient, createEdgeServiceClient } from '@/lib/supabase/edge';
+import { createEdgeClient } from '@/lib/supabase/edge';
 import { withErrorHandler } from '@/lib/api/with-error-handler';
 import { NotFoundError, SessionExpiredError } from '@/lib/errors';
 
@@ -48,26 +48,26 @@ export const GET = withErrorHandler(async (req) => {
   } = await supabase.auth.getUser();
   if (!user) throw new SessionExpiredError();
 
-  const service = createEdgeServiceClient();
-
-  const { data: conversation } = await service
+  const { data: conversation, error: lookupError } = await supabase
     .from('conversations')
     .select('id, user_id, created_at')
     .eq('id', id)
     .eq('user_id', user.id)
     .maybeSingle();
 
+  if (lookupError) throw new Error('conversation_unavailable');
   if (!conversation) {
     throw new NotFoundError('conversation');
   }
 
   const row = conversation as ConversationRow;
 
-  const { data: messages } = await service
+  const { data: messages, error: messageError } = await supabase
     .from('messages')
     .select('id, role, content, created_at')
     .eq('conversation_id', id)
     .order('created_at', { ascending: true });
+  if (messageError) throw new Error('messages_unavailable');
 
   const rows = (messages ?? []) as MessageRow[];
 
