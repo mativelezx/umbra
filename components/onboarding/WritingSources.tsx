@@ -1,6 +1,13 @@
 import { Info } from '@phosphor-icons/react';
 
-export function WritingSources({ demo }: { demo: boolean }) {
+export function WritingSources({ demo, portrait }: { demo: boolean; portrait?: boolean }) {
+  if (portrait) return <>
+    {demo && <p>Este ejemplo no envía tus respuestas. El perfil final es ficticio. Así funciona la entrevista con una cuenta y el servicio de IA disponible.</p>}
+    <p>Podés elegir, ordenar o escribir. Para cambiar una opción, tocala otra vez. Cuando quieras agregar un matiz, elegí «Aclarar».</p>
+    <p>Las primeras preguntas están preparadas. Para la última, la IA puede elegir una pregunta de una lista a partir de tus respuestas. Hay una alternativa preparada si no puede elegir.</p>
+    <p>La IA puede usar tus textos, elecciones y aclaraciones para proponer una lectura. Podés revisar las fuentes y dejar la entrevista fuera del chat.</p>
+    <p>Solo las respuestas escritas libremente entran en el modelo experimental de texto. Sus resultados no se muestran como medidas personales. Los cinco promedios salen del cuestionario opcional de 30 frases.</p>
+  </>;
   return <aside className="writing-sources">
     <details>
       <summary><Info size={18} aria-hidden="true" /> ¿Cómo se usa lo que respondo?</summary>

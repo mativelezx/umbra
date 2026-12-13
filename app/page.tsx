@@ -24,12 +24,15 @@ export default function LandingPage() {
           <HeroExperience>
             <div className={styles.heroCopy}>
               <h1 id="landing-title">Tu cabeza,{' '}<br /><span>en palabras.</span></h1>
-              <p className={styles.heroDescription}>Mirá cómo te describís en 30 frases. Con una cuenta, también podés comparar dos situaciones y conversarlas en el chat.</p>
+              <p className={styles.heroDescription}>Mirá cómo te describís en 30 frases o explorá qué te importa, cómo decidís y qué buscás en tus vínculos.</p>
               <div className={styles.heroActions}>
                 <Link href="/cuestionario" className={styles.primaryAction}>Probar sin cuenta <ArrowRight size={21} aria-hidden="true" /></Link>
-                <a href="#como" className={styles.howLink}>Ver cómo funciona <ArrowDown size={17} aria-hidden="true" /></a>
+                <Link href="/recorrido" className={styles.howLink} prefetch={false}>Explorar la entrevista <ArrowRight size={17} aria-hidden="true" /></Link>
               </div>
-              {isDemo && <Link href="/onboarding" className={styles.demoLink}>Recorrer el ejemplo local <ArrowRight size={16} aria-hidden="true" /></Link>}
+              <div className={styles.moreLinks}>
+                <a href="#como" className={styles.demoLink}>Ver cómo funciona <ArrowDown size={16} aria-hidden="true" /></a>
+                {isDemo && <Link href="/onboarding" className={styles.demoLink}>Ejemplo local <ArrowRight size={16} aria-hidden="true" /></Link>}
+              </div>
               <p className={styles.heroLimit}>Desde los 18 años. La IA puede equivocarse.<br />Proyecto académico. No ofrece terapia ni diagnóstico.</p>
             </div>
           </HeroExperience>

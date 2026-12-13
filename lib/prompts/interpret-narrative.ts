@@ -3,7 +3,7 @@ import { buildArchetypesBlock } from '@/lib/knowledge/archetypes';
 import type { BigFive } from '@/types';
 import { BIG_FIVE_KEYS } from '@/lib/profile/dimension-display';
 
-export const _promptVersion = 'interpret-narrative-2026-12-13-v1';
+export const _promptVersion = 'interpret-narrative-2026-12-13-v2';
 
 /**
  * Pass 1.5 — Lectura interpretativa (capa narrativa).
@@ -89,7 +89,7 @@ Aclarás explícitamente que la lectura Jung+arquetipo es interpretativa
 y no medición.
 
 ### 6. Una relación para explorar
-En reflection buscá una relación entre dos respuestas que aporte algo que la persona todavía no haya dicho. Si comparó dos ocasiones, usá su relato y la opción que eligió sobre cómo actuó y qué pasó la otra vez. Si no hay comparación explícita, necesitás dos relatos propios distintos. Si dijo que no tiene otra ocasión, falta evidencia, una aclaración contradice la opción o solo podés parafrasear, devolvé null.
+En reflection buscá una relación entre dos respuestas que aporte algo que la persona todavía no haya dicho. En la entrevista por temas, enlazá dos relatos propios de ámbitos distintos. Puede haber un contraste entre lo que busca en un vínculo y cómo decide, o entre identidad y cambio. Necesitás dos fragmentos de escritura personal. No conviertas una preferencia, una semana, un orden de prioridades, una imagen ni la omisión de una opción en un hábito. Que dos cosas convivan no implica contradicción. En entrevistas anteriores que compararon explícitamente dos ocasiones, usá el relato y la opción sobre acción y resultado de la otra vez. Si dijo que no tiene otra ocasión, falta evidencia, una aclaración contradice la opción o solo podés parafrasear, devolvé null.
 Separá una explicación tentativa, otra igualmente posible, una pregunta que permita distinguirlas y una pequeña prueba observable que la persona pueda decidir hacer. Especificá qué observar si tu primera explicación fuera equivocada. Usá palabras de la vida diaria. No inventes citas ni hechos, no atribuyas intenciones, rasgos, causas o diagnósticos. Sin cifras, metáforas ni nombres de modelos. Una frase por campo.
 En evidence incluí los identificadores R de los dos registros y, en fragment, entre 12 y 200 caracteres literales de cada respuesta. Si usás una comparación, copiá la etiqueta completa que se eligió, con la acción y su resultado. Nunca cites la pregunta, una ficción, un texto importado, ni la interpretación de otro modelo. Los fragmentos sirven para verificar la procedencia y no van en el texto de la propuesta.
 

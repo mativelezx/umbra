@@ -61,7 +61,7 @@ export function LandingEducation({ isDemo }: { isDemo: boolean }) {
           <h2 tabIndex={-1} id="big-five-title">Big Five, en palabras simples.</h2>
           <div>
             <p>Big Five significa «los cinco grandes». Es una forma de estudiar cinco aspectos de la personalidad, como la curiosidad o la manera de organizarte.</p>
-            <p>El cuestionario opcional de 30 afirmaciones resume cómo te describís vos. En la entrevista, Umbra compara situaciones que elegís contar. Podés revisar qué respuestas motivaron cada propuesta.</p>
+            <p>El cuestionario opcional de 30 afirmaciones resume cómo te describís vos. En la entrevista, Umbra puede relacionar lo que deseás con la forma en que usás tu tiempo, o cómo recuperás energía con el apoyo que buscás. Podés revisar qué respuestas motivaron cada propuesta.</p>
           </div>
         </div>
         <div className={styles.dimensionList}>

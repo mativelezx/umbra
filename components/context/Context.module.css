@@ -62,6 +62,10 @@
 .notice { max-width: 64ch; }
 .undo { margin-top: 12px; }
 .next { margin-bottom: 30px; text-decoration: none; }
+.related { margin: 6px 0 28px; max-width: 62ch; }
+.related h3 { font-size: 17px; font-weight: 530; margin-bottom: 12px; }
+.related .detail .hint { font-size: 13px; }
+.related .detail > p:first-of-type { font-size: 18px; }
 .dialog {
   background: var(--paper, #fbfbf9); color: var(--ink, #191919); margin: auto;
   border: 0; border-radius: 18px; padding: 0 clamp(20px, 4vw, 38px) 25px;

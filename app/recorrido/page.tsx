@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
-import { CaseStudy } from '@/components/context/CaseStudy';
+import { HouseSimple } from '@phosphor-icons/react/dist/ssr';
+import { PortraitStudy } from '@/components/portrait/PortraitStudy';
 
 export const metadata: Metadata = {
-  title: 'De la entrevista al chat · Umbra',
-  description: 'Explorá un caso ficticio. Probá cómo cambian una propuesta y su contexto al elegir otra respuesta.',
+  title: 'Tu recorrido',
+  description: 'Explorá ocho temas a tu ritmo. Revisá cómo se conectan tus elecciones y qué puede retomar el chat.',
 };
 
 export default function CasePage() {
-  return <CaseStudy returnLink={<Link href="/#como" prefetch={false}>Volver al inicio <ArrowRight size={16} /></Link>} />;
+  return <PortraitStudy home={<Link aria-label="Volver al inicio" href="/" prefetch={false}>Inicio <HouseSimple size={16} /></Link>} />;
 }

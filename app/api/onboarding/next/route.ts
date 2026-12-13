@@ -38,6 +38,8 @@ import { matchesQuestion, polarityPosition } from '@/lib/onboarding/answer';
 import { visibleTurn } from '@/lib/onboarding/visible';
 import { turnPolicy } from '@/lib/onboarding/turn-policy';
 import { nextContrastQuestion } from '@/lib/onboarding/contrast';
+import { nextPortraitStep, portraitClosing } from '@/lib/onboarding/portrait';
+import { buildClosingPrompt, selectedClosing } from '@/lib/prompts/portrait-closing';
 import type { OnboardingNextResponse, OnboardingTurn } from '@/types';
 
 // Nontrivial provider calls can exceed Edge's 25-second first-response limit.
@@ -162,7 +164,10 @@ export const POST = withErrorHandler(async (req) => {
 
   // Only advance a reviewed, owner-scoped session. A known card needs
   // neither a generation request nor a provisional personality estimate.
-  const card = nextContrastQuestion(session.turns, session.flags?.seeded === true);
+  const isSeeded = session.flags?.seeded === true;
+  const portrait = nextPortraitStep(session.turns, isSeeded);
+  const closing = portrait && session.turns.length + 1 === sessionMaxTurns ? portrait : null;
+  const card = portrait ? (closing ? null : portrait) : nextContrastQuestion(session.turns, isSeeded);
   if (card) {
     const updated = await commitInterviewTurn(service, session, card);
     return reply(updated.turns[updated.turns.length - 1], updated.turns.length, false);
@@ -191,9 +196,8 @@ export const POST = withErrorHandler(async (req) => {
   if (!chargeRow?.allowed) throw new RateLimitError(86400);
 
   const turnNumber = session.turns.length + 1;
-  const isSeeded = session.flags?.seeded === true;
   // Seeded sessions run shorter (3 refinement turns) with independent user input.
-  const { system, prompt } = buildOnboardingConductorPrompt({
+  const { system, prompt } = closing ? buildClosingPrompt(session.turns) : buildOnboardingConductorPrompt({
     priorTurns: session.turns,
     workingProfile: session.workingProfile,
     previousAnswer: body.previousAnswer,
@@ -213,7 +217,7 @@ export const POST = withErrorHandler(async (req) => {
       prompt,
       model: haiku,
       temperature: 0.4,
-      maxTokens: 4096,
+      maxTokens: closing ? 80 : 4096,
     });
     actualInput = result.inputTokens;
     actualOutput = result.outputTokens;
@@ -221,6 +225,14 @@ export const POST = withErrorHandler(async (req) => {
 
     const json = extractJsonObject(result.text);
     if (!json) throw new Error('conductor_no_json');
+
+    if (closing) {
+      // Only the ID is suggested. The wording, scoring and maximum
+      // length stay under application control, including after an undo.
+      const question = portraitClosing(null, isSeeded, selectedClosing(JSON.parse(json)));
+      const updated = await commitInterviewTurn(service, session, question);
+      return reply(updated.turns[updated.turns.length - 1], updated.turns.length, false);
+    }
 
     const repaired = normalizeConductorJson(JSON.parse(json), turnNumber);
     const proposed = ConductorResponseSchema.parse(repaired);
@@ -278,7 +290,7 @@ export const POST = withErrorHandler(async (req) => {
     const exclude = session.turns
       .map((t) => t.question.id)
       .filter((id) => id.startsWith('fb-'));
-    const fallback = buildFallbackOpenTextQuestion(turnNumber - 1, exclude);
+    const fallback = closing ?? buildFallbackOpenTextQuestion(turnNumber - 1, exclude);
     const updated = await commitFallbackTurn(service, session, fallback);
 
     // A new fallback still needs an answer; never finish on an unanswered card.

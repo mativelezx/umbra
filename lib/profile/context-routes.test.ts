@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from 'vitest';
 import { episodes, exampleReport, exampleTurns } from '@/lib/demo/context-case';
+import { portraitSample, firstWriting, lastWriting } from '@/lib/onboarding/portrait-fixture.test-helpers';
+import { relatedQuestions } from './portrait-links';
 import { analysisSources } from '@/lib/onboarding/serialize';
 import { createReflection } from './reflection';
 import { createSelfReport } from '@/lib/assessment/bfi2s';
@@ -260,4 +262,48 @@ it('ignores a retired attribution in history even if the row was saved after a c
   expect(await response.text()).toContain('"type":"done"');
   expect(db.generate.mock.calls[0][0].prompt).not.toContain('Old idea');
   expect(db.review.mock.calls[0][2].priorAssistantTurn).toBeUndefined();
+});
+
+it('keeps all eight portrait topics available, cites only the pair asked about and withdraws secondary questions with the interview', async () => {
+  db.rows.psychological_profiles = [];
+  db.rows.onboarding_sessions[0].turns = portraitSample();
+  db.infer.mockResolvedValue({ modelVersion: 'ridge_v1', bigFive: {
+    openness: 76, extraversion: 52, conscientiousness: 68, agreeableness: 58, neuroticism: 41,
+  } });
+  db.compose.mockResolvedValue({ text: JSON.stringify({
+    jungFunctions: {}, archetype: 'sage', archetypeSecondary: '', confidence: 10, reasoning: 'Lectura simbólica',
+    reflection: {
+      idea: 'Quizás la oportunidad de ensayar distintas versiones te permita compartir una idea antes de elegir una.',
+      alternative: 'Puede que inventar historias y cambiar de plan sean dos cosas independientes.',
+      trial: 'Mostrá una primera versión y fijate si la conversación te ayuda a elegir.',
+      question: '¿Qué parte de una idea necesitás tener clara antes de compartirla?',
+      evidence: [{id:'R3',fragment:'invento cuentos sobre los viajes'},{id:'R8',fragment:'pruebo antes de comprometerme'}],
+    },
+  }), inputTokens: 80, outputTokens: 90 });
+  const res = await analyze(request('analyze',{mode:'dynamic',sessionId}));
+  expect(res.status).toBe(200);
+  expect((await res.json()).data.counts).toMatchObject({ answered:8,written:2 });
+  expect(db.infer).toHaveBeenCalledWith([firstWriting,lastWriting].join('\n\n'));
+  const version = String(current().updated_at);
+  const owner = contextForOwner({...current(),id:profileId,updated_at:version});
+  expect(owner.sources).toHaveLength(8);
+  expect(owner.reflection).toMatchObject({kind:'model',sources:['R3','R8']});
+  const followUps = relatedQuestions(owner);
+  expect(followUps.map(item => item.topic)).toEqual(['Deseos y tiempo','Energía y vínculos','Decidir hoy']);
+  const { question, sources } = followUps[2];
+  simulated(JSON.stringify({basis:'profile',reply:question,sources}));
+  const firstChat = await chat(request('chat',{conversationId:conversation,message:'Quiero explorar cómo decido.',profileVersion:version}));
+  const output = await firstChat.text();
+  expect(output).toContain('"type":"done"');
+  expect(output).toContain('R6, R7');
+  expect(db.generate.mock.calls[0][0].system).toContain(question);
+  expect(db.generate.mock.calls[0][0].system).toContain(firstWriting);
+  const withdraw = await review(request('reflection',{...mark,updatedAt:version}));
+  expect(withdraw.status).toBe(200);
+  const updated = (await withdraw.json()).data.updatedAt;
+  const closed = contextForOwner({...current(),id:profileId,updated_at:updated});
+  expect(closed.sources).toEqual([]);
+  expect(relatedQuestions(closed)).toEqual([]);
+  expect((await chat(request('chat',{message,profileVersion:version}))).status).toBe(409);
+  expect(db.generate).toHaveBeenCalledTimes(1);
 });

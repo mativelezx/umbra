@@ -25,17 +25,17 @@ test('synthetic demo: eight questions, conservative results, activities, and act
   await page.getByRole('button', { name: /Responder preguntas/ }).click();
   const syntheticAnswer = 'Esta es una respuesta ficticia para comprobar el recorrido de demostración. En este ejemplo inventado me gusta caminar, leer y compartir una charla tranquila. Cuando aparece una decisión prefiero detenerme y considerar las opciones. El contenido no describe a una persona real y no debe usarse como evidencia de personalidad, inferencia ni validación del modelo.';
   for (let step = 1; step <= 8; step += 1) {
-    await expect(page.getByText(`Pregunta ${step} de 8`, { exact: true })).toBeVisible();
-    const card = page.locator('.onboarding-card-enter');
+    await expect(page.getByRole('progressbar', { name: 'Preguntas completadas' })).toHaveAttribute('aria-valuenow', String(step - 1));
+    const card = page.locator('.portrait-question');
     await expect(card.getByRole('heading', { level: 2 })).toBeVisible();
     if (step === 1) {
       await capture('onboarding-question');
       expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
     }
-    if (step === 1 || step === 8) await card.getByRole('textbox').fill(syntheticAnswer);
+    if (step === 3 || step === 8) await card.getByRole('textbox').fill(syntheticAnswer);
     else if (step === 2) await card.getByRole('slider').press('End');
     else if (step === 6) {
-      const remaining = card.locator('.grid button');
+      const remaining = card.locator('ol button[aria-pressed=false]');
       const count = await remaining.count();
       for (let rank = 0; rank < count; rank += 1) await remaining.first().click();
     } else await card.locator('button[aria-pressed]').first().click();

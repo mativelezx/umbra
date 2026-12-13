@@ -4,6 +4,7 @@ import { useId } from 'react';
 import { ArrowsSplit, ArrowUUpLeft, CaretDown, Check, Eye, Footprints, X } from '@phosphor-icons/react';
 import type { PersonalContext, ReflectionReview } from '@/types';
 import { SourceList } from './SourceList';
+import { portraitLinkTitle } from '@/lib/profile/portrait-links';
 import styles from './Context.module.css';
 
 const options = [
@@ -18,12 +19,13 @@ const explanations = {
   observation: 'Elegiste trabajar con una ocasión. Esta pregunta te ayuda a reunir otro ejemplo si más adelante querés comparar.',
 };
 
-export function ReflectionCard({ context, onReview, busy, error, example = false }: {
+export function ReflectionCard({ context, onReview, busy, error, example = false, compact = false }: {
   context: PersonalContext;
   onReview: (value: ReflectionReview) => void;
   busy?: boolean;
   error?: string;
   example?: boolean;
+  compact?: boolean;
 }) {
   const heading = useId();
   const info = useId();
@@ -32,12 +34,13 @@ export function ReflectionCard({ context, onReview, busy, error, example = false
   const dismissed = r.review === 'dismissed';
   const known = r.review === 'known';
   const single = r.kind === 'observation';
+  const linkTitle = r.kind === 'comparison' ? portraitLinkTitle(r, context.sources) : null;
   const sources = r.sources.map(id => context.sources.find(source => source.id === id)).filter(item => !!item);
   return <section className={styles.reading} aria-labelledby={heading} aria-busy={busy}>
-    <div className={styles.kicker}>
+    {!compact && <div className={styles.kicker}>
       <ArrowsSplit size={19} aria-hidden="true" />
-      {dismissed ? 'Tu decisión' : single ? 'Una ocasión' : r.kind === 'model' ? 'Una hipótesis de la IA' : 'Dos ocasiones'}
-    </div>
+      {dismissed ? 'Tu decisión' : single ? 'Una ocasión' : r.kind === 'model' ? 'Una hipótesis de la IA' : linkTitle ?? 'Dos ocasiones'}
+    </div>}
     <h2 id={heading}>{dismissed ? 'Dejamos esta idea afuera.' : known ? 'Una pregunta para ir un poco más allá' : single ? r.question : r.idea}</h2>
     {dismissed ? <p>El chat, las próximas lecturas y las actividades dejan de usar esta entrevista. El cuestionario, si lo completaste, sigue disponible. Los mensajes que ya enviaste se conservan.</p> : <>
       {known && <p>{r.question}</p>}
@@ -46,7 +49,7 @@ export function ReflectionCard({ context, onReview, busy, error, example = false
       </div>}
       <details className={styles.detail}>
         <summary>¿De dónde sale?<CaretDown size={16} aria-hidden="true" /></summary>
-        <p>{explanations[r.kind]}</p>
+        <p>{linkTitle === 'Decidir hoy' ? 'Umbra toma la primera prioridad que ordenaste y la frase que elegiste. La regla no interpreta el dibujo ni mide tu personalidad.' : linkTitle ? 'Una regla de Umbra relaciona estas dos elecciones y propone una pregunta. No interviene una IA en este cruce.' : explanations[r.kind]}</p>
         <SourceList sources={sources} />
         <p>Estas respuestas sirven para pensar la situación. No miden un rasgo ni prueban qué la causó.</p>
       </details>

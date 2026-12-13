@@ -2,6 +2,7 @@ import type { PsychologicalProfile } from '@/types';
 import { buildPersonalContext } from './personal-context';
 import { activeReflection, citeableSources, personalContext } from '@/lib/profile/context';
 import { connectionSources } from '@/lib/profile/reflection';
+import { relatedQuestions } from '@/lib/profile/portrait-links';
 import { buildPositiveComputingBlock } from '@/lib/knowledge/positive-computing';
 import { BIG_FIVE_KEYS, extractPerDimensionStatus } from '@/lib/profile/dimension-display';
 
@@ -47,6 +48,7 @@ Umbra no es terapia. ${SAFETY_LIMIT}`;
   const context = personalContext(profile);
   const allowed = citeableSources(context);
   const connections = connectionSources(context);
+  const followUps = relatedQuestions(context);
   const idea = activeReflection(context);
   const statuses = context.interview === 'available' ? extractPerDimensionStatus(profile.analysisRaw) : undefined;
   const bigFiveContext = BIG_FIVE_KEYS.map(key => {
@@ -68,6 +70,7 @@ Umbra no es terapia. ${SAFETY_LIMIT}`;
 
 ## Perfil del usuario (contexto oculto, no lo mostrés literalmente)
 ${buildPersonalContext(profile)}
+${followUps.length ? `Preguntas opcionales que la persona también puede ver. Solo si pide explorar ese tema, podés hacer una de estas preguntas usando basis "profile" con sus dos fuentes. Son sugerencias de Umbra. No las presentes como respuestas de la persona ni como nuevas inferencias. No interpretes el dibujo. Usá únicamente la frase elegida y respetá el orden de prioridades dentro del ejercicio.\n${JSON.stringify(followUps)}` : ''}
 
 - Big Five:\n${bigFiveContext}
 

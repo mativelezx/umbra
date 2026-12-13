@@ -68,6 +68,7 @@ test.describe('Exploring a personal experience in layers', () => {
     await page.goto('/onboarding');
     await page.getByRole('button',{ name:/Responder preguntas/ }).click();
     const action = (name:string) => page.getByRole('button',{ name, exact:true }).click();
+    await action('Responder a mi manera');
     await action('Guiame paso a paso');
     const parts = [
       'El martes coincidieron dos entregas.',
@@ -81,12 +82,12 @@ test.describe('Exploring a personal experience in layers', () => {
     const box = page.getByRole('textbox');
     expect((await box.inputValue()).replace(/\s+/g,' ')).toBe(parts.join(' '));
     await action('Continuar');
-    await action('Elegir el punto medio');
-    await action('Agregar contexto');
+    await action('Ambas');
+    await action('Aclarar');
     const note = 'Depende de las reuniones que tuve ese día.';
     await box.fill(note);
     await action('Continuar');
-    await page.locator('.answer-choice').first().waitFor();
+    await page.getByRole('heading',{name:/al conocerte mejor/}).waitFor();
     await action('Revisar la respuesta anterior');
     await expect(box).toHaveValue(note);
     await action('Revisar la respuesta anterior');

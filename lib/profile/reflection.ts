@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { comparison, contrastAnswers } from '@/lib/onboarding/contrast';
 import { personalSources } from '@/lib/onboarding/sources';
+import { portraitLinks, portraitLinkTitle } from './portrait-links';
 import type { OnboardingTurn, PersonalContext, PersonalSource, Reflection } from '@/types';
 
 export const reviewSchema = z.enum(['unreviewed', 'explore', 'known', 'dismissed']);
@@ -28,6 +29,14 @@ const stored = z.object({
 }).strict();
 
 function isSupported(reflection: Reflection, records: PersonalSource[]) {
+  if (reflection.kind === 'comparison' && portraitLinkTitle(reflection, records)) {
+    // A scale may enter a prompt about energy only as part of the
+    // exact rule recomputed from both confirmed answers.
+    return portraitLinks(records).some(link =>
+      link.sources.join(',') === reflection.sources.join(',') && link.idea === reflection.idea &&
+      link.question === reflection.question && link.trial === reflection.trial &&
+      link.alternative === reflection.alternative);
+  }
   const sources = reflection.sources.map(key => records.find(record => record.id === key));
   if (new Set(reflection.sources).size !== sources.length || !sources.every(s =>
     s && (s.kind === 'writing' || s.kind === 'choice') && s.answer.length > 0)) return false;
@@ -168,6 +177,8 @@ export function createReflection(turns: OnboardingTurn[], texts: string[], propo
   }
   const generated = groundedCandidate(proposal, records, relation && pair ? pair.id : null);
   if (generated) return generated;
+  const portrait = portraitLinks(records)[0];
+  if (portrait) return portrait;
   if (!relation || !pair || !focus || !factor || pair.note || factor.note || !comparisons[relation]?.[focus] || !experiments[focus]) return null;
   const idea = comparisons[relation][focus];
   const alternative = alternatives[focus];

@@ -3,6 +3,8 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { CrisisDetected } from '@/lib/errors';
 import type { OnboardingSessionState, OnboardingTurn } from '@/types';
 import { emptyWorkingProfile, buildFallbackOpenTextQuestion } from '@/lib/prompts/onboarding-conductor';
+import { portraitSample } from './portrait-fixture.test-helpers';
+import { endings } from './portrait';
 import { exampleTurns } from '@/lib/demo/context-case';
 
 const fixture = vi.hoisted(() => ({
@@ -134,4 +136,63 @@ it.each(['classifier_error', 'high'] as const)('blocks downstream processing on 
   expect(fixture.attach).not.toHaveBeenCalled();
   expect(fixture.commit).not.toHaveBeenCalled();
   expect(fixture.provider).not.toHaveBeenCalled();
+});
+
+it.each([true, false])('starts and advances prepared portrait prompts without calling a generator (seeded: %s)', async seeded => {
+  const turns = portraitSample(seeded);
+  fixture.session!.flags = { seeded };
+  fixture.interview.mockImplementation(fixture.fallback.getMockImplementation()!);
+  for (let i = 0; i < turns.length - 1; i++) {
+    fixture.session!.turns = turns.slice(0, i);
+    const res = await run();
+    expect((await res.json()).data).toMatchObject({
+      turnNumber: i + 1, maxTurns: turns.length, done: false, turn: {
+        question: { id: turns[i].question.id, prompt: turns[i].question.prompt }, answer: null, signals: [], insights: [],
+      },
+    });
+  }
+  expect(fixture.charge).not.toHaveBeenCalled();
+  expect(fixture.provider).not.toHaveBeenCalled();
+  expect(fixture.completed).not.toHaveBeenCalled();
+});
+
+it.each([
+  { seeded: false, text: '{"id":"company"}', expected: endings.company, fallback: false },
+  { seeded: true, text: '{"id":"rhythm"}', expected: endings.rhythm, fallback: false },
+  { seeded: false, text: '{"id":"company","prompt":"Contenido ajeno"}', expected: endings.fork, fallback: true },
+  { seeded: false, text: '{"id":"constructor"}', expected: endings.fork, fallback: true },
+  { seeded: false, text: 'inválido', expected: endings.fork, fallback: true },
+])('constrains the final generated choice to approved prompts ($text)', async ({ seeded, text, expected, fallback }) => {
+  const turns = portraitSample(seeded);
+  fixture.session!.flags = { seeded };
+  fixture.session!.turns = turns.slice(0, -1);
+  fixture.interview.mockImplementation(fixture.fallback.getMockImplementation()!);
+  fixture.charge.mockResolvedValue({ data: { allowed: true } });
+  fixture.provider.mockResolvedValue({ text, inputTokens: 140, outputTokens: 12 });
+  const res = await run();
+  expect(res.status).toBe(200);
+  const payload = (await res.json()).data;
+  expect(payload).toMatchObject({ turnNumber: turns.length, done: false,
+    turn: { question: { id: turns.at(-1)!.question.id, prompt: expected, type: 'open_text' }, answer: null, insights: [], signals: [] } });
+  expect(fixture.provider).toHaveBeenCalledTimes(1);
+  expect(fixture.provider.mock.calls[0][0].maxTokens).toBe(80);
+  expect(fixture.charge.mock.calls.map(call => call[0])).toEqual(['charge_rate_limit', 'reconcile_rate_limit']);
+  expect(fixture.fallback).toHaveBeenCalledTimes(fallback ? 1 : 0);
+  expect(fixture.interview).toHaveBeenCalledTimes(fallback ? 0 : 1);
+  expect(fixture.completed).not.toHaveBeenCalled();
+  expect(fixture.commit).not.toHaveBeenCalled();
+});
+
+it('does not reinterpret the last answer on resume or bypass the request limit', async () => {
+  const turns = portraitSample();
+  fixture.session!.flags = {};
+  fixture.session!.turns = turns.slice(0, -1);
+  fixture.charge.mockResolvedValue({ data: { allowed: false } });
+  expect((await run()).status).toBe(429);
+  expect(fixture.interview).not.toHaveBeenCalled();
+  expect(fixture.fallback).not.toHaveBeenCalled();
+  fixture.session!.turns.push({ ...turns.at(-1)!, answer: null });
+  expect((await (await run()).json()).data.turn.question.prompt).toBe(endings.fork);
+  expect(fixture.provider).not.toHaveBeenCalled();
+  expect(fixture.charge).toHaveBeenCalledTimes(1);
 });

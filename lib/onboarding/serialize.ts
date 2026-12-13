@@ -2,6 +2,7 @@ import { IMPORT_LABEL } from './sources';
 import type { OnboardingTurn, OnboardingSessionState } from '@/types';
 import { matchesQuestion, polarityPosition } from './answer';
 import { marginLabel } from './contrast';
+import { portraitPosition } from './portrait';
 
 /** Only the person's free answers reach ML. Context notes attached to
  * selections are for the conversational reading, never for the model. */
@@ -43,7 +44,7 @@ function formatAnswer({ question: q, answer: a }: OnboardingTurn): string {
     return `[Orden relativo de las opciones] ${labels.join(' > ')}`;
   }
   if (q.type === 'polarity' && a.type === 'polarity') {
-    const verbal = marginLabel(q.id, a.value);
+    const verbal = portraitPosition(q.id, a.value) ?? marginLabel(q.id, a.value);
     if (verbal) return `[Posición en la escala ${a.value}/100] ${verbal}${a.value === 50 ? ' (punto medio)' : ''}`;
     const position = polarityPosition(a.value);
     const label = position === 'middle' ? 'punto medio, sin inclinación hacia ningún extremo'

@@ -1,8 +1,44 @@
-# Cómo pasa una experiencia al chat de Umbra
+# Cómo se conectan las respuestas de la entrevista con el chat de Umbra
 
 **Propuesta local del 13 de diciembre de 2026.** Este documento acompaña la versión de trabajo. El relevamiento es posterior al trabajo final presentado. Queda separado del relevamiento de la tesis y de sus resultados.
 
-## El problema que queremos resolver
+## La entrevista que se puede probar
+
+Una persona puede querer hacer algo propio y, al mirar sus últimas dos semanas, recordar que dedicó el tiempo libre a aprender. Vale la pena preguntar si lo que estudió le dio material para empezar. También podría disfrutar de estudiar algo que no tiene relación con su proyecto. El dato que falta es qué hizo con lo que aprendió. La persona puede contarlo, poner en duda la propuesta o dejarla afuera.
+
+La [entrevista ilustrada](../components/portrait/PortraitStudy.tsx) abre ocho temas. Se puede avanzar en orden o volver a una respuesta. Cada lámina identifica un tema. En la devolución aparecen juntas las dos láminas de las respuestas utilizadas. Su tamaño y posición no expresan un puntaje.
+
+| Tema | Qué aporta la respuesta | Cómo se responde |
+|---|---|---|
+| Deseos | Qué querría que ocupara más lugar hoy | Una o dos elecciones |
+| Energía | Cómo suele recuperar energía | Cinco posiciones con palabras y sin respuesta predeterminada |
+| Identidad | Algo que se descubre al conocerla mejor | Escritura libre o ayuda sobre historia, valores, emociones o intereses |
+| Vínculos | Qué busca cuando comparte algo importante | Una elección, incluida la posibilidad de que dependa de con quién habla |
+| Tiempo | Qué hizo durante las últimas dos semanas | Una o dos elecciones o indicar que no tuvo tiempo libre |
+| Decisiones | Qué considera primero entre cuatro criterios | Orden editable sin arrastrar |
+| Presente | Qué frase se acerca a su momento actual | Una frase ilustrada |
+| Cambios | Una excepción, una decisión o una experiencia de cambio | Una pregunta abierta de cierre |
+
+En las preguntas con opciones se puede **aclarar** una elección o **responder a mi manera**. Una aclaración conserva la elección y añade una salvedad. El texto libre reemplaza la selección completa. La guía de escritura reúne las palabras de la persona y le permite editarlas antes de seguir. Los disparadores y el tema elegido solo organizan la escritura.
+
+### Tres preguntas que la persona puede discutir
+
+| Respuestas | Qué puede preguntarse | Límite |
+|---|---|---|
+| Deseos y tiempo, 1 y 5 | ¿Qué facilita iniciar una actividad y qué queda para después? | Una quincena recordada no representa todo el año. Omitir algo de una lista corta no implica que la persona nunca lo haga. |
+| Energía y vínculos, 2 y 4 | ¿Cambia lo que necesita de una charla si primero pasa un rato a solas? | Recuperar energía y buscar apoyo son necesidades distintas. La escala no mide extraversión. |
+| Decisiones y presente, 6 y 7 | Si valora la libertad y está entre opciones, ¿qué parte de la decisión le gustaría poder revisar? | El orden se refiere a las opciones ofrecidas. Se usa la frase elegida. El dibujo carece de interpretación psicológica. |
+
+Las [reglas de comparación](../lib/profile/portrait-links.ts) solo admiten elecciones completas y sin aclaraciones. Si hay dos actividades, la pregunta puede centrarse en una de ellas. La lista de fuentes conserva ambas, sin presuponer un orden de importancia. Cada propuesta ofrece otra explicación, sus fuentes y algo concreto que se puede probar.
+
+**Sin cuenta.** Abrí `/recorrido` o el HTML autónomo. Elegí **Crear algo**, **Más a solas** y, en identidad, el tema **Intereses**. Seguí con **Que me escuche sin dar consejos**, **Aprender**, **Cuánta libertad me deja** en primer lugar y **Dos caminos**. Elegí el resto del orden y respondé o salteá la escritura. Al final se pueden recorrer los tres cruces, abrir las fuentes y apagar el contexto del chat de prueba. Solo utiliza reglas y respuestas preparadas. La escritura libre permanece para revisión de quien la escribió y se pierde al recargar.
+
+**Con cuenta.** La versión nueva tiene dos preguntas abiertas de 10 a 200 palabras. Las primeras siete consignas están preparadas. En la octava, el modelo puede elegir una pregunta de una lista revisada. Si se parte de un texto de ChatGPT, se conserva un recorrido breve de tres turnos con dos respuestas escritas propias. El servidor comprueba el origen de las respuestas. La interpretación generativa exige fragmentos distintos de escritura propia. Una regla compatible puede aportar una alternativa cuando la propuesta opcional falta o no supera la validación. El perfil conserva una propuesta principal y muestra preguntas adicionales sobre las otras parejas de respuestas disponibles. En el chat, una reproducción literal de esas preguntas exige los dos identificadores correspondientes.
+
+### Ejemplo anterior de Juli y el cuestionario
+
+También se conserva **Caso de Juli con cuestionario**, accesible al principio del recorrido. Permite mostrar un caso ficticio de principio a fin, incluidos los promedios del cuestionario. Las sesiones iniciadas con el protocolo anterior mantienen sus preguntas originales.
+
 
 Si Juli cuenta que repartió las diapositivas de una presentación y más tarde volvió a abrir el archivo, responderle que revisó la presentación aporta poco. El interés está en una distinción que podría ayudarle a tomar una decisión. ¿Repartió también la responsabilidad de dar por terminado el trabajo?
 
@@ -47,6 +83,8 @@ Revisé recorridos de interfaz y documentación publicada. Son dos clases de evi
 
 ### Fundamento de diseño
 
+Para la organización visual se revisaron la [selección de temas](https://mobbin.com/screens/1c05b87a-341f-49f9-9e3a-0d08d35c40d6?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp) y la [definición de prioridades](https://mobbin.com/screens/51b36788-a89c-4df5-9319-251366acd803?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp) de Stoic en Mobbin. En Umbra se dejó una consigna por pantalla, se reúnen las respuestas por tema y se permite corregir el orden con botones. Las ocho ilustraciones en blanco y negro se generaron para Umbra con la herramienta de imágenes de OpenAI. Los íconos de las actividades se dibujaron en SVG. La versión autónoma incluye [Bricolage Grotesque y su licencia](../scripts/assets/portrait/OFL.txt).
+
 El modelo de [Li, Dey y Forlizzi (2010)](https://www.cs.cmu.edu/~jhm/Readings/2010-ianli-chi-stage-based-model.pdf) distingue preparación, registro, integración, reflexión y acción. En Umbra, el paso importante para la persona es poder relacionar dos registros y decidir qué observar a continuación. El esquema organiza la experiencia. Por sí solo no demuestra utilidad.
 
 Las guías de Microsoft HAX proponen [explicar una salida concreta](https://www.microsoft.com/en-us/haxtoolkit/guideline/make-clear-why-the-system-did-what-it-did/), [facilitar correcciones](https://www.microsoft.com/en-us/haxtoolkit/guideline/support-efficient-correction/) y [pedir una valoración específica](https://www.microsoft.com/en-us/haxtoolkit/guideline/encourage-granular-feedback/). La primera advierte que una explicación también puede aumentar una confianza injustificada. Por eso se conserva el dato original, se presenta otra explicación y se permite responder «Ya lo sabía» o «No me representa». La pregunta sobre novedad es distinta de la pregunta sobre acuerdo.
@@ -76,7 +114,7 @@ Cuestionario opcional ─► cinco promedios ───────┤
 ~~~
 
 1. **Entrevista.** El recorrido ordinario admite hasta ocho respuestas. El que empieza con un texto importado admite hasta tres. Una respuesta libre propia es necesaria. La persona puede escribir en lugar de tocar opciones. Las elecciones, las notas adjuntas y el texto de otra IA se mantienen separados de la entrada al predictor. La revisión preventiva sigue activa para el texto. Las tarjetas preparadas no consumen una generación adicional de preguntas.
-2. **Comparación.** Se registran dos decisiones sobre qué hizo la persona y qué ocurrió. Forman una de cuatro combinaciones. En un recorrido comparable se puede elegir entre tiempo, compañía, información y reparto de tareas. También se puede indicar otra diferencia, incertidumbre o que falta una segunda ocasión. La posición del control expresa el margen percibido en ese episodio. No suma puntos a la personalidad.
+2. **Comparación.** En la versión nueva se aplican las tres reglas descritas arriba. En el caso de Juli se registran dos decisiones sobre qué hizo la persona y qué ocurrió. Forman una de cuatro combinaciones. En un recorrido comparable se puede elegir entre tiempo, compañía, información y reparto de tareas. También se puede indicar otra diferencia, incertidumbre o que falta una segunda ocasión. La posición del control expresa el margen percibido en ese episodio. No suma puntos a la personalidad.
 3. **Propuesta.** Durante el análisis, el modelo puede proponer una relación, una alternativa, una pregunta y una acción. El servidor busca fragmentos literales en dos o tres respuestas distintas. Al menos una debe ser escritura propia. Una escena hipotética, una importación o el enunciado de una pregunta no sirven como relato. Si el modelo omite la propuesta opcional o falla su validación, una tabla local puede cruzar las elecciones confirmadas. Se abstiene de hacerlo ante una aclaración en esas elecciones. Si la persona indicó que solo tiene un caso, esa respuesta tiene prioridad. Un fallo del servicio o de la revisión de seguridad sigue bloqueando el análisis normal.
 4. **Rasgos y marcos.** Los promedios del BFI-2-S proceden de 30 respuestas opcionales y se recalculan por separado. El chat puede mencionarlos como descripción de la propia persona. Las cifras del predictor experimental `ridge_v1` no pasan como indicios de rasgos. Jung y Pearson aportan imágenes para conversar. La posibilidad de elegir, disentir y retirarse concreta un criterio de Positive Computing.
 5. **Respuesta.** El chat consulta el perfil actual de la cuenta y hasta diez mensajes de esa misma conversación posteriores a la última actualización del perfil. El mensaje actual tiene prioridad. Cuando existen registros citables, se valida una respuesta estructurada antes de emitir su texto. Una referencia inexistente, una interpretación retirada o un cambio detectado durante la generación interrumpen la respuesta. Las propuestas que el modelo declara como interpretaciones nuevas pasan por el mismo control de fragmentos, alternativa, pregunta y acción que la propuesta inicial. No se incorporan al perfil. Una pregunta general o una respuesta al mensaje actual pueden prescindir del perfil.
@@ -100,7 +138,7 @@ La clasificación de cada intervención depende en parte de lo que declara el mo
 
 ## Cómo lo defendería
 
-> El sistema separa lo que la persona cuenta, lo que calcula un cuestionario y lo que propone una IA. En la entrevista le doy la posibilidad de comparar dos ocasiones y corregir mi lectura. En el chat puedo mostrar qué respuestas se usaron y qué otra explicación sería posible. La prueba técnica comprueba el recorrido y la procedencia. Para saber si ayudó a descubrir algo útil necesito evaluar esa pregunta con personas.
+> El sistema separa lo que la persona cuenta, lo que calcula un cuestionario y lo que propone una IA. La persona puede explorar distintas partes de su vida y revisar cómo se relacionaron sus respuestas. Por ejemplo, puedo mostrar qué desea hacer y en qué ocupó su tiempo libre durante dos semanas. La diferencia entre ambos datos abre una pregunta. Por sí sola no permite atribuirle una causa. En el chat puedo mostrar qué respuestas se usaron y qué otra explicación sería posible. La prueba técnica comprueba el recorrido y la procedencia. Para saber si ayudó a descubrir algo útil necesito evaluar esa pregunta con personas.
 
 **Si la mesa pregunta qué se evaluó**, distinguí tres planos.
 
@@ -112,20 +150,21 @@ La clasificación de cada intervención depende en parte de lo que declara el mo
 
 ## Cómo reproducir la prueba local
 
-Con Node 24 y las dependencias del proyecto instaladas, se puede ejecutar `pnpm test`. El archivo `lib/profile/context.test.ts` recorre 290 combinaciones de las dos historias, posiciones y ramas. El conteo incluye casos sin hipótesis y no representa personas. `lib/profile/context-routes.test.ts` usa almacenamiento y respuestas de proveedor simulados. `e2e/context-example.spec.ts` recorre la interfaz. `e2e/chat-layout-fixture.spec.ts` monta el componente real de chat con transporte y sesión simulados.
+Con Node 24 y las dependencias del proyecto instaladas, se puede ejecutar `pnpm test`. El archivo `lib/profile/context.test.ts` recorre 290 combinaciones de las dos historias, posiciones y ramas. El conteo incluye casos sin hipótesis y no representa personas. `lib/profile/context-routes.test.ts` usa almacenamiento y respuestas de proveedor simulados. `e2e/portrait.spec.ts` recorre la entrevista nueva. `e2e/context-example.spec.ts` recorre el caso de Juli. `e2e/chat-layout-fixture.spec.ts` monta el componente real de chat con transporte y sesión simulados.
 
 Para generar el ejemplo autónomo se usa `node scripts/export-context-example.mjs /ruta/existente/Umbra.html`. En una instancia web local, el mismo ejemplo está en `/recorrido`. El archivo autónomo no requiere servicios externos.
 
 ## Registro del ensayo local del 13 de diciembre de 2026
 
-Se trabajó con Node 24.22.3 y pnpm 9.15.0 en una compilación local de Next.js 15.5.25 con el modo de demostración activo.
+Se trabajó con Node 24.22.3, pnpm 9.15.0 y Next.js 15.5.25. Las pruebas con perfil ficticio usaron la compilación de demostración.
 
 | Prueba | Alcance y resultado |
 |---|---|
-| Vitest | Pasaron 536 pruebas en 81 archivos. Las 290 combinaciones del ejemplo se recorren dentro de una de estas pruebas. |
-| Entrevista y chat | Una prueba de integración ejecutó las rutas de análisis, cuestionario, revisión y chat en secuencia. La base de datos, el predictor y el proveedor de texto estaban simulados. La respuesta enlazó el relato, la comparación y el cuestionario. Se rechazó la versión anterior tras retirar la entrevista. |
-| Aplicación web | Pasaron 38 ejecuciones de Playwright en siete archivos, con Chromium de escritorio y WebKit en un iPhone 14 emulado. Incluyen la entrevista, la actividad, la descarga de un PDF y la revisión del chat con sesión simulada. |
-| Archivo sin conexión | Pasaron cuatro ejecuciones. Las dos comprobaciones de accesibilidad de axe se ejecutaron sobre la misma interfaz en la web local porque la versión autónoma restringe la inserción de marcos. En las pantallas analizadas no se detectaron problemas graves o críticos con axe. |
+| Vitest | Pasaron 560 pruebas en 83 archivos. En la entrevista nueva, tres pruebas recorren 462 combinaciones de actividades, 25 de energía y apoyo y 96 de prioridades y presente. Las 583 combinaciones corresponden a pares evaluados por separado. El caso de Juli conserva otras 290 combinaciones. |
+| Entrevista y chat | Una prueba de integración ejecutó las rutas de análisis, cuestionario, revisión y chat en secuencia. La base de datos, el predictor y el proveedor de texto estaban simulados. El caso de Juli enlazó el relato, la comparación y el cuestionario. En una segunda prueba, una lectura surgió de las respuestas 3 y 8. El chat retomó una pregunta distinta respaldada por las respuestas 6 y 7. En ambos casos se rechazó la versión anterior al retirar la entrevista. |
+| Aplicación web | Pasaron 44 ejecuciones de Playwright en ocho archivos, con Chromium de escritorio y WebKit en un iPhone 14 emulado. Incluyen la entrevista, la actividad, la descarga de un PDF y la revisión del chat con sesión simulada. |
+| Entrada pública sin modo de demostración | Pasaron 24 ejecuciones sobre la portada, la entrevista pública y el ejemplo de Juli en los dos navegadores. Este segundo grupo vuelve a comprobar parte del primero con otra configuración local. No inicia una sesión real. |
+| Archivo sin conexión | Pasaron diez ejecuciones. Se omitieron dos ejecuciones específicas de axe en el archivo autónomo porque su política de contenido restringe la inserción de marcos. Las comprobaciones de accesibilidad se ejecutaron sobre la interfaz en la web local. En las pantallas analizadas no se detectaron problemas graves o críticos con axe. |
 | Proyecto | Pasaron la compilación, la comprobación de tipos, ESLint, la revisión de integridad del repositorio y el control de Agent OS. |
 
 No se usaron relatos personales ni se realizaron llamadas de generación en vivo. Este ensayo no certifica la disponibilidad de Anthropic, el comportamiento de Supabase en producción, la validez predictiva ni la utilidad con participantes. Antes de presentar la nueva experiencia como una demostración conectada, corresponde repetir el circuito con una cuenta ficticia y los servicios reales.

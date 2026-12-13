@@ -14,7 +14,9 @@ import { QuestionCard } from './QuestionCard';
 import { comparison } from '@/lib/onboarding/contrast';
 import { ThinkingIndicator } from './ThinkingIndicator';
 import { useOnboardingStore } from '@/lib/store/onboarding-store';
-import { DEMO_ONBOARDING_SCRIPT } from '@/lib/demo/onboarding-script';
+import { PortraitFrame } from '@/components/portrait/PortraitFrame';
+import { PortraitCard } from '@/components/portrait/PortraitCard';
+import { isPortraitQuestion, portraitIllustration, portraitIndex, portraitLength, portraitStep } from '@/lib/onboarding/portrait';
 import { WritingRoom } from './WritingRoom';
 import type {
   OnboardingAnswer,
@@ -22,7 +24,7 @@ import type {
   OnboardingTurn,
 } from '@/types';
 
-const DEFAULT_MAX_TURNS = 8;
+const DEFAULT_MAX_TURNS = portraitLength;
 const plates = ['laguna', 'lechuza', 'salto', 'libro', 'lechuza', 'laguna', 'salto', 'libro'] as const;
 
 interface DynamicFlowProps {
@@ -48,6 +50,8 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
   const [revision, setRevision] = useState<OnboardingAnswer | null>(null);
   // An optional reminder while comparing. Never persist this on-device.
   const [episode, setEpisode] = useState('');
+  const [visual, setVisual] = useState<{ id: string; count: number; art?: number } | null>(null);
+  useEffect(() => setVisual(null), [currentQuestion?.id]);
   const [thinking, setThinking] = useState(false);
   const [turnNumber, setTurnNumber] = useState(1);
   const [maxTurns, setMaxTurns] = useState(seededSessionId ? 3 : DEFAULT_MAX_TURNS);
@@ -155,13 +159,12 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
   }, [isCurrentFlow, synthesizeAndComplete]);
 
   const showDemoStep = useCallback((index: number) => {
-    const step = DEMO_ONBOARDING_SCRIPT[index];
-    if (!step) return;
+    const step = portraitStep(index, demoAnswers.current[index - 1], !!seededSessionId);
     demoStep.current = index;
     setRevision(demoAnswers.current[index] ?? null);
-    setCurrentQuestion(step.question);
+    setCurrentQuestion(step);
     setTurnNumber(index + 1);
-  }, []);
+  }, [seededSessionId]);
 
   const undoLastTurn = useCallback(async () => {
     if (turnNumber <= 1 || !currentQuestion) return;
@@ -199,7 +202,7 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
     if (bootstrapped.current) return;
     bootstrapped.current = true;
     if (isDemo) {
-      setMaxTurns(DEMO_ONBOARDING_SCRIPT.length);
+      setMaxTurns(seededSessionId ? 3 : portraitLength);
       showDemoStep(0);
       return;
     }
@@ -210,13 +213,45 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
   function handleAnswer(answer: OnboardingAnswer) {
     if (thinking || synthesizing) return;
     if (!isDemo) { void fetchNext(answer); return; }
+    if (demoStep.current === 6 && demoAnswers.current[7] &&
+        portraitStep(7, demoAnswers.current[6]).prompt !== portraitStep(7, answer).prompt) demoAnswers.current.length = 7;
     demoAnswers.current[demoStep.current] = answer;
-    if (DEMO_ONBOARDING_SCRIPT[demoStep.current]?.done) onComplete('demo-profile-0000-0000-000000000001');
+    if (demoStep.current + 1 >= maxTurns) onComplete('demo-profile-0000-0000-000000000001');
     else showDemoStep(demoStep.current + 1);
   }
 
   // Hide the previous account's input while the keyed page remounts.
   if (!isDemo && owner !== ownerAtMount.current) return <p role="status">Cambiando de cuenta…</p>;
+
+  const notice = error && <ErrorBanner error={error} onRetry={() => {
+        if (error.kind === 'generic' && error.retry === 'analysis') void synthesizeAndComplete();
+        else if (error.kind === 'generic' && error.retry === 'undo') void undoLastTurn();
+        else void fetchNext(null);
+      }} />;
+
+  if (currentQuestion && isPortraitQuestion(currentQuestion)) {
+    const art = visual?.id === currentQuestion.id ? visual : null;
+    return <PortraitFrame index={portraitIndex(currentQuestion)} number={turnNumber} total={maxTurns}
+      status={isDemo ? 'Ejemplo local' : 'Entrevista'} selection={art?.count} illustration={art ? art.art : portraitIllustration(revision)}
+      info={<WritingSources demo={isDemo} portrait />}
+      extra={isDemo ? <span role="status">Preguntas de prueba. Al terminar vas a ver un perfil ficticio.</span>
+        : <span>Podés volver a la pregunta anterior antes de terminar.</span>}
+      support={<DisclaimerCard compact />}
+      onBack={turnNumber > 1 ? undoLastTurn : undefined} busy={thinking}>
+      {notice}
+      <PortraitCard key={currentQuestion.id} question={currentQuestion} revision={revision}
+        onInteract={(count, illustration) => setVisual({ id: currentQuestion.id, count, art: illustration })}
+        submitting={thinking} onSubmit={handleAnswer} />
+    </PortraitFrame>;
+  }
+
+  if (!currentQuestion && error?.kind !== 'crisis') {
+    return <PortraitFrame index={-1} total={0} illustration={synthesizing ? 1 : 0}
+      label={synthesizing ? 'Tu lectura' : 'Entrevista'} status={isDemo ? 'Ejemplo local' : 'Con cuenta'}
+      info={<WritingSources demo={isDemo} portrait />} support={<DisclaimerCard compact />}>
+      {notice ?? (synthesizing ? <SynthesisReveal /> : <ThinkingIndicator />)}
+    </PortraitFrame>;
+  }
 
   return (
     <WritingRoom art={plates[(turnNumber - 1) % plates.length] ?? 'laguna'} name="Escritura" className="writing-desk">
@@ -226,11 +261,7 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
         {isDemo && <p role="status" className="pb-2 text-sm leading-relaxed text-text-2">Ejemplo local: preguntas preparadas. Tus respuestas no se envían ni generan un perfil real.</p>}
       </div>
 
-      {error && <ErrorBanner error={error} onRetry={() => {
-        if (error.kind === 'generic' && error.retry === 'analysis') void synthesizeAndComplete();
-        else if (error.kind === 'generic' && error.retry === 'undo') void undoLastTurn();
-        else void fetchNext(null);
-      }} />}
+      {notice}
 
       {error?.kind !== 'crisis' && <div className="grid grid-cols-1 gap-3">
         <div className="flex flex-col gap-1">
@@ -295,7 +326,7 @@ function ErrorBanner({
       <h3>No pudimos revisar tu respuesta</h3>
       <p>El servicio de revisión falló. Tu respuesta sigue en esta pantalla y el recorrido quedó en pausa. Cuando quieras volver a intentarlo, tocá «Continuar».</p>
       <p><Link href="/cuestionario" target="_blank" rel="noreferrer" className="underline underline-offset-4">Abrir el cuestionario sin IA en otra pestaña</Link></p>
-      <p>Si necesitás ayuda ahora, podés consultar «Recursos de apoyo» arriba.</p>
+      <p>Si necesitás ayuda ahora, podés consultar «Recursos de apoyo».</p>
     </div>;
   }
   if (error.kind === 'crisis') {

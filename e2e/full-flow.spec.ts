@@ -52,17 +52,21 @@ async function answerCurrentTurn(page: Page, turnIdx: number): Promise<boolean> 
   // Detect card type by structural markers.
   const textarea = page.locator('textarea').first();
   const slider = page.locator('input[type="range"]').first();
-  const optionButtons = page.locator('[aria-pressed]');
+  const optionButtons = page.locator('.portrait-question [aria-pressed], .onboarding-card-enter [aria-pressed]');
+  const ranking = page.locator('.portrait-question ol button[aria-pressed=false]');
 
   if (await textarea.isVisible()) {
-    // open_text — on turn 0 use the intro, otherwise a shorter follow-up.
-    await textarea.fill(turnIdx === 0 ? INTRO_TEXT : FOLLOWUP_TEXT);
+    // Supply distinct synthetic open answers in both interview versions.
+    await textarea.fill(turnIdx === 0 || turnIdx === 2 ? INTRO_TEXT : FOLLOWUP_TEXT);
   } else if (await slider.isVisible()) {
     // polarity — nudge to a clear side so "touched" flips on.
     await slider.focus();
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
+  } else if (await ranking.count()) {
+    const count = await ranking.count();
+    for (let i = 0; i < count; i++) await ranking.first().click();
   } else if ((await optionButtons.count()) >= 2) {
     // multi_choice / scenario / metaphor / ranking — click the first option.
     // For ranking (4 items, no aria-pressed) fall through to the plain-button branch.
@@ -88,7 +92,7 @@ async function answerCurrentTurn(page: Page, turnIdx: number): Promise<boolean> 
   expect(payload.ok).toBe(true);
   // A later question may use the documented safe fallback when the provider
   // returns an invalid shape. Record it; final analysis/narrative/plan must still
-  // succeed against the real providers. The first question must prove availability.
+  // succeed against the real providers. The first seven portrait prompts are local.
   if (payload.data.turn.question.id.startsWith('fb-')) {
     test.info().annotations.push({ type: 'fallback-question', description: payload.data.turn.question.id });
   }

@@ -4,10 +4,16 @@ Este mapa describe la versión de trabajo local de Umbra. Los contratos detallad
 
 ## Recorrido y cálculo
 
+El recorrido público `/recorrido` guarda respuestas solo en memoria y calcula preguntas con reglas locales. El ejemplo de Juli usa datos ficticios separados. Ninguno llama a estas rutas para generar un perfil.
+
+En `/onboarding` las respuestas se asocian a la sesión autenticada. La versión `umbra-portrait-v1` presenta siete preguntas preparadas y una de cierre. Al importar un texto se presentan dos y una de cierre. El servidor comprueba las selecciones, el orden y la extensión del texto antes de avanzar. Conserva la revisión preventiva del texto libre y de cada aclaración. El selector del cierre solo puede devolver el identificador de una pregunta prevista. Si la forma de la respuesta es inválida, existe un cierre local. Los límites de consumo y las revisiones de seguridad siguen vigentes.
+
+Los detalles de las tres relaciones, las fuentes y las pruebas están en [Entrevista y contexto](ENTREVISTA-Y-CONTEXTO.md).
+
 | Ruta | Método | Runtime | Propósito |
 |---|---|---|---|
 | /api/consent | POST | Node | Verifica sesión, versión y hash; guarda aceptación y preferencia de investigación en una operación atómica del servidor. |
-| /api/onboarding/next | POST | Node | Crea o continúa la entrevista de la cuenta. Alterna preguntas adaptativas con una comparación guiada sin llamadas extra de generación. |
+| /api/onboarding/next | POST | Node | Inicia o retoma la entrevista de la cuenta. Las preguntas iniciales están fijadas y la última se elige de una lista. Mantiene la versión de las entrevistas que ya estaban en curso. |
 | /api/onboarding/undo | POST | Edge | Retrocede el último paso permitido en la sesión propia. |
 | /api/onboarding/seed | POST | Node | Recibe un retrato importado como contexto; no equivale a texto libre válido para entrenar o validar el ML. |
 | /api/analyze | POST | Node | Envía texto elegible al ML, solicita interpretación y guarda el perfil experimental. |

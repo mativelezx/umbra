@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { activeReflection, citeableSources } from '@/lib/profile/context';
 import { chatConnection } from '@/lib/profile/reflection';
+import { relatedQuestions } from '@/lib/profile/portrait-links';
 import type { PersonalContext } from '@/types';
 import { attributedReply } from './attribution';
 
@@ -33,7 +34,10 @@ export function groundReply(text: string, context: PersonalContext, hasHistory: 
   const allowed = citeableSources(context);
   const records = sources.map(id => allowed.find(record => record.id === id));
   const idea = activeReflection(context);
+  const unsupportedQuestion = relatedQuestions(context).some(item =>
+    reply.includes(item.question) && (basis !== 'profile' || !item.sources.every(id => sources.includes(id))));
   if (records.some(source => !source) || sources.length !== new Set(sources).size ||
+    unsupportedQuestion ||
     (basis === 'history' && !hasHistory) ||
     ((basis === 'message' || basis === 'history') !== (sources.length === 0)) ||
     (basis === 'reflection' && (!idea || !idea.sources.every(id => sources.includes(id)))) ||

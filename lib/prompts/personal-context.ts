@@ -17,6 +17,7 @@ export function buildPersonalContext(profile: PsychologicalProfile): string {
       : 'Propuesta tentativa del motor, no es una frase de la persona ni una conclusión. Si es relevante, explicá qué dos respuestas conectás, qué podría refutar esa idea y qué otra explicación cabe. No la repitas como resumen.',
     idea.review === 'explore' ? 'La persona eligió explorarla. Eso no confirma su veracidad. Preguntá por un resultado observable o una excepción.'
       : 'Todavía no sabemos si le sirve. Antes de darla por válida, preguntá si encaja.',
+    idea.kind === 'comparison' ? 'Esta idea proviene de una regla de la entrevista. Las respuestas pueden hablar de ámbitos distintos. Una preferencia no predice conductas. La opción que no se marcó puede estar presente en la vida de la persona.' : '',
     JSON.stringify(idea),
   ].join('\n') : context.reflection?.review === 'known'
     ? context.reflection.kind === 'observation'

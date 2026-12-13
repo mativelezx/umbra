@@ -13,6 +13,7 @@ test('a comparison, review and versioned references reach a guided conversation 
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(location);
+  await page.getByRole('button', { name: /Caso de Juli/ }).click();
   const capture = async (name: string) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     if (process.env.UMBRA_CAPTURE_DIR) {
@@ -85,6 +86,7 @@ test('a comparison, review and versioned references reach a guided conversation 
 
 test('one case supports observation only, and an uncertain comparison abstains', async ({ page }) => {
   await page.goto(location);
+  await page.getByRole('button', { name: /Caso de Juli/ }).click();
   const button = (name: string | RegExp) => page.getByRole('button', { name });
   await button(/Organizar una salida/).click();
   await button(/No tengo otra ocasión/).click();
@@ -111,6 +113,7 @@ test('one case supports observation only, and an uncertain comparison abstains',
 test('the public example has no serious accessibility findings', async ({ page }) => {
   test.skip(location.startsWith('file:'), 'axe injects a frame, which is disabled in the self-contained document');
   await page.goto(location);
+  await page.getByRole('button', { name: /Caso de Juli/ }).click();
   await expect(page.getByRole('button', { name: /Organizar una salida/ })).toBeVisible();
   const scan = async () => {
     const results = await new AxeBuilder({ page }).include('main').analyze();

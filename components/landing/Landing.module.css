@@ -97,7 +97,7 @@
 @media (prefers-reduced-motion:no-preference) {
   .heroActions svg,.loginLink svg,.tabs button span::after { transition:transform .35s var(--ease-flow); }
   .primaryAction:hover svg,.loginLink:hover svg { transform:translateX(5px); }
-  .howLink:hover svg { transform:translateY(4px); }
+  .howLink:hover svg { transform:translateX(4px); }
   .experience[data-motion=running] .sky { transform:translate(var(--sky-x,0),var(--sky-y,0)); transition:transform .65s ease-out; }
   .experience:not([data-motion=reduced]) .sky i { animation:twinkle 6s ease-in-out infinite; }
   .experience:not([data-motion=reduced]) .ring { animation:water 4.2s ease-out infinite; }
@@ -209,3 +209,6 @@
 @media (max-width:300px) {
   .header { flex-wrap:wrap; }
 }
+
+.moreLinks { display:flex; flex-wrap:wrap; align-items:center; gap:0 22px; }
+@media(max-width:760px) { .moreLinks { grid-row:5; grid-column:1; justify-content:center; } }

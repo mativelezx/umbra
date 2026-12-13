@@ -57,13 +57,20 @@ algún item no tiene el bloque.
 
 | File | Purpose | Temperature | Streaming |
 |---|---|---|---|
-| `onboarding-conductor.ts` | Preguntas adaptativas fuera del tramo de comparación guiada | 0,4 | No |
+| `portrait-closing.ts` | Elige un identificador entre ocho preguntas revisadas para el último turno de una entrevista nueva | 0,4 | JSON |
+| `onboarding-conductor.ts` | Mantiene el flujo de las entrevistas iniciadas con la secuencia anterior | 0,4 | No |
 | `interpret-narrative.ts` | Lectura simbólica y posible relación entre respuestas de la entrevista | 0 | JSON |
 | `analyze-evidence.ts` | Fragmentos literales solo para dimensiones habilitadas | 0,3 | No |
 | `generate-narrative.ts` | Lectura de 350 a 500 palabras en cinco secciones | 0,7 | SSE |
 | `chat-context.ts` | Respuesta situada con posibilidad de apagar el contexto | 0,5 | SSE, con validación previa para las respuestas con fuentes |
 | `crisis-classifier.ts` | Revisión preventiva del texto | 0 | JSON |
 | `development-plan.ts` | Actividades en tres áreas | 0,4 | JSON |
+
+### Quién formula las preguntas
+
+`lib/onboarding/portrait.ts` define las primeras siete preguntas y sus opciones. Si se importó un texto, define las dos iniciales de ese recorrido. Para el último turno, `portrait-closing.ts` recibe los registros de la entrevista y pide una clave. El servidor toma de su propia lista el texto literal y los límites de extensión. El modelo no puede enviar preguntas libres, puntuar a la persona ni finalizar la entrevista por anticipado. Una salida desconocida activa la alternativa prevista, sin saltear el control de una respuesta escrita. Las pistas para escribir sobre historia, valores, emociones e intereses solo existen en la interfaz.
+
+El archivo autónomo y `/recorrido` no ejecutan esa generación. La última pregunta usa la frase elegida en la séptima. Cuando falta una elección sin matices, se usa una pregunta abierta general. Las ilustraciones no entran a ningún modelo.
 
 ### Cómo se arma y revisa una propuesta
 
@@ -73,6 +80,8 @@ algún item no tiene el bloque.
 4. `lib/profile/context.ts` proyecta la versión vigente, la decisión del titular, los extractos disponibles y el cuestionario si lo completó. `lib/prompts/personal-context.ts` aplica el mismo criterio a lectura, actividades y chat.
 5. `lib/chat/grounding.ts` comprueba la estructura y los identificadores de una respuesta con contexto antes de entregarla. `lib/chat/attribution.ts` conserva solo referencias y versión junto al texto del mensaje. La existencia de los registros no demuestra que la interpretación sea acertada.
 6. Para una nueva interpretación, el modelo debe declarar `basis: "connection"` y devolver una propuesta completa. El servidor comprueba los fragmentos literales y compone el mensaje con la idea, la alternativa, la prueba y la pregunta. Solo se admiten relatos propios o la comparación explícita sin aclaraciones, con al menos un relato propio. La conversación no sustituye la propuesta guardada en el perfil. La clasificación declarada por el modelo puede ser errónea.
+
+En la entrevista nueva la interpretación generada requiere al menos dos respuestas libres distintas. Para los otros temas, `lib/profile/portrait-links.ts` formula preguntas sobre pares de elecciones exactas. Las mismas preguntas aparecen en el perfil y pueden orientar el chat si la persona pide explorar ese tema. Cuando la respuesta reproduce literalmente una de ellas, se exigen las dos referencias. Esta comprobación no reconoce todas las paráfrasis. Si la entrevista se retira, esas preguntas dejan de estar disponibles.
 
 ### Alcance de las cifras
 

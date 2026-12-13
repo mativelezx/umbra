@@ -1,36 +1,40 @@
 'use client';
 
-import { GenerationNotice } from '@/components/ui/GenerationNotice';
 import Link from 'next/link';
-
-import { ArrowRight } from '@phosphor-icons/react';
-import { ReflectionArt } from '@/components/ui/ReflectionArt';
-import { WritingRoom } from './WritingRoom';
+import { useState } from 'react';
+import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
+import { GenerationNotice } from '@/components/ui/GenerationNotice';
+import { PortraitFrame } from '@/components/portrait/PortraitFrame';
+import { Plate } from '@/components/portrait/Plate';
+import styles from '@/components/portrait/Portrait.module.css';
+import { WritingSources } from './WritingSources';
 
 export type OnboardingEntryMode = 'dynamic' | 'chatgpt-seed';
 interface ModeSelectorProps { onPick: (mode: OnboardingEntryMode) => void; }
 
 const paths = [
-  { mode: 'dynamic', title: 'Responder preguntas', body: 'Contá una situación y comparala con otra si querés. En hasta 8 preguntas podés escribir, elegir y aclarar tu respuesta.', art: 'dialogue' },
-  { mode: 'chatgpt-seed', title: 'Traer un texto de ChatGPT', body: 'Pegá y revisá tu texto. Después respondés hasta 3 preguntas. Al menos una la escribís vos.', art: 'pages' },
+  { mode: 'dynamic', title: 'Responder preguntas', body: 'Ocho temas, desde lo que te importa hasta cómo decidís. Podés elegir, ordenar y escribir.', art: 0 },
+  { mode: 'chatgpt-seed', title: 'Traer un texto de ChatGPT', body: 'Revisá el texto y completá tres preguntas con lo que falta o querés corregir.', art: 2 },
 ] as const;
 
 export function ModeSelector({ onPick }: ModeSelectorProps) {
-  return <WritingRoom name="Escritura" art="libro" className="entry-choices">
-    <header>
-      <h1>¿Cómo querés empezar?</h1>
-      <p>Elegí una situación que recuerdes bien. Nos interesa qué pasó y cómo reaccionaste. Podés cambiar de idea y explicar por qué.</p>
-    </header>
-    {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && <p className="studio-note">Ejemplo local con preguntas y datos ficticios. Tus respuestas no generan un análisis real.</p>}
-    <GenerationNotice offerQuestionnaire>La IA está en pausa. Los dos recorridos de escritura necesitan ese servicio para revisar tus respuestas.</GenerationNotice>
-    <div className="mode-list">
-      {paths.map(({ mode, title, body, art }) => <button key={mode} type="button" onClick={() => onPick(mode)} className="mode-choice">
-        <ReflectionArt variant={art} />
-        <span><strong>{title}</strong><span>{body}</span></span>
-        <span aria-hidden="true"><ArrowRight size={18} /></span>
+  const demo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
+  const [art, setArt] = useState(0);
+  return <PortraitFrame index={-1} illustration={art} label="Entrevista" status={demo ? 'Ejemplo local' : 'Con cuenta'}
+    info={<WritingSources demo={demo} portrait />}
+    extra={<span>{demo ? 'Los datos del perfil son ficticios. Tus respuestas no se envían.' : 'La IA puede equivocarse. Umbra no ofrece terapia ni diagnóstico.'}</span>}
+    support={<Link href="/recorrido" prefetch={false}>Probar sin cuenta <ArrowUpRight size={17} /></Link>}>
+    <h2 className={styles.heading}>¿Cómo querés empezar?</h2>
+    <p className={styles.guide}>Podés partir de cero o revisar algo que ya tenés escrito.</p>
+    <GenerationNotice offerQuestionnaire>La IA está en pausa. Los dos recorridos con cuenta necesitan ese servicio para revisar tus respuestas.</GenerationNotice>
+    <div className={styles.entry}>
+      {paths.map(({ mode, title, body, art: plate }) => <button key={mode} type="button" onClick={() => onPick(mode)}
+        onPointerEnter={() => setArt(plate)} onFocus={() => setArt(plate)}>
+        <Plate number={plate} />
+        <span><strong>{title}</strong>{body}</span>
+        <ArrowRight size={20} aria-hidden="true" />
       </button>)}
     </div>
-    <p className="studio-note">Después podés sumar un cuestionario opcional. El chat puede retomar tu entrevista y mostrarte qué usó. Podés apagar el contexto o descartar una propuesta. La IA puede equivocarse. Umbra no ofrece terapia ni diagnóstico.</p>
-    <Link className="inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4" href="/recorrido">Ver un ejemplo sin ingresar datos <ArrowRight size={16} aria-hidden="true" /></Link>
-  </WritingRoom>;
+    <p className={styles.hint}>Después podés sumar el cuestionario de 30 frases. En el chat elegís cuándo usar tu perfil y podés ver qué respuestas tomó en cuenta.</p>
+  </PortraitFrame>;
 }
