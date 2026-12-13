@@ -41,6 +41,7 @@ test('a jury can follow the evidence, change a worked example, and enter the fic
   await expect(active.locator('.headbox')).toHaveCount(5);
   await expect(active).toContainText('DistilBERT');
   await expect(active).toContainText('ridge_v1');
+  await expect(active).toContainText('se evaluó por separado');
   await go(8);
   await expect(active.locator('.box')).toHaveCount(5);
   await expect(active.locator('path.edge')).toHaveCount(8);
@@ -67,6 +68,10 @@ test('a jury can follow the evidence, change a worked example, and enter the fic
   expect(await active.locator('.col strong').allTextContents()).toEqual(
     results.flatMap(row => row.mae.slice(0, 3).map(fixed)),
   );
+  await go(26);
+  await expect(active).toContainText('entre esos dos pasos');
+  await expect(active).toContainText('HTTP 409');
+  await expect(active).not.toContainText('Pestaña');
   await go(15);
   await active.locator('[data-demo]').click();
   const workspace = page.frameLocator('#demo iframe');

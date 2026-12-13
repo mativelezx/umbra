@@ -64,7 +64,7 @@ add('problem','white','Planteamiento del problema',`
   <div class="rise">${plate('SlidersHorizontal',44)}<h3>El cuestionario</h3><p>La persona describe cómo suele actuar. El programa aplica una regla de cálculo y obtiene un promedio.</p></div>
   <div class="rise">${plate('PencilLine',44)}<h3>El relato personal</h3><p>La persona cuenta qué pasó en una situación. Un modelo de lenguaje propone una interpretación del texto.</p></div>
  </div>
- <div class="problem-end rise">${plate('MagnifyingGlass',45)}<p>Cuando se presentan juntos en un informe, una hipótesis de la IA puede parecer una medición. <strong>La persona necesita saber qué respondió, cómo se hizo la cuenta y qué agregó la IA.</strong></p></div>`)
+ <div class="problem-end rise">${plate('MagnifyingGlass',45)}<p>Al elegir una actividad a partir del informe, la persona puede tomar una hipótesis de la IA por una medición. <strong>El informe debe mostrar qué respondió, cómo se hizo la cuenta y qué agregó la IA.</strong></p></div>`)
 add('objective','ink','Objetivo general y objetivos específicos',`
  <h2 class="rise">Desarrollar una plataforma web de autoconocimiento que vincule experiencias personales con una lectura orientativa y actividades de reflexión, mediante una arquitectura híbrida de inteligencia artificial.</h2>
  <div class="objective-grid">
@@ -94,7 +94,7 @@ add('engineering ideas','paper','Marco teórico · Integración en el diseño',`
  ${titleBlock('Cada teoría cumple una función distinta','Big Five describe tendencias habituales. Jung y Pearson orientan la lectura de relatos. Positive Computing guía las decisiones que la aplicación deja en manos de la persona.')}
  <div class="principles">
  ${[
- ['five','Big Five','Cinco rasgos continuos','Organiza el cuestionario y define las cinco dimensiones que estudia el predictor.'],
+ ['five','Big Five','Cinco rasgos continuos','El cuestionario y el predictor abordan apertura, responsabilidad, extraversión, amabilidad y neuroticismo.'],
  ['functions','Jung','Funciones cognitivas','Orienta preguntas sobre cómo se percibe una situación y se toman decisiones.'],
  ['story','Pearson','Arquetipos','Aporta figuras narrativas para interpretar un relato. La persona puede discutir esa lectura.'],
  ['choice','Positive Computing','Autonomía','Permite omitir el cuestionario, revisar una propuesta o cambiar la actividad.']
@@ -129,9 +129,9 @@ const mlFlow=()=>{
  branches,363)
 }
 add('engineering machine-learning','ink','Modelo propio de aprendizaje automático (ML) · Umbra',`
- ${titleBlock('DistilBERT y cinco regresores Ridge','DistilBERT convierte el relato en una lista de números. Cada regresor aprende, a partir de textos con resultados conocidos, a combinar esos números para estimar un rasgo.')}
+ ${titleBlock('DistilBERT y cinco regresores Ridge','DistilBERT convierte cada relato en 768 números. Durante el entrenamiento, cada regresor aprende a combinarlos para aproximar el valor conocido de un rasgo.')}
  ${mlFlow()}
- ${takeaway('El servicio Python ejecuta la versión ridge_v1. Devuelve cinco estimaciones y un indicador de respaldo por dimensión.','Function')}`)
+ ${takeaway('El servicio Python usa el modelo inicial, ridge_v1. El candidato reentrenado con textos en español se evaluó por separado.','Function')}`)
 
 add('engineering architecture','ink','Arquitectura · Diagrama de componentes',`
  ${titleBlock('¿Dónde se procesa lo que escribe la persona?','Next.js verifica la sesión y el consentimiento. Su API, el conjunto de operaciones que ofrece el servidor, conecta la interfaz con la base de datos, el predictor y el servicio de lenguaje.')}
@@ -343,7 +343,7 @@ add('distance','ink','Cómo se midió el error',`
  <div class="range-footer rise"><p>Para cada rasgo se promediaron las distancias de las 30 personas.</p><button class="plain" id="flip">${ic('ArrowCounterClockwise')} Probar con 50</button></div>
  `,'Ejemplo didáctico. La referencia del experimento fue la puntuación IPIP publicada en PersonText.')
 add('engineering outcome','white','Resultado principal · 30 participantes de prueba',`
- ${titleBlock('En las cinco dimensiones, el promedio superó a DistilBERT','Cada barra mide el error absoluto medio en puntos de 0 a 100. Cuanto más corta, más cerca quedó la estimación del autoinforme IPIP.')}
+ ${titleBlock('La media erró menos que DistilBERT en los cinco rasgos','Se compararon los modelos ajustados con PersonText y la media de desarrollo. Las barras más cortas indican menor error absoluto medio en la escala IPIP de 0 a 100.')}
  <div class="scorechart rise">
  <div class="legend">${['Promedio del grupo de desarrollo','TF-IDF + Ridge','DistilBERT + Ridge'].map((s,i)=>`<span><i class="s${i}"></i>${s}</span>`).join('')}</div>
  <div class="groups">${results.map((row,i)=>`<figure><div class="columns">${row.mae.slice(0,3).map((x,j)=>`<div class="col" style="--h:${x/25*100}%;--wait:${.14+i*.07+j*.048}s"><strong>${dec(x)}</strong><i class="s${j}"></i></div>`).join('')}</div><figcaption>${row.name}</figcaption></figure>`).join('')}</div></div>
@@ -359,10 +359,10 @@ add('engineering gate','ink','Decisión de producto · Criterios experimentales'
  ${takeaway('Ningún rasgo superó el umbral de R². El servicio conserva ridge_v1. Sus cifras quedan ocultas y el perfil muestra el autoinforme.','EyeSlash')}`,
  'Tabla 43, p. 90. R² usa la media de prueba. La constante de la comparación anterior usa la media de desarrollo.')
 add('engineering parallel','white','Integridad de datos · Un fallo posible en el guardado',`
- ${titleBlock('¿Qué pasa si cambia el perfil mientras Ana lo edita?','Dos pestañas leen la misma versión. En una se actualiza el perfil mientras en la otra Ana completa el cuestionario. Guardar la copia anterior podría borrar el cambio más reciente.')}
- ${diagram('sync','Dos pestañas leen el estado inicial. La primera cambia el perfil. La segunda intenta escribir con una fecha anterior y recibe HTTP 409.',
+ ${titleBlock('¿Qué pasa si dos pedidos intentan guardar a la vez?','Para guardar el cuestionario, la API lee el perfil y luego lo actualiza. Si otra operación lo modifica entre esos dos pasos, escribir sobre la copia anterior podría borrar el cambio.')}
+ ${diagram('sync','Dos solicitudes leen la misma versión del perfil. La primera guarda un cambio. Al intentar actualizar, la segunda encuentra una versión distinta y recibe HTTP 409.',
  label(2,36,'Tiempo','node-head','start')+wire('M130 29 H1268','sync',0)+
- label(3,120,'Pestaña A','node-head','start')+label(3,223,'Perfil','node-head','start')+label(3,330,'Pestaña B','node-head','start')+
+ label(3,120,'Pedido A','node-head','start')+label(3,223,'Perfil','node-head','start')+label(3,330,'Pedido B','node-head','start')+
  node(196,70,272,87,'Lee el perfil','Momento inicial','')+
  node(196,276,272,87,'Lee el perfil','Momento inicial','')+
  node(557,70,310,87,'Guarda un cambio','Nueva fecha de edición','','dark')+
@@ -370,7 +370,7 @@ add('engineering parallel','white','Integridad de datos · Un fallo posible en e
  node(940,276,338,87,'HTTP 409 · Conflicto','Se rechaza la escritura','','dark')+
  '<path class="lane" d="M196 217 H1275"/>'+wire('M468 114 H553','sync',1)+wire('M468 319 H553','sync',2)+wire('M712 158 V212','sync',2)+wire('M868 319 H937','sync',3)+
  '<circle cx="712" cy="217" r="7" fill="var(--fg)"/>'+label(741,207,'El perfil ya cambió','flow-txt','start'),375)}
- ${takeaway('La actualización comprueba el titular y la fecha de edición. Si otra operación se adelantó, conserva la versión nueva.','ShieldCheck')}`,
+ ${takeaway('El servidor exige el mismo titular y la fecha que acaba de leer. Si la versión cambió, rechaza el segundo guardado.','ShieldCheck')}`,
  'Implementación de diciembre. POST /api/self-report compara updated_at al guardar. Caso de concurrencia reproducido en pruebas.')
 add('engineering protection','paper','Prueba de la revisión de mensajes',`
  ${titleBlock('La revisión del chat generó cuatro alertas indebidas','Se probaron 100 mensajes ficticios. Según las etiquetas internas, 25 requerían una intervención. Se compararon las reglas solas con las reglas más un clasificador de texto.')}
@@ -381,7 +381,7 @@ add('engineering protection','paper','Prueba de la revisión de mensajes',`
  ${takeaway('La revisión combinada detectó los 25 casos marcados. Queda por evaluar su desempeño en conversaciones reales.','Info')}`,
  'TFG, anexo C, pp. 74–75 y p. 80. Clasificación experimental sin revisión profesional independiente.')
 add('engineering operations','white','Verificación del prototipo · Pruebas reproducibles',`
- ${titleBlock('¿Qué se comprobó en la versión publicada?','Con una cuenta ficticia se ejecutó el circuito de escritura, generación, actividades, conversación e informe. Cada prueba dejó un resultado observable.')}
+ ${titleBlock('¿Qué se comprobó con la cuenta de ensayo?','Las pruebas de diciembre usaron datos ficticios. En la web publicada se comprobó que era posible recibir una respuesta nueva, recuperar las fuentes y guardar el avance de una actividad.')}
  <div class="evidence-grid rise">
  ${[['Chat','Una respuesta nueva vinculó dos referencias. Al reabrir el chat, ambas citas seguían allí.','ChatCircle'],['Actividad','Se marcó un paso, se recargó la cuenta y se comprobó el estado. Después se deshizo la marca.','CheckCircle'],['Exportación','Se descargó un PDF con datos del perfil de prueba. La generación del archivo también funciona en el ejemplo local.','FilePdf']].map(([name,sym,icon])=>`<div>${ic(icon)}<h3>${name}</h3><p>${sym}</p></div>`).join('')}
  </div>
@@ -423,12 +423,12 @@ reference('B','¿Sirvió volver a entrenar el modelo?','En los 30 adultos reserv
 'Tabla 42, p. 90. Unidad de referencia de 0 a 100. *El sentido de neuroticismo queda sujeto a revisión.',24)
 reference('C','¿Cuánta incertidumbre hay en la comparación?','La diferencia resta el error de la constante al de DistilBERT. Se hicieron 2.000 remuestreos por persona, manteniendo emparejadas las dos predicciones.',
 ['Dimensión','Diferencia','Intervalo del 95 %','R²','Pearson r'],results.map(o=>[o.name,markNumber(o.delta),o.interval.map(x=>dec(x)).join(' a '),dec(o.r2,3),dec(o.r,3)]),
-'Tres intervalos incluyen el cero. En esos casos, los datos admiten diferencias en ambos sentidos.',
+'Tres intervalos incluyen el cero y admiten diferencias en ambos sentidos. *La orientación de neuroticismo es provisional.',
 'Tablas 43–44, pp. 90–91. Diferencia calculada antes de redondear. *Orientación provisional.',25)
 reference('D','¿Qué contrato ofrece el servidor?','Una API es el conjunto de operaciones que el cliente puede solicitar al servidor. Cada operación con datos privados comprueba quién la solicita.',
 ['Ruta de Umbra','Entrada principal','Control y resultado'],[
  ['/api/analyze','Identificador de entrevista','Lee la sesión completa del titular y crea su perfil.'],
- ['/api/self-report','Perfil, consentimiento y 30 valores','Calcula cinco medias. Rechaza una versión vencida.'],
+ ['/api/self-report','Perfil, consentimiento y 30 valores','Calcula cinco medias. Detecta cambios durante el guardado.'],
  ['/api/chat','Mensaje y permiso de contexto','Revisa el mensaje, arma el pedido y verifica las citas.'],
  ['/api/plan','Identificador de perfil','Recupera o genera el plan de actividades.'],
  ['FastAPI · /infer','Texto libre propio','Devuelve estimaciones, versión y estado por dimensión.']
