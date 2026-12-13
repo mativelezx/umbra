@@ -1,0 +1,515 @@
+[
+  {
+    "n": 1,
+    "title": "Umbra",
+    "t": "00:00 a 00:30",
+    "section": "Problema y propuesta",
+    "icon": "BookOpen",
+    "source": "Portada",
+    "pages": [
+      0
+    ]
+  },
+  {
+    "n": 2,
+    "title": "Problema de ingeniería",
+    "t": "00:30 a 01:45",
+    "section": "Problema y propuesta",
+    "icon": "MagnifyingGlass",
+    "source": "Problema y justificación, pp. 7 y 9–10.",
+    "pages": [
+      7,
+      9,
+      10
+    ]
+  },
+  {
+    "n": 3,
+    "title": "Objetivo y alcance",
+    "t": "01:45 a 02:45",
+    "section": "Problema y propuesta",
+    "icon": "Crosshair",
+    "source": "Objetivo general, transcripción de la p. 11. Objetivos específicos resumidos. Alcance, pp. 9 y 32.",
+    "pages": [
+      11,
+      32
+    ]
+  },
+  {
+    "n": 4,
+    "title": "Requisitos verificables",
+    "t": "02:45 a 03:45",
+    "section": "Problema y propuesta",
+    "icon": "CheckCircle",
+    "source": "Relevamiento documental, tabla 1 y pp. 20 y 25. HU-05, p. 36. Sin visitas ni observación de usuarios.",
+    "pages": [
+      20,
+      25,
+      36
+    ]
+  },
+  {
+    "n": 5,
+    "title": "Marco teórico",
+    "t": "03:45 a 04:55",
+    "section": "Problema y propuesta",
+    "icon": "Compass",
+    "source": "Marco teórico y articulación de los cuatro enfoques, pp. 11–16.",
+    "pages": [
+      12,
+      13,
+      14,
+      15,
+      16
+    ]
+  },
+  {
+    "n": 6,
+    "title": "Tres clases de resultado",
+    "t": "04:55 a 06:00",
+    "section": "Problema y propuesta",
+    "icon": "StackSimple",
+    "source": "Justificación, p. 10. Autoinforme, pp. 24–25. Datos del perfil, tabla 13, p. 45.",
+    "pages": [
+      10,
+      24,
+      25,
+      45
+    ]
+  },
+  {
+    "n": 7,
+    "title": "Modelo de ML propio",
+    "t": "06:00 a 07:20",
+    "section": "Sistema y demostración",
+    "icon": "Function",
+    "source": "Módulo de aprendizaje automático, pp. 17–18 y 23–25. Decisiones ADR-026 y ADR-027, p. 72.",
+    "pages": [
+      17,
+      18,
+      23,
+      24,
+      25,
+      72
+    ]
+  },
+  {
+    "n": 8,
+    "title": "Arquitectura del sistema",
+    "t": "07:20 a 08:35",
+    "section": "Sistema y demostración",
+    "icon": "SquaresFour",
+    "source": "Diagrama de componentes reconstruido a partir de la figura 8 y su explicación, pp. 51–53.",
+    "pages": [
+      51,
+      52,
+      53
+    ]
+  },
+  {
+    "n": 9,
+    "title": "Secuencia de análisis",
+    "t": "08:35 a 09:40",
+    "section": "Sistema y demostración",
+    "icon": "ArrowBendUpLeft",
+    "source": "Flujo de escritura propia y contexto, pp. 24–25. Secuencia basada en la ruta de análisis de diciembre.",
+    "pages": [
+      25,
+      52
+    ]
+  },
+  {
+    "n": 10,
+    "title": "Datos y acceso",
+    "t": "09:40 a 10:35",
+    "section": "Sistema y demostración",
+    "icon": "Keyhole",
+    "source": "Modelo relacional, figuras 3 y 4, pp. 42–43. Tablas 11–26, pp. 44–49. Políticas de acceso, p. 53.",
+    "pages": [
+      42,
+      43,
+      44,
+      45,
+      53
+    ]
+  },
+  {
+    "n": 11,
+    "title": "Conversación y contexto",
+    "t": "10:35 a 11:25",
+    "section": "Sistema y demostración",
+    "icon": "ChatCircle",
+    "source": "Conversación y controles, HU-11 y HU-12, pp. 37–38. Selector de contexto de la versión de diciembre.",
+    "pages": [
+      37,
+      38,
+      52
+    ]
+  },
+  {
+    "n": 12,
+    "title": "Autoinforme BFI-2-S",
+    "t": "11:25 a 12:30",
+    "section": "Sistema y demostración",
+    "icon": "SlidersHorizontal",
+    "source": "BFI-2-S en español, pp. 12, 24 y 36. Figura 6, p. 50. Ejemplo ficticio con la clave de la p. 3 del instrumento.",
+    "pages": [
+      12,
+      24,
+      36,
+      50
+    ]
+  },
+  {
+    "n": 13,
+    "title": "Error de interpretación",
+    "t": "12:30 a 13:10",
+    "section": "Sistema y demostración",
+    "icon": "Eye",
+    "source": "Riesgo de sobreinterpretación, pp. 57–58 y 82. Se parafrasea una prueba complementaria de diciembre.",
+    "pages": [
+      57,
+      58,
+      82
+    ]
+  },
+  {
+    "n": 14,
+    "title": "Una propuesta con fuentes",
+    "t": "13:10 a 14:00",
+    "section": "Sistema y demostración",
+    "icon": "Quotes",
+    "source": "Alcance, pp. 32 y 36–38. Ejemplo ficticio. El control de citas y versión se amplió en diciembre.",
+    "pages": [
+      32,
+      36,
+      37,
+      38
+    ]
+  },
+  {
+    "n": 15,
+    "title": "Demostración",
+    "t": "14:00 a 20:00",
+    "section": "Sistema y demostración",
+    "icon": "Play",
+    "source": "Prototipo, figuras 5–7, pp. 49–50. Acceso, p. 64. Interfaz revisada en diciembre.",
+    "pages": [
+      49,
+      50,
+      64
+    ]
+  },
+  {
+    "n": 16,
+    "title": "Ensayos y traducción",
+    "t": "20:00 a 21:00",
+    "section": "Evaluación del modelo",
+    "icon": "BookOpen",
+    "source": "Archivos y datos de partida, p. 24. Tablas 29–32, pp. 59 y 73–74. Traducciones, anexo H, pp. 86–88.",
+    "pages": [
+      24,
+      59,
+      73,
+      74,
+      86,
+      87,
+      88
+    ]
+  },
+  {
+    "n": 17,
+    "title": "Partición de PersonText",
+    "t": "21:00 a 21:55",
+    "section": "Evaluación del modelo",
+    "icon": "UserCircle",
+    "source": "Reentrenamiento con español original, p. 24 y tabla 41, p. 89. Se excluyeron los datos de un menor.",
+    "pages": [
+      24,
+      89
+    ]
+  },
+  {
+    "n": 18,
+    "title": "Referencias de comparación",
+    "t": "21:55 a 22:50",
+    "section": "Evaluación del modelo",
+    "icon": "Crosshair",
+    "source": "Comparación con una constante, p. 59. Protocolo de PersonText, pp. 89–91.",
+    "pages": [
+      59,
+      89,
+      90
+    ]
+  },
+  {
+    "n": 19,
+    "title": "TF-IDF",
+    "t": "22:50 a 23:55",
+    "section": "Evaluación del modelo",
+    "icon": "TextAa",
+    "source": "Representación del texto, pp. 17–18 y 89. Cálculo didáctico con cuatro textos ficticios y scikit-learn.",
+    "pages": [
+      17,
+      18,
+      89
+    ]
+  },
+  {
+    "n": 20,
+    "title": "DistilBERT",
+    "t": "23:55 a 25:00",
+    "section": "Evaluación del modelo",
+    "icon": "SquaresFour",
+    "source": "Extractor, pp. 17–18, 72 y 74. Cálculo didáctico. [SEP] marca el final y ## une fragmentos de palabra.",
+    "pages": [
+      17,
+      18,
+      72,
+      74
+    ]
+  },
+  {
+    "n": 21,
+    "title": "Regresión Ridge",
+    "t": "25:00 a 26:05",
+    "section": "Evaluación del modelo",
+    "icon": "Function",
+    "source": "Regresores regularizados, pp. 17–18 y 72. Ejemplo numérico de una sola entrada, ajeno al corpus de prueba.",
+    "pages": [
+      17,
+      18,
+      72
+    ]
+  },
+  {
+    "n": 22,
+    "title": "Validación cruzada",
+    "t": "26:05 a 26:55",
+    "section": "Evaluación del modelo",
+    "icon": "SelectionAll",
+    "source": "Validación anidada, pp. 24 y 89. Se ilustra la selección final. En desarrollo hubo además cinco particiones externas.",
+    "pages": [
+      24,
+      89
+    ]
+  },
+  {
+    "n": 23,
+    "title": "Error absoluto medio",
+    "t": "26:55 a 27:40",
+    "section": "Evaluación del modelo",
+    "icon": "Minus",
+    "source": "Escala IPIP y evaluación, pp. 89–90. Esta cuenta utiliza dos valores ficticios.",
+    "pages": [
+      89,
+      90
+    ]
+  },
+  {
+    "n": 24,
+    "title": "Error por dimensión",
+    "t": "27:40 a 28:45",
+    "section": "Evaluación del modelo",
+    "icon": "Rows",
+    "source": "Resultados, tabla 42, p. 90. *La orientación de neuroticismo requiere contrastar el artículo con el archivo de datos.",
+    "pages": [
+      59,
+      89,
+      90
+    ]
+  },
+  {
+    "n": 25,
+    "title": "Criterio de publicación",
+    "t": "28:45 a 29:50",
+    "section": "Evaluación del modelo",
+    "icon": "EyeSlash",
+    "source": "Criterios, p. 72 y tabla 43, p. 90. El R² usa la media de prueba. La constante previa usa la de desarrollo.",
+    "pages": [
+      58,
+      59,
+      72,
+      90
+    ]
+  },
+  {
+    "n": 26,
+    "title": "Cambios simultáneos",
+    "t": "29:50 a 30:35",
+    "section": "Verificación y cierre",
+    "icon": "ClockClockwise",
+    "source": "Guardado de HU-05, p. 36 y tabla 13, p. 45. Prueba de conflicto de versión en la implementación de diciembre.",
+    "pages": [
+      36,
+      45
+    ]
+  },
+  {
+    "n": 27,
+    "title": "Revisión de mensajes",
+    "t": "30:35 a 31:30",
+    "section": "Verificación y cierre",
+    "icon": "ShieldCheck",
+    "source": "Evaluación del clasificador, anexo C, pp. 74–75 y p. 80. Sin revisión profesional independiente.",
+    "pages": [
+      74,
+      75,
+      80
+    ]
+  },
+  {
+    "n": 28,
+    "title": "Comprobación operativa",
+    "t": "31:30 a 32:30",
+    "section": "Verificación y cierre",
+    "icon": "CheckCircle",
+    "source": "Controles operativos, pp. 52–54 y 76–80. Verificación complementaria con datos ficticios del 13 de diciembre.",
+    "pages": [
+      52,
+      53,
+      54,
+      76,
+      78,
+      80
+    ]
+  },
+  {
+    "n": 29,
+    "title": "Factibilidad y costos",
+    "t": "32:30 a 33:30",
+    "section": "Verificación y cierre",
+    "icon": "Clock",
+    "source": "Presupuesto del proyecto, pp. 54–56. Tarifas del escenario original. Se excluyen impuestos, dominio y excedentes.",
+    "pages": [
+      54,
+      55,
+      56
+    ]
+  },
+  {
+    "n": 30,
+    "title": "Conclusión",
+    "t": "33:30 a 35:00",
+    "section": "Verificación y cierre",
+    "icon": "GraduationCap",
+    "source": "Objetivos, p. 11. Conclusiones y límites, pp. 58–64.",
+    "pages": [
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64
+    ]
+  },
+  {
+    "n": 31,
+    "title": "Cálculo completo",
+    "t": "Consulta A",
+    "section": "Anexos técnicos",
+    "icon": "SlidersHorizontal",
+    "source": "BFI-2-S, pp. 12 y 24. Figura 6, p. 50. John y Soto, versión española, clave en la p. 3 del instrumento.",
+    "pages": [
+      12,
+      24,
+      50
+    ]
+  },
+  {
+    "n": 32,
+    "title": "Error del histórico",
+    "t": "Consulta B",
+    "section": "Anexos técnicos",
+    "icon": "Rows",
+    "source": "Tabla 42, p. 90. *La orientación de neuroticismo es provisional.",
+    "pages": [
+      59,
+      90
+    ]
+  },
+  {
+    "n": 33,
+    "title": "Incertidumbre",
+    "t": "Consulta C",
+    "section": "Anexos técnicos",
+    "icon": "Function",
+    "source": "Tablas 43 y 44, pp. 90–91. La diferencia se calculó antes del redondeo.",
+    "pages": [
+      90,
+      91
+    ]
+  },
+  {
+    "n": 34,
+    "title": "Operaciones de la API",
+    "t": "Consulta D",
+    "section": "Anexos técnicos",
+    "icon": "GearSix",
+    "source": "Figura 8, pp. 51–53. Rutas verificadas en el código de diciembre.",
+    "pages": [
+      51,
+      52,
+      53
+    ]
+  },
+  {
+    "n": 35,
+    "title": "Método de desarrollo",
+    "t": "Consulta E",
+    "section": "Anexos técnicos",
+    "icon": "CalendarBlank",
+    "source": "Planificación reconstruida, pp. 26–27 y 34–41. Tabla 8, p. 39.",
+    "pages": [
+      26,
+      27,
+      34,
+      39,
+      40
+    ]
+  },
+  {
+    "n": 36,
+    "title": "Métricas y criterios",
+    "t": "Consulta F",
+    "section": "Anexos técnicos",
+    "icon": "Function",
+    "source": "Métricas, pp. 59, 72–74 y 89–91. AUC de apertura según los resultados de PersonText.",
+    "pages": [
+      59,
+      72,
+      73,
+      90,
+      91
+    ]
+  },
+  {
+    "n": 37,
+    "title": "Idioma y traducción",
+    "t": "Consulta G",
+    "section": "Anexos técnicos",
+    "icon": "TextAa",
+    "source": "Tabla 39, p. 87. Limitaciones de la traducción automática y del tamaño de muestra, pp. 86–88.",
+    "pages": [
+      86,
+      87,
+      88
+    ]
+  },
+  {
+    "n": 38,
+    "title": "Fuentes y reproducción",
+    "t": "Consulta H",
+    "section": "Anexos técnicos",
+    "icon": "BookOpen",
+    "source": "Declaración sobre asistencia generativa, pp. 23 y 63–64. Referencias completas, pp. 65–70.",
+    "pages": [
+      23,
+      63,
+      64,
+      65,
+      70
+    ]
+  }
+]

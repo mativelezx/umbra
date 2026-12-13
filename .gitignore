@@ -55,6 +55,8 @@ next-env.d.ts.bak
 # TFG academic deliverables (kept locally, not versioned)
 UMBRA_TP*.docx
 .build/
+# Public presentation generated with the same React components as the demo.
+/public/defensa.html
 
 # eval cache snapshots (committed selectively via ADR-014 process)
 lib/evals/.cache/

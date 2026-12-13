@@ -8,8 +8,9 @@
     "pnpm": ">=9.0.0"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/export-defense.mjs && next dev",
+    "build": "node scripts/export-defense.mjs && next build",
+    "defense:export": "node scripts/export-defense.mjs",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",

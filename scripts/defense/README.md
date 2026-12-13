@@ -1,0 +1,22 @@
+# Defensa de Umbra
+
+La ruta pública [defensa](https://umbra-sigma.vercel.app/defensa) abre un HTML autocontenido. La compilación local y Vercel lo generan con Node 24 y las dependencias bloqueadas del proyecto. Bricolage Grotesque, los iconos Phosphor, las ilustraciones y la copia de React del caso ficticio se incluyen en el archivo. La versión para el aula funciona desde el disco. Usá **F** para pantalla completa, **M** para el índice, **D** para el caso ficticio y **P** para pausar el movimiento.
+
+Los enlaces a la cuenta, los materiales externos y las fuentes bibliográficas requieren conexión. «Probar el caso de Ana» usa las respuestas preparadas de la demostración local. La cuenta real requiere iniciar sesión. El sitio ofrece [el PDF](https://umbra-sigma.vercel.app/defensa.pdf) y [el recorrido grabado](https://umbra-sigma.vercel.app/defensa-recorrido.mp4). El PDF y el video son copias de la revisión de diciembre. Revisalos si cambia la aplicación o la exposición.
+
+## Reproducir desde la raíz del repositorio
+
+```sh
+pnpm install --frozen-lockfile
+pnpm defense:export
+PLAYWRIGHT_BASE_URL=https://umbra-sigma.vercel.app UMBRA_OFFLINE_DEFENSE="$PWD/public/defensa.html" pnpm exec playwright test e2e/defense.spec.ts --workers=1
+```
+
+El segundo comando genera `public/defensa.html`. En la prueba sin conexión, la URL base evita que se inicie un servidor de desarrollo. La prueba abre el archivo local y bloquea el tráfico web. Para probar la versión publicada, omití la variable `UMBRA_OFFLINE_DEFENSE`.
+
+## Evidencia reproducible
+
+- `example.json` corresponde a cuatro textos ficticios, a dos representaciones del extractor de Umbra y a una regresión con tres observaciones inventadas. Ejecutá `python scripts/defense/reproduce.py` desde la raíz con las versiones de NumPy, scikit-learn, PyTorch y Transformers indicadas en `ml/requirements.txt`. El extractor utiliza la revisión local de DistilBERT fijada en `ml/src/extract_embeddings.py`. La ejecución es sin red y necesita que los pesos estén en caché. Puede haber diferencias de redondeo entre equipos.
+- `results.json` contiene los resultados agregados para la exposición. Se comprueban con `node scripts/defense/verify.mjs` frente al [resultado experimental](../../artifacts/audits/persontext-retraining-2026-09-08/results.json). Se expresa el error en puntos de la escala del corpus. La diferencia de error se calcula antes de redondear. El candidato permaneció en evaluación. El servicio de producción conserva `ridge_v1`.
+- El caso de una edición concurrente se reproduce en `lib/assessment/self-report-route.test.ts`. La implementación de los límites del predictor se verifica en `lib/profile/dimension-display.test.ts`.
+- Las ilustraciones y la preparación del material tuvieron asistencia generativa. Los datos de las demostraciones son ficticios. Las credenciales, los ensayos personales, la rúbrica y el manuscrito quedan fuera de esta publicación.
