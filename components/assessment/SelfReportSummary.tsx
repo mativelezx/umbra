@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { WorkspaceLink as Link } from '@/components/layout/WorkspaceLink';
 import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import { BFI2S_ATTRIBUTION, BFI2S_DOMAINS, BFI2S_SOURCE } from '@/lib/assessment/bfi2s';
 import { LocalReflection } from './LocalReflection';

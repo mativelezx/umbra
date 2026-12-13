@@ -6,11 +6,12 @@ import styles from './DashboardExperience.module.css';
 interface ArchetypeCardProps {
   archetype: Archetype;
   secondary?: string;
+  example?: boolean;
   confidence?: number | null;
   turnsCount?: number | null;
 }
 
-export function ArchetypeCard({ archetype, secondary, turnsCount }: ArchetypeCardProps) {
+export function ArchetypeCard({ archetype, secondary, turnsCount, example }: ArchetypeCardProps) {
   const info = ARCHETYPE_INFO[archetype];
   return (
     <section className={styles.symbol}>
@@ -20,7 +21,7 @@ export function ArchetypeCard({ archetype, secondary, turnsCount }: ArchetypeCar
         <p>{info.description}</p>
         {secondary && <p>También aparece {secondary}.</p>}
       </div>
-      <p>Es una interpretación de IA, no un diagnóstico. Umbra adapta seis figuras de la obra de Carol Pearson. Podés no reconocerte en ninguna.
+      <p>{example ? 'Esta figura se eligió para el ejemplo.' : 'Es una interpretación de IA, no un diagnóstico.'} Umbra adapta seis figuras de la obra de Carol Pearson. Podés no reconocerte en ninguna.
         {typeof turnsCount === 'number' && turnsCount > 0 && <> A partir de {turnsCount} respuestas.</>}
       </p>
     </section>

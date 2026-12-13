@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { isDemoMode } from '@/lib/demo/seed';
 import { createClient } from '@/lib/supabase/server';
 import { ChatShell, type ChatShellProfile } from '@/components/chat/ChatShell';
 import type { Archetype } from '@/types';
@@ -7,6 +8,7 @@ import { contextForOwner } from '@/lib/profile/context';
 export const dynamic = 'force-dynamic';
 
 export default async function ChatPage() {
+  if (isDemoMode()) redirect('/interior#chat');
   const supabase = await createClient();
   const {
     data: { user },

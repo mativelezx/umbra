@@ -8,7 +8,7 @@ import { ProgressCount } from '@/components/motion/ProgressCount';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, List, SquaresFour, CaretRight } from '@phosphor-icons/react';
 import type { Action, DevelopmentArea } from '@/types';
-import { InkPrint } from '@/components/motion/InkPrint';
+import { InteriorPrint } from '@/components/portrait/InteriorPrint';
 import { PrintSeal, type PrintSubject } from '@/components/ui/PrintSeal';
 import { useViewPreference } from '@/components/layout/WorkspaceViews';
 import { ExplainedText } from '@/components/ui/ExplainedText';
@@ -20,6 +20,7 @@ export interface ActivityWorkspaceProps {
   saving?: boolean;
   error?: string | null;
   footer?: ReactNode;
+  example?: boolean;
 }
 
 function subjectFor(title: string): PrintSubject {
@@ -31,20 +32,20 @@ function subjectFor(title: string): PrintSubject {
   return 'pausing';
 }
 
-const prints = ['salto', 'lechuza', 'libro', 'laguna'] as const;
+const prints = ['fox', 'swallows', 'bloom', 'bridge'] as const;
 
-export function PlanPlate({ group = 0, total = 0, completed = 0, children }: {
-  group?: number; total?: number; completed?: number; children?: ReactNode;
+export function PlanPlate({ group = 0, total = 0, completed = 0, example = false, children }: {
+  group?: number; total?: number; completed?: number; example?: boolean; children?: ReactNode;
 }) {
   return (
     <header className={`ink-plate ${styles.plate}`}>
-      <div><h1>Actividades</h1><p>La IA propone. Vos elegís qué probar, cómo hacerlo y cuándo parar.</p></div>
-      <InkPrint art={prints[group % prints.length]} priority className={styles.landscape} />
+      <div><h1>Actividades</h1><p>{example ? 'Probá un paso y fijate qué te gustaría repetir.' : 'Elegí una propuesta de la IA para probar a tu ritmo.'}</p></div>
+      <InteriorPrint subject={prints[group % prints.length]} phase={group + completed} className={styles.landscape} />
       {total > 0 && (
         <div className={styles.progress}>
           <strong><ProgressCount value={completed} after={` de ${total} pasos`} /></strong>
           <progress aria-label="Pasos completados" value={completed} max={total} />
-          <p>{completed === total ? 'Terminaste las propuestas. ¿Qué te gustaría conservar?' : 'Marcá lo que hagas a tu ritmo. Podés dejar el resto para otro momento.'}</p>
+          <p>{completed === total ? 'Terminaste las propuestas. ¿Qué te gustaría conservar?' : 'Podés hacer un solo paso y dejar los demás para otro día.'}</p>
           {children}
         </div>
       )}
@@ -70,7 +71,7 @@ function Entry({ action, countId, onOpen, entryRef }: {
   );
 }
 
-export function ActivityWorkspace({ areas, onToggle, saving = false, error, footer }: ActivityWorkspaceProps) {
+export function ActivityWorkspace({ areas, onToggle, saving = false, error, footer, example = false }: ActivityWorkspaceProps) {
   const id = useId();
   const [compact, setCompact] = useViewPreference('compact', false);
   const [remembered, setGroup] = useViewPreference('activityGroup', 0);
@@ -85,7 +86,7 @@ export function ActivityWorkspace({ areas, onToggle, saving = false, error, foot
   const goals = options.flatMap(action => action.microGoals);
   const started = options.find(action => action.microGoals.some(goal => goal.completed) && action.microGoals.some(goal => !goal.completed));
   const completedCount = goals.filter(goal => goal.completed).length;
-  const demo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
+  const demo = example || process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
 
   function open(action: Action) {
     returnScroll.current = window.scrollY;
@@ -121,7 +122,7 @@ export function ActivityWorkspace({ areas, onToggle, saving = false, error, foot
 
   return (
     <div className={`open-spread ${styles.workspace}`}>
-      <PlanPlate group={group} total={goals.length} completed={completedCount}>
+      <PlanPlate example={demo} group={group} total={goals.length} completed={completedCount}>
         {!selected && started && (
           <button type="button" onClick={() => open(started)} className={styles.resume}>
             Retomar {started.title}<CaretRight size={16} aria-hidden="true" />
@@ -151,10 +152,14 @@ export function ActivityWorkspace({ areas, onToggle, saving = false, error, foot
                 </label>
               </li>)}
             </ul>
-            <p role="status" className={styles.note}>{saving ? 'Guardando el cambio…' : demo ? 'Este ejemplo local no guarda los cambios.' : 'Los cambios se guardan en tu cuenta. Podés desmarcar un paso cuando quieras.'}</p>
+            <p role="status" className={styles.note}>{saving ? 'Guardando el cambio…' : demo ? 'En este ejemplo, las marcas se borran al recargar.' : 'Los cambios se guardan en tu cuenta. Podés desmarcar un paso cuando quieras.'}</p>
+            {selected.microGoals.length > 0 && selected.microGoals.every(goal => goal.completed) && <aside aria-label="Al terminar" className={styles.after}>
+              <h3>Al terminar</h3>
+              <p>¿Qué pasó que no esperabas? Pensá en el paso que más influyó y en qué cambiarías si lo repitieras.</p>
+            </aside>}
             <details className="activity-rationale">
               <summary>Por qué aparece esta propuesta</summary>
-              <p>La IA generó este fundamento. Las funciones «altas», «bajas» o «débiles» son asociaciones simbólicas. No miden tus capacidades ni indican defectos. Tocá las siglas subrayadas para entenderlas.</p>
+              {!demo && <p>La IA generó este fundamento. Las funciones «altas», «bajas» o «débiles» son asociaciones simbólicas. No miden tus capacidades ni indican defectos. Tocá las siglas subrayadas para entenderlas.</p>}
               <p><ExplainedText text={selectedArea.rationale} /></p>
             </details>
           </section>
@@ -189,7 +194,7 @@ export function ActivityWorkspace({ areas, onToggle, saving = false, error, foot
               ))}
             </m.div>
             <div className={styles.bottom}>
-              <p className={styles.note}>{demo ? 'Ejemplo local. Los pasos marcados se conservan solo en esta pantalla.' : 'Tu progreso queda guardado. Podés adaptar cada propuesta o dejarla para otro momento.'}</p>
+              <p className={styles.note}>{example ? 'Las marcas duran hasta que recargues o cierres el ejemplo.' : demo ? 'Ejemplo local. Los pasos marcados se conservan solo en esta pantalla.' : 'Tu progreso queda guardado. Podés adaptar cada propuesta o dejarla para otro momento.'}</p>
               {footer}
             </div>
           </section>

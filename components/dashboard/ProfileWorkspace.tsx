@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import type { PersonalContext } from '@/types';
 import { useViewPreference } from '@/components/layout/WorkspaceViews';
-import Link from 'next/link';
-import { ArrowsIn, ArrowsOut, ArrowRight, Sun, Moon, BookOpen, ListChecks, CirclesFour, CaretRight } from '@phosphor-icons/react';
+import { WorkspaceLink as Link } from '@/components/layout/WorkspaceLink';
+import { ArrowsIn, ArrowsOut, ArrowRight, Sun, Moon, BookOpen, ListChecks, CirclesFour, ArrowsSplit } from '@phosphor-icons/react';
 import { chapterPlate } from '@/components/ui/ChapterPlate';
 import { useAmbientMotion, MotionToggle } from '@/components/motion/AmbientMotion';
 import { BrandMark } from '@/components/layout/BrandMark';
@@ -12,9 +13,10 @@ import { DashboardIntro } from './DashboardIntro';
 import styles from './DashboardExperience.module.css';
 
 const SECTIONS = [
-  { label: 'Tu cuestionario', description: 'Cómo te describís vos', icon: ListChecks },
-  { label: 'Tu lectura', description: 'Una propuesta y sus fuentes', icon: BookOpen },
-  { label: 'Otras miradas', description: 'Interpretación y modelo experimental', icon: CirclesFour },
+  { label: 'Tu cuestionario', short: 'Cuestionario', description: 'Cómo te describís vos', icon: ListChecks },
+  { label: 'Tu lectura', short: 'Lectura', description: 'Una interpretación en cinco partes', icon: BookOpen },
+  { label: 'Otras miradas', short: 'Miradas', description: 'Símbolos y modelo experimental', icon: CirclesFour },
+  { label: 'Tu entrevista', short: 'Entrevista', description: 'Una idea y las respuestas que la sostienen', icon: ArrowsSplit },
 ] as const;
 
 /** Margins stay outside the 700px reading column, including in large type. */
@@ -34,12 +36,14 @@ function NightMargins({ chapter }: { chapter: number }) {
   </div>;
 }
 
-export function ProfileWorkspace({ hasReading = false, hasReflection = false, questionnaire, reading, measurement, interpretation, letter, firstName }: { hasReading?: boolean; hasReflection?: boolean; questionnaire: ReactNode; reading: ReactNode; measurement: ReactNode; interpretation: ReactNode; letter?: ReactNode; firstName?: string }) {
-  const [remembered, setActive] = useViewPreference('tab', 0);
-  // Never start a new generation just because a previous visit had a reading.
+export function ProfileWorkspace({ hasReading = false, context, interview, questionnaire, reading, measurement, interpretation, letter, firstName }: { hasReading?: boolean; context?: PersonalContext; interview?: ReactNode; questionnaire: ReactNode; reading: ReactNode; measurement: ReactNode; interpretation: ReactNode; letter?: ReactNode; firstName?: string }) {
+  // These stable IDs preserve the choice when a server refresh removes the interview.
+  const order = interview ? [3, 0, 1, 2] : [0, 1, 2];
+  const [remembered, setActive] = useViewPreference('tab', order[0]);
   const [openedReading, setOpenedReading] = useState(false);
-  const active = remembered === 1 && !hasReading && !hasReflection && !openedReading ? 0 : remembered;
-  const [visited, setVisited] = useState([true, active === 1, active === 2]);
+  const active = !order.includes(remembered) || (remembered === 1 && !hasReading && !openedReading)
+    ? order[0] : remembered;
+  const [visited, setVisited] = useState([true, active === 1, active === 2, true]);
   const id = useId();
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   const activePanel = useRef<HTMLDivElement>(null);
@@ -77,25 +81,36 @@ export function ProfileWorkspace({ hasReading = false, hasReflection = false, qu
     activePanel.current?.scrollIntoView?.({ block: 'start', behavior: 'auto' });
   }
 
-  return <div className={`open-spread ${styles.workspace}`} data-reader-focus={focused || undefined} data-night={focused && night || undefined}>
+  return <div className={`open-spread ${styles.workspace}`} data-reader-focus={focused || undefined} data-section={active} data-night={focused && night || undefined}>
     {focused && night && <NightMargins chapter={chapter} />}
-    <DashboardIntro onRead={focusSection} firstName={firstName} active={active}>
+    <DashboardIntro context={context} onRead={focusSection} firstName={firstName} active={active}>
     <div className={`profile-tabs ${styles.tabs}`} role="tablist" aria-label="Explorar el resultado">
-      {SECTIONS.map(({ label, description, icon: Icon }, index) => <button key={label} type="button" ref={node => { tabs.current[index] = node; }} role="tab" aria-label={label} aria-describedby={`${id}-help-${index}`} id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={active === index} tabIndex={active === index ? 0 : -1} onClick={() => selectSection(index)} onKeyDown={event => {
-        const next = ['ArrowRight', 'ArrowDown'].includes(event.key) ? (index + 1) % 3 : ['ArrowLeft', 'ArrowUp'].includes(event.key) ? (index + 2) % 3 : event.key === 'Home' ? 0 : event.key === 'End' ? 2 : null;
-        if (next !== null) { event.preventDefault(); selectSection(next); tabs.current[next]?.focus(); }
-      }}><Icon size={20} weight={active === index ? 'fill' : 'regular'} aria-hidden="true" /><span>{label}<span id={`${id}-help-${index}`} className={styles.tabDescription}>{description}</span></span><CaretRight className={styles.pointer} size={15} aria-hidden="true" /></button>)}
+      {order.map((index, position) => {
+        const { label, short, description, icon: Icon } = SECTIONS[index];
+        return <button key={label} type="button" ref={node => { tabs.current[index] = node; }} role="tab"
+          aria-label={label} aria-describedby={`${id}-help-${index}`}
+          id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`}
+          aria-selected={active === index} tabIndex={active === index ? 0 : -1}
+          onClick={() => selectSection(index)} onKeyDown={event => {
+            const next = ['ArrowRight', 'ArrowDown'].includes(event.key) ? (position + 1) % order.length
+              : ['ArrowLeft', 'ArrowUp'].includes(event.key) ? (position + order.length - 1) % order.length
+                : event.key === 'Home' ? 0 : event.key === 'End' ? order.length - 1 : null;
+            if (next !== null) {
+              event.preventDefault();
+              selectSection(order[next]);
+              tabs.current[order[next]]?.focus();
+            }
+          }}>
+          <Icon size={20} weight={active === index ? 'fill' : 'regular'} aria-hidden="true" />
+          <span className={styles.full}>{label}</span><span className={styles.brief}>{short}</span>
+          <span id={`${id}-help-${index}`} className="sr-only">{description}</span>
+        </button>;
+      })}
     </div>
     </DashboardIntro>
     <div className={`sheet-body ${styles.body}`}>
     {/* Mount the AI reading only on request, then preserve its state across tabs. */}
-    {[<div key="questionnaire">
-      {hasReflection && <button type="button" className="mb-5 flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4"
-        onClick={() => { selectSection(1); tabs.current[1]?.focus(); }}>
-        Ver la idea que salió de mi entrevista <ArrowRight size={17} aria-hidden="true" />
-      </button>}
-      {questionnaire}
-    </div>, reading, <div className={styles.exploration} key="exploration">
+    {[questionnaire, reading, <div className={styles.exploration} key="exploration">
       {interpretation}
       <details className="activity-rationale">
         <summary>Ver el módulo experimental de ML</summary>
@@ -107,7 +122,7 @@ export function ProfileWorkspace({ hasReading = false, hasReflection = false, qu
         <Walkthrough />
       </details>
       {letter && <div className={styles.letter}>{letter}</div>}
-    </div>].map((content, index) => <div key={index} ref={index === active ? activePanel : undefined} id={`${id}-panel-${index}`} role="tabpanel" aria-labelledby={`${id}-tab-${index}`} tabIndex={0} hidden={active !== index} className={`profile-panel ${styles.panel}`}>
+    </div>, interview].map((content, index) => !order.includes(index) ? null : <div key={index} data-section={index} ref={index === active ? activePanel : undefined} id={`${id}-panel-${index}`} role="tabpanel" aria-labelledby={`${id}-tab-${index}`} tabIndex={0} hidden={active !== index} className={`profile-panel ${styles.panel}`}>
       {index === 1 && <div className={styles.readerTools}>
         {focused && <>
           <BrandMark />
@@ -122,7 +137,7 @@ export function ProfileWorkspace({ hasReading = false, hasReflection = false, qu
       {visited[index] ? content : null}
     </div>)}
     <div className={styles.next}>
-      <p>El cuestionario y la interpretación de IA se muestran por separado. Umbra no ofrece una evaluación clínica.</p>
+      <p>El cuestionario resume tus respuestas. Las interpretaciones son ideas que podés revisar.</p>
       <Link href="/plan">Ver actividades <ArrowRight size={17} aria-hidden="true" /></Link>
     </div>
     </div>

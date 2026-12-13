@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react';
 import styles from './Portrait.module.css';
+import sheets from './Engraving.module.css';
 
 /** Original engravings. Nothing in the art represents a numerical score. */
 export function Plate({ number, className = '' }: { number: number; className?: string }) {
-  return <span aria-hidden="true" className={`${styles.plate} ${className}`} style={{
-    backgroundImage: number < 4 ? 'var(--leaves-a)' : 'var(--leaves-b)',
+  return <span aria-hidden="true" className={`${styles.plate} ${number < 4 ? sheets.first : sheets.second} ${className}`} style={{
     backgroundPosition: `${number % 2 ? '100%' : '0%'} ${number % 4 >= 2 ? '100%' : '0%'}`,
   }} />;
 }

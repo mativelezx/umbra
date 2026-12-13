@@ -1,3 +1,4 @@
+import { useExamplePath } from '@/components/layout/WorkspaceLink';
 import { Companion } from '@/components/ui/Companion';
 import type { MessageRole, PersonalContext } from '@/types';
 import { CaretDown } from '@phosphor-icons/react';
@@ -15,6 +16,7 @@ interface MessageBubbleProps {
 }
 
 export function MessageBubble({ role, content, streaming = false, context }: MessageBubbleProps) {
+  const example = useExamplePath();
   const isUser = role === 'user';
   const parsed = isUser ? null : splitReply(content);
   const sources = parsed && context && parsed.version === Date.parse(context.updatedAt)
@@ -35,11 +37,21 @@ export function MessageBubble({ role, content, streaming = false, context }: Mes
             <span className="ml-1 inline-block h-4 w-0.5 animate-pulse bg-violet-400 align-middle" />
           )}
         </p>
-        {parsed && parsed.ids.length > 0 && <details className={`${styles.detail} ${styles.citation}`}>
+        {parsed && parsed.ids.length > 0 && <details className={`${styles.detail} ${styles.citation}`}
+          onToggle={event => {
+            const panel = event.currentTarget;
+            if (!panel.open) return;
+            const thread = panel.closest('.chat-messages');
+            if (!thread) return;
+            const box = panel.getBoundingClientRect();
+            const frame = thread.getBoundingClientRect();
+            const delta = Math.min(box.top - frame.top, box.bottom - frame.bottom + 12);
+            if (delta > 0) thread.scrollBy?.({ top: delta, behavior: 'instant' });
+          }}>
           <summary>¿En qué se basó? <CaretDown size={15} aria-hidden="true" /></summary>
           {sources.length === parsed.ids.length ? <>
             <SourceList sources={sources} />
-            <span className={styles.notice}>La IA señaló estas respuestas. Podés cuestionar la relación que propuso.</span>
+            <span className={styles.notice}>{example ? 'Son las fuentes del ejemplo guiado. Podés cuestionar la relación.' : 'La IA señaló estas respuestas. Podés cuestionar la relación que propuso.'}</span>
           </> : <span className={styles.notice}>La versión del perfil usada en esta respuesta no está disponible en el contexto actual.</span>}
         </details>}
       </div>

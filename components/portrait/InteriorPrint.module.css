@@ -1,0 +1,31 @@
+.frame { position:relative; color:var(--ink,#171716); aspect-ratio:1; flex:none; width:min(100%,44svh); margin:auto; }
+.paper { background:var(--paper); overflow:clip; }
+.paper,.jump { display:block; width:100%; position:relative; aspect-ratio:1; }
+.jump { border-radius:50%; cursor:pointer; color:inherit; }
+.etching,.glint { position:absolute; inset:0; width:100%; height:100%; transform-origin:center; pointer-events:none; }
+.etching { transform:rotate(var(--phase)); }
+.arc { transform-origin:200px 200px; }
+.subject {
+  position:absolute; inset:7%; background-repeat:no-repeat; background-size:200% 200%; mix-blend-mode:multiply;
+}
+.subject[data-sheet=interior] { background-image:url(/retrato/interior.webp); }
+.subject:is([data-subject=eye],[data-subject=fox],[data-subject=book]) { inset:4%; }
+.frame .pause {
+  position:absolute; right:0; bottom:2%; min-width:44px; min-height:44px; border-radius:50%; display:grid;
+  place-items:center; color:var(--muted-ink); background:transparent; border:1px solid transparent;
+}
+.frame .pause:focus-visible { outline-color:currentColor; }
+.frame .pause:enabled:hover { color:var(--ink); border-color:var(--stone); background:transparent; }
+.frame .pause:disabled { visibility:hidden; }
+@media(prefers-reduced-motion:no-preference) {
+  .frame[data-scene-motion=running] .etching { transition:transform 1s var(--ease-flow); }
+  .frame[data-scene-motion=running] .paper { transition:scale .55s var(--ease-flow); }
+  .frame[data-scene-motion=running] .jump:is(:hover,:focus-visible) .paper { scale:1.032; }
+  .frame:not([data-scene-motion=reduced]) .arc { animation:turn 140s linear infinite; }
+  .frame:not([data-scene-motion=reduced]) .glint { animation:breathe 7s ease-in-out infinite alternate; }
+  .frame[data-scene-motion=running] .subject { animation:engrave .54s var(--ease-flow) both; }
+  .frame[data-scene-motion=paused] :is(.arc,.glint) { animation-play-state:paused; }
+}
+@keyframes turn { to { transform:rotate(360deg); } }
+@keyframes breathe { to { opacity:.38; rotate:6deg; } }
+@keyframes engrave { from { opacity:.35; transform:translateY(5px); } }

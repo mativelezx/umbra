@@ -168,3 +168,53 @@ Se trabajó con Node 24.22.3, pnpm 9.15.0 y Next.js 15.5.25. Las pruebas con per
 | Proyecto | Pasaron la compilación, la comprobación de tipos, ESLint, la revisión de integridad del repositorio y el control de Agent OS. |
 
 No se usaron relatos personales ni se realizaron llamadas de generación en vivo. Este ensayo no certifica la disponibilidad de Anthropic, el comportamiento de Supabase en producción, la validez predictiva ni la utilidad con participantes. Antes de presentar la nueva experiencia como una demostración conectada, corresponde repetir el circuito con una cuenta ficticia y los servicios reales.
+
+## La plataforma por dentro
+
+La ruta `/interior` presenta a Ana, un personaje ficticio. Usa las mismas vistas de resultado, actividades e informe que el área con sesión. El chat guiado y la cuenta de ejemplo comparten componentes con sus equivalentes conectados. En la visita pública no hay un formulario de envío al modelo ni operaciones sobre cuentas reales. Se puede probar desde la portada con **Ver por dentro**.
+
+### Cómo se sigue una idea
+
+1. **Tu entrevista** abre el retrato si existe una propuesta revisable. Cada ilustración permite consultar una respuesta. El contorno oscuro identifica las respuestas citadas por la propuesta. En pantallas chicas están disponibles en **Explorar mis 8 respuestas**. Un perfil anterior que carece de propuesta abre directamente su cuestionario.
+2. **¿De dónde sale?** muestra las elecciones 1 y 5. Ana quiere crear algo y en las últimas dos semanas dedicó tiempo a aprender y a descansar. La pregunta sobre un primer intento surge de una regla. La persona puede comparar otra explicación o tomar la propuesta como punto de partida para una actividad.
+3. En **Chat**, la pregunta **¿Y lo que escribí?** recupera los dos relatos de Ana, identificados como R3 y R8. Hay una amiga y una cita acordada. La pregunta sobre qué haría si su amiga no pudiera ir permite distinguir dos condiciones posibles. Esta respuesta se redactó para el ejemplo. Al abrir **¿En qué se basó?** se consultan los fragmentos y se verifica la versión a la que pertenecen.
+4. **Tu cuestionario** presenta por separado las 30 elecciones ficticias, mediante los mismos cálculos del BFI-2-S. Las seis contribuciones de apertura suman 28. El promedio se muestra como 4,67 al pedir el detalle. Las imágenes, los avatares y los minutos dedicados a navegar no intervienen en el cálculo.
+5. **Informe** descarga la lectura y las secciones disponibles. La propuesta de la entrevista y las respuestas citadas se agregan únicamente si se activa la casilla para esa versión. Los fragmentos pueden incluir aclaraciones personales. El informe excluye la transcripción del chat. La lectura y las actividades pueden contener información personal incluso sin el anexo.
+
+### Qué cambia en una cuenta
+
+| Acción | Recorrido de Ana | Sesión con cuenta |
+|---|---|---|
+| Cambiar de sección | La vista cambia mediante un fragmento de URL. Solo se aceptan rutas de una lista local. | La navegación usa rutas protegidas. La posición de lectura y las preferencias de vista duran mientras se conserva el espacio de trabajo. |
+| Apagar el contexto | Cambian las opciones de preguntas y las respuestas preparadas. | El chat permite consultar al modelo sin enviarle el perfil ni el historial como contexto del nuevo mensaje. Los mensajes previos siguen guardados. |
+| Retirar la entrevista | Se ocultan las fuentes, la lectura y el plan del caso. Se conserva el autoinforme. | La decisión se guarda y se vuelve a consultar el contexto vigente. Los contenidos derivados anteriores dejan de estar vigentes. No equivale a eliminar la cuenta. |
+| Abrir una conversación | Solo está disponible el diálogo guiado de esta visita. | El historial y el detalle usan la sesión de la persona, el filtro de titularidad y las políticas de fila existentes. Un error de consulta se comunica por separado de una lista vacía. |
+| Marcar un paso | Se mantiene durante la visita y puede desmarcarse. | Se usa el mecanismo de guardado del plan de la cuenta. |
+| Cambiar el avatar | Se cambia solo en el recorrido. | El avatar se conserva en la pestaña. Es una preferencia visual. |
+| Descargar los datos | JSON de Ana con las fuentes disponibles y las decisiones de la visita. | La exportación de la cuenta es independiente del PDF de lectura. |
+
+La entrevista pública de `/recorrido` sigue siendo un ejercicio separado. Las respuestas de una persona en ese recorrido no se copian al personaje de Ana. El historial de la cuenta tampoco se carga en el chat guiado.
+
+### Reproducción
+
+Con las dependencias instaladas y una instancia de la aplicación en ejecución, se puede probar la visita pública con el primer comando. Los otros dos generan y comprueban el archivo autónomo. `PLAYWRIGHT_BASE_URL` evita que Playwright levante otro servidor. En el último comando, las pruebas abren directamente el archivo y rechazan solicitudes HTTP.
+
+```sh
+PLAYWRIGHT_BASE_URL=http://localhost:3000 pnpm exec playwright test e2e/interior.spec.ts --workers=1
+node scripts/export-interior.mjs /tmp/Umbra-interior.html
+UMBRA_INTERIOR_FILE=/tmp/Umbra-interior.html PLAYWRIGHT_BASE_URL=http://localhost:3000 pnpm exec playwright test e2e/interior.spec.ts --workers=1
+```
+
+En las pruebas de la web se aplican comprobaciones de accesibilidad automáticas con axe a las vistas principales. En el archivo local se ejercitan la navegación, el teclado, el contraste al cambiar de modo, la pausa de movimiento y las descargas sin inyectar el marco de axe.
+
+### Verificación del área personal del 13 de diciembre de 2026
+
+| Entorno | Resultado observado |
+|---|---|
+| Código | Pasaron 573 pruebas en 85 archivos, TypeScript, lint, compilación e integridad del proyecto. |
+| Aplicación web en modo de demostración | Pasaron 82 ejecuciones de navegador. Cuatro pruebas de movimiento del área autenticada se omitieron porque exigen una cuenta específica de un servidor local de prueba. |
+| Aplicación web con el modo de demostración desactivado | Pasaron 56 ejecuciones, entre ellas las de la entrada pública, el perfil ficticio, la accesibilidad y las redirecciones que protegen las rutas privadas. |
+| Archivo HTML autónomo | Pasaron 14 ejecuciones en Chromium y WebKit. Incluyen cambio de contexto, recuperación de pestañas, privacidad del anexo, movimiento, teclado, ejercicios y descargas. |
+| Sesión de la cuenta ficticia | La compilación local se conectó con Supabase a través de la sesión ordinaria. Se abrieron el resultado, una lectura, una actividad, una conversación guardada, el informe y la configuración en ambos motores. La primera prueba del historial evidenció una dependencia de la clave administrativa. Tras cambiar esas lecturas al cliente de sesión, se comprobaron el listado y el detalle sin esa clave. |
+
+Las ejecuciones en los distintos entornos incluyen casos repetidos. WebKit usó dimensiones de teléfono y emulación táctil. No se probó un dispositivo físico. En el recorrido conectado se permitió el ingreso y la lectura de la cuenta ficticia. No se guardaron cambios de perfil, no se pidieron generaciones nuevas ni se certificó el servicio externo de IA. El informe de ejemplo descargado tiene diez páginas A4, u once al incluir el anexo de la entrevista. Esas cantidades dependen del contenido del caso.

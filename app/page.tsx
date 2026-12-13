@@ -31,6 +31,7 @@ export default function LandingPage() {
               </div>
               <div className={styles.moreLinks}>
                 <a href="#como" className={styles.demoLink}>Ver cómo funciona <ArrowDown size={16} aria-hidden="true" /></a>
+                <Link href="/interior" prefetch={false} className={styles.demoLink}>Ver por dentro <ArrowRight size={16} aria-hidden="true" /></Link>
                 {isDemo && <Link href="/onboarding" className={styles.demoLink}>Ejemplo local <ArrowRight size={16} aria-hidden="true" /></Link>}
               </div>
               <p className={styles.heroLimit}>Desde los 18 años. La IA puede equivocarse.<br />Proyecto académico. No ofrece terapia ni diagnóstico.</p>

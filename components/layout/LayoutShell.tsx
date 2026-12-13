@@ -8,7 +8,7 @@ export function LayoutShell({ children }: { children: ReactNode }) {
     <div className="workspace">
       <div className="workspace-body">
         <TopBar />
-        <main id="main-content" className="app-content workspace-content">
+        <main id="main-content" tabIndex={-1} className="app-content workspace-content">
           <WorkspaceTransition>{children}</WorkspaceTransition>
         </main>
       </div>

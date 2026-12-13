@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState, type RefObject, type TouchEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject, type TouchEvent } from 'react';
 import { ArrowLeft, ArrowRight, CaretRight, DownloadSimple, MagnifyingGlassMinus, MagnifyingGlassPlus } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/Button';
 import type { ReportExportData } from '@/types';
 import { useAmbientMotion, MotionToggle } from '@/components/motion/AmbientMotion';
 import { ReportContent } from './ReportContent';
+import { interviewForReport } from './InterviewPage';
 import styles from './ReportReader.module.css';
 
 interface Props {
@@ -19,6 +20,7 @@ interface Props {
 const reportIndex = [
   { key: 'cover', name: 'Portada' },
   { key: 'scores', name: 'Tu cuestionario' },
+  { key: 'interview', name: 'Tu entrevista' },
   { key: 'reading', name: 'Tu lectura' },
   { key: 'perception', name: 'Cómo observás' },
   { key: 'decision', name: 'Cómo decidís' },
@@ -30,10 +32,21 @@ const reportIndex = [
 /** Only the preview's outer viewport applies zoom and section visibility.
  * html2pdf gets the unscaled root with every section, regardless of selection. */
 export function ReportReader({ data, pdfRef, download, downloading, error }: Props) {
-  const index = reportIndex.filter(({ key }) => key === 'reading' ? data.narrative : key === 'plan' ? data.plan : true);
-  const [current, setCurrent] = useState(0);
+  const available = useMemo(() => interviewForReport(data.profile), [data.profile]);
+  const [includedVersion, setIncludedVersion] = useState<string | null>(null);
+  const version = data.profile.id + '/' + data.profile.updatedAt;
+  const interview = includedVersion === version ? available : null;
+  const index = reportIndex.filter(({ key }) => {
+    if (key === 'interview') return !!interview;
+    if (key === 'reading') return !!data.narrative;
+    if (key === 'plan') return !!data.plan;
+    return true;
+  });
+  const [selected, setSelected] = useState('cover');
+  const current = Math.max(0, index.findIndex(section => section.key === selected));
   const [actualSize, setActualSize] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const [sheetSize, setSheetSize] = useState({ width: 688, height: 926 });
   const frame = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -47,7 +60,13 @@ export function ReportReader({ data, pdfRef, download, downloading, error }: Pro
     const resize = () => {
       const width = box.clientWidth - 12;
       const height = box.clientHeight - 10;
+      // Measure the full-size sheet, never a zoomed DOM subtree. WebKit's
+      // minimum type size otherwise changes wrapping as the page shrinks.
       const available = width / Math.max(1, root.offsetWidth);
+      const fullWidth = root.offsetWidth;
+      const fullHeight = root.offsetHeight;
+      setSheetSize(previous => previous.width === fullWidth && previous.height === fullHeight
+        ? previous : { width: fullWidth, height: fullHeight });
       const cover = root.querySelector<HTMLElement>('.pdf-cover');
       const fit = active.key === 'cover' && cover ? height / Math.max(1, cover.offsetHeight) : 1;
       setZoom(Math.max(.2, Math.min(1, available, fit)));
@@ -55,6 +74,7 @@ export function ReportReader({ data, pdfRef, download, downloading, error }: Pro
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(box);
+    observer.observe(root);
     const sheet = root.querySelector<HTMLElement>('[data-current]');
     if (sheet) observer.observe(sheet);
     return () => observer.disconnect();
@@ -74,7 +94,7 @@ export function ReportReader({ data, pdfRef, download, downloading, error }: Pro
 
   function choose(value: number) {
     if (value < 0 || value >= index.length || value === current) return;
-    setCurrent(value);
+    setSelected(index[value].key);
   }
 
   function swipe(event: TouchEvent<HTMLDivElement>) {
@@ -90,7 +110,17 @@ export function ReportReader({ data, pdfRef, download, downloading, error }: Pro
   return <div className={styles.desk}>
     <div className={styles.info}>
       <h1>Tu informe en PDF</h1>
-      <p>Revisá cada sección o descargá el informe completo. Guardalo en un lugar privado.</p>
+      <p>El chat queda fuera del PDF. Guardá el informe en un lugar privado.</p>
+      {available && <label className={styles.include}>
+        <input type="checkbox" checked={!!interview} disabled={downloading} onChange={event => {
+          setIncludedVersion(event.target.checked ? version : null);
+          if (event.target.checked) setSelected('interview');
+          else if (selected === 'interview') setSelected('cover');
+        }} />
+        <span>Incluir la propuesta de la entrevista
+          <small>{available.linked.length === 1 ? 'Agrega la respuesta citada' : `Agrega las ${available.linked.length} respuestas citadas`} y tus aclaraciones.</small>
+        </span>
+      </label>}
       <nav aria-label="Secciones del informe">
         {index.map(({ key, name }, i) => (
           <button key={key} onClick={() => choose(i)} type="button" aria-current={current === i ? 'step' : undefined}>
@@ -129,8 +159,10 @@ export function ReportReader({ data, pdfRef, download, downloading, error }: Pro
             event.preventDefault();
             choose(current + (event.key === 'ArrowLeft' ? -1 : 1));
           }}>
-          <div className={styles.scale} style={{ zoom: scale }}>
-            <div ref={pdfRef} className="pdf-root"><ReportContent data={data} active={active.key} playback={scene.motion} /></div>
+          <div className={styles.bounds} style={{ width: Math.ceil(sheetSize.width * scale), height: Math.ceil(sheetSize.height * scale) }}>
+            <div className={styles.scale} style={{ transform: `scale(${scale})` }}>
+              <div ref={pdfRef} className="pdf-root"><ReportContent data={data} active={active.key} playback={scene.motion} interview={interview} /></div>
+            </div>
           </div>
         </div>
         <span className="sr-only" aria-live="polite">{active.name}, sección {current+1} de {index.length}</span>

@@ -19,13 +19,14 @@ const explanations = {
   observation: 'Elegiste trabajar con una ocasión. Esta pregunta te ayuda a reunir otro ejemplo si más adelante querés comparar.',
 };
 
-export function ReflectionCard({ context, onReview, busy, error, example = false, compact = false }: {
+export function ReflectionCard({ context, onReview, busy, error, example = false, compact = false, workspace = false }: {
   context: PersonalContext;
   onReview: (value: ReflectionReview) => void;
   busy?: boolean;
   error?: string;
   example?: boolean;
   compact?: boolean;
+  workspace?: boolean;
 }) {
   const heading = useId();
   const info = useId();
@@ -36,26 +37,32 @@ export function ReflectionCard({ context, onReview, busy, error, example = false
   const single = r.kind === 'observation';
   const linkTitle = r.kind === 'comparison' ? portraitLinkTitle(r, context.sources) : null;
   const sources = r.sources.map(id => context.sources.find(source => source.id === id)).filter(item => !!item);
-  return <section className={styles.reading} aria-labelledby={heading} aria-busy={busy}>
+  return <section className={styles.reading} data-workspace={workspace || undefined} aria-labelledby={heading} aria-busy={busy}>
     {!compact && <div className={styles.kicker}>
       <ArrowsSplit size={19} aria-hidden="true" />
       {dismissed ? 'Tu decisión' : single ? 'Una ocasión' : r.kind === 'model' ? 'Una hipótesis de la IA' : linkTitle ?? 'Dos ocasiones'}
     </div>}
-    <h2 id={heading}>{dismissed ? 'Dejamos esta idea afuera.' : known ? 'Una pregunta para ir un poco más allá' : single ? r.question : r.idea}</h2>
+    <h2 id={heading}>{dismissed ? 'Dejamos esta idea afuera.' : workspace ? r.question : known ? 'Una pregunta para ir un poco más allá' : single ? r.question : r.idea}</h2>
     {dismissed ? <p>El chat, las próximas lecturas y las actividades dejan de usar esta entrevista. El cuestionario, si lo completaste, sigue disponible. Los mensajes que ya enviaste se conservan.</p> : <>
-      {known && <p>{r.question}</p>}
-      {r.alternative && !known && <div className={styles.alternative}>
+      {workspace && !single && !known && <p className={styles.claim}>{r.idea}</p>}
+      {workspace && known && <p>Marcaste que ya lo sabías. Pensá en una vez en que pasó algo distinto.</p>}
+      {!workspace && known && <p>{r.question}</p>}
+      {r.alternative && !known && !workspace && <div className={styles.alternative}>
         <h3>Otra posibilidad</h3><p>{r.alternative}</p>
       </div>}
       <details className={styles.detail}>
-        <summary>¿De dónde sale?<CaretDown size={16} aria-hidden="true" /></summary>
+        <summary>{workspace && <ArrowsSplit size={17} aria-hidden="true" />}¿De dónde sale?<CaretDown size={16} aria-hidden="true" /></summary>
         <p>{linkTitle === 'Decidir hoy' ? 'Umbra toma la primera prioridad que ordenaste y la frase que elegiste. La regla no interpreta el dibujo ni mide tu personalidad.' : linkTitle ? 'Una regla de Umbra relaciona estas dos elecciones y propone una pregunta. No interviene una IA en este cruce.' : explanations[r.kind]}</p>
         <SourceList sources={sources} />
         <p>Estas respuestas sirven para pensar la situación. No miden un rasgo ni prueban qué la causó.</p>
       </details>
+      {workspace && r.alternative && !known && <details className={styles.detail}>
+        <summary><Eye size={17} aria-hidden="true" />Otra posibilidad<CaretDown size={16} aria-hidden="true" /></summary>
+        <p>{r.alternative}</p>
+      </details>}
       <details className={styles.detail} open={r.review === 'explore' || known || undefined} key={r.review}>
         <summary><Footprints size={17} aria-hidden="true" />Qué podés probar<CaretDown size={16} aria-hidden="true" /></summary>
-        {!single && !known && <p>{r.question}</p>}
+        {!workspace && !single && !known && <p>{r.question}</p>}
         <p>{r.trial}</p>
       </details>
     </>}
@@ -68,8 +75,9 @@ export function ReflectionCard({ context, onReview, busy, error, example = false
       {busy ? 'Actualizando el contexto…' : dismissed ? 'Podés volver a incluir la entrevista cuando quieras.'
         : r.review === 'explore' ? 'El chat puede retomar esta pregunta y ayudarte a probar la idea. Podés cambiar de opinión.'
         : known ? 'El chat va a buscar una excepción o una decisión que todavía puedas cambiar.'
+        : workspace ? '«No me representa» aparta esta entrevista del chat y de las próximas propuestas.'
         : 'Si elegís «No me representa», el chat y las próximas propuestas dejarán de usar esta entrevista.'}
-      {example && ' En este ejemplo, la elección solo dura mientras lo tengas abierto.'}
+      {example && !workspace && ' En este ejemplo, la elección solo dura mientras lo tengas abierto.'}
     </div>
     {dismissed && <button type="button" className={styles.undo} onClick={() => onReview('unreviewed')} disabled={busy}>
       <ArrowUUpLeft size={17} aria-hidden="true" /> Volver a incluir la entrevista

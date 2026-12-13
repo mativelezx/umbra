@@ -3,8 +3,28 @@ import { describe, expect, it } from 'vitest';
 import { DEMO_PROFILE, DEMO_NARRATIVE } from '@/lib/demo/seed';
 import { ReportContent } from './ReportContent';
 import { createSelfReport } from '@/lib/assessment/bfi2s';
+import { sampleProfile } from '@/lib/demo/interior';
+import { interviewForReport } from './InterviewPage';
 
 describe('print report preserves and explains the result', () => {
+  it('keeps interview excerpts out of the document by default and adds only the attributed ones on request', () => {
+    const data = { profile: sampleProfile('unreviewed'), userName: 'Ana', plan: null, narrative: null };
+    const { container, rerender } = render(<ReportContent data={data} />);
+    expect(container.querySelector('.pdf-interview')).toBeNull();
+    rerender(<ReportContent data={data} interview={interviewForReport(data.profile)} />);
+    const page = container.querySelector('.pdf-interview');
+    expect(page).toHaveTextContent('Una regla de la entrevista');
+    expect(page).toHaveTextContent('Respuesta 1');
+    expect(page).toHaveTextContent('Respuesta 5');
+    expect(page).not.toHaveTextContent('Respuesta 3');
+    expect(page).not.toHaveTextContent('BFI-2-S');
+  });
+  it('never offers an inactive idea or recovers missing sources from old profile data', () => {
+    expect(interviewForReport(sampleProfile('known'))).toBeNull();
+    expect(interviewForReport(sampleProfile('dismissed'))).toBeNull();
+    expect(interviewForReport({ ...sampleProfile('explore'), inputTexts: [] })).toBeNull();
+    expect(interviewForReport(DEMO_PROFILE)).toBeNull();
+  });
   it('prints questionnaire scores separately and does not add a second break after the cover', () => {
     const { container } = render(<ReportContent data={{ profile: { ...DEMO_PROFILE, analysisRaw: { ...DEMO_PROFILE.analysisRaw, selfReport: createSelfReport(Array(30).fill(3), '2026-09-08T01:30:00Z') } }, userName: 'Prueba', narrative: null, plan: null }} />);
     expect(screen.getAllByText('Promedio · 3,00')).toHaveLength(5);

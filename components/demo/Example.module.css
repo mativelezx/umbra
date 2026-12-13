@@ -1,0 +1,39 @@
+.chat .tools { display:flex; gap:10px; align-items:center; justify-content:space-between; padding:0 0 14px; border-bottom:1px solid var(--stone); }
+.tools > button { display:inline-flex; align-items:center; min-height:44px; gap:8px; font-size:14px; }
+.tools > button:disabled { color:var(--muted-ink); cursor:default; }
+.chat .columns { grid-template-columns:minmax(310px,38%) minmax(0,1fr); align-items:center; gap:clamp(34px,7vw,106px); }
+.guide { min-height:0; max-height:100%; display:grid; justify-items:center; gap:21px; text-align:center; }
+.guide .birds { width:min(100%,45svh); }
+.guide h2,.account h2,.withdrawn h2 { font-size:clamp(22px,2vw,32px); font-weight:520; line-height:1.15; letter-spacing:-.032em; }
+.guide p { max-width:38ch; font-size:15px; color:var(--muted-ink); margin:10px auto 0; text-wrap:balance; }
+.prompts { border-top:1px solid var(--stone); padding-block:15px 5px; }
+.prompts p { font-size:13px; margin-bottom:12px; color:var(--muted-ink); }
+.prompts > div { display:flex; gap:8px; flex-wrap:wrap; }
+.prompts button,.account a,.withdrawn a {
+  display:inline-flex; align-items:center; gap:12px; border:1px solid var(--stone); background:transparent;
+  border-radius:28px; padding:7px 16px; font-weight:460; color:var(--ink); font-size:14px; min-height:45px;
+  transition:color .22s,background-color .22s;
+}
+.prompts button:hover,.account a:hover,.withdrawn a:hover { background:var(--ink); color:var(--paper); }
+.account p,.withdrawn p { margin:14px 0; color:var(--muted-ink); max-width:57ch; }
+.account a,.withdrawn a { margin:12px 16px 0 0; }
+.account .download { color:var(--paper); background:var(--ink); }
+.withdrawn { align-self:center; max-width:58ch; }
+@media(max-width:1279px) {
+  .chat .columns { grid-template-columns:minmax(0,1fr); }
+  .guide { display:none; }
+}
+@media(max-width:620px) {
+  .tools > button { font-size:13px; }
+  .chat .tools { padding-bottom:9px; }
+  .prompts p { font-size:12px; margin-bottom:6px; }
+  .prompts { padding:10px 0 0; }
+  .prompts > div { gap:5px; }
+  .prompts button { min-height:42px; gap:6px; padding:5px 11px; font-size:13px; }
+  .prompts button svg { display:none; }
+}
+@media(max-width:369px), (max-height:730px) and (max-width:740px) {
+  .prompts > div { flex-wrap:nowrap; overflow-x:auto; padding:5px; gap:7px; scroll-snap-type:x proximity; }
+  .prompts button { flex:none; scroll-snap-align:start; }
+  .tools > button { font-size:12.5px; gap:6px; padding-inline:8px; }
+}

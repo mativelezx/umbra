@@ -44,8 +44,11 @@
 @media (prefers-reduced-motion: no-preference) { .activity-progress-line { transition: stroke-dashoffset 800ms cubic-bezier(.2,.7,.2,1); } }
 
 /* Screen reader controls. Document typography is independent of the workspace. */
-.workspace:has([data-night]) { --sheet-background:#070707; background:var(--sheet-background); color:white; }
+.workspace:has([data-night]) { --sheet-background:#070707; background:var(--sheet-background); }
 .workspace:has([data-night]) .workspace-content { background:var(--sheet-background); }
+/* Keep the foreground local to the sheet. In WebKit a :has() color on
+ * the workspace can survive a rapid exit from the dark reader. */
+.open-spread:not([data-night]) { color:var(--ink); }
 .open-spread[data-night] { color:#eee; --muted-ink:#bcbcbc; --stone:#393939; --ink:#f5f5f5; }
 .open-spread[data-night] :focus-visible { outline-color:#f5f5f5; }
 .open-spread[data-night] .ink-seal { filter:invert(1); }

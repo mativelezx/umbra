@@ -1,26 +1,34 @@
-.account-room { --portrait:min(17.7svh,176px); --mini:clamp(42px,3.9vw,60px); }
+.account-room { --portrait:min(25svh,255px); --mini:clamp(42px,3.9vw,60px); }
 .account-plate { align-items:stretch; justify-content:space-between; }
+.account-plate h1, .fauna-picker p, .fauna-picker legend { text-align:center; }
+.fauna-picker legend { width:100%; }
+.fauna-portrait .orbit g { color:var(--ink); }
+.fauna-portrait .orbit g circle { fill:currentColor; }
+.fauna-portrait .orbit g path { stroke:currentColor; }
+
 .account-back { display:flex; align-items:center; gap:12px; font-size:17px; min-height:44px; }
 .account-back:hover { text-decoration:underline; text-underline-offset:4px; }
 .fauna-portrait { position:relative; align-self:center; display:grid; place-items:center; width:var(--portrait); aspect-ratio:1; margin-block:auto; }
 .fauna-portrait .fauna-seal { width:81%; height:81%; }
 .fauna-portrait .orbit { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-.fauna-portrait .motion-toggle { position:absolute; right:-43px; bottom:0; background:#151515; }
+.fauna-portrait .motion-toggle { position:absolute; right:-43px; bottom:0; color:var(--ink); background:transparent; }
+.fauna-portrait .motion-toggle:hover { background:var(--wash); }
+.fauna-portrait .motion-toggle:focus-visible { outline-color:var(--ink); }
 .fauna-picker { min-width:0; border:0; }
 .fauna-picker legend { font-size:18px; letter-spacing:-.02em; font-weight:530; }
-.fauna-picker p { color:#c7c7c7; font-size:13px; margin:5px 0 18px; line-height:1.46; }
+.fauna-picker p { color:var(--muted-ink); font-size:13px; margin:5px 0 18px; line-height:1.46; }
 .fauna-picker > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px 8px; }
-.fauna-picker label { position:relative; display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; font-size:12px; color:#ccc; }
-.fauna-picker label:has(:checked) { color:white; font-weight:560; }
+.fauna-picker label { position:relative; display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; font-size:12px; color:var(--muted-ink); }
+.fauna-picker label:has(:checked) { color:var(--ink); font-weight:560; }
 .fauna-picker .fauna-seal { width:var(--mini); height:var(--mini); opacity:.82; }
 .fauna-picker input:checked + .fauna-seal,.fauna-picker label:hover .fauna-seal { opacity:1; outline:1px solid #777; outline-offset:3px; }
-.fauna-picker input:checked + .fauna-seal { outline:1.5px solid white; }
-.fauna-picker input:focus-visible + .fauna-seal { outline:2px dashed white; outline-offset:4px; }
+.fauna-picker input:checked + .fauna-seal { outline:1.5px solid var(--ink); }
+.fauna-picker input:focus-visible + .fauna-seal { outline:2px dashed var(--ink); outline-offset:4px; }
 .fauna-picker label svg { position:absolute; top:calc(var(--mini) - 13px); left:calc(50% + var(--mini) * .25); border:1.5px solid #000; border-radius:50%; background:white; color:#111; padding:2px; }
 .account-plate nav { margin-top:auto; }
-.account-plate nav a { display:flex; min-height:52px; padding-block:8px; justify-content:space-between; align-items:center; border-top:1px solid #333; color:#ccc; font-size:15px; }
+.account-plate nav a { display:flex; min-height:52px; padding-block:8px; justify-content:space-between; align-items:center; border-top:1px solid var(--stone); color:var(--muted-ink); font-size:15px; }
 .account-plate nav a svg { opacity:0; }
-.account-plate nav a:is([aria-current],:hover) { color:white; font-weight:520; }
+.account-plate nav a:is([aria-current],:hover) { color:var(--ink); font-weight:520; }
 .account-plate nav a:is([aria-current],:hover) svg { opacity:1; }
 .account-room .account-body { align-self:center; max-width:740px; padding-block:16px; }
 .account-room .account-body > div { max-width:none; }
@@ -50,7 +58,7 @@
   .account-plate #avatar { margin-top:-25px; }
   .account-room[data-overview=false] .account-plate { grid-template-columns:minmax(0,1fr); }
   .account-room[data-overview=false] .fauna-portrait { display:none; }
-  .account-plate nav { display:flex; flex-wrap:wrap; gap:0 22px; border-top:1px solid #333; }
+  .account-plate nav { display:flex; flex-wrap:wrap; gap:0 22px; border-top:1px solid var(--stone); }
   .account-plate nav a { min-height:44px; font-size:14px; border:0; }
   .account-plate nav a[aria-current] { text-decoration:underline; text-underline-offset:5px; }
   .account-plate nav a svg { display:none; }
@@ -71,6 +79,14 @@
   .account-options nav h3 { font-size:17px; }
   .account-body .card-lift { padding:18px; }
   .account-room[data-overview=false] .account-plate { padding-block:8px; gap:0; }
+}
+@media (max-width:385px) {
+  .account-room { --portrait:74px; --mini:43px; }
+  .account-room[data-overview=true] .account-plate {
+    grid-template-columns:minmax(0,1fr) 104px; padding-inline:0; column-gap:8px;
+  }
+  .account-plate h1 { text-align:left; }
+  .account-plate #avatar { margin-top:0; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .fauna-portrait .orbit g { transform-origin:100px 100px; animation:portrait-orbit 31s linear infinite paused; }

@@ -124,3 +124,15 @@
 .pdf-self-report .pdf-dimension { padding-block:9px; }
 .pdf-self-report .pdf-dimension h4 { font-size:16px; }
 .pdf-self-report .pdf-dimension p { max-width:385px; line-height:1.42; }
+
+.pdf-interview { overflow-wrap:anywhere; }
+/* html2pdf measures both breaks before inserting its first spacer. Put
+   the next break on the following section to keep its text in bounds. */
+.pdf-interview + .pdf-reading { break-before:page; }
+.pdf-interview .pdf-section-heading { margin-bottom:21px; }
+.pdf-interview .pdf-eyebrow { margin:4px 0 8px; }
+.pdf-interview .pdf-source { padding:10px 0 0; border-top:1px solid #aaa; }
+.pdf-interview .pdf-source p:not(.pdf-eyebrow) { white-space:pre-line; }
+.pdf-interview h3 { margin:22px 0 6px; font-size:18px; }
+.pdf-interview h4 { font-size:15px; }
+.pdf-interview p { line-height:1.5; }

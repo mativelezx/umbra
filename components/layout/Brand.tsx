@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { WorkspaceLink as Link } from '@/components/layout/WorkspaceLink';
 import { BrandMark } from './BrandMark';
 import { BrandWordmark } from './BrandWordmark';
 

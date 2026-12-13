@@ -13,6 +13,7 @@ import { extractPerDimensionStatus } from '@/lib/profile/dimension-display';
 import { formatDateEs } from '@/lib/utils';
 import { BFI2S_ATTRIBUTION, BFI2S_DOMAINS, BFI2S_SOURCE, extractSelfReport } from '@/lib/assessment/bfi2s';
 import { ARCHETYPE_INFO, type BigFive, type JungFunctions, type ReportExportData } from '@/types';
+import { InterviewPage, type interviewForReport } from './InterviewPage';
 
 const DIMENSIONS: Array<{ key: keyof BigFive; name: string; meaning: string; question: string; icon: typeof Compass }> = [
   { key: 'openness', name: 'Apertura', meaning: 'Curiosidad por las ideas, la imaginación y las experiencias nuevas.', question: '¿Qué te dio curiosidad últimamente?', icon: Compass },
@@ -27,11 +28,13 @@ const FUNCTION_GROUPS: Array<{ title: string; description: string; codes: Array<
 ];
 
 /** One fixed-width print composition; never omits saved narrative or plan content. */
-export function ReportContent({ data, active = 'cover', playback = 'reduced' }: {
+export function ReportContent({ data, active = 'cover', playback = 'reduced', interview }: {
   data: ReportExportData;
+  interview?: ReturnType<typeof interviewForReport>;
   active?: string;
   playback?: 'running' | 'paused' | 'reduced';
 }) {
+  const example = data.profile.id.startsWith('demo-') || process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
   const info = ARCHETYPE_INFO[data.profile.archetype];
   const statuses = extractPerDimensionStatus(data.profile.analysisRaw);
   const selfReport = extractSelfReport(data.profile.analysisRaw);
@@ -51,8 +54,12 @@ export function ReportContent({ data, active = 'cover', playback = 'reduced' }: 
         {active === 'cover' && <LivingInk art="libro" motion={playback} />}
       </div>
       <div className="pdf-cover-meta"><strong>{data.userName ?? 'Tu cuaderno personal'}</strong><span>{formatDateEs(new Date())}</span></div>
-      <div className="pdf-contents"><span><ListChecks size={18} />Tu cuestionario</span><ArrowRight size={16} /><span><Eye size={18} />Tu lectura</span><ArrowRight size={16} /><span><PencilLine size={18} />Un paso posible</span></div>
-      {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && <p className="pdf-note">Ejemplo local con datos ficticios. No representa un análisis real.</p>}
+      <div className="pdf-contents">
+        <span><ListChecks size={18} />{selfReport ? 'Tu cuestionario' : 'El cuestionario'}</span>
+        <ArrowRight size={16} /><span><Eye size={18} />{data.narrative ? 'Tu lectura' : 'Miradas simbólicas'}</span>
+        <ArrowRight size={16} /><span><PencilLine size={18} />{data.plan ? 'Un paso posible' : 'Tus notas'}</span>
+      </div>
+      {example && <p className="pdf-note">Ejemplo local con datos ficticios. No representa un análisis real.</p>}
       <div className="pdf-footer"><p>Generado por Umbra · TFG Ingeniería en Software, Universidad Siglo 21.</p><p>Umbra no es terapia ni diagnóstico. No uses esta lectura para tomar decisiones clínicas.</p><p>Si estás en crisis: 135 (CABA y GBA) · 911 · 0800-999-0091 (Argentina, 24 horas).</p></div>
     </div>
 
@@ -71,8 +78,10 @@ export function ReportContent({ data, active = 'cover', playback = 'reduced' }: 
       <p><a href="https://umbra-sigma.vercel.app/assessment">Completar mi cuestionario en Umbra</a></p>
     </div>}
 
+    {interview && <InterviewPage interview={interview} selected={active === 'interview'} />}
+
     {data.narrative && <div data-current={active === 'reading' || undefined} className="pdf-section pdf-reading">
-      <div className="pdf-section-heading"><h2>No necesitás encajar<br />en esta lectura.</h2><p>Este texto se generó con IA a partir de lo que compartiste. Puede equivocarse. Vos decidís qué tiene sentido en tu experiencia y qué no.</p></div>
+      <div className="pdf-section-heading"><h2>No necesitás encajar<br />en esta lectura.</h2><p>{example ? 'Esta lectura se escribió para un perfil ficticio.' : 'Este texto se generó con IA a partir de lo que compartiste.'} Puede equivocarse. Vos decidís qué tiene sentido en tu experiencia y qué no.</p></div>
       <div className="pdf-reading-guide pdf-keep"><div><Eye size={26} /><strong>Reconocé</strong><p>Subrayá una idea que te resulte cercana.</p></div><div><Question size={26} /><strong>Contrastá</strong><p>Buscá un ejemplo real. También vale disentir.</p></div><div><PencilLine size={26} /><strong>Elegí</strong><p>Quedate con una pregunta para seguir pensando.</p></div></div>
       <div className="pdf-archetype pdf-keep"><ReadingArt chapter={3} /><div><h3>{info.name}</h3><p>{info.description}</p>{secondaryName && <p>Figura secundaria: {secondaryName}</p>}<p className="pdf-note">Una imagen para acompañar la lectura: el arquetipo es una figura simbólica elegida por IA. No es tu identidad, un diagnóstico ni una capacidad medida.</p></div></div>
       <SectionedNarrative content={data.narrative} presentation="document" />
@@ -89,7 +98,7 @@ export function ReportContent({ data, active = 'cover', playback = 'reduced' }: 
 
     {data.plan && <div data-current={active === 'plan' || undefined} className="pdf-section pdf-new-page">
       <div className="pdf-section-heading pdf-ink-heading"><PencilLine size={46} weight="thin" /><h2>De una idea<br />a algo que podés probar.</h2><p>No hace falta hacer todo. Elegí una propuesta que tenga lugar en tu día y adaptala a tu realidad.</p></div>
-      <p className="pdf-note">Propuestas generadas por IA, no indicaciones terapéuticas. Los casilleros son para tus notas en papel; no reflejan ni cambian el progreso de la app.</p>
+      <p className="pdf-note">{example ? 'Actividades del ejemplo ficticio.' : 'La IA propone las actividades. No son indicaciones terapéuticas.'} Los casilleros son para tus notas en papel. Las marcas de la app se conservan por separado.</p>
       {data.plan.areas.map(area => <section key={area.id} className="pdf-area">
         <div className="pdf-area-lead pdf-keep">
         <div className="pdf-area-heading"><h3>{area.name}</h3></div>

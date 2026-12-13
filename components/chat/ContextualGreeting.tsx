@@ -1,6 +1,6 @@
 import { activeReflection } from '@/lib/profile/context';
 import { ARCHETYPE_INFO } from '@/types';
-import { InkPrint } from '@/components/motion/InkPrint';
+import { InteriorPrint } from '@/components/portrait/InteriorPrint';
 import { BIG_FIVE_LABELS } from '@/lib/dimensions/labels';
 import type { BigFive } from '@/types';
 import type { ChatShellProfile } from './ChatShell';
@@ -30,7 +30,7 @@ export function ContextualGreeting({ profile }: ContextualGreetingProps) {
           : profile.context.interview === 'dismissed' ? 'Tu entrevista quedó fuera del chat. Podemos empezar por lo que te pasa hoy.'
             : 'Podés traer una situación concreta. Cuando use una respuesta de tu perfil, vas a poder ver de dónde salió.';
     return <div className="chat-welcome">
-      <InkPrint art="encuentro" className="chat-vignette" />
+      <InteriorPrint subject="swallows" className="chat-vignette" />
       <p>{greeting}</p>
       <h2>{idea?.question ?? '¿Sobre qué querés pensar hoy?'}</h2>
       <p>{description}</p>
@@ -48,7 +48,7 @@ export function ContextualGreeting({ profile }: ContextualGreetingProps) {
 
   return (
     <div className="chat-welcome">
-      <InkPrint art="encuentro" className="chat-vignette" />
+      <InteriorPrint subject="swallows" className="chat-vignette" />
       <p className="font-body text-sm normal-case tracking-normal text-text-3">
         {firstName ? `Hola, ${firstName}` : 'Hola'}
       </p>

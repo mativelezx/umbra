@@ -1,12 +1,21 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Check } from '@phosphor-icons/react';
 import { MotionToggle, useAmbientMotion } from '@/components/motion/AmbientMotion';
 
 const animals = ['Lechuza', 'Zorro', 'Carpincho', 'Cóndor', 'Yaguareté', 'Guanaco', 'Tero', 'Tortuga'] as const;
 const key = 'umbra:ilustracion:v1';
 const change = 'umbra:ilustracion';
+const ExampleAvatar = createContext<{ index: number; set: (value: number) => void } | null>(null);
+
+// The fictional profile must never inherit or overwrite the owner's choice.
+export function ExampleAvatarProvider({ children }: { children: ReactNode }) {
+  const [index, set] = useState(0);
+  return <ExampleAvatar.Provider value={{ index, set }}>{children}</ExampleAvatar.Provider>;
+}
+
+const defaultAvatar = () => '0';
 let memory: string | null = null;
 function subscribe(listener: () => void) {
   window.addEventListener(change, listener);
@@ -17,8 +26,9 @@ function read() {
   catch { return memory ?? '0'; }
 }
 function useAnimal() {
-  const chosen = useSyncExternalStore(subscribe, read, () => '0');
-  return animals[Number(chosen)] ? Number(chosen) : 0;
+  const example = useContext(ExampleAvatar);
+  const chosen = useSyncExternalStore(subscribe, example ? defaultAvatar : read, defaultAvatar);
+  return example?.index ?? (animals[Number(chosen)] ? Number(chosen) : 0);
 }
 function choose(index: number) {
   memory = String(index);
@@ -50,11 +60,13 @@ export function CompanionPortrait() {
 
 export function CompanionPicker() {
   const active = useAnimal();
+  const example = useContext(ExampleAvatar);
+  const select = example?.set ?? choose;
   return <fieldset className="fauna-picker">
     <legend>Elegí tu avatar</legend>
-    <p>Solo en esta pestaña. No influye en la lectura ni se envía a la IA.</p>
+    <p>{example ? 'Solo para este ejemplo. El avatar de tu cuenta queda igual.' : 'Solo en esta pestaña. No influye en la lectura ni se envía a la IA.'}</p>
     <div>{animals.map((name, index) => <label key={name}>
-      <input type="radio" className="sr-only" name="ilustracion" checked={active === index} onChange={() => choose(index)} />
+      <input type="radio" className="sr-only" name="ilustracion" checked={active === index} onChange={() => select(index)} />
       <Seal index={index} /><span>{name}</span>
       {active === index && <Check aria-hidden="true" weight="bold" size={18} />}
     </label>)}</div>

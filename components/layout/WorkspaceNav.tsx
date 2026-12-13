@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { WorkspaceLink as Link } from '@/components/layout/WorkspaceLink';
+import { useWorkspacePath } from './WorkspaceLink';
 
 const items = [
   {
@@ -37,7 +37,7 @@ const items = [
 ];
 
 export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
-  const pathname = usePathname();
+  const pathname = useWorkspacePath();
   const selected = items.findIndex(item => pathname.startsWith(item.href) || (item.href === '/dashboard' && pathname === '/assessment'));
   return (
     <ul className="workspace-routes" data-active={selected}>

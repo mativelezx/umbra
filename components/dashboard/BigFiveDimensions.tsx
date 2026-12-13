@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import Link from 'next/link';
+import { WorkspaceLink as Link } from '@/components/layout/WorkspaceLink';
 import { Compass, Handshake, ListChecks, UsersThree, Waves } from '@phosphor-icons/react';
 import type { BigFive } from '@/types';
 import { BIG_FIVE_LABELS } from '@/lib/dimensions/labels';

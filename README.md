@@ -2,6 +2,12 @@
 
 Prototipo de autoconocimiento para el Trabajo Final de Graduación de Ingeniería en Software, Universidad Siglo 21. Reúne escritura personal, un cuestionario opcional, una lectura orientativa y actividades para elegir. No es terapia, diagnóstico ni una medición psicológica validada.
 
+## Recorrido de la plataforma en esta revisión local
+
+Con el proyecto en marcha, elegí **Ver por dentro** en la portada o abrí `/interior`. El recorrido usa un perfil ficticio. Permite revisar las ocho respuestas de Ana, consultar el cálculo del cuestionario, leer por capítulos, marcar pasos, explorar un chat guiado y descargar un informe. El chat trae respuestas preparadas y el navegador descarta los cambios al recargar.
+
+Para ensayar sin servidor ni cuenta, generá un archivo autónomo con `node scripts/export-interior.mjs /ruta/existente/Umbra-interior.html`. La [guía técnica de entrevista y contexto](docs/ENTREVISTA-Y-CONTEXTO.md#la-plataforma-por-dentro) detalla las diferencias con una sesión autenticada.
+
 ## Revisión técnica para la defensa · 12 de diciembre de 2026
 
 La rama `defensa-20261212` parte de `6a2e998`. Para la demostración se usa una cuenta ficticia ya confirmada. La fecha identifica la revisión, no la mesa. El acceso se conserva fuera de Git. Las cifras y publicaciones de septiembre, identificadas abajo, describen esa entrega.

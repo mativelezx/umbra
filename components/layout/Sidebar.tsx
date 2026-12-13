@@ -1,12 +1,12 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { WorkspaceLink as Link } from '@/components/layout/WorkspaceLink';
+import { useWorkspacePath } from './WorkspaceLink';
 import { WorkspaceNav } from './WorkspaceNav';
 import { Companion } from '@/components/ui/Companion';
 
 export function Sidebar() {
-  const pathname = usePathname();
+  const pathname = useWorkspacePath();
   return (
     <nav aria-label="Navegación principal" className="workspace-sidebar">
       <WorkspaceNav />

@@ -9,6 +9,20 @@ function Reading() {
 }
 
 describe('Explore a profile without losing context', () => {
+  it('enters through the interview when available and recovers if it is removed', () => {
+    const sections = { questionnaire: 'Cuestionario', reading: <Reading />, measurement: 'Medición', interpretation: 'Símbolo' };
+    const { rerender } = render(<ProfileWorkspace {...sections} interview="Historia" />);
+    expect(screen.getByRole('tabpanel', { name: 'Tu entrevista' })).toHaveTextContent('Historia');
+    expect(screen.queryByText('Pasaje 1')).not.toBeInTheDocument();
+    const interview = screen.getByRole('tab', { name: 'Tu entrevista' });
+    fireEvent.keyDown(interview, { key: 'ArrowLeft' });
+    expect(screen.getByRole('tab', { name: 'Otras miradas' })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Otras miradas' }), { key: 'ArrowRight' });
+    expect(interview).toHaveFocus();
+    rerender(<ProfileWorkspace {...sections} />);
+    expect(screen.queryByRole('tab', { name: 'Tu entrevista' })).not.toBeInTheDocument();
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Cuestionario');
+  });
   it('moves the guided entry into the reading panel without resetting the current passage', async () => {
     render(<ProfileWorkspace questionnaire={<p>Mis respuestas</p>} reading={<Reading />} measurement={<p>Estimación experimental.</p>} interpretation={<p>Interpretación simbólica.</p>} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Tu lectura' }));

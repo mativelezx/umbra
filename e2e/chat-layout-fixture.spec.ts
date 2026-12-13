@@ -33,6 +33,8 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
         resolveDir: process.cwd(), loader: 'tsx',
       },
       bundle: true, write: false, outfile: 'chat.js', format: 'iife', platform: 'browser', jsx: 'automatic',
+      // Artwork is served by Next, including in the isolated layout.
+      external: ['/retrato/*'],
       // next/image checks optional framework flags in its standalone browser bundle.
       define: { 'process.env': '{}', 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_DEMO_MODE': '"true"' },
       plugins: [{

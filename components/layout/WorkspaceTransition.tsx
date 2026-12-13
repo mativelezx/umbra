@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { useWorkspacePath } from './WorkspaceLink';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { BrandMark } from './BrandMark';
@@ -9,7 +9,7 @@ import { useMotionPaused } from '@/components/motion/AmbientMotion';
 import { useWorkspaceEntrance } from '@/components/motion/MotionProvider';
 
 export function WorkspaceTransition({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = useWorkspacePath();
   const paused = useMotionPaused();
   const workspaceEntered = useWorkspaceEntrance();
   const previous = useRef(pathname);

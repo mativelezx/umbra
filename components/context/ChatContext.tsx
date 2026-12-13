@@ -2,13 +2,14 @@
 
 import { useId, useRef } from 'react';
 import { BookOpen, CaretDown, X } from '@phosphor-icons/react';
-import type { PersonalContext } from '@/types';
+import type { PersonalContext, ReflectionReview } from '@/types';
 import { OwnerReflection } from './OwnerReflection';
 import { SourceList } from './SourceList';
 import styles from './Context.module.css';
 
-export function ChatContext({ context, enabled, onEnable, busy }: {
+export function ChatContext({ context, enabled, onEnable, busy, onExampleReview }: {
   context: PersonalContext; enabled: boolean; onEnable: (value: boolean) => void; busy: boolean;
+  onExampleReview?: (value: ReflectionReview) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
@@ -25,14 +26,16 @@ export function ChatContext({ context, enabled, onEnable, busy }: {
       </header>
       <label className={styles.switch}>
         <input type="checkbox" checked={enabled} disabled={busy} onChange={event => onEnable(event.target.checked)} />
-        Usar mi perfil y la conversación
+        {onExampleReview ? 'Usar el perfil de Ana' : 'Usar mi perfil y la conversación'}
       </label>
-      <p className={styles.hint}>{enabled
+      <p className={styles.hint}>{onExampleReview
+        ? enabled ? 'En este ejemplo, cada respuesta está escrita de antemano y cita los datos ficticios de Ana. Podés retirar la entrevista o apagar el perfil completo.' : 'Las nuevas respuestas dejan de consultar el perfil. Los mensajes anteriores siguen a la vista hasta que reinicies el chat.'
+        : enabled
         ? 'Al responder, la IA puede recibir el perfil disponible y hasta diez mensajes recientes de este chat desde la última actualización del perfil. Siempre podés corregir una idea.'
         : 'Mientras esté apagado, la IA recibe solo tu mensaje. El historial se guarda. Al reactivar el contexto o volver a abrir esta pantalla, el chat podrá consultar los mensajes recientes.'}</p>
       {enabled && <>
         {context.interview === 'unavailable' && <p>La entrevista ya no está disponible para personalizar.</p>}
-        <OwnerReflection context={context} inChat />
+        <OwnerReflection context={context} inChat onExampleReview={onExampleReview} />
         {hasProfile && <details className={styles.detail}>
           <summary>Ver los registros disponibles <CaretDown size={16} aria-hidden="true" /></summary>
           <p>Los textos largos se muestran en fragmentos. Los puntos entre corchetes indican dónde hay un recorte.</p>

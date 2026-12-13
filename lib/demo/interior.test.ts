@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { splitReply } from '@/lib/chat/attribution';
+import { activeReflection } from '@/lib/profile/context';
+import { portraitLinks } from '@/lib/profile/portrait-links';
+import { interiorPrompts, sampleAreas, sampleContext, sampleReply, sampleReport } from './interior';
+
+describe('Inside Umbra, fictional case', () => {
+  it('keeps the eight original answers distinct from the scored self-report', () => {
+    const context = sampleContext('unreviewed');
+    expect(context.sources.map(s => s.id)).toEqual(['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'BFI']);
+    expect(context.sources.filter(s => s.kind === 'writing').map(s => s.id)).toEqual(['R3', 'R8']);
+    expect(portraitLinks(context.sources)).toHaveLength(3);
+    expect(context.reflection?.sources).toEqual(['R1', 'R5']);
+    expect(sampleReport.answers).toHaveLength(30);
+    expect(sampleReport.scores.openness).toBeCloseTo((5 + 4 + 5 + 5 + 5 + 4) / 6);
+    expect(context.sources.at(-1)?.answer).toContain('4,67');
+  });
+
+  it('grounds each prepared reply in the right version and type of evidence', () => {
+    const context = sampleContext('explore');
+    for (const { id } of interiorPrompts) {
+      const parsed = splitReply(sampleReply(context, id, true));
+      expect(parsed.ids).toEqual(id === 'report' ? ['BFI'] : id === 'writing' ? ['R3', 'R8'] : ['R1', 'R5']);
+      expect(parsed.version).toBe(Date.parse(context.updatedAt));
+      expect(parsed.text).not.toContain('2026-');
+    }
+  });
+
+  it('moves beyond a familiar question without attributing a new trait', () => {
+    const known = sampleContext('known');
+    expect(activeReflection(known)).toBeNull();
+    expect(sampleReply(known, 'why', true)).not.toEqual(sampleReply(sampleContext('explore'), 'why', true));
+  });
+
+  it('withdraws all interview excerpts without erasing the independent questionnaire', () => {
+    const context = sampleContext('dismissed');
+    expect(context.sources.map(s => s.id)).toEqual(['BFI']);
+    expect(activeReflection(context)).toBeNull();
+    for (const { id } of interiorPrompts) {
+      const parsed = splitReply(sampleReply(context, id, true));
+      expect(parsed.ids).toEqual(id === 'report' ? ['BFI'] : []);
+      expect(parsed.text).not.toMatch(/colectivo|cuaderno|dibujo|amiga/);
+    }
+  });
+
+  it('never cites the profile when switched off or shares progress across visits', () => {
+    for (const { id } of interiorPrompts) {
+      const reply = splitReply(sampleReply(sampleContext('explore'), id, false));
+      expect(reply.ids).toEqual([]);
+      expect(reply.version).toBeNull();
+      expect(reply.text).toContain('solo tengo tu pregunta');
+    }
+    sampleAreas()[0].actions[0].microGoals[0].completed = true;
+    expect(sampleAreas()[0].actions[0].microGoals[0].completed).toBe(false);
+  });
+});

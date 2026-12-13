@@ -8,8 +8,6 @@
   --book-type: var(--font-sans);
   --numbers: "SFMono-Regular", "Liberation Mono", Consolas, monospace;
   --turn: cubic-bezier(.22,.72,.16,1);
-  --leaves-a: url(/retrato/laminas-1.webp);
-  --leaves-b: url(/retrato/laminas-2.webp);
   display:flex; flex-direction:column; position:relative;
   margin:0; width:100%; min-height:100vh; min-height:100svh;
   padding:0 clamp(28px,5.15vw,94px); isolation:isolate;
