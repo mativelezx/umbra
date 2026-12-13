@@ -199,7 +199,7 @@ if('ResizeObserver'in window)new ResizeObserver(resize).observe(projection)
 
 function score(){
  const parts=raw.map((v,i)=>i>=3?6-v:v),sum=parts.reduce((s,v)=>s+v,0)
- const [n,phrase]=items[sel],changed=raw.some((v,i)=>v!==baseRaw[i])
+ const [n,phrase]=items[sel],changed=raw.some((v,i)=>v!==initialValues()[i])
  $$('[data-item]').forEach((b,i)=>{
   b.setAttribute('aria-pressed',String(i===sel))
   rewrite(b.querySelector('strong'),String(parts[i]))
@@ -213,11 +213,19 @@ function score(){
  rewrite($('#out'),dec(sum/6))
  $('#addition').textContent=parts.join(' + ')+' = '+sum
  $('#division').textContent=sum+' dividido por 6'
- $('#scale-note').textContent=changed?'Simulación en esta pantalla. El perfil de Ana conserva sus respuestas originales.':'Resume lo que Ana declaró, sin compararla con otras personas.'
+ $('#scale-note').textContent=changed?'Simulación local. Restablecé el ejemplo para recuperar la serie original.':exampleCase==='tfg'?'Es el cálculo de la página 24 del trabajo. Resume las respuestas de ese ejemplo.':'Ana eligió otras respuestas. La regla de cálculo es la misma.'
 }
 $$('[data-rate]').forEach(b=>b.onclick=()=>{raw[sel]=Number(b.dataset.rate);score()})
 $$('[data-item]').forEach(b=>b.onclick=()=>{sel=Number(b.dataset.item);score()})
-$('#resetScale').onclick=()=>{raw=baseRaw.slice();sel=4;score()}
+function restoreSeries(id){
+ exampleCase=id
+ raw=initialValues().slice()
+ sel=id==='tfg'?3:4
+ $$('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===id)))
+ score()
+}
+$$('[data-case]').forEach(b=>b.onclick=()=>{if(exampleCase!==b.dataset.case)restoreSeries(b.dataset.case)})
+$('#resetScale').onclick=()=>restoreSeries(exampleCase)
 function distance(){
  const n=Number($('#pred').value)
  $('#pred-num').textContent=String(n)

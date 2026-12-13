@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { pathToFileURL } from 'node:url';
 import results from '../scripts/defense/results.json';
+import { BFI2S_ITEMS, BFI2S_KEY, bfi2sContributions, bfi2sPoints } from '../lib/assessment/bfi2s';
+import { sampleReport } from '../lib/demo/interior';
 
 const offline = process.env.UMBRA_OFFLINE_DEFENSE;
 const address = offline ? pathToFileURL(offline).href : '/defensa';
@@ -49,9 +51,34 @@ test('a jury can follow the evidence, change a worked example, and enter the fic
   await expect(active.locator('.seqhead')).toHaveCount(5);
   await expect(active.locator('path.edge')).toHaveCount(8);
   await go(12);
+  // The six responses printed on p. 24 differ from the later fictional demo.
+  const domain = 'conscientiousness';
+  const thesis = Array<number>(30).fill(3);
+  BFI2S_KEY[domain].forEach((item, i) => { thesis[Math.abs(item) - 1] = [4, 4, 4, 4, 3, 4][i]; });
+  const checkExample = async (values: number[], exampleItem: number) => {
+    const rows = bfi2sContributions(values, domain);
+    await expect(active.locator('#out')).toHaveText(fixed(bfi2sPoints(values, domain) / 6));
+    await expect(active.locator('#phrase')).toContainText(BFI2S_ITEMS[exampleItem - 1]);
+    await expect(active.locator('[data-item] strong')).toHaveText(rows.map(row => String(row.contribution)));
+    const changed = values.slice();
+    changed[exampleItem - 1] = 2;
+    await active.locator('[data-rate="2"]').click();
+    await expect(active.locator('#out')).toHaveText(fixed(bfi2sPoints(changed, domain) / 6));
+    await active.locator('#resetScale').click();
+    await expect(active.locator('#out')).toHaveText(fixed(bfi2sPoints(values, domain) / 6));
+  };
+  await expect(active.locator('#out')).toHaveText('3,17');
+  await checkExample(thesis, 17);
+  await active.locator('[data-case="ana"]').click();
   await expect(active.locator('#out')).toHaveText('3,33');
-  await active.locator('[data-rate="2"]').click();
-  await expect(active.locator('#out')).toHaveText('3,67');
+  await checkExample(sampleReport.answers, 23);
+  await active.locator('[data-case="tfg"]').click();
+  await expect(active.locator('#out')).toHaveText('3,17');
+  await go(31);
+  await expect(active).toContainText('19 ÷ 6 = 3,17');
+  await expect(active).toContainText('20 ÷ 6 = 3,33');
+  await go(17);
+  await expect(active).toContainText('transcripciones del habla');
   await go(19);
   await active.locator('[data-document="2"]').click();
   await expect(active.locator('.terms')).toContainText('miro fachadas');

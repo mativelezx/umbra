@@ -646,3 +646,15 @@ body.blackout{background:#000}
 .annex-A .subnote{top:654px}
 .annex-H .gridtext a{line-height:1.4}
 .annex-H .gridtext td{padding-block:10px}
+
+.mean .example-chooser{display:flex;background:#eeeeea;border-radius:12px;gap:4px;padding:4px}
+.mean .example-chooser button{font-size:21px;line-height:1.16;padding:9px 17px;border-radius:9px;color:#393933;font-weight:525;transition:background .22s,color .22s}
+.mean .example-chooser button[aria-pressed=true]{background:#151515;color:#fff}
+.mean .scale-head small{font-size:20px;color:var(--aux);font-weight:465}
+.mean .contributions{margin-top:14px}
+.mean .calc #scale-note{font-size:22px;margin:18px 0 14px}
+.mean .calc .always{margin:13px 0 0;padding-top:13px}
+.annex-A .gridtext th:nth-child(1){width:7%}
+.annex-A .gridtext th:nth-child(2){width:45%}
+.annex-A .gridtext th:nth-child(3){width:14%}
+.annex-A .gridtext tbody td:nth-child(n+4){font-variant-numeric:tabular-nums;font-weight:560}

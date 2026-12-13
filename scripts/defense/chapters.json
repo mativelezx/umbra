@@ -83,14 +83,15 @@
     "t": "06:00 a 07:20",
     "section": "Sistema y demostración",
     "icon": "Function",
-    "source": "Módulo de aprendizaje automático, pp. 17–18 y 23–25. Decisiones ADR-026 y ADR-027, p. 72.",
+    "source": "Modelo propio, pp. 17 y 23–25. ADR-026 y ADR-027, p. 72. Vector y reentrenamiento, p. 89.",
     "pages": [
       17,
-      18,
       23,
       24,
       25,
-      72
+      52,
+      72,
+      89
     ]
   },
   {
@@ -112,8 +113,9 @@
     "t": "08:35 a 09:40",
     "section": "Sistema y demostración",
     "icon": "ArrowBendUpLeft",
-    "source": "Flujo de escritura propia y contexto, pp. 24–25. Secuencia basada en la ruta de análisis de diciembre.",
+    "source": "Flujo de escritura propia y contexto, pp. 24–25 y 52. Secuencia basada en la ruta de análisis de diciembre.",
     "pages": [
+      24,
       25,
       52
     ]
@@ -152,10 +154,10 @@
     "t": "11:25 a 12:30",
     "section": "Sistema y demostración",
     "icon": "SlidersHorizontal",
-    "source": "BFI-2-S en español, pp. 12, 24 y 36. Figura 6, p. 50. Ejemplo ficticio con la clave de la p. 3 del instrumento.",
+    "source": "Ejemplo original del TFG, p. 24. BFI-2-S, pp. 12 y 36. La serie de Ana pertenece a la demostración de diciembre.",
     "pages": [
-      12,
       24,
+      12,
       36,
       50
     ]
@@ -166,8 +168,9 @@
     "t": "12:30 a 13:10",
     "section": "Sistema y demostración",
     "icon": "Eye",
-    "source": "Riesgo de sobreinterpretación, pp. 57–58 y 82. Se parafrasea una prueba complementaria de diciembre.",
+    "source": "Riesgo de sobreinterpretación, pp. 16, 57–58 y 82. Paráfrasis de una prueba complementaria de diciembre.",
     "pages": [
+      16,
       57,
       58,
       82
@@ -223,9 +226,10 @@
     "t": "21:00 a 21:55",
     "section": "Evaluación del modelo",
     "icon": "UserCircle",
-    "source": "Reentrenamiento con español original, p. 24 y tabla 41, p. 89. Se excluyeron los datos de un menor.",
+    "source": "Transcripciones en español, pp. 24 y 60. Tabla 41, p. 89. Se excluyeron los datos de un menor.",
     "pages": [
       24,
+      60,
       89
     ]
   },
@@ -248,10 +252,9 @@
     "t": "22:50 a 23:55",
     "section": "Evaluación del modelo",
     "icon": "TextAa",
-    "source": "Representación del texto, pp. 17–18 y 89. Cálculo didáctico con cuatro textos ficticios y scikit-learn.",
+    "source": "Regresión y representación, pp. 17 y 89. Ejemplo didáctico de TF-IDF con cuatro textos ficticios y scikit-learn.",
     "pages": [
       17,
-      18,
       89
     ]
   },
@@ -261,12 +264,11 @@
     "t": "23:55 a 25:00",
     "section": "Evaluación del modelo",
     "icon": "SquaresFour",
-    "source": "Extractor, pp. 17–18, 72 y 74. Cálculo didáctico. [SEP] marca el final y ## une fragmentos de palabra.",
+    "source": "Extractor y representación de 768 valores, pp. 17, 72 y 89. Ejemplo didáctico. [SEP] marca el final y ## une fragmentos.",
     "pages": [
       17,
-      18,
       72,
-      74
+      89
     ]
   },
   {
@@ -275,11 +277,11 @@
     "t": "25:00 a 26:05",
     "section": "Evaluación del modelo",
     "icon": "Function",
-    "source": "Regresores regularizados, pp. 17–18 y 72. Ejemplo numérico de una sola entrada, ajeno al corpus de prueba.",
+    "source": "Regresión Ridge, pp. 17, 72 y 89. Ejemplo numérico con una entrada, independiente de los datos de prueba.",
     "pages": [
       17,
-      18,
-      72
+      72,
+      89
     ]
   },
   {
@@ -312,11 +314,11 @@
     "t": "27:40 a 28:45",
     "section": "Evaluación del modelo",
     "icon": "Rows",
-    "source": "Resultados, tabla 42, p. 90. *La orientación de neuroticismo requiere contrastar el artículo con el archivo de datos.",
+    "source": "Resultados, tabla 42, p. 90. *La orientación de neuroticismo requiere contrastar el artículo con el archivo de datos, p. 62.",
     "pages": [
+      90,
       59,
-      89,
-      90
+      62
     ]
   },
   {
@@ -339,7 +341,7 @@
     "t": "29:50 a 30:35",
     "section": "Verificación y cierre",
     "icon": "ClockClockwise",
-    "source": "Guardado de HU-05, p. 36 y tabla 13, p. 45. Prueba de conflicto de versión en la implementación de diciembre.",
+    "source": "Guardado en HU-05, p. 36 y tabla 13, p. 45. El conflicto de versión se simuló en una prueba de la API de diciembre.",
     "pages": [
       36,
       45
@@ -364,13 +366,16 @@
     "t": "31:30 a 32:30",
     "section": "Verificación y cierre",
     "icon": "CheckCircle",
-    "source": "Controles operativos, pp. 52–54 y 76–80. Verificación complementaria con datos ficticios del 13 de diciembre.",
+    "source": "Controles, pp. 52–54 y 76–80. Límite del proveedor, p. 60. Comprobación complementaria del 13 de diciembre.",
     "pages": [
+      60,
       52,
       53,
       54,
       76,
+      77,
       78,
+      79,
       80
     ]
   },
@@ -406,14 +411,14 @@
   },
   {
     "n": 31,
-    "title": "Cálculo completo",
+    "title": "Dos cálculos con la misma clave",
     "t": "Consulta A",
     "section": "Anexos técnicos",
     "icon": "SlidersHorizontal",
-    "source": "BFI-2-S, pp. 12 y 24. Figura 6, p. 50. John y Soto, versión española, clave en la p. 3 del instrumento.",
+    "source": "Cálculo del escrito, p. 24. Caso de Ana, versión de diciembre. BFI-2-S en español de John y Soto, clave en la p. 3 del instrumento.",
     "pages": [
-      12,
       24,
+      12,
       50
     ]
   },
@@ -423,10 +428,11 @@
     "t": "Consulta B",
     "section": "Anexos técnicos",
     "icon": "Rows",
-    "source": "Tabla 42, p. 90. *La orientación de neuroticismo es provisional.",
+    "source": "Tabla 42, p. 90. *La orientación de neuroticismo es provisional, p. 62.",
     "pages": [
+      90,
       59,
-      90
+      62
     ]
   },
   {
@@ -435,10 +441,11 @@
     "t": "Consulta C",
     "section": "Anexos técnicos",
     "icon": "Function",
-    "source": "Tablas 43 y 44, pp. 90–91. La diferencia se calculó antes del redondeo.",
+    "source": "Tablas 43 y 44, pp. 90–91. Se restó antes de redondear. *Ver salvedad de la p. 62.",
     "pages": [
+      91,
       90,
-      91
+      62
     ]
   },
   {
@@ -447,11 +454,14 @@
     "t": "Consulta D",
     "section": "Anexos técnicos",
     "icon": "GearSix",
-    "source": "Figura 8, pp. 51–53. Rutas verificadas en el código de diciembre.",
+    "source": "Figura 8, pp. 51–53. Operaciones de guardado y consulta, pp. 36–38. Rutas verificadas en el código de diciembre.",
     "pages": [
       51,
       52,
-      53
+      53,
+      36,
+      37,
+      38
     ]
   },
   {

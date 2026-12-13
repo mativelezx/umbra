@@ -197,11 +197,14 @@ add('engineering context','ink','Conversación · POST /api/chat',`
 const items=[[4,'Formal, constante',4],[9,'Que mantiene todo limpio y ordenado',3],[11,'Tenaz, que trabaja hasta terminar la tarea',5],[17,'Que tiende a ser desorganizado/a',3],[23,'A quien le cuesta empezar las tareas',4],[25,'Que puede ser algo descuidado/a',3]]
 const choices=['Muy en desacuerdo','Algo en desacuerdo','Neutral, sin opinión','Algo de acuerdo','Muy de acuerdo']
 const baseRaw=items.map(row=>row[2])
-let raw=baseRaw.slice(),sel=4
+// TFG, p. 24, and the later fictional interview have the same key and different answers.
+const writtenRaw=[4,4,4,4,3,4]
+let exampleCase='tfg',raw=writtenRaw.slice(),sel=3
+const initialValues=()=>exampleCase==='tfg'?writtenRaw:baseRaw
 add('mean','white','El cuestionario opcional',`
  <h2 class="rise">¿Cómo se calcula el promedio de responsabilidad?</h2>
  <p class="deck-lead rise">El BFI-2-S es el inventario breve de los cinco grandes. Agrupa 30 frases en cinco dimensiones. Cada promedio usa seis respuestas de 1 a 5. En las frases inversas se resta la respuesta a seis.</p><div class="scale-editor rise">
-  <div class="scale-head"><strong>Responsabilidad <small>Aporte de cada frase</small></strong><button id="resetScale" class="plain">${ic('ArrowCounterClockwise')} Restablecer</button></div>
+  <div class="scale-head"><div class="example-chooser" role="group" aria-label="Elegir respuestas de ejemplo"><button data-case="tfg" aria-pressed="true">Tesis · p. 24</button><button data-case="ana" aria-pressed="false">Caso de Ana</button></div><small>Aporte por frase</small><button id="resetScale" class="plain">${ic('ArrowCounterClockwise')} Restablecer</button></div>
   <div class="contributions" id="contrib" role="group" aria-label="Elegir una frase">${items.map(([id],i)=>`<button data-item="${i}" aria-pressed="${i===sel}"><span>Frase ${id}</span><strong></strong></button>`).join('')}</div>
   <div class="q-line"><span id="phrase"></span><span id="kind"></span></div>
   <div class="radio-scale" role="group" aria-label="Respuesta de uno a cinco">${choices.map((a,i)=>`<button data-rate="${i+1}" aria-label="${i+1}, ${a}">${i+1}</button>`).join('')}</div>
@@ -209,11 +212,11 @@ add('mean','white','El cuestionario opcional',`
  </div>
  <div class="calc rise">
   ${cap('Promedio de 1 a 5')}
-  <output id="out" aria-live="polite">3,33</output>
+  <output id="out" aria-live="polite">3,17</output>
   <div id="addition"></div><div id="division"></div>
-  <p id="scale-note">Resume lo que Ana declaró, sin compararla con otras personas.</p>
+  <p id="scale-note">La serie del escrito suma 19 puntos. Es un ejemplo de autoinforme.</p>
   <p class="always">Cuanto mayor es el acuerdo con una frase inversa, menor es su aporte.</p>
- </div>`,'BFI-2-S en español. Inventario breve de los cinco grandes. Clave en la p. 3 del instrumento. Caso ficticio de Ana.')
+ </div>`,'BFI-2-S en español. Inventario breve de los cinco grandes. Clave en la p. 3 del instrumento. Dos series de respuestas ficticias.')
 add('incident','white','Aplicación · Un error observado en una prueba',`
  <div class="scene-left">
   <h2 class="rise">La IA cambió un<br>detalle del relato.</h2>
@@ -252,7 +255,7 @@ add('live','ink','Demostración',`
 
 
 add('engineering history','white','Modelo de aprendizaje automático · Datos de la primera versión',`
- ${titleBlock('El modelo inicial se entrenó sobre todo con textos en inglés','Para investigar si serviría en español había que separar dos preguntas. ¿Cambian los resultados al traducir el mismo texto? ¿Qué pasa con personas que escribieron originalmente en español?')}
+ ${titleBlock('El modelo inicial se entrenó sobre todo con textos en inglés','Para investigar si serviría en español había que separar dos preguntas. ¿Cambian los resultados al traducir el mismo texto? ¿Qué ocurre con relatos producidos originalmente en español?')}
  <div class="corpus-grid rise">
   <section>${plate('BookOpen',38)}<h3>Datos de partida</h3>
    <p><b>2.467</b> ensayos en inglés con etiquetas binarias, 0 o 1.</p>
@@ -266,14 +269,14 @@ add('engineering history','white','Modelo de aprendizaje automático · Datos de
    <p>De los 250 casos de prueba, 248 eran ensayos en inglés y dos eran viñetas.</p>
    <p>Se comparó cada ensayo con su traducción al español.</p></section>
  </div>
- ${takeaway('Traducir conserva a los mismos autores. Para evaluar escritura original en español se incorporó el corpus PersonText.','ArrowRight')}`)
+ ${takeaway('Una traducción conserva a los mismos autores. Para estudiar otros participantes se usó PersonText.','ArrowRight')}`)
 const people=(n,cl='')=>`<div class="people ${cl}" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i style="--start:${(i%10)*24+Math.floor(i/10)*54}ms">${ic('User')}</i>`).join('')}</div>`
 add('engineering splits','paper','Preparación de datos · PersonText',`
- ${titleBlock('PersonText permite evaluar escritura original en español','PersonText reúne relatos y puntuaciones de sus autores en un cuestionario de personalidad (IPIP). Se agruparon los relatos por persona para que el modelo no reconociera en la prueba autores ya vistos.')}
+ ${titleBlock('PersonText aporta relatos orales en español','El conjunto reúne transcripciones del habla y resultados de un cuestionario de personalidad (IPIP). Se separó a los participantes para que ningún autor de prueba apareciera en el entrenamiento.')}
  <div class="partition rise">
  <div><div class="partition-heading"><strong>80</strong><p><b>Adultos de desarrollo</b>210 relatos de la versión 1</p></div>${people(80,'development')}</div>
  <div><div class="partition-heading"><strong>30</strong><p><b>Adultos de prueba</b>89 relatos únicos de la versión 2</p></div>${people(30,'reserved')}<p class="duplicate">Se retiró la segunda copia de un relato duplicado. Se conservaron los 30 autores.</p></div></div>
- ${takeaway('Los 30 autores de la prueba eran nuevos en la versión ampliada del mismo corpus. Cada persona contó una vez.','UserCircle')}`,
+ ${takeaway('Cada adulto contó una vez. Queda por comprobar si el modelo funciona con textos escritos en Umbra.','UserCircle')}`,
  'TFG, tabla 41, p. 89. Ningún autor aparece en ambos grupos. Falta evaluar en otra población.')
 add('engineering compare-inputs','paper','Diseño experimental · Modelos de referencia',`
  ${titleBlock('¿Aporta información leer el texto de cada autor?','Se buscó estimar la puntuación del autor para cada rasgo. Se usaron valores IPIP reescalados de 0 a 100. El cuestionario BFI-2-S de la aplicación se calcula aparte, de 1 a 5.')}
@@ -381,7 +384,7 @@ add('engineering protection','paper','Prueba de la revisión de mensajes',`
  ${takeaway('La revisión combinada detectó los 25 casos marcados. Queda por evaluar su desempeño en conversaciones reales.','Info')}`,
  'TFG, anexo C, pp. 74–75 y p. 80. Clasificación experimental sin revisión profesional independiente.')
 add('engineering operations','white','Verificación del prototipo · Pruebas reproducibles',`
- ${titleBlock('¿Qué se comprobó con la cuenta de ensayo?','Las pruebas de diciembre usaron datos ficticios. En la web publicada se comprobó que era posible recibir una respuesta nueva, recuperar las fuentes y guardar el avance de una actividad.')}
+ ${titleBlock('¿Qué se comprobó con la cuenta de ensayo?','La tesis documentó una interrupción por el límite del proveedor. El 13 de diciembre se repitió la prueba con datos ficticios y se obtuvo una respuesta nueva en la web.')}
  <div class="evidence-grid rise">
  ${[['Chat','Una respuesta nueva vinculó dos referencias. Al reabrir el chat, ambas citas seguían allí.','ChatCircle'],['Actividad','Se marcó un paso, se recargó la cuenta y se comprobó el estado. Después se deshizo la marca.','CheckCircle'],['Exportación','Se descargó un PDF con datos del perfil de prueba. La generación del archivo también funciona en el ejemplo local.','FilePdf']].map(([name,sym,icon])=>`<div>${ic(icon)}<h3>${name}</h3><p>${sym}</p></div>`).join('')}
  </div>
@@ -413,9 +416,10 @@ const reference=(name,head,sub,cols,data,note,src,parent,style='')=>{
  `<h2 class="rise">${head}</h2><p class="deck-lead rise">${sub}</p><div class="supp rise">${rowTable(cols,data)}</div>
  <div class="subnote rise">${note}</div>${go(parent,'Volver al tema')}`,src)
 }
-reference('A','¿Qué respondió Ana y qué se sumó?','El BFI-2-S es la versión breve del inventario de los cinco grandes. En responsabilidad, tres frases se puntúan en sentido inverso. Esta es la serie original del caso ficticio.',
-['Ítem','Texto de la frase','Acuerdo','Operación','Aporte'],items.map(([id,name,v],i)=>[id,name,v,i>=3?'6 − '+v:'Directa',i>=3?6-v:v]),
-'Los aportes suman 20. El promedio es 20 ÷ 6 = 3,33. Las respuestas de acuerdo se registran entre 1 y 5.',
+const explainPart=(v,i)=>v+' → '+(i>=3?6-v:v)
+reference('A','¿Por qué aparecen dos promedios distintos?','Se aplica la misma clave a dos series de respuestas. La flecha lleva del acuerdo elegido al aporte de cada frase. En las tres últimas, el aporte es seis menos la respuesta.',
+['Ítem','Texto de la frase','Clave','Tesis · p. 24','Caso de Ana'],items.map(([id,name,v],i)=>[id,name,i>=3?'Inversa':'Directa',explainPart(writtenRaw[i],i),explainPart(v,i)]),
+'La serie de la tesis da 19 ÷ 6 = 3,17. Las respuestas de Ana dan 20 ÷ 6 = 3,33. Son los valores iniciales, antes de editar.',
 'John y Soto. Versión española de Gallardo-Pujol y colaboradores. Clave de puntuación en la p. 3 del instrumento.',12)
 reference('B','¿Sirvió volver a entrenar el modelo?','En los 30 adultos reservados, el nuevo modelo con DistilBERT redujo el error frente al histórico. La constante siguió por debajo del nuevo modelo en los cinco rasgos.',
 ['Error medio','Histórico','DistilBERT nuevo','TF-IDF nuevo','Constante'],results.map(o=>[o.name,...[3,2,1,0].map(i=>dec(o.mae[i]))]),
