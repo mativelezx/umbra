@@ -197,8 +197,10 @@ test.describe('New dashboard + chat via ChatGPT seed flow', () => {
 
     // Dashboard NEW layout
     await page.waitForURL('**/dashboard', { timeout: 30_000 });
+    await expect(page.locator('[data-daily]')).toBeVisible();
+    await page.getByRole('link', { name: 'Perfil', exact: true }).click();
     await expect(
-      page.getByRole('heading', { name: /Mi resultado/i }),
+      page.getByRole('heading', { name: /Mi perfil/i }),
     ).toBeVisible({ timeout: 15_000 });
     // Wait for narrative to land
     await page.getByRole('tab', { name: 'Tu lectura', exact: true }).click();

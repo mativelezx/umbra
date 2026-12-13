@@ -2,12 +2,17 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { ChatShell } from './ChatShell';
+import { WorkspaceViews } from '@/components/layout/WorkspaceViews';
+import { sampleContext } from '@/lib/demo/interior';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({refresh:vi.fn()}), usePathname: () => '/chat' }));
 
 vi.mock('@/components/layout/LayoutShell', () => ({
   LayoutShell: ({ children }: { children: ReactNode }) => <main>{children}</main>,
 }));
 
 beforeEach(() => {
+  vi.stubGlobal('innerWidth', 390);
   Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
 });
@@ -15,10 +20,13 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+  Reflect.deleteProperty(HTMLElement.prototype, 'scrollTo');
 });
 
 it('lets a narrow-screen user open history, load a conversation, and start again', async () => {
   const scrollIntoView = vi.fn();
+  const scrollTo = vi.fn();
+  Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: scrollTo });
   Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView });
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
   const fetchMock = vi.fn(async (url: string) => new Response(JSON.stringify({
@@ -36,7 +44,9 @@ it('lets a narrow-screen user open history, load a conversation, and start again
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
   fireEvent.click(await screen.findByRole('button', { name: /Conversación de prueba/ }));
   expect(await screen.findByText('Un mensaje sintético para esta prueba.')).toBeInTheDocument();
-  expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'end' });
+  expect(scrollIntoView).not.toHaveBeenCalled();
+  expect(scrollTo).toHaveBeenCalledWith({ behavior: 'instant', top: expect.any(Number) });
+  expect(scrollTo.mock.instances.at(-1)).toBe(screen.getByRole('region', { name: 'Mensajes de la conversación' }));
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
   expect(fetchMock).toHaveBeenCalledWith('/api/chat/conversations/synthetic-chat', { signal: expect.any(AbortSignal) });
 
@@ -104,4 +114,50 @@ it('ignores a late response after the user starts a new conversation', async () 
   expect(screen.queryByText('Texto tardío que no pertenece a esta conversación.')).not.toBeInTheDocument();
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   expect(screen.getByRole('textbox', { name: 'Tu mensaje' })).toBeEnabled();
+});
+
+it('carries one unsent draft between Hoy and Chat only for the same profile version', async () => {
+  const fetchMock = vi.fn(async () => Response.json({ data:{conversations:[]} }));
+  vi.stubGlobal('fetch',fetchMock);
+  const context = sampleContext('unreviewed');
+  const show = (daily: boolean, updatedAt: string) => <WorkspaceViews>
+    <ChatShell key={String(daily)} daily={daily} profile={{ firstName:'Ana', archetype:'sage', context:{...context, updatedAt} }} />
+  </WorkspaceViews>;
+  const shell = render(show(true,context.updatedAt));
+  const input = () => screen.getByRole('textbox',{name:'Tu mensaje'});
+  fireEvent.change(input(),{target:{value:'Una pregunta privada sin enviar'}});
+  shell.rerender(show(false,context.updatedAt));
+  expect(input()).toHaveValue('Una pregunta privada sin enviar');
+  shell.rerender(show(true,'2026-12-14T00:00:00.000Z'));
+  expect(input()).toHaveValue('');
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('rechecks ownership when returning to a chat and forgets a rejected conversation', async () => {
+  const requests: string[] = [];
+  let allowed = true;
+  vi.stubGlobal('fetch', vi.fn(async (url:string) => {
+    requests.push(url);
+    if (url === '/api/chat') return sse(event({type:'start',conversationId:'owned'})+event({type:'text',chunk:'Respuesta nueva.'})+event({type:'done'}));
+    return allowed ? Response.json({data:{id:'owned',messages:[{id:'a1',role:'assistant',content:'Conversación recuperada.'}]}})
+      : Response.json({error:'not_found'},{status:404});
+  }));
+  const show = (daily:boolean) => <WorkspaceViews><ChatShell key={String(daily)} daily={daily} profile={null} /></WorkspaceViews>;
+  const shell = render(show(true));
+  const input = () => screen.getByRole('textbox',{name:'Tu mensaje'});
+  fireEvent.change(input(),{target:{value:'Pregunta de prueba'}});
+  fireEvent.click(screen.getByRole('button',{name:'Enviar mensaje'}));
+  await screen.findByText('Respuesta nueva.');
+  await waitFor(() => expect(input()).toBeEnabled());
+  fireEvent.change(input(),{target:{value:'Segunda pregunta'}});
+  shell.rerender(show(false));
+  await screen.findByText('Conversación recuperada.');
+  expect(input()).toHaveValue('Segunda pregunta');
+  allowed = false;
+  shell.rerender(show(true));
+  await screen.findByText('No pudimos abrir esta conversación.');
+  expect(input()).toHaveValue('');
+  expect(screen.queryByText('Conversación recuperada.')).not.toBeInTheDocument();
+  shell.rerender(show(false));
+  expect(requests).toEqual(['/api/chat','/api/chat/conversations/owned','/api/chat/conversations/owned']);
 });

@@ -1,0 +1,19 @@
+.lookup { margin:14px 0 0; max-width:100%; text-align:left; }
+.lookup form { background:white; border:1px solid #d5d5cf; padding:7px 8px 7px 15px; display:flex; align-items:center; gap:12px; border-radius:18px; }
+.lookup form:focus-within { border-color:#575753; box-shadow:0 0 0 2px #1616150b; }
+.lookup form textarea {
+  background:none; border:0; outline:none; resize:vertical; flex:1; width:100%; min-width:0;
+  font:inherit; font-size:15px; padding:6px 0; min-height:34px; max-height:140px; color:#111; line-height:1.47;
+}
+.lookup form textarea:focus-visible { outline:none; }
+.lookup form textarea::placeholder { color:#63635f; }
+.lookup form button { display:grid; place-items:center; width:40px; height:40px; cursor:pointer; flex:none; border:0; border-radius:50%; color:white; background:#181817; }
+.lookup form button:disabled { color:#666660; background:#efefed; cursor:default; }
+.lookup > p,.lookup [role=status] span { color:#565652; font-size:12.5px; line-height:1.46; margin:6px 0 0; }
+.lookup [role=status] { margin-top:15px; display:flex; flex-direction:column; align-items:flex-end; }
+.lookup [role=status] p { background:#efefed; padding:10px 14px; line-height:1.45; max-width:88%; font-size:14px; border-radius:15px 15px 4px 15px; margin:0; overflow-wrap:anywhere; white-space:pre-wrap; }
+.lookup [role=alert] { border:1px solid #353533; border-radius:16px; padding:16px; margin-block:12px; font-size:14px; line-height:1.45; color:#181817; background:#fff; }
+.lookup [role=alert] h2 { font-size:20px; }
+.lookup [role=alert] p { margin-top:8px; }
+.lookup [role=alert] a { display:flex; align-items:center; gap:10px; font-size:14px; min-height:44px; padding-block:6px; text-decoration:underline; color:inherit; }
+@media (max-width:700px) { .lookup form textarea { font-size:16px; } }

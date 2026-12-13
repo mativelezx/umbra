@@ -3,6 +3,7 @@
 import { useId } from 'react';
 import { ArrowsSplit, ArrowUUpLeft, CaretDown, Check, Eye, Footprints, X } from '@phosphor-icons/react';
 import type { PersonalContext, ReflectionReview } from '@/types';
+import { ReflectionDetails } from './ReflectionDetails';
 import { SourceList } from './SourceList';
 import { portraitLinkTitle } from '@/lib/profile/portrait-links';
 import styles from './Context.module.css';
@@ -37,6 +38,11 @@ export function ReflectionCard({ context, onReview, busy, error, example = false
   const single = r.kind === 'observation';
   const linkTitle = r.kind === 'comparison' ? portraitLinkTitle(r, context.sources) : null;
   const sources = r.sources.map(id => context.sources.find(source => source.id === id)).filter(item => !!item);
+  const evidence = <>
+    <p>{linkTitle === 'Decidir hoy' ? 'Umbra toma la primera prioridad que ordenaste y la frase que elegiste. La regla no interpreta el dibujo ni mide tu personalidad.' : linkTitle ? 'Una regla de Umbra relaciona estas dos elecciones y propone una pregunta. No interviene una IA en este cruce.' : explanations[r.kind]}</p>
+    <SourceList sources={sources} />
+    <p>Estas respuestas sirven para pensar la situación. No miden un rasgo ni prueban qué la causó.</p>
+  </>;
   return <section className={styles.reading} data-workspace={workspace || undefined} aria-labelledby={heading} aria-busy={busy}>
     {!compact && <div className={styles.kicker}>
       <ArrowsSplit size={19} aria-hidden="true" />
@@ -50,22 +56,20 @@ export function ReflectionCard({ context, onReview, busy, error, example = false
       {r.alternative && !known && !workspace && <div className={styles.alternative}>
         <h3>Otra posibilidad</h3><p>{r.alternative}</p>
       </div>}
-      <details className={styles.detail}>
-        <summary>{workspace && <ArrowsSplit size={17} aria-hidden="true" />}¿De dónde sale?<CaretDown size={16} aria-hidden="true" /></summary>
-        <p>{linkTitle === 'Decidir hoy' ? 'Umbra toma la primera prioridad que ordenaste y la frase que elegiste. La regla no interpreta el dibujo ni mide tu personalidad.' : linkTitle ? 'Una regla de Umbra relaciona estas dos elecciones y propone una pregunta. No interviene una IA en este cruce.' : explanations[r.kind]}</p>
-        <SourceList sources={sources} />
-        <p>Estas respuestas sirven para pensar la situación. No miden un rasgo ni prueban qué la causó.</p>
-      </details>
-      {workspace && r.alternative && !known && <details className={styles.detail}>
-        <summary><Eye size={17} aria-hidden="true" />Otra posibilidad<CaretDown size={16} aria-hidden="true" /></summary>
-        <p>{r.alternative}</p>
-      </details>}
-      <details className={styles.detail} open={r.review === 'explore' || known || undefined} key={r.review}>
-        <summary><Footprints size={17} aria-hidden="true" />Qué podés probar<CaretDown size={16} aria-hidden="true" /></summary>
-        {!workspace && !single && !known && <p>{r.question}</p>}
-        <p>{r.trial}</p>
-      </details>
+      {workspace ? <ReflectionDetails key={r.review} count={sources.length} evidence={evidence}
+        alternative={known ? undefined : r.alternative ?? undefined} trial={r.trial} startWithTrial={r.review === 'explore' || known} /> : <>
+        <details className={styles.detail}>
+          <summary>¿De dónde sale?<CaretDown size={16} aria-hidden="true" /></summary>
+          {evidence}
+        </details>
+        <details className={styles.detail} open={r.review === 'explore' || known || undefined} key={r.review}>
+          <summary><Footprints size={17} aria-hidden="true" />Qué podés probar<CaretDown size={16} aria-hidden="true" /></summary>
+          {!single && !known && <p>{r.question}</p>}
+          <p>{r.trial}</p>
+        </details>
+      </>}
     </>}
+    {workspace && !dismissed && <p className={styles.reviewQuestion}>¿Qué te pareció esta idea?</p>}
     {!dismissed && <div role="group" aria-label="Cómo te resultó la propuesta" aria-describedby={info} className={styles.actions}>
       {options.map(({ value, text, icon: Icon }) => <button key={value} type="button" disabled={busy}
         onClick={() => onReview(r.review === value ? 'unreviewed' : value)}

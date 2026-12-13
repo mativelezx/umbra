@@ -36,14 +36,14 @@
 .experience { display:grid; flex:1; min-width:0; position:relative; grid-template-columns:45% 55%; grid-template-rows:1fr auto; align-items:center; }
 .heroCopy { position:relative; z-index:1; padding-block:clamp(34px,4svh,80px) clamp(40px,6svh,98px); }
 .hero h1 {
-  font:510 clamp(48px,min(5.2vw,8.2svh),88px)/1.06 var(--book-type);
+  font:520 clamp(39px,min(4.05vw,6.6svh),64px)/1.09 var(--book-type);
   letter-spacing:-.025em;
   font-variation-settings:"opsz" 32;
   margin-left:-.025em;
   text-wrap:nowrap;
 }
-.heroDescription { max-width:38ch; margin-top:clamp(20px,3.5svh,48px); color:#dbdbdb; font-size:clamp(16px,1.18vw,18px); line-height:1.55; }
-.heroActions { flex-wrap:wrap; gap:6px clamp(18px,2.2vw,44px); margin-top:clamp(24px,4.3svh,48px); }
+.heroDescription { max-width:38ch; margin-top:clamp(18px,2.85svh,32px); color:#dbdbdb; font-size:clamp(15px,1.12vw,17px); line-height:1.55; }
+.heroActions { flex-wrap:wrap; gap:6px clamp(18px,2.2vw,44px); margin-top:clamp(18px,3.3svh,38px); }
 .heroActions .primaryAction { min-height:50px; padding:10px 22px; gap:18px; background:var(--landing-paper); color:#000; border-radius:100px; font-size:15px; font-weight:550; }
 .primaryAction:hover { background:#dededb; }
 .howLink { font-size:14px; }

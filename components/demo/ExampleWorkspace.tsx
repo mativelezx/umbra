@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, DownloadSimple } from '@phosphor-icons/react';
 import { DashboardView } from '@/components/dashboard/DashboardView';
 import { ActivityWorkspace } from '@/components/plan/ActivityWorkspace';
@@ -15,17 +15,18 @@ import { DEMO_USER } from '@/lib/demo/seed';
 import { sampleAreas, sampleProfile, sampleReading, sampleReport } from '@/lib/demo/interior';
 import { personalContext } from '@/lib/profile/context';
 import { RIDGE_V1_STATUS } from '@/lib/profile/dimension-display';
-import { GuidedChat, type ExampleConversation } from './GuidedChat';
+import { Today } from '@/components/today/Today';
+import { ExampleChat, type ExampleConversation } from './ExampleChat';
 import type { ReflectionReview } from '@/types';
 import styles from './Example.module.css';
 
 const options = {
   '/settings/profile': ['Tu perfil', 'Ana Demo es un personaje ficticio. Con una cuenta podés modificar tu nombre visible y consultar el correo asociado.'],
-  '/settings/export': ['Bajar todos mis datos', 'Podés descargar un JSON con las respuestas ficticias del ejemplo, las decisiones y el chat guiado. En una cuenta, la copia de datos es independiente del informe de lectura.'],
+  '/settings/export': ['Bajar todos mis datos', 'Podés descargar un JSON con las respuestas ficticias del ejemplo, las decisiones y los mensajes que escribiste en esta visita. En una cuenta, la copia de datos es independiente del informe de lectura.'],
   '/settings/research-opt-out': ['Modo investigación', 'En tu cuenta elegís si querés participar en la investigación y podés retirar tu autorización. Este ejemplo no recibe ni envía autorizaciones.'],
   '/settings/delete': ['Eliminar cuenta', 'Con una cuenta, la eliminación requiere confirmación por correo. En esta visita no hay una cuenta para borrar.'],
 };
-const routes = ['/dashboard', '/chat', '/plan', '/export', '/settings', ...Object.keys(options)];
+const routes = ['/dashboard', '/dashboard/perfil', '/chat', '/plan', '/export', '/settings', ...Object.keys(options)];
 
 function ExampleAccount({ path, data }: { path: string; data: string }) {
   const option = options[path as keyof typeof options];
@@ -45,7 +46,7 @@ export function ExampleWorkspace() {
   const [path, setPath] = useState('/dashboard');
   const [decision, setDecision] = useState<{ review: ReflectionReview; revision: number }>({ review: 'unreviewed', revision: 0 });
   const [areas, setAreas] = useState(sampleAreas);
-  const [conversation, setConversation] = useState<ExampleConversation>({ enabled: true, messages: [] });
+  const [conversation, setConversation] = useState<ExampleConversation>({ enabled: true, messages: [], previous: [], key: 0 });
 
   useEffect(() => {
     function navigate() {
@@ -63,12 +64,15 @@ export function ExampleWorkspace() {
     if (main && window.location.hash) main.focus({ preventScroll: true });
   }, [path]);
 
-  const profile = sampleProfile(decision.review);
-  profile.updatedAt = new Date(Date.parse(profile.updatedAt) + decision.revision * 1000).toISOString();
-  const context = personalContext(profile);
+  const { profile, context } = useMemo(() => {
+    const profile = sampleProfile(decision.review);
+    profile.updatedAt = new Date(Date.parse(profile.updatedAt) + decision.revision * 1000).toISOString();
+    return { profile, context:personalContext(profile) };
+  }, [decision]);
   const removed = context.interview === 'dismissed';
   const narrative = removed ? null : sampleReading;
   function review(next: ReflectionReview) {
+    setConversation(current => ({ ...current, focus: undefined, draft: '' }));
     setDecision(previous => ({ review: next, revision: previous.revision + 1 }));
   }
   function toggle(areaId: string, actionId: string, goalId: string) {
@@ -78,20 +82,24 @@ export function ExampleWorkspace() {
       }),
     }));
   }
+  const chat = (daily: boolean, activity?: string, finished?: boolean) => <ExampleChat daily={daily} activity={activity} finished={finished} context={context}
+    conversation={conversation} onChange={setConversation} onReview={review} />;
   return <ExamplePathProvider value={path}>
     <ExampleAvatarProvider><WorkspaceViews>
       <LayoutShell>
-        {path === '/dashboard' && <DashboardView example onExampleReview={review} data={{
+        {path === '/dashboard' && <Today firstName={DEMO_USER.full_name.split(' ')[0]} areas={removed ? [] : areas}
+          onToggle={toggle} chat={(activity, finished) => chat(true, activity, finished)} example withdrawn={removed} />}
+        {path === '/dashboard/perfil' && <DashboardView example onExampleReview={review} data={{
           fullName: DEMO_USER.full_name, createdAt: profile.createdAt, context, selfReport: sampleReport,
           bigFive: profile.bigFive, perDimensionStatus: RIDGE_V1_STATUS,
           archetype: profile.archetype, secondary: profile.archetypeSecondary ?? '', profileId: profile.id,
           narrativeContent: narrative, letter: null,
         }} />}
-        {path === '/chat' && <GuidedChat context={context} conversation={conversation} onChange={setConversation} onReview={review} />}
+        {path === '/chat' && chat(false)}
         {path === '/plan' && (removed
           ? <section className={styles.withdrawn}><h1>Actividades</h1>
             <p>Al retirar la entrevista, también se apartan las actividades preparadas a partir de ella. Podés volver a incluirla desde «Tu entrevista».</p>
-            <WorkspaceLink href="/dashboard">Volver a mi resultado</WorkspaceLink>
+            <WorkspaceLink href="/dashboard/perfil">Volver a mi perfil</WorkspaceLink>
           </section>
           : <ActivityWorkspace example areas={areas} onToggle={toggle} />)}
         {path === '/export' && <ExportWorkspace data={{
@@ -99,7 +107,7 @@ export function ExampleWorkspace() {
         }} />}
         {path.startsWith('/settings') && <ExampleAccount path={path} data={JSON.stringify({
           example: true, sources: context.sources, review: decision.review, report: sampleReport,
-          activities: removed ? [] : areas, conversation: conversation.messages,
+          activities: removed ? [] : areas, conversation: conversation.messages, otherConversations: conversation.previous,
         }, null, 2)} />}
       </LayoutShell>
     </WorkspaceViews></ExampleAvatarProvider>

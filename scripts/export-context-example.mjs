@@ -14,7 +14,17 @@ const output = await build({
     resolveDir: process.cwd(), loader: 'tsx',
   },
   bundle: true, write: false, outfile: 'example.js', platform: 'browser', jsx: 'automatic', external: ['/retrato/*'],
-  define: { 'process.env.NODE_ENV': '"production"' }, minify: true, legalComments: 'inline',
+  plugins: [{
+    name: 'local-links',
+    setup(ctx) {
+      ctx.onResolve({ filter: /^next\/link$/ }, () => ({ path: 'link', namespace: 'local' }));
+      ctx.onLoad({ filter: /.*/, namespace: 'local' }, () => ({
+        contents: 'export default function Link({ prefetch, ...props }) { return <a {...props} />; }',
+        loader: 'tsx', resolveDir: process.cwd(),
+      }));
+    },
+  }],
+  define: { 'process.env.NODE_ENV': '"production"', 'process.env': '{}' }, minify: true, legalComments: 'inline',
 });
 const script = output.outputFiles.find(file => file.path.endsWith('.js')).text.replace(/<\/script/gi, '<\\/script');
 // Same Latin variable font as the application. Keep the license with the

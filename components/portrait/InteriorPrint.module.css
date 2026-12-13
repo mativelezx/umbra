@@ -29,3 +29,14 @@
 @keyframes turn { to { transform:rotate(360deg); } }
 @keyframes breathe { to { opacity:.38; rotate:6deg; } }
 @keyframes engrave { from { opacity:.35; transform:translateY(5px); } }
+
+:global(.ink-stage) .paper { background:transparent; }
+:global(.ink-stage) .etching { color:#eee; --paper:#131312; }
+:global(.ink-stage) .glint { color:#fff; }
+:global(.ink-stage) .frame { mix-blend-mode:screen; }
+:global(.ink-stage) .pause { min-height:40px; min-width:40px; }
+@media(prefers-reduced-motion:no-preference) {
+  :global(.ink-stage) .frame[data-scene-motion=running] .subject { animation:print-on .78s var(--ease-flow) both, tide 12s ease-in-out .78s infinite alternate; }
+}
+@keyframes print-on { 0% { opacity:0; scale:.965; filter:blur(5px) invert(1); } 100% { opacity:1; scale:1; filter:blur(0) invert(1); } }
+@keyframes tide { 0% { translate:0 0; } to { translate:0 -1.4%; } }

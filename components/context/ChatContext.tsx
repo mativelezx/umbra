@@ -29,7 +29,7 @@ export function ChatContext({ context, enabled, onEnable, busy, onExampleReview 
         {onExampleReview ? 'Usar el perfil de Ana' : 'Usar mi perfil y la conversación'}
       </label>
       <p className={styles.hint}>{onExampleReview
-        ? enabled ? 'En este ejemplo, cada respuesta está escrita de antemano y cita los datos ficticios de Ana. Podés retirar la entrevista o apagar el perfil completo.' : 'Las nuevas respuestas dejan de consultar el perfil. Los mensajes anteriores siguen a la vista hasta que reinicies el chat.'
+        ? enabled ? 'Este ejemplo usa reglas para buscar temas en el caso de Ana y retomar la última pregunta. Si usa su perfil, vas a poder abrir las fuentes. Podés retirar la entrevista o apagar el contexto completo.' : 'Las nuevas respuestas dejan de consultar el perfil. Los mensajes anteriores siguen a la vista hasta que reinicies el chat.'
         : enabled
         ? 'Al responder, la IA puede recibir el perfil disponible y hasta diez mensajes recientes de este chat desde la última actualización del perfil. Siempre podés corregir una idea.'
         : 'Mientras esté apagado, la IA recibe solo tu mensaje. El historial se guarda. Al reactivar el contexto o volver a abrir esta pantalla, el chat podrá consultar los mensajes recientes.'}</p>

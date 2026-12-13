@@ -1,9 +1,12 @@
 'use client';
 
+import { ChatWelcome, ConversationRoom, ModePicker } from './ConversationRoom';
+import { useViewPreference, useWorkspaceDraft } from '@/components/layout/WorkspaceViews';
+import { AutonomyDial, AUTONOMY_OPTIONS } from './AutonomyDial';
+import { DailyGreeting, DailySuggestion } from '@/components/today/DailyChat';
 import { GenerationNotice } from '@/components/ui/GenerationNotice';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CaretDown, ChatCircleDots } from '@phosphor-icons/react';
 import { CrisisBanner } from '@/components/chat/CrisisBanner';
 import { ChatThread } from '@/components/chat/ChatThread';
 import { ChatInput } from '@/components/chat/ChatInput';
@@ -11,7 +14,6 @@ import { CrisisCard } from '@/components/chat/CrisisCard';
 import { ChatContext } from '@/components/context/ChatContext';
 import { ProfileContextPill } from '@/components/chat/ProfileContextPill';
 import { QuickPromptChips } from '@/components/chat/QuickPromptChips';
-import { ContextualGreeting } from '@/components/chat/ContextualGreeting';
 import { ConversationsSidebar } from '@/components/chat/ConversationsSidebar';
 import type { CrisisResource } from '@/lib/chat/crisis-resources';
 import type { Archetype, BigFive, JungFunctions, PersonalContext, MessageRole } from '@/types';
@@ -41,79 +43,30 @@ export interface ChatShellProfile {
 
 interface ChatShellProps {
   profile: ChatShellProfile | null;
+  daily?: boolean;
+  activity?: string;
+  finished?: boolean;
 }
 
-type AutonomyMode = 'mirror' | 'guide' | 'challenge';
-
-const AUTONOMY_OPTIONS: ReadonlyArray<{
-  value: AutonomyMode;
-  label: string;
-  helper: string;
-}> = [
-  { value: 'mirror', label: 'Espejo', helper: 'Te devuelvo lo que decís sin interpretar.' },
-  { value: 'guide', label: 'Guía', helper: 'Sumo preguntas para profundizar.' },
-  { value: 'challenge', label: 'Reto', helper: 'Cuestiono tus supuestos con cuidado.' },
-];
-
-function AutonomyDial({
-  value,
-  onChange,
-}: {
-  value: AutonomyMode;
-  onChange: (next: AutonomyMode) => void;
-}) {
-  return (
-    <div
-      className="inline-flex items-center gap-1 rounded-full border border-violet-400/15 bg-umbra-shadow/30 p-1"
-      role="radiogroup"
-      aria-label="Modo de conversación"
-    >
-      {AUTONOMY_OPTIONS.map((opt, index) => {
-        const active = opt.value === value;
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            title={opt.helper}
-            tabIndex={active ? 0 : -1}
-            onClick={() => onChange(opt.value)}
-            onKeyDown={event => {
-              const direction = ['ArrowRight','ArrowDown'].includes(event.key) ? 1 : ['ArrowLeft','ArrowUp'].includes(event.key) ? -1 : 0;
-              if (!direction) return;
-              event.preventDefault();
-              const next = (index + direction + AUTONOMY_OPTIONS.length) % AUTONOMY_OPTIONS.length;
-              onChange(AUTONOMY_OPTIONS[next].value);
-              event.currentTarget.parentElement?.querySelectorAll('button')[next].focus();
-            }}
-            className={
-              active
-                ? 'min-h-11 rounded-full bg-text-1 px-4 py-2 font-body text-sm text-white transition-colors duration-150'
-                : 'min-h-11 rounded-full px-4 py-2 font-body text-sm text-text-3 transition-colors duration-150 hover:bg-umbra-shadow hover:text-text-1'
-            }
-          >
-            {opt.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-export function ChatShell({ profile }: ChatShellProps) {
+export function ChatShell({ profile, daily = false, activity, finished }: ChatShellProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [sending, setSending] = useState(false);
-  const [conversationId, setConversationId] = useState<string | undefined>(undefined);
+  const [historyRevision, setHistoryRevision] = useState(0);
+  const [conversationId, setConversationId] = useViewPreference('activeConversation', null);
+  const resume = useRef(conversationId);
   const [reviewDraft, setReviewDraft] = useState('');
   const [crisis, setCrisis] = useState<CrisisState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadingConversation, setLoadingConversation] = useState(false);
-  const [autonomyMode, setAutonomyMode] = useState<AutonomyMode>('guide');
-  const [useContext, setUseContext] = useState(true);
-  const [contextOpen, setContextOpen] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const historyToggleRef = useRef<HTMLButtonElement>(null);
+  const [autonomyMode, setAutonomyMode] = useViewPreference('chatMode', 'guide');
+  const [useContext, setUseContext] = useViewPreference('chatContext', true);
+  const draft = useWorkspaceDraft();
+  const scope = JSON.stringify([profile?.context?.profileId, profile?.context?.updatedAt, conversationId, useContext]);
+  // A stale draft must not reappear if a previous scope is selected later.
+  useEffect(() => {
+    if (draft.current && draft.current.scope !== scope) draft.current = null;
+  }, [draft, scope]);
+  const [composer, resetComposer] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => {
@@ -142,6 +95,7 @@ export function ChatShell({ profile }: ChatShellProps) {
       const res = await fetch(`/api/chat/conversations/${id}`, { signal: controller.signal });
       if (abortRef.current !== controller) return;
       if (!res.ok) {
+        if (resume.current === id) setConversationId(null);
         setError('No pudimos abrir esta conversación.');
         return;
       }
@@ -158,7 +112,8 @@ export function ChatShell({ profile }: ChatShellProps) {
       };
       const payload = envelope.data;
       if (abortRef.current !== controller) return;
-      if (!payload) throw new Error('missing_conversation');
+      if (!payload || payload.id !== id || !Array.isArray(payload.messages)) throw new Error('missing_conversation');
+      if (id !== resume.current) draft.current = null;
       setConversationId(payload.id);
       setMessages(
         payload.messages.map((m) => ({
@@ -169,14 +124,21 @@ export function ChatShell({ profile }: ChatShellProps) {
       );
     } catch {
       if (abortRef.current !== controller || controller.signal.aborted) return;
+      if (resume.current === id) setConversationId(null);
       setError('Error de red al cargar la conversación.');
     } finally {
       if (abortRef.current === controller) {
+        resume.current = null;
         setLoadingConversation(false);
         abortRef.current = null;
       }
     }
-  }, []);
+  }, [draft, setConversationId]);
+
+  // Re-check ownership on navigation. Never infer past answers from a local id.
+  useEffect(() => {
+    if (resume.current) void handleSelectConversation(resume.current);
+  }, [handleSelectConversation]);
 
   /**
    * Start a fresh chat. Clears conversationId, messages, crisis state
@@ -188,14 +150,17 @@ export function ChatShell({ profile }: ChatShellProps) {
       abortRef.current.abort();
       abortRef.current = null;
     }
-    setConversationId(undefined);
+    resume.current = null;
+    draft.current = null;
+    resetComposer(value => value + 1);
+    setConversationId(null);
     setSending(false);
     setLoadingConversation(false);
     setMessages([]);
     setReviewDraft('');
     setCrisis(null);
     setError(null);
-  }, []);
+  }, [draft, setConversationId]);
 
   async function handleSend(message: string) {
     if (crisis || abortRef.current) return;
@@ -223,7 +188,7 @@ export function ChatShell({ profile }: ChatShellProps) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          conversationId,
+          conversationId: conversationId ?? undefined,
           message,
           mode: autonomyMode,
           ...(profile?.context ? { useContext, profileVersion: useContext ? profile.context.updatedAt : undefined } : {}),
@@ -254,7 +219,7 @@ export function ChatShell({ profile }: ChatShellProps) {
         }
         if (data.error === 'session_expired') {
           setError('Tu sesión en esta conversación expiró. Empezá una nueva.');
-          setConversationId(undefined);
+          setConversationId(null);
           setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
           return;
         }
@@ -296,6 +261,7 @@ export function ChatShell({ profile }: ChatShellProps) {
             } else if (event.type === 'done') {
               if (!receivedText) throw new Error('empty_stream');
               completed = true;
+              setHistoryRevision(version => version + 1);
               setMessages((prev) =>
                 prev.map((m) =>
                   m.id === assistantMsgId ? { ...m, streaming: false } : m,
@@ -334,94 +300,41 @@ export function ChatShell({ profile }: ChatShellProps) {
 
   const isEmpty = messages.length === 0;
 
-  return (
-    <>
-      <div className="chat-experience">
-      <div className="chat-heading">
-        <h1>Chat</h1>
-        <CrisisBanner />
-      </div>
-      <div className="chat-tools">
-        {profile && <button type="button" className="chat-context-toggle" aria-expanded={contextOpen}
-          aria-controls="chat-context" onClick={() => { setContextOpen(!contextOpen); setHistoryOpen(false); }}>
-          {useContext ? 'Contexto' : 'Solo mi mensaje'} <CaretDown size={16} aria-hidden="true" />
-        </button>}
-        <button ref={historyToggleRef} type="button" className="chat-history-toggle"
-          aria-expanded={historyOpen} aria-controls="chat-history"
-          onClick={() => { setHistoryOpen(!historyOpen); setContextOpen(false); }}>
-          <ChatCircleDots size={20} aria-hidden="true" /> Tus conversaciones
-          <CaretDown size={18} aria-hidden="true" />
-        </button>
-      </div>
-      <div className="chat-layout">
-        <div id="chat-history" className={historyOpen ? 'chat-history is-open' : 'chat-history'}>
-          <ConversationsSidebar
-            activeConversationId={conversationId ?? null}
-            onSelect={(id) => {
-              if (historyOpen) historyToggleRef.current?.focus();
-              setHistoryOpen(false);
-              void handleSelectConversation(id);
-            }}
-            onNewChat={() => {
-              if (historyOpen) historyToggleRef.current?.focus();
-              setHistoryOpen(false);
-              handleNewChat();
-            }}
-          />
+
+  const contextControl = profile?.context && <ChatContext context={profile.context} enabled={useContext} onEnable={value => {
+    draft.current = null;
+    setReviewDraft('');
+    setUseContext(value);
+  }} busy={sending || loadingConversation} />;
+  const active = !crisis && !loadingConversation && isEmpty;
+  return <ConversationRoom daily={daily} empty={active} onNew={handleNewChat}
+    history={close => <ConversationsSidebar activeConversationId={conversationId} revision={historyRevision}
+      onSelect={id => { close(); void handleSelectConversation(id); }}
+      onNewChat={() => { close(); handleNewChat(); }} />}>
+    {crisis ? <CrisisCard resources={crisis.resources} severity={crisis.severity} extraMessage={crisis.extraMessage}
+      onReviewDraft={reviewDraft ? () => setCrisis(null) : undefined} /> : <>
+      {daily && profile && <div className="chat-context">
+        {contextControl ?? <ProfileContextPill profile={profile} />}
+        <div className="chat-modes">
+          <AutonomyDial value={autonomyMode} onChange={setAutonomyMode} />
+          <p aria-live="polite">{AUTONOMY_OPTIONS.find(option => option.value === autonomyMode)?.helper}</p>
         </div>
-        <div className="chat-reading-surface">
-          {profile && !crisis && (
-            <div id="chat-context" data-expanded={contextOpen} className="chat-context">
-              {profile.context ? <ChatContext context={profile.context} enabled={useContext} onEnable={setUseContext} busy={sending} />
-                : <ProfileContextPill profile={profile} />}
-              <div className="chat-modes">
-                <AutonomyDial value={autonomyMode} onChange={setAutonomyMode} />
-                <p aria-live="polite">{AUTONOMY_OPTIONS.find(option => option.value === autonomyMode)?.helper}</p>
-              </div>
-            </div>
-          )}
-          {crisis ? (
-            <CrisisCard
-              resources={crisis.resources}
-              severity={crisis.severity}
-              extraMessage={crisis.extraMessage}
-              onReviewDraft={reviewDraft ? () => setCrisis(null) : undefined}
-            />
-          ) : (
-            <>
-              <div className="chat-messages flex flex-col gap-6 pb-6" role="region" aria-label="Mensajes de la conversación" tabIndex={0}>
-                {isEmpty && profile && useContext && (
-                  <ContextualGreeting profile={profile} />
-                )}
-                <ChatThread
-                  messages={messages}
-                  context={useContext ? profile?.context : undefined}
-                  hideDefaultGreeting={useContext && profile != null}
-                />
-              </div>
-              {loadingConversation && (
-                <div className="mb-4 rounded-md border border-violet-400/20 bg-umbra-shadow/40 px-4 py-3 font-body text-sm text-text-3">
-                  Cargando conversación…
-                </div>
-              )}
-              {error && (
-                <div role="alert" className="mb-4 rounded-md border border-accent-rose/30 bg-accent-rose/10 px-4 py-3 font-body text-sm text-accent-rose">
-                  {error}
-                </div>
-              )}
-              <GenerationNotice>La IA está en pausa. Podés leer tu historial. Las respuestas nuevas dependen del servicio.</GenerationNotice>
-              <ChatInput
-                key={conversationId ?? 'new'}
-                onSend={handleSend}
-                initialDraft={reviewDraft}
-                disabled={sending || loadingConversation}
-                suggestions={profile && useContext ? pick => <QuickPromptChips profile={profile} onPick={pick} compact={!isEmpty} /> : undefined}
-              />
-            </>
-          )}
-        </div>
+      </div>}
+      <div className="chat-messages" role="region" aria-label="Mensajes de la conversación" aria-live="polite" tabIndex={0}>
+        {active && (daily ? <DailyGreeting /> : <ChatWelcome />)}
+        {loadingConversation && <p role="status">Cargando conversación…</p>}
+        <ChatThread messages={messages} context={useContext ? profile?.context : undefined} hideDefaultGreeting />
       </div>
-      </div>
-    </>
-  );
+      {error && <div role="alert" className="chat-error">{error}</div>}
+      {daily && <CrisisBanner />}
+      <GenerationNotice offerExample>La IA está en pausa. Podés leer tu historial.</GenerationNotice>
+      <ChatInput draftScope={scope + composer} onSend={handleSend}
+        initialDraft={reviewDraft || (draft.current?.scope === scope ? draft.current.value : '')}
+        onDraft={value => { draft.current = value ? { scope, value } : null; }}
+        disabled={sending || loadingConversation}
+        controls={!daily && <>{contextControl}<ModePicker value={autonomyMode} onChange={setAutonomyMode} /></>}
+        suggestions={daily ? pick => useContext && <DailySuggestion activity={activity} finished={finished} pick={pick} />
+          : active && profile && useContext ? pick => <QuickPromptChips profile={profile} onPick={pick} compact /> : undefined} />
+    </>}
+  </ConversationRoom>;
 }

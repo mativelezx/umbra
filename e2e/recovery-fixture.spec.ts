@@ -26,6 +26,7 @@ test.describe('Recovery and question types — isolated synthetic fixtures', () 
         const component = kind === 'guided' ? <DynamicFlow onComplete={finish}/> : kind === 'chat' ? <LayoutShell><ChatShell profile={null}/></LayoutShell> : kind === 'report' ? <SelfReportForm profileId="qa-profile" onContinue={()=>finish()}/> : kind === 'letter' ? <CartaForm profileId="qa-profile"/> : <QuestionCard question={DEMO_ONBOARDING_SCRIPT.find(x=>x.question.type===kind).question} onSubmit={finish} submitting={false}/>;
         createRoot(document.getElementById('fixture-root')).render(component);
       ` }, bundle: true, write: false, outfile: 'fixture.js', format: 'iife', platform: 'browser', jsx: 'automatic',
+      external: ['/retrato/*'],
       // next/image checks optional framework flags in its standalone browser bundle.
       define: { 'process.env': '{}', 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_DEMO_MODE': '"false"' },
       plugins: [{ name: 'fixture-adapters', setup(builder) {
@@ -129,7 +130,7 @@ test.describe('Recovery and question types — isolated synthetic fixtures', () 
       await page.getByRole('button', { name: 'Guardar y ver mi resultado' }).click();
       await expect(page.getByRole('status').filter({ hasText: 'Tus respuestas quedaron guardadas.' })).toBeVisible();
       expect(submissions).toHaveLength(2); expect(submissions[1]).toEqual(submissions[0]);
-      await expect(page.getByLabel(/promedio de 3,00 en la escala de 1 a 5/)).toHaveCount(5);
+      await expect(page.locator('[data-aspect] > summary').filter({ hasText:'En las seis frases elegiste «Neutral, sin opinión».' })).toHaveCount(5);
       if (error === 'unavailable') {
         expect((await new AxeBuilder({ page }).include('#fixture-root').withTags(['wcag2a', 'wcag2aa']).analyze()).violations).toEqual([]);
         await page.screenshot({ path: `artifacts/audits/e2e-2026-09-07/${test.info().project.name}-recovered-report.png`, fullPage: true });

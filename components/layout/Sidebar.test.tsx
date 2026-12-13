@@ -9,5 +9,5 @@ it('opens the grouped account controls and marks them active on a data-rights ro
   const account = screen.getByRole('link', { name: 'Mi cuenta' });
   expect(account).toHaveAttribute('href', '/settings');
   expect(account).toHaveAttribute('aria-current', 'page');
-  expect(screen.getByRole('link', { name: 'Mi resultado' })).not.toHaveAttribute('aria-current');
+  expect(screen.getByRole('link', { name: 'Hoy' })).not.toHaveAttribute('aria-current');
 });

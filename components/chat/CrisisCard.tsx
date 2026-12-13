@@ -6,12 +6,13 @@ import type { CrisisResource } from '@/lib/chat/crisis-resources';
 
 interface CrisisCardProps {
   resources: CrisisResource[];
+  local?: boolean;
   severity: string;
   extraMessage?: string;
   onReviewDraft?: () => void;
 }
 
-export function CrisisCard({ resources, severity, extraMessage, onReviewDraft }: CrisisCardProps) {
+export function CrisisCard({ resources, severity, extraMessage, onReviewDraft, local }: CrisisCardProps) {
   const unavailable = severity === 'classifier_error';
   return (
     <div
@@ -68,12 +69,12 @@ export function CrisisCard({ resources, severity, extraMessage, onReviewDraft }:
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-accent-amber/20 pt-6">
         {unavailable && onReviewDraft && <button type="button" className="focus-button" onClick={onReviewDraft}>Volver a mi borrador</button>}
-        <Link
+        {!local && <Link
           href="/"
           className="rounded-md border border-violet-400/20 px-4 py-2 font-heading text-sm text-text-2 transition-colors hover:bg-violet-400/5 hover:text-text-1"
         >
           Volver al inicio
-        </Link>
+        </Link>}
       </div>
     </div>
   );

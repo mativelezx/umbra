@@ -15,3 +15,12 @@ it('shows a dated advisory with an independent path without hiding an existing a
   expect(screen.getByRole('link')).toHaveAttribute('href', '/cuestionario');
   expect(screen.getByRole('button')).toBeEnabled();
 });
+
+it('keeps the sample separate from a signed-in draft while live replies are unavailable', () => {
+  vi.stubEnv('NEXT_PUBLIC_GENERATION_NOTICE_UNTIL','2099-01-01T00:00:00Z');
+  render(<GenerationNotice offerExample>La IA está en pausa.</GenerationNotice>);
+  const sample = screen.getByRole('link',{name:/chat de ejemplo.*datos ficticios/});
+  expect(sample).toHaveAttribute('href','/interior#chat');
+  expect(sample).toHaveAttribute('target','_blank');
+  expect(sample).toHaveAttribute('rel','noopener noreferrer');
+});

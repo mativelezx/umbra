@@ -6,7 +6,8 @@ import { ArrowLeft, ArrowRight, ArrowCounterClockwise, CaretDown, Eye, Heart, Li
 import { usePageTurn } from '@/components/motion/usePageTurn';
 import { PrintSeal } from '@/components/ui/PrintSeal';
 import { ScaleExplanation } from '@/components/assessment/ScaleExplanation';
-import { ResponsePlot, PlotKey } from '@/components/assessment/ResponsePlot';
+import { answerHighlights } from '@/lib/assessment/answer-highlights';
+import { AspectIllustration } from '@/components/assessment/AspectIllustration';
 import { ArchetypePrint } from '@/components/dashboard/ArchetypePrint';
 import { BFI2S_CHOICES, BFI2S_ITEMS, BFI2S_KEY, BFI2S_SOURCE, bfi2sContributions, bfi2sPoints } from '@/lib/assessment/bfi2s';
 import { stories } from './stories';
@@ -40,11 +41,11 @@ function ExampleScore() {
   const example = items.find(item => item.number === 17)!;
   return <>
     <p>Una historia cuenta una ocasión. Para mirar lo habitual, podés responder 30 frases sobre vos. El cuestionario Big Five las reúne en cinco aspectos. Este es uno de ellos.</p>
-    <div className={styles.plot}>
-      <div><strong>Responsabilidad</strong><span>Organización y constancia</span><PlotKey /></div>
-      <div><ResponsePlot answers={answers} domain={domain} selected={trying ? example.number : null} /><span className={styles.ends}><span>Menos presente</span><span>Más presente</span></span></div>
+    <div className={styles.sampleCard}>
+      <AspectIllustration domain={domain} />
+      <div><strong>Hábitos y tareas</strong><span>{answerHighlights(answers, domain).text}</span></div>
     </div>
-    <p>Las seis respuestas son ficticias. Se leen de izquierda a derecha. Ningún extremo es mejor.</p>
+    <p>Esta tarjeta resume dos de las seis respuestas ficticias sobre responsabilidad. El promedio usa las seis. Podés cambiar una y ver qué pasa.</p>
     <details onToggle={event => setTrying(event.currentTarget.open)}><summary>Probá cambiar una respuesta</summary>
       <label className={styles.trial}>
         <span>17. «{BFI2S_ITEMS[16]}»</span>
@@ -53,13 +54,13 @@ function ExampleScore() {
         </select>
       </label>
       <div className={styles.math} aria-live="polite" aria-atomic="true">
-        <div>La frase habla de desorganización. Cuanto más de acuerdo estés, menos aporta a la tendencia a organizarte. El punto con borde muestra ese aporte. En el ejemplo, 6 − {answer} = {example.contribution}.</div>
+        <div>La frase habla de desorganización. Cuanto más de acuerdo estés, menos aporta a la tendencia a organizarte. En el ejemplo, 6 − {answer} = {example.contribution}.</div>
         <div className={styles.total}><span>{items.map(i => i.contribution).join(' + ')} = {points}</span>
           <strong>{points} ÷ {items.length} {meanResult(points, items.length)}</strong></div>
       </div>
       <ScaleExplanation entry={example} />
       <table><thead><tr><th>Frase</th><th>Elección</th><th>Aporte</th></tr></thead>
-        <tbody>{items.map(({ number, response, contribution, inverted }) => <tr key={number}>
+        <tbody>{items.map(({ number, response, contribution, inverted }) => <tr key={number} data-item={number} data-value={contribution} data-selected={trying && number === example.number || undefined}>
           <th scope="row">{number}. {BFI2S_ITEMS[number - 1]}</th>
           <td>{response}</td><td>{inverted ? '6 − ' + response + ' = ' + contribution : contribution}</td>
         </tr>)}</tbody>

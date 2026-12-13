@@ -49,7 +49,7 @@
 .plate path { transition:d .8s ease-out; }
 .plate circle { transition:cx .85s ease-in-out, cy .5s; }
 .flow { transform-origin:center; animation:drift 12s ease-in-out infinite alternate; }
-.caption h2 { font-size:clamp(21px,2.25vw,31px); font-weight:480; line-height:1.18; letter-spacing:-.032em; text-wrap:balance; margin:0; }
+.caption h2 { font-size:clamp(20px,1.8vw,26px); font-weight:480; line-height:1.18; letter-spacing:-.032em; text-wrap:balance; margin:0; }
 .caption p { margin:12px 0 0; font-size:15px; line-height:1.55; max-width:44ch; color:#cececb; }
 .page { min-width:0; width:100%; max-width:580px; padding:14px 0 26px; align-self:center; outline:none; animation:turn .35s ease-out both; }
 .step { margin-bottom:clamp(20px,4.5vh,52px); min-height:44px; }
@@ -57,8 +57,8 @@
 .step > div { margin-left:auto; gap:4px; }
 .step i { display:block; height:2px; width:15px; border-radius:3px; background:var(--stone); }
 .step i[data-on=true] { background:var(--ink); }
-.page h1 { font-size:clamp(26px, 2.6vw, 37px); letter-spacing:-.038em; font-weight:510; line-height:1.17; margin:0; text-wrap:balance; }
-.page > p { font-size:16px; line-height:1.55; color:var(--muted); text-wrap:pretty; margin:15px 0 20px; }
+.page h1 { font-size:clamp(23px,2vw,28px); letter-spacing:-.028em; font-weight:510; line-height:1.17; margin:0; text-wrap:balance; }
+.page > p { font-size:15px; line-height:1.52; color:var(--muted); text-wrap:pretty; margin:15px 0 20px; }
 .list { margin-top:26px; border-top:1px solid var(--stone); }
 .list button { min-height:60px; width:100%; padding:15px 4px; text-align:left; justify-content:space-between; gap:18px; font-size:16px; line-height:1.42; border-bottom:1px solid var(--stone); transition:background .2s; }
 .list button strong { font-size:17px; font-weight:540; }
@@ -81,8 +81,8 @@
 .chatTools input { width:19px; height:19px; accent-color:var(--ink); }
 .asks { flex-wrap:wrap; gap:5px; }
 .asks button { border:1px solid var(--stone); font-size:14px; min-height:44px; padding:7px 14px; border-radius:24px; }
-.message { align-items:flex-start; gap:16px; min-height:120px; padding-block:22px; }
-.message p { white-space:pre-line; font-size:17px; line-height:1.55; margin:0; animation:turn .26s ease-out; }
+.message { align-items:flex-start; gap:16px; min-height:0; padding-block:17px; }
+.message p { white-space:pre-line; font-size:15.5px; line-height:1.55; margin:0; animation:turn .26s ease-out; }
 .notes { border-top:1px solid var(--stone); }
 .notes summary { list-style:none; justify-content:space-between; cursor:pointer; min-height:48px; font-size:14px; font-weight:520; }
 .notes summary::-webkit-details-marker { display:none; }

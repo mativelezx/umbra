@@ -54,10 +54,10 @@ export function guidedReply(context: PersonalContext, ask: typeof previewAsks[nu
     try: 'En las próximas dos charlas, fijate si cambia lo que pedís cuando cambia el tema, aunque sea con la misma persona.',
   };
   const why = deciding
-    ? `Al ordenar las opciones pusiste primero «${answer(0)?.split(' > ')[0]}». Para este momento elegiste «${sources[1]?.answer.split(' — ')[1]?.replace(/\.$/, '')}». Tomé esa frase. El dibujo no aporta información sobre tu personalidad. ¿En qué decisión concreta pensabas?`
+    ? `Al ordenar las opciones pusiste primero ${answer(0)?.split(' > ')[0]}. Para este momento elegiste la imagen con la frase ${sources[1]?.answer.split(' — ')[1]?.replace(/\.$/, '').toLocaleLowerCase('es-AR')}. Tomé esa frase. El dibujo no aporta información sobre tu personalidad. ¿En qué decisión concreta pensabas?`
     : time
-    ? `Elegiste «${answer(0)}» al pensar en lo que querés. Al recordar las dos semanas anteriores, marcaste «${answer(1)}». Una elección habla de un deseo y la otra de un período concreto. ¿Esas semanas se parecieron al resto del año?`
-    : `Para recuperar energía elegiste «${answer(0)}». Al hablar de algo importante, tu respuesta fue «${answer(1)}». Son dos necesidades que pueden convivir. ¿Cómo cambian según la persona con la que estés?`;
+    ? `Elegiste ${answer(0)} al pensar en lo que querés. Al recordar las dos semanas anteriores, marcaste ${answer(1)}. Una elección habla de un deseo y la otra de un período concreto. ¿Esas semanas se parecieron al resto del año?`
+    : `Para recuperar energía elegiste ${answer(0)}. Al hablar de algo importante, tu respuesta fue ${answer(1)}. Son dos necesidades que pueden convivir. ¿Cómo cambian según la persona con la que estés?`;
   const reply = !current ? known[ask] : ask === 'why' ? why : ask === 'other'
     ? `${current.alternative}\n\n${current.question}`
     : `${current.trial}\n\n${deciding ? '¿Qué te gustaría observar antes de decidir?' : time ? '¿Qué te haría cambiar de idea después de probarlo?' : '¿Qué tendría que pasar para que elijas hacerlo de otra manera?'}`;

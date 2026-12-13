@@ -14,17 +14,17 @@ export function WorkspaceTransition({ children }: { children: ReactNode }) {
   const workspaceEntered = useWorkspaceEntrance();
   const previous = useRef(pathname);
   useEffect(() => {
-    const order = ['/dashboard', '/assessment', '/plan', '/chat', '/export', '/settings'];
-    const index = (path: string) => order.findIndex(route => path.startsWith(route));
-    const offset = index(pathname) < index(previous.current) ? -20 : 20;
+    const order = ['/dashboard', '/plan', '/chat', '/dashboard/perfil', '/assessment', '/export', '/settings'];
+    const index = (path: string) => order.findIndex(route => path === route || (route === '/settings' && path.startsWith(route)));
+    const offset = index(pathname) < index(previous.current) ? -24 : 24;
     const changed = previous.current !== pathname;
     previous.current = pathname;
     const surface = ref.current;
     if (paused || !changed || !surface?.animate || !window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) return;
     const animation = surface.animate([
-      { transform: 'translateX(' + offset + 'px)', opacity: .65 },
+      { transform: 'translateX(' + offset + 'px)', opacity: .48 },
       { transform: 'translateX(0)', opacity: 1 },
-    ], { duration: 285, easing: 'cubic-bezier(.2,.75,.26,1)' });
+    ], { duration: 445, easing: 'cubic-bezier(.19,.82,.24,1)' });
     return () => animation.cancel();
   }, [pathname, paused]);
   const ref = useRef<HTMLDivElement>(null);

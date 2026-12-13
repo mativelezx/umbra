@@ -11,7 +11,7 @@ import { buildNarrativePrompt } from '@/lib/prompts/generate-narrative';
 import { buildDevelopmentPlanPrompt } from '@/lib/prompts/development-plan';
 import type { PsychologicalProfile, ReflectionReview } from '@/types';
 import { contextForOwner, personalContext } from './context';
-import { createReflection, readReflection } from './reflection';
+import { createReflection, readReflection, sourcePassages } from './reflection';
 
 const inputs = ['1', 'action', '75', 'roles'];
 const turns = exampleTurns(inputs);
@@ -151,6 +151,8 @@ describe('one current context for chat, narrative and activity', () => {
       expect(text).toContain(candidate.idea);
       expect(text).toContain(candidate.alternative);
       expect(text).toContain(candidate.trial);
+      expect(text).toContain('quién hizo qué, dónde y cuándo');
+      expect(text).toContain('Un acuerdo o una intención no demuestra que se concretó');
       expect(text).toContain('3.00/5');
       expect(text).not.toMatch(/87\/100|No metadata from here/);
     }
@@ -198,20 +200,87 @@ describe('chat evidence', () => {
   ])('blocks invalid or unsupported attribution (%#)', value => {
     expect(() => groundReply(value, context, false)).toThrow(AttributionError);
   });
+  it('accepts exact quotes only from cited writing or a clarification and keeps ordinary chat free', () => {
+    const quote = (reply: string, sources = ['R1']) => groundReply(JSON.stringify({
+      basis: sources.length ? 'profile' : 'message', sources, reply,
+    }), context, false);
+    expect(quote('Acá escribiste «volví a abrir el archivo».')).toContain('volví a abrir');
+    expect(quote('Podrías decir “nos vemos mañana”.', [])).toContain('mañana');
+    expect(() => quote('Escribiste “volví a abrir el archivo”.', ['R2'])).toThrow(AttributionError);
+    expect(() => quote('Escribiste «volví a abrir la puerta».')).toThrow(AttributionError);
+    expect(() => quote('Dijiste "Actué distinto y el resultado fue parecido".', ['R2'])).toThrow(AttributionError);
+    const qualified = { ...context, sources: context.sources.map(s => s.id === 'R2'
+      ? { ...s, note: 'Todavía no ocurrió la segunda entrega.' } : s) };
+    expect(groundReply(JSON.stringify({ ...base, reply: 'Aclaraste «Todavía no ocurrió la segunda entrega».',
+      basis: 'profile', sources: ['R2'] }), qualified, false)).toContain('Todavía');
+  });
+  it('reads one complete JSON fence but rejects extra prose or a different envelope', () => {
+    const body = '```json\n' + JSON.stringify(base) + '\n```';
+    expect(splitReply(groundReply(body,context,false)).ids).toEqual(['R1','R2']);
+    for (const invalid of ['Prosa ' + body, body + ' algo', body + body, body.replace('R2','R9')]) {
+      expect(() => groundReply(invalid,context,false)).toThrow(AttributionError);
+    }
+  });
   it('rejects a retired hypothesis even if the old IDs still exist', () => {
     expect(() => groundReply(JSON.stringify(base), personalContext(profile('known')), false)).toThrow(AttributionError);
     expect(() => groundReply(JSON.stringify(base), personalContext(profile('dismissed')), false)).toThrow(AttributionError);
   });
+  it('numbers exact spans of long and repeated writing without needing the model to copy it', () => {
+    const phrase = 'El viaje terminó en casa.';
+    const writing = `${phrase} ${phrase}\n${'una palabra '.repeat(30)}Al final, empecé.`;
+    const spans = sourcePassages(writing);
+    expect(spans[0].text).toBe(phrase);
+    expect(spans[1].start).toBe(phrase.length + 1);
+    for (const { start, text } of spans) {
+      expect(text.length).toBeLessThanOrEqual(200);
+      expect(writing.slice(start, start + text.length)).toBe(text);
+    }
+    expect(spans.map(p => p.text).join(' ')).toBe(writing.replace('\n',' '));
+    const chat = buildChatSystemPrompt(profile('explore'));
+    expect(chat).toContain('"passage":2,"text":"Repartimos las diapositivas');
+    expect(buildChatSystemPrompt(profile('dismissed'))).not.toContain('"passage":');
+  });
   it('requires literal evidence and retains the alternative for a fresh connection without changing the saved proposal', () => {
-    const fresh = { ...candidate, idea: 'Tal vez cambió el reparto de tareas y quedó abierto el criterio para dar la entrega por lista.' };
+    const fresh = { ...candidate, idea: 'responsabilidades', alternative: 'criterio',
+      evidence: [{ id: 'R1', passage: 2 }, { id: 'R2', passage: 1 }] };
     const wire = (proposal: unknown) => JSON.stringify({ basis: 'connection', proposal });
     const before = JSON.stringify(context);
     const output = splitReply(groundReply(wire(fresh), context, true));
     expect(output.ids).toEqual(['R1', 'R2']);
-    expect(output.text).toBe([fresh.idea, fresh.alternative, fresh.trial, fresh.question].join('\n\n'));
-    expect(output.text).not.toContain(fresh.evidence[0].fragment);
+    expect(groundReply(wire(fresh), context, true)).not.toContain(candidate.evidence[0].fragment);
+    for (const { id, fragment } of candidate.evidence) {
+      const range = output.ranges?.[id];
+      expect(range).toBeDefined();
+      const answer = context.sources.find(source => source.id === id)!.answer;
+      expect(answer.slice(...range!)).toContain(fragment);
+    }
+    expect(output.text).toBe(['¿Qué podría pesar más en este caso, cómo se reparten las tareas o saber cuándo darlo por terminado?',
+      fresh.trial, fresh.question].join('\n\n'));
+    expect(output.text).not.toContain(candidate.evidence[0].fragment);
+    const absolute = { ...fresh, question: '¿Esto te pasa siempre al momento de revisar?' };
+    const safer = splitReply(groundReply(wire(absolute), context, true));
+    expect(safer.text).toContain(fresh.trial);
+    expect(safer.text).toContain('¿Qué otra explicación');
+    expect(safer.text).not.toContain('siempre');
+    expect(safer.ranges).toEqual(output.ranges);
+    expect(() => groundReply(wire({ ...absolute, evidence: [] }), context, true)).toThrow(AttributionError);
+    expect(() => groundReply(wire({ ...absolute, trial: 'Hacé lo mismo siempre.' }), context, true)).toThrow(AttributionError);
+    const trial = 'Durante la próxima entrega, revisá cómo cambió el resultado. '.repeat(6).trim();
+    expect(trial.length).toBeGreaterThan(320);
+    expect(splitReply(groundReply(wire({ ...fresh, trial }), context, true)).text).toContain(trial);
+    expect(readReflection({reflection: { ...reflection, trial }}, context.sources)).toBeNull();
     expect(JSON.stringify(context)).toEqual(before);
     for (const invalid of [
+      { ...fresh, trial: trial.repeat(2) },
+      { ...fresh, idea: 'dibujar en el trayecto' },
+      { ...fresh, alternative: 'constructor' },
+      { ...fresh, evidence: [{ id: 'R1', passage: 99 }, fresh.evidence[1]] },
+      { ...fresh, evidence: [{ id: 'R1', passage: 0 }, fresh.evidence[1]] },
+      { ...fresh, evidence: [{ id: 'R1', passage: 1 }, fresh.evidence[0]] },
+      { ...fresh, evidence: [fresh.evidence[0], { id: 'BFI', passage: 1 }] },
+      { ...fresh, idea: 'Revisaste el archivo a solas y sin pedir permiso.' },
+      { ...fresh, idea: 'Revisaste el archivo antes de salir. Tal vez te importaba el formato.' },
+      { ...fresh, alternative: 'El equipo te pidió que ocultaras una parte.' },
       candidate, { ...fresh, alternative: '' }, { ...fresh, alternative: fresh.idea },
       { ...fresh, evidence: [fresh.evidence[0], { id: 'R2', fragment: 'Una frase que no estaba en el registro.' }] },
       { ...fresh, evidence: [fresh.evidence[0], { id: 'R2', fragment: 'Actué distinto' }] },

@@ -75,7 +75,7 @@
   .spread { animation:ink .38s var(--ease-flow); }
   @keyframes ink { from { opacity:.12; } to { opacity:1; } }
 }
-.topic,.topic > span,.views,.decide,.figure,.ends { display:flex; align-items:center; }
+.topic,.topic > span,.views,.decide,.figure { display:flex; align-items:center; }
 .topic { justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:14px; color:#515151; margin-block:0 8px; }
 .topic > span { position:relative; max-width:100%; color:#121212; }
 .topic select { min-height:44px; min-width:0; padding:7px 34px 7px 16px; border:1px solid #c7c7c3; border-radius:40px; background:transparent; color:inherit; max-width:100%; appearance:none; font-size:16px; }
@@ -88,16 +88,16 @@
 .decide { gap:5px 20px; flex-wrap:wrap; }
 .decide button { min-height:44px; font-size:14px; text-decoration:underline; text-underline-offset:4px; }
 .decide button:disabled { opacity:.6; }
-.plot { display:grid; grid-template-columns:minmax(0,1fr) minmax(166px,1fr); gap:16px; margin-block:18px; align-items:center; }
-.plot > div:first-child { display:grid; gap:4px; font-size:14px; color:#444; }
-.plot > div:first-child > strong { font-size:17px; }
-.plot > div:first-child > span:last-child { margin-top:7px; gap:6px 14px; }
-.ends { justify-content:space-between; margin-top:6px; font-size:12px; color:#515151; }
+.sampleCard { display:flex; gap:18px; align-items:center; padding:18px; background:#111; color:white; margin-block:16px; border-radius:19px; }
+.sampleCard > span { width:clamp(50px,16cqw,86px); filter:invert(1); }
+.sampleCard > div { display:grid; gap:6px; font-size:15px; line-height:1.42; }
+.sampleCard strong { font-size:17px; font-weight:560; }
+.example tr[data-selected] { background:#f1f1ef; }
 @container (max-width:510px) {
  .topic { gap:5px; font-size:13px; }
  .topic select { padding-inline:12px 30px; max-width:200px; }
  .views button { flex-direction:column; gap:4px; font-size:13px; }
- .plot { grid-template-columns:1fr; gap:10px; }
+
  .figure { --figure-width:60px; gap:12px; }
 }
 @container (max-width:330px) {

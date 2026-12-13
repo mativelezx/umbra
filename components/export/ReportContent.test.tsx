@@ -32,9 +32,10 @@ describe('print report preserves and explains the result', () => {
     expect(screen.queryByText('evidencia insuficiente — sin cifra')).not.toBeInTheDocument();
     expect(container.querySelector('.pdf-ml-appendix')).toHaveTextContent(/tu cuestionario ya tiene/i);
     expect(container.querySelector('.pdf-self-report')).not.toHaveClass('pdf-new-page');
-    expect(container).toHaveTextContent('no las predice la IA');
-    expect(container).toHaveTextContent('No son percentiles');
-    expect(container).toHaveTextContent('Completado el 7 de septiembre de 2026.');
+    expect(container).toHaveTextContent('La IA no interviene en este cálculo');
+    expect(screen.getAllByText('En las seis frases elegiste «Neutral, sin opinión».')).toHaveLength(5);
+    expect(container).toHaveTextContent('No es una nota ni un percentil');
+    expect(container).toHaveTextContent('BFI-2-S en español · 7 de septiembre de 2026');
     expect(screen.getByRole('img', { name: /^umbra$/ })).toBeInTheDocument();
   });
   it('retains full saved content, explains terms, and prints no unvalidated bars', () => {

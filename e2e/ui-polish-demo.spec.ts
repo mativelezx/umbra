@@ -31,7 +31,7 @@ test.describe('UI polish — local synthetic demo', () => {
         await page.screenshot({ path: `${output}-${route === '/' ? 'landing' : route.slice(1)}-viewport.png` });
       }
 
-      await page.goto('/dashboard');
+      await page.goto('/dashboard/perfil');
       const modelTab = page.getByRole('tab', { name: 'Otras miradas' });
       await page.getByRole('tab', { name: 'Tu lectura' }).press('ArrowRight');
       await expect(modelTab).toBeFocused();

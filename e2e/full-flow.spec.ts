@@ -247,7 +247,7 @@ test.describe('Umbra full-flow happy path (dynamic onboarding)', () => {
     const savedQuestionnaire = await questionnaireResponse;
     expect(savedQuestionnaire.ok()).toBe(true);
     expect((await savedQuestionnaire.json()).data.selfReport.scores.openness).toBe(3);
-    await expect(page.getByLabel(/promedio de 3,00 en la escala de 1 a 5/)).toHaveCount(5);
+    await expect(page.locator('[data-aspect] > summary').filter({ hasText:'En las seis frases elegiste «Neutral, sin opinión».' })).toHaveCount(5);
     await page.screenshot({ path: testInfo.outputPath('self-report-real.png') });
     await page.getByRole('button', { name: 'Continuar', exact: true }).click();
 
@@ -260,8 +260,10 @@ test.describe('Umbra full-flow happy path (dynamic onboarding)', () => {
 
     // 5. Dashboard renders with real profile data.
     await page.waitForURL('**/dashboard', { timeout: 30_000 });
+    await expect(page.locator('[data-daily]')).toBeVisible();
+    await page.getByRole('link', { name: 'Perfil', exact: true }).click();
     await expect(
-      page.getByRole('heading', { name: /Mi resultado/i }),
+      page.getByRole('heading', { name: /Mi perfil/i }),
     ).toBeVisible({ timeout: 15_000 });
 
     // 6. Narrative streams in from /api/narrative.

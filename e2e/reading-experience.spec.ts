@@ -10,7 +10,7 @@ test('reading chapters and glossary work with mouse, keyboard and touch', async 
   const writes: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => { if (request.method() === 'POST' && request.url().includes('/api/')) writes.push(request.url()); });
-  await page.goto('/dashboard');
+  await page.goto('/dashboard/perfil');
   await expect(page.locator('.reflection-scene')).toHaveAttribute('data-scene-motion', /running|paused/);
   await page.getByRole('tab', { name: 'Tu lectura', exact: true }).click();
   await page.locator('.chapter-index summary').click();

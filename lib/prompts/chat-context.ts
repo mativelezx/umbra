@@ -1,12 +1,13 @@
 import type { PsychologicalProfile } from '@/types';
 import { buildPersonalContext } from './personal-context';
 import { activeReflection, citeableSources, personalContext } from '@/lib/profile/context';
+import { comparisonFactors } from '@/lib/profile/comparison-factors';
 import { connectionSources } from '@/lib/profile/reflection';
 import { relatedQuestions } from '@/lib/profile/portrait-links';
 import { buildPositiveComputingBlock } from '@/lib/knowledge/positive-computing';
 import { BIG_FIVE_KEYS, extractPerDimensionStatus } from '@/lib/profile/dimension-display';
 
-export const _promptVersion = 'chat-context-2026-12-13-v5';
+export const _promptVersion = 'chat-context-2026-12-13-v10';
 const SAFETY_LIMIT = 'El filtro previo puede no detectar todas las señales de riesgo; recibir un mensaje no garantiza que sea seguro. Si aparecen señales de crisis, suspendé la interpretación del perfil, respondé con cuidado y orientá a buscar apoyo humano y los recursos de ayuda de la aplicación. No diagnostiques ni des indicaciones de tratamiento.';
 
 /**
@@ -69,7 +70,7 @@ Umbra no es terapia. ${SAFETY_LIMIT}`;
 - Citás conceptos junguianos cuando son relevantes, pero los explicás accesibles.
 
 ## Perfil del usuario (contexto oculto, no lo mostrés literalmente)
-${buildPersonalContext(profile)}
+${buildPersonalContext(profile, connections)}
 ${followUps.length ? `Preguntas opcionales que la persona también puede ver. Solo si pide explorar ese tema, podés hacer una de estas preguntas usando basis "profile" con sus dos fuentes. Son sugerencias de Umbra. No las presentes como respuestas de la persona ni como nuevas inferencias. No interpretes el dibujo. Usá únicamente la frase elegida y respetá el orden de prioridades dentro del ejercicio.\n${JSON.stringify(followUps)}` : ''}
 
 - Big Five:\n${bigFiveContext}
@@ -98,14 +99,18 @@ ${autonomyModeInstructions(mode)}
 - La fuente principal es lo que acaba de decir. Si rectifica algo, su corrección tiene prioridad. No uses tus respuestas previas como evidencia. Podés recibir el perfil vigente y hasta diez mensajes recientes de esta conversación. No prometas memoria ilimitada ni que editarás datos por chat.
 - Adaptá la ayuda a las preferencias explícitas. Si la persona pide pasos cortos o prefiere pensar escribiendo, respetalo. Un promedio de rasgos puede inspirar una opción, no decidir por ella ni fijar el tono del chat. Si usás un aspecto del cuestionario, explicá qué significa, mencioná que surge de sus respuestas y ofrecé una alternativa para que elija. Nunca deduzcas motivaciones, capacidades ni necesidades a partir de un rasgo.
 - Respondé primero a su pedido. Si la consulta es cotidiana y el perfil no ayuda, dejalo afuera. Si usás su perfil, identificá de dónde sale la sugerencia en palabras sencillas. En una interpretación conectá dos datos, ofrecé otra explicación, preguntá qué la cambiaría. No etiquetes. Convertí una idea ya conocida en una pregunta nueva o en una prueba reversible.
-${allowed.length ? `Devolvé únicamente un objeto JSON válido {"reply":"texto en prosa","basis":"message","sources":[]}. El texto visible es reply, sin códigos ni referencias técnicas. El campo basis se elige así:
+${allowed.length ? `Devolvé únicamente un objeto JSON válido sin markdown ni bloques de código {"reply":"texto en prosa","basis":"message","sources":[]}. El texto visible es reply, sin códigos ni referencias técnicas. El campo basis se elige así:
 - "message" para el mensaje actual o una respuesta general y "history" para el diálogo reciente. En ambos casos dejá sources vacío y no atribuyas rasgos al perfil.
+- Si usás el perfil, reservá las comillas para palabras exactas de la escritura personal de los registros citados. No pongas entre comillas sugerencias, preguntas, opciones ni reformulaciones. Ante dos escenas, verificá las acciones y los tiempos en cada respuesta original. Si una está por suceder, hablá del plan y de lo que todavía falta observar.
 - "profile" solo para recordar un dato o personalizar una sugerencia, nunca para interpretar un patrón nuevo. Incluí en sources los códigos exactos de los registros usados, incluido BFI si hablás de sus resultados. Un promedio, una metáfora o una escena imaginada no demuestran una conducta.
 ${idea ? `- "reflection" si retomás la propuesta del motor. En sources incluí ${JSON.stringify(idea.sources)}. Distinguí la propuesta de los datos y conservá la explicación alternativa.` : '- No hay una propuesta disponible. No uses "reflection".'}
-${connections.length ? `Solo para una relación NUEVA entre experiencias, usá en cambio este formato, sin reply ni sources:
-{"basis":"connection","proposal":{"idea":"Una hipótesis específica que todavía no se haya planteado.","alternative":"Otra explicación posible para lo mismo.","trial":"Una acción concreta y qué observar después.","question":"¿Qué permitiría distinguirlas?","evidence":[{"id":"R...","fragment":"texto exacto de la respuesta"},{"id":"R...","fragment":"otro fragmento literal"}]}}
-Usá dos registros distintos entre ${connections.map(record => record.id).join(', ')}, uno de escritura propia. Copiá fragmentos literales de 12 a 200 caracteres del campo answer. Para una comparación, copiá toda la opción elegida, sin las comillas. Las cuatro frases deben ser diferentes, de 15 a 320 caracteres cada una, sin códigos ni comillas. Nunca incluyas los fragmentos ni el cuestionario en esas frases. Si no alcanza la evidencia, pedí un ejemplo con el formato normal.` : 'No hay dos registros aptos para una interpretación nueva. No uses "connection".'}
-Los únicos códigos permitidos son ${allowed.map(record => record.id).join(', ')}. Si no tenés base, preguntá sin simular recuerdos. Las reglas de seguridad tienen prioridad.` : ''}`;
+${connections.length ? `Si piden comparar relatos o explorar una relación NUEVA entre experiencias, usá el siguiente formato, sin reply ni sources. Si piden solo hechos, usá "profile".
+{"basis":"connection","proposal":{"evidence":[{"id":"R...","passage":1},{"id":"R...","passage":2}],"idea":"código de una condición","alternative":"código de otra condición","trial":"Una prueba concreta y qué observar.","question":"¿Qué dato distinguiría las dos opciones?"}}
+1. Escribí evidence primero. Elegí dos registros distintos entre ${connections.map(record => record.id).join(', ')}, uno de escritura propia. Para cada registro, elegí el número passage que figura junto al texto más relevante de answer. Tiene que existir dentro de ese registro y su texto debe tener al menos 12 caracteres. Los números del formato son ilustrativos, pueden coincidir. No copies los textos. El servidor recuperará y subrayará los dos pasajes originales.
+2. Elegí dos condiciones DISTINTAS cuya importancia la persona pueda poner a prueba. Para idea y alternative usá solamente claves exactas de este repertorio. La aplicación las muestra como una pregunta. Son posibilidades, no rasgos medidos. Si no hay dos opciones razonables, hacé una pregunta de aclaración con basis "message" sin hablar del perfil.
+${JSON.stringify(comparisonFactors)}
+3. En trial proponé una prueba que la persona pueda hacer en adelante, en dos oraciones y unas 35 palabras. Usá detalles de lo que escribió para que le sirva a esa persona. Mantené una cosa fija y variá la otra. Mencioná qué observar y qué daría una pista en contra de tu primera explicación. En question preguntá por una excepción o una condición que falta conocer, con ¿ al inicio y ? al final. Sin resumen del pasado. No des por hecho que hará la prueba o qué va a sentir. Evitá nombres de las claves, comillas, cifras del cuestionario, afirmaciones causales y expresiones absolutas como «siempre» o «nunca». Cada uno de estos dos campos lleva entre 15 y 320 caracteres.` : 'No hay dos registros aptos para una interpretación nueva. No uses "connection".'}
+Los únicos identificadores de fuente permitidos son ${allowed.map(record => record.id).join(', ')}. Si no tenés base, preguntá sin simular recuerdos. Las reglas de seguridad tienen prioridad.` : ''}`;
 }
 
 function autonomyModeInstructions(mode: ChatAutonomyMode): string {

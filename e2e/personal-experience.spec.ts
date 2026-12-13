@@ -9,7 +9,7 @@ for (const width of [390, 1440]) {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto('/dashboard');
+    await page.goto('/dashboard/perfil');
     const scene = page.locator('.reflection-scene');
     await scene.scrollIntoViewIfNeeded();
     await expect(scene).toHaveAttribute('data-scene-motion', 'running');

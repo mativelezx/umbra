@@ -69,7 +69,7 @@ export function InterviewPortrait({ context, greeting }: { context: PersonalCont
         })}
       </div>}
       {count <= 8 && <div className={styles.key} aria-hidden="true">
-        {focus ? focus.label + (linked(focus.source.id) ? ' · Usada en esta idea' : '') : 'El borde negro marca las respuestas que se usaron.'}
+        {focus ? focus.label + (linked(focus.source.id) ? ' · Usada en esta idea' : '') : 'Las marcas indican qué respuestas se usaron.'}
       </div>}
     </div>
     <dialog ref={dialog} className={styles.dialog} aria-labelledby={title} onKeyDown={event => {

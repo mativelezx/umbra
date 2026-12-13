@@ -1,5 +1,11 @@
 .account-room { --portrait:min(25svh,255px); --mini:clamp(42px,3.9vw,60px); }
-.account-plate { align-items:stretch; justify-content:space-between; }
+.account-plate {
+  align-items:stretch; justify-content:space-between;
+  --ink:#f8f8f5; --muted-ink:#cdcdc8; --stone:#ffffff2e; --wash:#ffffff17;
+}
+.account-plate .fauna-seal { box-shadow:0 0 0 1px #ffffff45; }
+.account-plate .fauna-picker input:checked + .fauna-seal { box-shadow:0 0 0 2px #111; }
+.account-plate nav a[aria-current] { font-weight:570; }
 .account-plate h1, .fauna-picker p, .fauna-picker legend { text-align:center; }
 .fauna-picker legend { width:100%; }
 .fauna-portrait .orbit g { color:var(--ink); }
@@ -32,20 +38,41 @@
 .account-plate nav a:is([aria-current],:hover) svg { opacity:1; }
 .account-room .account-body { align-self:center; max-width:740px; padding-block:16px; }
 .account-room .account-body > div { max-width:none; }
-.account-options > h2 { font-size:clamp(25px,2.3vw,34px); font-weight:540; line-height:1.14; letter-spacing:-.03em; }
+.account-options > h2 { font-size:var(--page-title,23px); font-weight:540; line-height:1.14; letter-spacing:-.03em; }
 .account-options > p { line-height:1.54; font-size:13px; color:#545454; }
-.account-options > h2 + p { margin-top:10px; font-size:15px; }
-.account-options nav { margin:clamp(18px,3svh,36px) 0 20px; }
-.account-options nav a { display:grid; grid-template-columns:32px minmax(0,1fr) 22px; gap:18px; min-height:90px; border-top:1px solid var(--stone); align-items:center; padding:clamp(16px,2.3svh,32px) 6px; }
-.account-options nav a:last-child { border-bottom:1px solid var(--stone); }
-.account-options h3 { font-weight:540; font-size:18px; letter-spacing:-.02em; }
-.account-options nav p { max-width:66ch; font-size:14px; line-height:1.46; color:#525252; margin-top:4px; }
-.account-options nav a[data-intent=danger] h3 { text-decoration:underline; text-decoration-color:#999; text-underline-offset:4px; }
+.account-options > h2 + p { margin-top:6px; font-size:14px; }
+.account-options nav { margin:clamp(15px,2.55svh,26px) 0 17px; }
+.account-options nav a {
+  display:grid; grid-template-columns:40px minmax(0,1fr) 20px; gap:14px; min-height:75px;
+  border:1px solid #e6e6e2; align-items:center; padding:15px 18px; background:white;
+  border-radius:16px; position:relative;
+}
+.account-options nav a:focus-visible { z-index:1; }
+.account-options nav a:hover { background:#fcfcfa; border-color:#cecec9; }
+.account-options nav a > span { display:grid; place-items:center; width:40px; aspect-ratio:1; border-radius:13px; background:#f2f2ef; }
+.account-options nav a:first-child > span { background:#171716; color:white; }
+.account-options nav a:nth-child(2) { border-radius:16px 16px 0 0; margin-top:12px; }
+.account-options nav a:nth-child(3) { border-radius:0 0 16px 16px; margin-top:-1px; }
+.account-options h3 { font-weight:555; font-size:16px; letter-spacing:-.017em; }
+.account-options nav p { max-width:64ch; font-size:13.5px; line-height:1.44; color:#525252; margin-top:3px; }
+.account-options nav a[data-intent=danger] { margin-top:18px; background:transparent; border:1px solid #d5d5d0; }
+.account-options nav a[data-intent=danger] > span { background:#e9e9e6; }
+.account-options nav a[data-intent=danger]:hover { border-color:#aaa; }
+.account-options nav + p { font-size:12.5px; }
 .account-body .card-lift { border:none; border-radius:20px; box-shadow:none; }
 .account-body .card-lift h2 { font-size:20px; font-weight:540; letter-spacing:-.015em; }
 .account-body .card-lift input:not([type=checkbox]) { background:#f5f5f5; font-size:16px; min-height:48px; border:1px solid #aaa; border-radius:12px; }
 .account-body .card-lift button { min-height:48px; border-radius:42px; font-size:15px; padding-inline:22px; }
 .account-body .card-lift [type=checkbox] { flex:none; }
+@media (min-width:1024px) {
+  .account-room { --portrait:min(22svh,184px); --mini:clamp(40px,3.35vw,49px); }
+  .account-plate h1, .fauna-picker p, .fauna-picker legend { text-align:left; }
+  .fauna-picker legend { font-size:16px; }
+  .fauna-picker > div { gap:16px 6px; }
+  .fauna-picker p { margin-bottom:19px; }
+  .account-back { font-size:15px; }
+  .account-plate nav a { font-size:14px; min-height:48px; }
+}
 @media (min-width:1024px) and (max-height:720px) {
   .account-room { --portrait:112px; --mini:44px; }
   .account-room .account-plate { gap:14px; padding:22px 26px; }
@@ -74,9 +101,10 @@
   .fauna-picker p { font-size:12px; max-width:none; margin-bottom:15px; }
   .fauna-picker > div { gap:12px 8px; }
   .fauna-picker label { font-size:11.5px; }
-  .account-options nav a { grid-template-columns:24px minmax(0,1fr) 18px; gap:13px; padding:15px 0; }
+  .account-options nav a { grid-template-columns:30px minmax(0,1fr) 16px; gap:11px; padding:14px 12px; }
   .account-options nav p { font-size:13px; }
-  .account-options nav h3 { font-size:17px; }
+  .account-options nav a > span { width:30px; border-radius:10px; }
+  .account-options nav h3 { font-size:15px; }
   .account-body .card-lift { padding:18px; }
   .account-room[data-overview=false] .account-plate { padding-block:8px; gap:0; }
 }
@@ -85,7 +113,10 @@
   .account-room[data-overview=true] .account-plate {
     grid-template-columns:minmax(0,1fr) 104px; padding-inline:0; column-gap:8px;
   }
-  .account-plate h1 { text-align:left; }
+  .account-room[data-overview=true] .account-plate.ink-stage { padding:13px; grid-template-columns:minmax(0,1fr) 83px; }
+  .account-room .account-plate.ink-stage h1 { text-align:left; font-size:clamp(17px,5.6vw,21px); }
+  .account-plate .fauna-portrait .motion-toggle { bottom:-14px; right:-7px; }
+  .fauna-picker > div { gap:15px 5px; }
   .account-plate #avatar { margin-top:0; }
 }
 @media (prefers-reduced-motion:no-preference) {

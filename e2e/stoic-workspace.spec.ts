@@ -19,7 +19,7 @@ for (const width of [390, 768, 1292, 1440]) {
       await page.screenshot({ path: `.impeccable/review/reading-2026-09-07/${testInfo.project.name}-${width}-${name}.png`, fullPage: true });
       expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
     };
-    await page.goto('/dashboard');
+    await page.goto('/dashboard/perfil');
     await expect(page.getByRole('button', { name: 'Ver mi cuestionario' })).toBeVisible();
     await capture('dashboard');
     await page.getByRole('button', { name: 'Ver mi cuestionario' }).click();

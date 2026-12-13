@@ -45,7 +45,10 @@ test('synthetic demo: eight questions, conservative results, activities, and act
   await page.getByRole('button', { name: 'Ahora no', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Escribile a tu vos de 6 meses' })).toBeVisible();
   await page.getByRole('button', { name: 'Saltear', exact: true }).click();
-  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
+  await expect(page.locator('[data-daily]')).toBeVisible({ timeout: 30_000 });
+  await capture('today');
+  // The isolated ML fixture has an incomplete questionnaire, unlike Ana's tour.
+  await page.goto('/dashboard/perfil');
   await capture('dashboard-questionnaire');
   await page.getByRole('tab', { name: 'Tu lectura' }).click();
   await capture('dashboard-reading');

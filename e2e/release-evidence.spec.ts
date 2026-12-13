@@ -56,11 +56,11 @@ test('saved synthetic account screens and PDF', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await page.waitForURL(url => url.pathname === '/dashboard');
   let questionnaireDate = '';
-  for (const path of ['/dashboard', '/assessment', '/plan', '/chat', '/export', '/settings', '/settings/profile', '/settings/export', '/settings/research-opt-out', '/settings/delete', '/settings/delete/confirm', '/consent', '/onboarding']) {
+  for (const path of ['/dashboard', '/dashboard/perfil', '/assessment', '/plan', '/chat', '/export', '/settings', '/settings/profile', '/settings/export', '/settings/research-opt-out', '/settings/delete', '/settings/delete/confirm', '/consent', '/onboarding']) {
     await page.goto(path);
     if (path === '/chat') await expect(page.getByRole('textbox', { name: 'Tu mensaje' })).toBeVisible();
     await capture(page, info, path.slice(1).replaceAll('/', '-'));
-    if (path === '/dashboard') {
+    if (path === '/dashboard/perfil') {
       const stamp = await page.getByText(/^Autoinforme ·/).innerText();
       questionnaireDate = stamp.split('·')[1]!.trim();
       expect(questionnaireDate).toMatch(/^\d{1,2} de \w+ de \d{4}$/);

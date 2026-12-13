@@ -8,12 +8,12 @@ test('saved synthetic questionnaire remains distinct through dashboard activitie
   expect(email).toMatch(/^umbra-e2e-\d+@test\.local$/);
   expect(['localhost', '127.0.0.1']).toContain(new URL(process.env.PLAYWRIGHT_BASE_URL!).hostname);
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/login?redirectedFrom=/dashboard');
+  await page.goto('/login?redirectedFrom=/dashboard/perfil');
   await page.getByLabel('Email').fill(email!);
   await page.getByLabel('Contraseña').fill('UmbraE2E-Test-1234!');
   await page.getByRole('button', { name: /^Entrar$/ }).click();
-  await page.waitForURL('**/dashboard');
-  await expect(page.getByLabel(/promedio de 3,00 en la escala de 1 a 5/)).toHaveCount(5);
+  await page.waitForURL('**/dashboard/perfil');
+  await expect(page.locator('[data-aspect] > summary').filter({ hasText:'En las seis frases elegiste «Neutral, sin opinión».' })).toHaveCount(5);
   const response = await page.request.get('/api/account/export');
   expect(response.ok()).toBe(true);
   const saved = await response.json();

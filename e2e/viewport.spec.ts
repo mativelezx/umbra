@@ -37,12 +37,16 @@ test.describe('Visible controls and analysis artwork', () => {
       define: { 'process.env.NODE_ENV': '"production"' },
     });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    await page.evaluate(() => {
-      const root = document.createElement('div');
-      root.id = 'film';
-      document.body.prepend(root);
-    });
+    // The landing page hydrates the entire document. Inserting a second
+    // React root there races hydration in WebKit, which can remove #film.
+    // Isolate the component, retaining the app's real CSS and MP4 origin.
+    await page.route('**/__fixture__/film', route => route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><html lang="es"><body><div id="film"></div></body></html>',
+    }));
+    await page.goto('/__fixture__/film');
+    await page.addStyleTag({ path: 'app/notebook.css' });
+    await page.addStyleTag({ path: 'app/art-motion.css' });
     await page.addScriptTag({ content: result.outputFiles[0].text });
     const video = page.locator('#film video');
     await expect(page.locator('#film svg')).toBeVisible();

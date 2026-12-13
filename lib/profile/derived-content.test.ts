@@ -7,6 +7,7 @@ const fixture = vi.hoisted(() => ({
   failedTable: '',
   deleted: [] as string[],
   streamMode: 'complete',
+  planResponse: '',
 }));
 const profileId = '123e4567-e89b-12d3-a456-426614174000';
 vi.mock('@/lib/supabase/edge', () => {
@@ -40,7 +41,7 @@ vi.mock('@/lib/supabase/edge', () => {
 });
 vi.mock('@/lib/claude/client', () => ({
   getModelId: () => 'fixture-model',
-  claudeText: async () => ({ text: JSON.stringify({ areas: [1, 2, 3].map(n => ({ name: `Actual ${n}`, rationale: 'Reflexión', actions: [{ title: 'Caminar', description: 'Caminar una cuadra', microGoals: [{ text: 'Observar' }] }] })) }), inputTokens: 10, outputTokens: 10 }),
+  claudeText: async () => ({ text: fixture.planResponse || JSON.stringify({ areas: [1, 2, 3].map(n => ({ name: `Actual ${n}`, rationale: 'Reflexión', actions: [{ title: 'Caminar', description: 'Caminar una cuadra', microGoals: [{ text: 'Observar' }] }] })) }), inputTokens: 10, outputTokens: 10 }),
   claudeStream: async function* () {
     yield { type: 'text', text: 'Lectura actual' };
     if (fixture.streamMode === 'throw') throw new Error('fixture interrupted');
@@ -59,6 +60,7 @@ function request(regenerate = false) {
 beforeEach(() => {
   fixture.failedTable = '';
   fixture.streamMode = 'complete';
+  fixture.planResponse = '';
   fixture.deleted = [];
   fixture.rows = {
     consent_records: [{ id: 'prior-consent', user_id: 'user-a', consent_version: 'historical-v1' }],
@@ -108,6 +110,19 @@ describe('derived content after reanalysis', () => {
     expect(body).toContain('"type":"error"');
     expect(body).not.toContain('"type":"done"');
     expect(fixture.rows.narratives).toHaveLength(1);
+  });
+
+  it.each(['length', 'count', 'shape', 'truncated'])('keeps invalid provider output separate from a bad request (%s)', async fault => {
+    const areas = [1, 2, 3].map(n => ({ name: `Actual ${n}`, rationale: 'Un ejemplo',
+      actions: [{ title: 'Caminar', description: 'Caminar una cuadra', microGoals: [{ text: 'Observar' }] }] }));
+    if (fault === 'length') areas[0].rationale = 'a'.repeat(401);
+    if (fault === 'count') areas.pop();
+    if (fault === 'shape') areas[1].actions[0].microGoals[0].text = '  ';
+    fixture.planResponse = fault === 'truncated' ? '{"areas":[' : JSON.stringify({ areas });
+    const result = await plan(request());
+    expect(result.status).toBe(502);
+    expect(await result.json()).toEqual({ ok: false, error: 'invalid_plan' });
+    expect(fixture.rows.development_plans.map(row => row.id)).toEqual(['old-plan']);
   });
 
   it('generates a plan for the current analysis instead of returning its previous plan', async () => {

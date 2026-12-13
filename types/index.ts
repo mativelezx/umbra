@@ -61,6 +61,8 @@ export interface PsychologicalProfile {
 /** Bounded extracts for the owner. Attribution survives a choice with a
  * handwritten clarification, which should never become a model score. */
 export type SourceKind = 'writing' | 'choice' | 'scale' | 'scenario' | 'ranking' | 'metaphor' | 'import' | 'legacy' | 'report';
+// UTF-16 offsets into a specific version of an answer, never the answer itself.
+export type EvidenceRanges = Record<string, [start: number, end: number]>;
 export interface PersonalSource {
   id: string;
   kind: SourceKind;

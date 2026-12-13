@@ -13,9 +13,9 @@ test('capture saved synthetic results without creating accounts or consuming AI'
   await page.getByLabel('Contraseña').fill('UmbraE2E-Test-1234!');
   await page.getByRole('button', {name:'Entrar',exact:true}).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  for (const [path, heading] of [['/dashboard','Mi resultado'],['/plan','Actividades'],['/export','Tu informe en PDF']] as const) {
+  for (const [path, heading] of [['/dashboard','Chat'],['/dashboard/perfil','Mi perfil'],['/plan','Actividades'],['/export','Tu informe en PDF']] as const) {
     await page.goto(path);
-    await expect(page.getByRole('heading',{name:heading,exact:true})).toBeVisible();
-    await page.screenshot({path:info.outputPath(`${path.slice(1)}-saved.png`),fullPage:true});
+    await expect(page.getByRole('heading',{name:heading,exact:path !== '/dashboard/perfil'})).toBeVisible();
+    await page.screenshot({path:info.outputPath(`${path.slice(1).replace('/','-')}-saved.png`),fullPage:true});
   }
 });

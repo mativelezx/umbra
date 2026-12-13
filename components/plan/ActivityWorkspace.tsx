@@ -1,15 +1,19 @@
 'use client';
 
+import { NightSky } from '@/components/motion/NightSky';
+
 import { m } from 'framer-motion';
 import { usePageTurn } from '@/components/motion/usePageTurn';
 
 import { ProgressCount } from '@/components/motion/ProgressCount';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, List, SquaresFour, CaretRight } from '@phosphor-icons/react';
+import { ArrowLeft, ArrowRight, Check, List, SquaresFour, CaretRight, Stack, ChatsCircle, PencilLine, CalendarCheck, Compass, Footprints, ArrowBendDownRight } from '@phosphor-icons/react';
 import type { Action, DevelopmentArea } from '@/types';
 import { InteriorPrint } from '@/components/portrait/InteriorPrint';
-import { PrintSeal, type PrintSubject } from '@/components/ui/PrintSeal';
+import { WorkspaceLink } from '@/components/layout/WorkspaceLink';
+import { activityIllustration } from './activity-illustration';
+import { PrintSeal } from '@/components/ui/PrintSeal';
 import { useViewPreference } from '@/components/layout/WorkspaceViews';
 import { ExplainedText } from '@/components/ui/ExplainedText';
 import styles from './ActivityExperience.module.css';
@@ -23,24 +27,17 @@ export interface ActivityWorkspaceProps {
   example?: boolean;
 }
 
-function subjectFor(title: string): PrintSubject {
-  if (/camin|paseo|exterior|aire libre|salida|naturaleza|recorrer/i.test(title)) return 'walking';
-  if (/comer|comida|cocin|sabore|alimento|desayun/i.test(title)) return 'eating';
-  if (/ayuda|deleg|apoyo|asignar|agradec|acompañar|favor/i.test(title)) return 'helping';
-  if (/conversa|escucha|charla|vínculo|grupo|hablar|pedir|llamar|pregunta|diálogo/i.test(title)) return 'talking';
-  if (/journal|escrib|diario|registro|nota|escrit|planif|lista|carta|anot/i.test(title)) return 'writing';
-  return 'pausing';
-}
-
 const prints = ['fox', 'swallows', 'bloom', 'bridge'] as const;
 
-export function PlanPlate({ group = 0, total = 0, completed = 0, example = false, children }: {
-  group?: number; total?: number; completed?: number; example?: boolean; children?: ReactNode;
+export function PlanPlate({ group = 0, total = 0, completed = 0, example = false, topics, children }: {
+  group?: number; total?: number; completed?: number; example?: boolean; topics?: ReactNode; children?: ReactNode;
 }) {
   return (
-    <header className={`ink-plate ${styles.plate}`}>
+    <header className={`ink-plate ink-stage ${styles.plate}`}>
+      <NightSky />
       <div><h1>Actividades</h1><p>{example ? 'Probá un paso y fijate qué te gustaría repetir.' : 'Elegí una propuesta de la IA para probar a tu ritmo.'}</p></div>
       <InteriorPrint subject={prints[group % prints.length]} phase={group + completed} className={styles.landscape} />
+      {topics}
       {total > 0 && (
         <div className={styles.progress}>
           <strong><ProgressCount value={completed} after={` de ${total} pasos`} /></strong>
@@ -53,16 +50,48 @@ export function PlanPlate({ group = 0, total = 0, completed = 0, example = false
   );
 }
 
+function themeIcon(name: string) {
+  if (/convers|compart|víncul|escuch|relacion|diálogo|social|comunica/i.test(name)) return ChatsCircle;
+  if (/crea|aprend|escri|expresa|dibu/i.test(name)) return PencilLine;
+  if (/sostener|hábito|constan|organiz|rutina|planifica/i.test(name)) return CalendarCheck;
+  if (/paseo|camin|movimiento|cuerpo/i.test(name)) return Footprints;
+  return Compass;
+}
+
+function TopicFilter({ areas, topic, onSelect }: {
+  areas: DevelopmentArea[]; topic: string | null; onSelect: (index: number | null) => void;
+}) {
+  return <div className={styles.topics} role="group" aria-label="Filtrar actividades por tema">
+    <button type="button" onClick={() => onSelect(null)} aria-pressed={!topic}>
+      <Stack size={18} aria-hidden="true" />Todos los temas
+      <span>{areas.reduce((total, area) => total + area.actions.length, 0)}</span>
+    </button>
+    {areas.map((area, index) => {
+      const Icon = themeIcon(area.name);
+      return <button type="button" key={area.id} aria-pressed={area.id === topic} onClick={() => onSelect(index)}>
+        <Icon size={18} aria-hidden="true" />{area.name}<span>{area.actions.length}</span>
+      </button>;
+    })}
+  </div>;
+}
+
 function Entry({ action, countId, onOpen, entryRef }: {
   action: Action; countId: string; onOpen: () => void; entryRef: (node: HTMLButtonElement | null) => void;
 }) {
   const count = action.microGoals.filter(goal => goal.completed).length;
+  const next = action.microGoals.find(goal => !goal.completed);
   return (
     <button type="button" ref={entryRef} aria-label={`Abrir ${action.title}`} aria-describedby={countId} onClick={onOpen} className={styles.entry}>
-      <span className={styles.seal}><PrintSeal subject={subjectFor(action.title)} /></span>
+      <span className={styles.seal}><PrintSeal subject={activityIllustration(action.title)} /></span>
       <span className={styles.entryTitle}>{action.title}</span>
       <span className={styles.description}>{action.description}</span>
+      {next && <span className={styles.nextStep}>
+        <ArrowBendDownRight size={16} aria-hidden="true" /><span><strong>{count ? 'Próximo paso' : 'Para empezar'}</strong>{next.text}</span>
+      </span>}
       <span className={styles.count} id={countId}>
+        {action.microGoals.length > 0 && <span className={styles.tracks} aria-hidden="true">
+          {action.microGoals.map(goal => <i key={goal.id} data-done={goal.completed || undefined} />)}
+        </span>}
         {count === action.microGoals.length && count > 0 && <Check size={16} weight="bold" aria-hidden="true" />}
         {count} de {action.microGoals.length} pasos completados
       </span>
@@ -74,15 +103,20 @@ function Entry({ action, countId, onOpen, entryRef }: {
 export function ActivityWorkspace({ areas, onToggle, saving = false, error, footer, example = false }: ActivityWorkspaceProps) {
   const id = useId();
   const [compact, setCompact] = useViewPreference('compact', false);
+  const [, setCurrent] = useViewPreference('currentActivity', null);
   const [remembered, setGroup] = useViewPreference('activityGroup', 0);
+  const [filter, setFilter] = useViewPreference('activityTopic', null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const entryRefs = useRef(new Map<string, HTMLButtonElement>());
   const headingRef = useRef<HTMLHeadingElement>(null);
   const returnScroll = useRef(0);
   const selectedArea = areas.find(area => area.actions.some(action => action.id === selectedId));
   const selected = selectedArea?.actions.find(action => action.id === selectedId);
+  const filteredArea = areas.length > 1 ? areas.find(area => area.id === filter) : undefined;
+  const topic = filteredArea?.id ?? null;
   const group = Math.max(0, Math.min(remembered, areas.length - 1));
   const options = areas.flatMap(area => area.actions);
+  const visibleCount = filteredArea?.actions.length ?? options.length;
   const goals = options.flatMap(action => action.microGoals);
   const started = options.find(action => action.microGoals.some(goal => goal.completed) && action.microGoals.some(goal => !goal.completed));
   const completedCount = goals.filter(goal => goal.completed).length;
@@ -92,6 +126,7 @@ export function ActivityWorkspace({ areas, onToggle, saving = false, error, foot
     returnScroll.current = window.scrollY;
     const index = areas.findIndex(area => area.actions.includes(action));
     if (index >= 0) setGroup(index);
+    if (index >= 0) setCurrent(JSON.stringify([areas[index].id, action.id]));
     setSelectedId(action.id);
   }
   function back() {
@@ -106,7 +141,14 @@ export function ActivityWorkspace({ areas, onToggle, saving = false, error, foot
       }
     });
   }
+  function chooseTopic(index: number | null) {
+    setFilter(index === null ? null : areas[index].id);
+    if (index !== null) setGroup(index);
+    setSelectedId(null);
+    if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'instant' });
+  }
   function move(step: number) {
+    setFilter(null);
     if (areas.length > 1) setGroup((group + step + areas.length) % areas.length);
   }
 
@@ -122,7 +164,8 @@ export function ActivityWorkspace({ areas, onToggle, saving = false, error, foot
 
   return (
     <div className={`open-spread ${styles.workspace}`}>
-      <PlanPlate example={demo} group={group} total={goals.length} completed={completedCount}>
+      <PlanPlate example={demo} group={group} total={goals.length} completed={completedCount}
+        topics={areas.length > 1 ? <TopicFilter areas={areas} topic={selectedArea?.id ?? topic} onSelect={chooseTopic} /> : undefined}>
         {!selected && started && (
           <button type="button" onClick={() => open(started)} className={styles.resume}>
             Retomar {started.title}<CaretRight size={16} aria-hidden="true" />
@@ -133,9 +176,11 @@ export function ActivityWorkspace({ areas, onToggle, saving = false, error, foot
         {error && <p role="alert" className={styles.alert}>{error}</p>}
         {selected && selectedArea ? (
           <section className={styles.focus} aria-label="Actividad elegida">
-            <button className={styles.back} type="button" onClick={back}><ArrowLeft size={18} aria-hidden="true" />Volver a actividades</button>
+            <div className={styles.breadcrumb}><button className={styles.back} type="button" onClick={back}><ArrowLeft size={18} aria-hidden="true" />Volver a actividades</button>
+              {(example || !demo) && <WorkspaceLink href="/dashboard">Seguir en Hoy <ArrowRight size={16} aria-hidden="true" /></WorkspaceLink>}
+            </div>
             <div className={styles.opening}>
-              <PrintSeal subject={subjectFor(selected.title)} />
+              <PrintSeal subject={activityIllustration(selected.title)} />
               <div><p>{selectedArea.name}</p><h2 ref={headingRef} tabIndex={-1}>{selected.title}</h2></div>
             </div>
             <p className={styles.instructions}><ExplainedText text={selected.description} /></p>
@@ -164,9 +209,10 @@ export function ActivityWorkspace({ areas, onToggle, saving = false, error, foot
             </details>
           </section>
         ) : (
-          <section className={styles.library} data-compact={compact || undefined} aria-label="Tus actividades">
+          <section className={styles.library} data-compact={compact || undefined} data-filtered={topic !== null || areas.length === 1 || undefined} aria-label="Tus actividades">
             <div className={styles.toolbar}>
-              <h2>Elegí qué probar</h2>
+              <div><h2>Elegí qué probar</h2>
+                <p className={styles.scope} aria-live="polite">{topic ? 'Mostrando un tema' : 'Todos los temas'} · {visibleCount === 1 ? '1 actividad' : `${visibleCount} actividades`}</p></div>
               <div className={styles.switch} role="group" aria-label="Vista de actividades">
                 <button type="button" aria-label="Galería" title="Galería" aria-pressed={!compact} onClick={() => setCompact(false)}><SquaresFour size={18} aria-hidden="true" /><span>Galería</span></button>
                 <button type="button" aria-label="Lista" title="Lista" aria-pressed={compact} onClick={() => setCompact(true)}><List size={18} aria-hidden="true" /><span>Lista</span></button>
@@ -181,8 +227,10 @@ export function ActivityWorkspace({ areas, onToggle, saving = false, error, foot
               </div>
             )}
             <m.div className={styles.collections} {...turn}>
-              {areas.map((area, index) => (!compact && index !== group) ? null : (
-                <section className={styles.collection} key={area.id} aria-label={area.name}>
+              {areas.map((area, index) => (
+                <section className={styles.collection} key={area.id} aria-label={area.name}
+                  data-other={!compact && index !== group || undefined}
+                  data-excluded={!!topic && topic !== area.id || undefined}>
                   <h3>{area.name}</h3>
                   <div className={styles.options}>
                     {area.actions.map((action, i) => (

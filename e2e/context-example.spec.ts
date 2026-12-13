@@ -58,7 +58,17 @@ test('a comparison, review and versioned references reach a guided conversation 
   await page.getByText('Cómo se calculó ese rasgo').click();
   await expect(page.getByText('(4 + 4 + 5 + 4 + 3 + 4) ÷ 6 = 4,00')).toBeVisible();
   await capture('report');
+  const query = page.getByRole('textbox', { name:'Tu pregunta' });
+  await query.fill('¿Qué paso puedo probar?');
+  await query.press('Enter');
+  await expect(page.getByText(/Pregunta relacionada · ¿Qué puedo probar/)).toBeVisible();
+  await expect(page.getByText('Cómo se calculó ese rasgo')).toHaveCount(0);
+  await query.fill('¿Y según el cuestionario?');
+  await button('Hacer pregunta').click();
+  await expect(page.getByText(/Pregunta relacionada · ¿Y con el cuestionario/)).toBeVisible();
+  await expect(page.getByText('Cómo se calculó ese rasgo')).toBeVisible();
   await page.getByLabel('Usar contexto').uncheck();
+  await expect(query).toHaveCount(0);
   await expect(page.getByText(/Para responder solo con tu mensaje/)).toBeVisible();
   await expect(page.getByText('Cómo se calculó ese rasgo')).toHaveCount(0);
   await expect(page.getByText('¿En qué se basó?', { exact: true })).toHaveCount(0);

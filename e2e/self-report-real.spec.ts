@@ -40,7 +40,7 @@ test('real self-report persists independently and reaches reading activities and
   expect(after.profile.research_opt_in).toBe(false);
   const narrative = page.waitForResponse(response => new URL(response.url()).pathname === '/api/narrative', { timeout: 120_000 });
   await page.getByRole('button', { name: 'Continuar', exact: true }).click();
-  await page.waitForURL('**/dashboard');
+  await page.waitForURL('**/dashboard/perfil');
   await page.getByRole('tab', { name: 'Tu lectura', exact: true }).click();
     await page.getByRole('button', { name: 'Generar mi lectura' }).click();
   const reading = await narrative;
@@ -49,7 +49,7 @@ test('real self-report persists independently and reaches reading activities and
   expect(events).toContain('"type":"done"');
   expect(events).not.toContain('"type":"error"');
   await page.reload();
-  await expect(page.getByLabel(/promedio de 3,00 en la escala de 1 a 5/)).toHaveCount(5);
+  await expect(page.locator('[data-aspect] > summary').filter({ hasText:'En las seis frases elegiste «Neutral, sin opinión».' })).toHaveCount(5);
   expect((await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
   await page.screenshot({ path: '.impeccable/review/self-report/real-dashboard.png', fullPage: true });
   await page.getByRole('tab', { name: 'Otras miradas' }).click();

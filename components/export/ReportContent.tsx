@@ -1,4 +1,6 @@
-import { ResponsePlot, PlotKey } from '@/components/assessment/ResponsePlot';
+import { answerHighlights, aspectNames } from '@/lib/assessment/answer-highlights';
+import { formatMean } from '@/components/assessment/meanText';
+import { InkSeal } from '@/components/ui/InkSeal';
 import { BrandMark } from '@/components/layout/BrandMark';
 import { BrandWordmark } from '@/components/layout/BrandWordmark';
 import { ReadingArt } from '@/components/dashboard/ReadingArt';
@@ -14,6 +16,8 @@ import { formatDateEs } from '@/lib/utils';
 import { BFI2S_ATTRIBUTION, BFI2S_DOMAINS, BFI2S_SOURCE, extractSelfReport } from '@/lib/assessment/bfi2s';
 import { ARCHETYPE_INFO, type BigFive, type JungFunctions, type ReportExportData } from '@/types';
 import { InterviewPage, type interviewForReport } from './InterviewPage';
+
+const seals = { openness: 'dawn', conscientiousness: 'peak', extraversion: 'flight', agreeableness: 'leaf', neuroticism: 'water' } as const;
 
 const DIMENSIONS: Array<{ key: keyof BigFive; name: string; meaning: string; question: string; icon: typeof Compass }> = [
   { key: 'openness', name: 'Apertura', meaning: 'Curiosidad por las ideas, la imaginación y las experiencias nuevas.', question: '¿Qué te dio curiosidad últimamente?', icon: Compass },
@@ -64,11 +68,18 @@ export function ReportContent({ data, active = 'cover', playback = 'reduced', in
     </div>
 
     {selfReport && <div data-current={active === 'scores' || undefined} className="pdf-section pdf-self-report">
-      <div className="pdf-section-heading pdf-ink-heading"><PencilLine size={46} weight="thin" /><h2>Lo que vos<br />reconocés en vos.</h2><p>Tu autoinforme BFI-2-S en español. Las posiciones salen de tus respuestas, no las predice la IA.</p></div>
-      <p>Completado el {formatDateEs(new Date(selfReport.completedAt))}. Los seis puntos muestran el aporte de cada frase, según la clave del cuestionario. De izquierda a derecha, la tendencia está menos o más presente en tus respuestas. Ningún extremo es mejor.</p>
-      <div className="pdf-key"><PlotKey /><span>El promedio se expresa en una escala de 1 a 5.</span></div>
-      <div className="pdf-dimensions">{BFI2S_DOMAINS.map(domain => <div className="pdf-dimension pdf-keep" key={domain.key}><PencilLine size={28} aria-hidden="true" /><div><h4>{domain.label}</h4><p>{domain.description}</p><p className="pdf-reflection-question">{domain.question}</p></div><div className="pdf-plot"><ResponsePlot domain={domain.key} answers={selfReport.answers} print /><span>Promedio · {selfReport.scores[domain.key].toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div></div>)}</div>
-      <p className="pdf-note">Los promedios resumen cómo te describiste. No son percentiles ni una comparación con los demás. Las preguntas de reflexión son invitaciones generales.</p>
+      <div className="pdf-section-heading pdf-ink-heading"><PencilLine size={46} weight="thin" /><h2>Así te describiste</h2><p>Cuestionario Big Five · BFI-2-S en español · {formatDateEs(new Date(selfReport.completedAt))}</p></div>
+      <p>Cada tarjeta resume hasta dos respuestas en palabras sencillas. Para el promedio se usan las seis frases del aspecto, según la clave del cuestionario.</p>
+      <div className="pdf-dimensions">{BFI2S_DOMAINS.map(domain => {
+        const examples = answerHighlights(selfReport.answers, domain.key);
+        return <div className="pdf-dimension pdf-keep" key={domain.key}>
+          <InkSeal size={32} motif={seals[domain.key]} />
+          <div><h4>{aspectNames[domain.key]}</h4><p>{examples.text}</p>
+            <p className="pdf-reflection-question">{examples.items.length === 2 ? 'Frases ' + examples.items.join(' y ') : examples.items.length ? 'Frase ' + examples.items[0] : 'Las seis frases'}</p></div>
+          <div className="pdf-mean"><span>{domain.label}</span><span>Promedio · {formatMean(selfReport.scores[domain.key])}</span></div>
+        </div>;
+      })}</div>
+      <p className="pdf-note">Escala de 1 a 5. Un promedio más alto indica mayor presencia de esa tendencia en tus respuestas. No es una nota ni un percentil. La IA no interviene en este cálculo.</p>
       <p className="pdf-note">{BFI2S_ATTRIBUTION} Fuente: <a href={BFI2S_SOURCE}>formulario y clave originales del Colby Personality Lab</a>.</p>
     </div>}
 

@@ -13,6 +13,6 @@ test('personal decoration survives navigation without personal data', async ({ p
   await expect(page.getByRole('radio',{name:'Carpincho'})).toBeChecked();
   expect(await page.evaluate(()=> document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa']).analyze()).violations).toEqual([]);
-  await page.goto('/dashboard');
+  await page.goto('/dashboard/perfil');
   await expect(page.getByRole('link', {name:'Mi cuenta'}).locator('.fauna-seal')).toHaveAttribute('data-animal','2');
 });

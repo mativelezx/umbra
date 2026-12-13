@@ -36,8 +36,8 @@ test('a visitor can complete and revise the real questionnaire without sending o
   }
   await expect(page.getByRole('heading',{name:'Revisá tus respuestas'})).toBeFocused();
   await check();
-  await button('Ver mis cinco dibujos').click();
-  await expect(page.locator('[data-response-plot]')).toHaveCount(5);
+  await button('Ver mis cinco tarjetas').click();
+  await expect(page.locator('[data-aspect]')).toHaveCount(5);
   await expect(page.locator('[data-item]')).toHaveCount(30);
   await check();
   const summary = page.locator('summary[title="Cómo se calculó responsabilidad"]');
@@ -63,8 +63,8 @@ test('a visitor can complete and revise the real questionnaire without sending o
   const item = page.getByRole('combobox',{name:/^17\./});
   await expect(item).toHaveValue('4');
   await item.selectOption('2');
-  await button('Ver mis cinco dibujos').click();
-  await expect(page.locator('[data-response-plot="conscientiousness"]')).toHaveAccessibleName(/promedio de 3,50 en la escala de 1 a 5/);
+  await button('Ver mis cinco tarjetas').click();
+  await expect(page.locator('[data-aspect="conscientiousness"] [data-item="17"]')).toHaveAttribute('data-value','4');
   await summary.click();
   await section.getByRole('button',{name:'Ver el cálculo'}).click();
   await expect(section).toContainText('21 puntos ÷ 6 = 3,50');

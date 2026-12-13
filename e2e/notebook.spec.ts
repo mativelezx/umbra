@@ -29,7 +29,7 @@ test.describe('Umbra · navegación continua', () => {
 
   test('retains the frame, reader settings and compact view until leaving the workspace', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/dashboard');
+    await page.goto('/dashboard/perfil');
     const button = (name: string) => page.getByRole('button', { name, exact: true });
     const menu = page.getByRole('navigation', { name: /Navegación (móvil|principal)/ });
     const go = (name: string) => menu.getByRole('link', { name, exact: true }).click();
@@ -52,7 +52,7 @@ test.describe('Umbra · navegación continua', () => {
     await button('Abrir Caminata sin destino').click();
     await button('Volver a actividades').click();
     await expect(button('Abrir Caminata sin destino')).toBeFocused();
-    await go('Mi resultado');
+    await go('Perfil');
     await expect(menu).toHaveAttribute('data-original', 'yes');
     await expect(page.getByText('Sección 2 de 5')).toBeVisible();
     await expect(button('Letra grande')).toHaveAttribute('aria-pressed', 'true');

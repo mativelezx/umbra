@@ -5,7 +5,7 @@ import '../(workspace)/settings/settings.css';
 
 export const metadata: Metadata = {
   title: 'Umbra por dentro',
-  description: 'Explorá un perfil ficticio, su chat guiado, sus actividades y su informe.',
+  description: 'Probá una actividad, conversá sobre el caso de Ana y revisá sus fuentes. Ejemplo local con datos ficticios.',
   robots: { index: false, follow: false },
 };
 

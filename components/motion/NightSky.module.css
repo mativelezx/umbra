@@ -1,0 +1,7 @@
+.sky { position:absolute; inset:0; pointer-events:none; overflow:hidden; border-radius:inherit; z-index:-1; }
+.sky svg { position:absolute; width:112%; height:112%; left:-6%; top:-6%; }
+.mist { position:absolute; inset:-15%; background:radial-gradient(ellipse 44% 43% at 49% 49%,#ffffff14 0%,#ffffff08 52%,transparent); }
+@media (prefers-reduced-motion:no-preference) {
+  .sky:not([data-still]) .mist { transform:translate(var(--cloud-x,0),var(--cloud-y,0)); transition:transform 1.75s cubic-bezier(.12,.68,.16,1); }
+  .sky:not([data-still]) svg { transform:translate(calc(var(--cloud-x,0px) * -.24),calc(var(--cloud-y,0px) * -.24)); transition:transform 1.2s ease-out; }
+}

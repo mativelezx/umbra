@@ -8,5 +8,5 @@ export function AssessmentEntry({ profileId, existing }: { profileId: string; ex
   const demo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
   if (!demo && loading) return <p role="status">Verificando tu sesión…</p>;
   if (!demo && !user) return <p role="status">Iniciá sesión para responder.</p>;
-  return <SelfReportForm key={demo ? 'demo' : user?.id} profileId={profileId} existing={existing} onContinue={() => { router.push('/dashboard'); router.refresh(); }} />;
+  return <SelfReportForm key={demo ? 'demo' : user?.id} profileId={profileId} existing={existing} onContinue={() => { router.push('/dashboard/perfil'); router.refresh(); }} />;
 }

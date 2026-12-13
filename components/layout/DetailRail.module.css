@@ -1,0 +1,17 @@
+.panel { min-width:0; }
+.panel[data-beside=true] {
+  color:#f8f8f6; width:100%; min-height:0; max-height:100%; overflow:auto;
+  scrollbar-width:thin; scrollbar-color:#666 transparent; padding-inline:clamp(22px,2vw,36px); padding-bottom:8px;
+  overscroll-behavior:contain; overflow-wrap:anywhere; text-align:left;
+}
+.top { position:sticky; top:0; background:#121211; display:flex; align-items:center; justify-content:space-between; gap:12px; z-index:1; padding:10px 0 12px; border-bottom:1px solid #ffffff30; }
+.top > span { font-size:14px; font-weight:460; color:#d4d4d0; }
+.top button { color:#f7f7f4; display:grid; place-items:center; min-height:44px; width:44px; background:#ffffff13; border-radius:50%; flex:none; }
+.top button:hover { color:#151515; background:white; }
+.panel[data-beside=true] :is(button,a,summary):focus-visible { outline-color:currentColor; }
+@media (prefers-reduced-motion:no-preference) {
+  .panel { animation:bring-in .48s var(--ease-flow); }
+  .top button svg { transition:rotate .4s var(--ease-flow); }
+  .top button:hover svg { rotate:90deg; }
+}
+@keyframes bring-in { from { opacity:.25; transform:translateY(9px); } }

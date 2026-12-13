@@ -2,7 +2,6 @@ import { WorkspaceLink as Link } from '@/components/layout/WorkspaceLink';
 import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import { BFI2S_ATTRIBUTION, BFI2S_DOMAINS, BFI2S_SOURCE } from '@/lib/assessment/bfi2s';
 import { LocalReflection } from './LocalReflection';
-import { PlotKey } from './ResponsePlot';
 import { ResponseGroup } from './ResponseGroup';
 import type { BigFiveSelfReport } from '@/types';
 import { formatDateEs } from '@/lib/utils';
@@ -11,15 +10,15 @@ import styles from './Scores.module.css';
 function Scores({ report, localOnly }: { report: BigFiveSelfReport; localOnly: boolean }) {
   return (
     <>
-      <p className={styles.stamp}>Autoinforme · {formatDateEs(report.completedAt)} · cuestionario Big Five</p>
-      <p>Cada dibujo reúne seis frases. Si dos aportan lo mismo, sus puntos se apilan. La altura solo ayuda a contarlos. Abrí un aspecto para ver qué marcaste.</p>
-      <div className={styles.legend}><PlotKey /><span>Ningún extremo es mejor.</span></div>
+      <p className={styles.stamp}>Big Five · 30 respuestas · {formatDateEs(report.completedAt)}</p>
+      <p className={styles.instruction}>Abrí cada tarjeta para ver las seis respuestas y cómo se calcula el promedio.</p>
       <div className={styles.scores}>
-        <div className={styles.axis} aria-hidden="true"><span>En tus respuestas</span><span><span>Menos<span> presente</span></span><span>Más<span> presente</span></span></span></div>
         {BFI2S_DOMAINS.map(domain => <ResponseGroup key={domain.key} domain={domain.key} answers={report.answers} />)}
       </div>
       <div className={styles.notes}>
-        <details><summary>Cómo leer la escala</summary>
+        <details><summary>Cómo se arma cada tarjeta</summary>
+          <p>La tarjeta resume hasta dos ejemplos en palabras sencillas. Priorizamos las respuestas más definidas y, si las hay, mostramos respuestas que apuntan en sentidos distintos. Si elegiste siempre la opción neutral, lo indicamos.</p>
+          <p>El promedio incluye las seis respuestas. La IA no interviene en la selección ni en la cuenta.</p>
           <p>El 1 representa menor presencia declarada y el 5, mayor presencia. Por ejemplo, un 4 en responsabilidad significa que te describiste con mayor tendencia a organizarte y sostener tareas. Ese 4 describe tus respuestas a seis frases. No equivale a un 80 % de responsabilidad.</p>
           <p>Cada cifra resume cómo te describiste. No es una nota, un diagnóstico ni una comparación con otras personas.</p>
         </details>
@@ -41,7 +40,7 @@ export function SelfReportSummary({ report, showRetake = true, localOnly = false
       {report ? <Scores report={report} localOnly={localOnly} /> : (
         <>
           <p>¿Qué te da curiosidad? ¿Cómo te organizás y te relacionás? El modelo Big Five reúne estas tendencias en cinco aspectos.</p>
-          <p>Respondé 30 afirmaciones y mirá cómo se agrupan tus respuestas en cinco dibujos. Podés abrir cada uno para ver el cálculo. La IA no interviene en los promedios.</p>
+          <p>Respondé 30 afirmaciones y explorá una tarjeta por tema. En cada una podés ver qué marcaste y cómo se hizo el cálculo. La IA no interviene en los promedios.</p>
           <Link className={styles.action} href="/assessment">Completar mi cuestionario <ArrowRight size={18} aria-hidden="true" /></Link>
           <p className={styles.limit}>Es opcional. También podés abrir «Tu lectura» o elegir una actividad.</p>
         </>

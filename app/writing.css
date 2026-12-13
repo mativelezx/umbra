@@ -247,3 +247,8 @@
 @media (max-height:650px) {
   .generation-notice { margin-block:6px; line-height:1.4; font-size:13px; }
 }
+
+@media (min-width:880px) {
+  .writing-page h1,.writing-page .onboarding-card-enter h2 { font-size:clamp(23px,2.1vw,30px); }
+  .writing-page:is(.letter-page,.seed-page) h1 { font-size:clamp(22px,1.9vw,26px); }
+}

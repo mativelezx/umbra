@@ -16,7 +16,7 @@ test('brand interlude covers the viewport and the report has no olive frame', as
       return animation;
     };
   });
-  await page.goto('/dashboard');
+  await page.goto('/dashboard/perfil');
   const overlay = page.locator('.workspace-brand-transition');
   await expect(overlay).toHaveAttribute('data-transition-state', 'active');
   await overlay.locator('svg').evaluateAll(async nodes => { await Promise.all(nodes.flatMap(node => node.getAnimations().map(animation => animation.finished.catch(() => undefined)))); });

@@ -17,18 +17,18 @@ const PlanInputSchema = z.object({
 });
 
 const MicroGoalSchema = z.object({
-  text: z.string().min(1).max(300),
+  text: z.string().trim().min(1).max(300),
 });
 
 const ActionSchema = z.object({
-  title: z.string().min(1).max(120),
-  description: z.string().min(1).max(500),
+  title: z.string().trim().min(1).max(120),
+  description: z.string().trim().min(1).max(500),
   microGoals: z.array(MicroGoalSchema).min(1).max(5),
 });
 
 const AreaSchema = z.object({
-  name: z.string().min(1).max(80),
-  rationale: z.string().min(1).max(400),
+  name: z.string().trim().min(1).max(80),
+  rationale: z.string().trim().min(1).max(400),
   actions: z.array(ActionSchema).min(1).max(5),
 });
 
@@ -184,9 +184,13 @@ export const POST = withErrorHandler(async (req) => {
     actualOutput = result.outputTokens;
     actualCost = costUsdCents(model, actualInput, actualOutput);
 
-    const rawJson = extractJsonObject(result.text);
-    if (!rawJson) throw new Error('No JSON in plan response');
-    const validated = PlanResponseSchema.parse(rawJson);
+    // A bad generation is not a malformed user request. Never persist a
+    // partial plan or expose the model's response in a validation envelope.
+    const output = PlanResponseSchema.safeParse(extractJsonObject(result.text));
+    if (!output.success) {
+      return Response.json({ ok: false, error: 'invalid_plan' }, { status: 502 });
+    }
+    const validated = output.data;
 
     // Add IDs to each area/action/microgoal so UI can track checkboxes
     const areasWithIds = validated.areas.map((area, i) => ({

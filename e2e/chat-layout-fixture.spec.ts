@@ -64,7 +64,7 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
     await page.route('**/api/chat/conversations*', (route) => route.fulfill({
       json: { data: { conversations: [{ id: 'test-only-conversation', title: 'Conversación sintética', lastMessageAt: '2026-09-07', messageCount: 1 }] } },
     }));
-    await page.goto('/dashboard');
+    await page.goto('/dashboard/perfil');
     const styles = await page.locator('link[rel="stylesheet"]').evaluateAll((links) => links.map((link) => link.outerHTML).join(''));
     const fontClass = await page.locator('body').getAttribute('class');
     const fontVariable = await page.locator('html').getAttribute('class');
@@ -80,22 +80,24 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
       await renderFixture(page, width);
       const toggle = page.getByRole('button', { name: 'Tus conversaciones' });
       const newChat = page.getByRole('button', { name: 'Empezar una conversación nueva' });
-      if (width < 1280) {
+      if (width < 1024) {
         await expect(toggle).toBeVisible();
         await expect(newChat).toBeHidden();
         await toggle.press('Enter');
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-        // Reduced motion must not remove the chevron's expanded-state rotation.
-        await expect(toggle.locator('svg').last()).toHaveCSS('transform', 'matrix(-1, 0, 0, -1, 0, 0)');
+        await expect(page.getByRole('textbox', { name:'Tu mensaje' })).toBeHidden();
       } else {
-        await expect(toggle).toBeHidden();
+        await expect(toggle).toHaveAttribute('aria-expanded','true');
+        await toggle.click();
+        await expect(newChat).toBeHidden();
+        await toggle.click();
       }
       await expect(newChat).toBeVisible();
       await expect(page.getByRole('button', { name: /Conversación sintética/ })).toBeVisible();
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: `.impeccable/review/polish-2026-09-07/${test.info().project.name}/${width}-chat-fixture-history.png`, fullPage: true });
       await newChat.click();
-      if (width < 1280) await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      if (width < 1024) await expect(toggle).toHaveAttribute('aria-expanded', 'false');
       const input = page.getByRole('textbox', { name: 'Tu mensaje' });
       const requests: string[] = [];
       page.on('request', request => { if (request.method() === 'POST') requests.push(request.url()); });
@@ -114,10 +116,10 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
         // The fixture note and demo banner are absent in an authenticated session.
         // Measure that geometry after saving the explicitly labeled fixture above.
         await page.addStyleTag({ content: 'body > [role="note"], .workspace-demo { display:none; }' });
-        const context = page.getByRole('button', { name: 'Contexto', exact: true });
-        await context.click();
+        const picker = page.getByRole('button', { name: 'Modo de conversación, Guía' });
+        await picker.click();
         await expect(page.getByRole('radiogroup', { name: 'Modo de conversación' })).toBeVisible();
-        await context.click();
+        await page.keyboard.press('Escape');
         for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 390, height: 844 }]) {
           await page.setViewportSize(size);
           await page.evaluate(() => window.scrollTo(0, 0));
@@ -151,7 +153,6 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
     });
     const errors = await renderFixture(page, mobile ? 390 : 1440, true);
     const button = (name: string) => page.getByRole('button', { name, exact: true });
-    if (mobile) await button('Contexto').click();
     await button('Qué usa el chat').click();
     const dialog = page.getByRole('dialog', { name: 'Qué usa el chat' });
     await expect(dialog).toBeVisible();
@@ -163,14 +164,12 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
     const audit = await new AxeBuilder({ page }).include('dialog[open]').analyze();
     expect(audit.violations.filter(v => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
     await button('Cerrar contexto').click();
-    if (mobile) await button('Contexto').click();
-    await button('¿De dónde sale esa idea?').click();
+    await button('Revisar mi entrevista').click();
     expect(received).toEqual([]);
     await button('Enviar mensaje').click();
     await page.getByText('¿En qué se basó?', { exact: true }).click();
-    await expect(page.locator('.message-reply').getByText(/Cómo se repartían las tareas/)).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Fuentes de esta respuesta' }).getByText(/Cómo se repartían las tareas/)).toBeVisible();
     expect(received[0]).toMatchObject({ useContext: true, profileVersion: '2026-12-13T00:00:00.000Z' });
-    if (mobile) await button('Contexto').click();
     await button('Qué usa el chat').click();
     await button('No me representa').click();
     await expect(dialog.getByText('Dejamos esta idea afuera.')).toBeVisible();
@@ -178,6 +177,7 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
     await page.getByLabel('Usar mi perfil y la conversación').uncheck();
     await button('Cerrar contexto').click();
     await expect(page.getByText(/La versión del perfil usada/)).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Fuentes de esta respuesta' })).toHaveCount(0);
     await page.getByRole('textbox', { name: 'Tu mensaje' }).fill('Quiero pensar en otra cosa.');
     await button('Enviar mensaje').click();
     await expect(page.getByText('¿Qué te gustaría explorar ahora?')).toBeVisible();

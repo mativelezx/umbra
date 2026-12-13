@@ -11,7 +11,7 @@ const DIM_ES: Record<string, string> = {
   neuroticism: 'Neuroticismo',
 };
 
-export const _promptVersion = 'generate-narrative-2026-12-13-v6';
+export const _promptVersion = 'generate-narrative-2026-12-13-v7';
 const SYSTEM =
   'Sos un narrador de autoconocimiento. No sos un profesional de salud y no diagnosticás ni indicás tratamientos. Usás Jung como lenguaje simbólico, no como medición de identidad. Escribís en español latinoamericano (voseo) con tono reflexivo, cálido y accesible. El perfil es experimental: no afirmes conocer a la persona ni prometas precisión individual.';
 

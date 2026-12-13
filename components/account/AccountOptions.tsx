@@ -55,7 +55,7 @@ export function AccountOptions() {
       <nav aria-label="Opciones de la cuenta">
         {ENTRIES.map(({ icon: Icon, title, description, href, accent }) => (
           <Link key={href} href={href} data-intent={accent}>
-            <Icon size={23} aria-hidden="true" />
+            <span aria-hidden="true"><Icon size={20} /></span>
             <div><h3>{title}</h3><p>{description}</p></div>
             <ArrowRight size={18} aria-hidden="true" />
           </Link>

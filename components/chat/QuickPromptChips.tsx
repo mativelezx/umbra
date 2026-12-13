@@ -43,7 +43,7 @@ export function QuickPromptChips({
   if (idea) {
     const single = idea.kind === 'observation';
     prompts.splice(0, 3,
-      { icon: <Lightbulb size={16} />, label: single ? 'Elegir qué observar' : '¿De dónde sale esa idea?',
+      { icon: <Lightbulb size={16} />, label: single ? 'Elegir qué observar' : 'Revisar mi entrevista',
         prompt: single ? 'Con el único caso que conté, ayudame a elegir qué observar si se repite. ¿En qué respuesta te basás?'
           : '¿Qué dos respuestas conectaste para proponer esa idea? Mostrame qué parte conté yo y qué parte estás interpretando.' },
       { icon: <Compass size={16} />, label: single ? 'Volver a esa situación' : 'Buscar otra explicación',
@@ -59,12 +59,14 @@ export function QuickPromptChips({
   }
 
   if (compact) {
+    const everyday = buildPrompts();
+    const shortcuts = idea ? [everyday[0], everyday[2], prompts[0]] : prompts.slice(0,3);
     return (
       <div
         className="chat-shortcuts mb-3 flex gap-2 overflow-x-auto pb-1"
         role="group" aria-label="Ideas para empezar la conversación"
       >
-        {prompts.map((p, i) => (
+        {shortcuts.map((p, i) => (
           <button
             key={i}
             type="button"

@@ -8,6 +8,7 @@ import { ArrowsIn, ArrowsOut, ArrowRight, Sun, Moon, BookOpen, ListChecks, Circl
 import { chapterPlate } from '@/components/ui/ChapterPlate';
 import { useAmbientMotion, MotionToggle } from '@/components/motion/AmbientMotion';
 import { BrandMark } from '@/components/layout/BrandMark';
+import { RailProvider } from '@/components/layout/DetailRail';
 import { Walkthrough } from '@/components/education/Walkthrough';
 import { DashboardIntro } from './DashboardIntro';
 import styles from './DashboardExperience.module.css';
@@ -16,7 +17,7 @@ const SECTIONS = [
   { label: 'Tu cuestionario', short: 'Cuestionario', description: 'Cómo te describís vos', icon: ListChecks },
   { label: 'Tu lectura', short: 'Lectura', description: 'Una interpretación en cinco partes', icon: BookOpen },
   { label: 'Otras miradas', short: 'Miradas', description: 'Símbolos y modelo experimental', icon: CirclesFour },
-  { label: 'Tu entrevista', short: 'Entrevista', description: 'Una idea y las respuestas que la sostienen', icon: ArrowsSplit },
+  { label: 'Tu entrevista', short: 'Entrevista', description: 'Ideas y respuestas originales', icon: ArrowsSplit },
 ] as const;
 
 /** Margins stay outside the 700px reading column, including in large type. */
@@ -45,7 +46,20 @@ export function ProfileWorkspace({ hasReading = false, context, interview, quest
     ? order[0] : remembered;
   const [visited, setVisited] = useState([true, active === 1, active === 2, true]);
   const id = useId();
+  const [rail, setRail] = useState<HTMLDivElement | null>(null);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+  const tabList = useRef<HTMLDivElement>(null);
+  const [vertical, setVertical] = useState(false);
+  useEffect(() => {
+    const list = tabList.current;
+    if (!list || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      const [first, second] = list.querySelectorAll('button');
+      if (first && second) setVertical(first.offsetTop !== second.offsetTop);
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
   const activePanel = useRef<HTMLDivElement>(null);
 
   const [chapter] = useViewPreference('chapter', 0);
@@ -83,8 +97,9 @@ export function ProfileWorkspace({ hasReading = false, context, interview, quest
 
   return <div className={`open-spread ${styles.workspace}`} data-reader-focus={focused || undefined} data-section={active} data-night={focused && night || undefined}>
     {focused && night && <NightMargins chapter={chapter} />}
-    <DashboardIntro context={context} onRead={focusSection} firstName={firstName} active={active}>
-    <div className={`profile-tabs ${styles.tabs}`} role="tablist" aria-label="Explorar el resultado">
+    <DashboardIntro setRail={setRail} context={context} onRead={focusSection} firstName={firstName} active={active}>
+    <div className={`profile-tabs ${styles.tabs}`} ref={tabList} role="tablist"
+      aria-orientation={vertical ? 'vertical' : 'horizontal'} aria-label="Secciones de tu perfil" data-current={order.indexOf(active)} data-count={order.length}>
       {order.map((index, position) => {
         const { label, short, description, icon: Icon } = SECTIONS[index];
         return <button key={label} type="button" ref={node => { tabs.current[index] = node; }} role="tab"
@@ -103,7 +118,7 @@ export function ProfileWorkspace({ hasReading = false, context, interview, quest
           }}>
           <Icon size={20} weight={active === index ? 'fill' : 'regular'} aria-hidden="true" />
           <span className={styles.full}>{label}</span><span className={styles.brief}>{short}</span>
-          <span id={`${id}-help-${index}`} className="sr-only">{description}</span>
+          <span id={`${id}-help-${index}`} className={styles.tabHint}>{description}</span>
         </button>;
       })}
     </div>
@@ -134,7 +149,7 @@ export function ProfileWorkspace({ hasReading = false, context, interview, quest
           {focused ? <><ArrowsIn size={18} aria-hidden="true" /> Salir de lectura</> : <><ArrowsOut size={18} aria-hidden="true" /> Modo lectura</>}
         </button>
       </div>}
-      {visited[index] ? content : null}
+      <RailProvider target={active === index && !focused ? rail : null}>{visited[index] ? content : null}</RailProvider>
     </div>)}
     <div className={styles.next}>
       <p>El cuestionario resume tus respuestas. Las interpretaciones son ideas que podés revisar.</p>

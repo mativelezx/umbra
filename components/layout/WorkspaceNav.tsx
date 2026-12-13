@@ -5,11 +5,10 @@ import { useWorkspacePath } from './WorkspaceLink';
 
 const items = [
   {
-    href: '/dashboard', label: 'Mi resultado',
+    href: '/dashboard', label: 'Hoy',
     ink: <>
-      <path d="M2 7c4.7 0 7.9.9 10 3 2.1-2.1 5.3-3 10-3v12c-4.4 0-7.7.5-10 2-2.3-1.5-5.6-2-10-2Z" />
-      <path d="M12 10v11" />
-      <path className="nav-accent" d="M7.5 6a4.6 4.6 0 0 1 9 0Z" strokeWidth="1.25" fill="currentColor" />
+      <path d="M2 16h20M6 20h12" />
+      <path className="nav-accent" d="M6 16a6 6 0 0 1 12 0ZM12 3v3M3.5 7l2 2M20.5 7l-2 2" />
     </>,
   },
   {
@@ -28,6 +27,14 @@ const items = [
     </>,
   },
   {
+    href: '/dashboard/perfil', label: 'Perfil',
+    ink: <>
+      <path d="M2 7c4.7 0 7.9.9 10 3 2.1-2.1 5.3-3 10-3v12c-4.4 0-7.7.5-10 2-2.3-1.5-5.6-2-10-2Z" />
+      <path d="M12 10v11" />
+      <path className="nav-accent" d="M7.5 6a4.6 4.6 0 0 1 9 0Z" strokeWidth="1.25" fill="currentColor" />
+    </>,
+  },
+  {
     href: '/export', label: 'Informe',
     ink: <>
       <path d="M5 2.5h10L20 8v13.5H5ZM14.5 3v5.5H20" />
@@ -38,7 +45,7 @@ const items = [
 
 export function WorkspaceNav({ mobile = false }: { mobile?: boolean }) {
   const pathname = useWorkspacePath();
-  const selected = items.findIndex(item => pathname.startsWith(item.href) || (item.href === '/dashboard' && pathname === '/assessment'));
+  const selected = items.findIndex(item => pathname === item.href || (item.href === '/dashboard/perfil' && pathname === '/assessment'));
   return (
     <ul className="workspace-routes" data-active={selected}>
       {items.map(({ href, label, ink }, index) => (

@@ -108,7 +108,7 @@ export function SelfReportForm({ profileId, onContinue, existing = false, localO
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <div className={styles.actions}>
         <Button variant="secondary" type="button" disabled={saving} onClick={() => { setPage(4); setError(null); }}><ArrowLeft size={18} />Volver</Button>
-        <Button type="button" loading={saving} onClick={() => void save()}>{localOnly ? 'Ver mis cinco dibujos' : demo ? 'Ver mi resultado local' : 'Guardar y ver mi resultado'} <ArrowRight size={18} /></Button>
+        <Button type="button" loading={saving} onClick={() => void save()}>{localOnly ? 'Ver mis cinco tarjetas' : demo ? 'Ver mi resultado local' : 'Guardar y ver mi resultado'} <ArrowRight size={18} /></Button>
         <Button variant="ghost" type="button" disabled={saving} onClick={onContinue}>{localOnly ? 'Borrar y salir' : 'Salir sin guardar'}</Button>
       </div>
     </div>
@@ -120,7 +120,7 @@ export function SelfReportForm({ profileId, onContinue, existing = false, localO
       <div className={styles.print}>
         <div>
           <h1 ref={title} tabIndex={-1}>{localOnly ? '¿Cómo te describís?' : 'Tu voz también tiene una medida.'}</h1>
-          <p>{localOnly ? '30 frases, cinco dibujos. En cada uno podés seguir tus respuestas hasta el cálculo de su promedio.' : 'Respondé 30 afirmaciones sobre cómo te describís habitualmente. Tus respuestas definen los cinco promedios de tu cuestionario Big Five.'}</p>
+          <p>{localOnly ? '30 frases sobre vos. Al terminar vas a poder explorar cinco tarjetas con tus respuestas y el cálculo de cada promedio.' : 'Respondé 30 afirmaciones sobre cómo te describís habitualmente. Tus respuestas definen los cinco promedios de tu cuestionario Big Five.'}</p>
         </div>
         <InkPrint art="laguna" priority />
         <p className={styles.boundary}>{localOnly ? 'Cuestionario Big Five · BFI-2-S en español. Uso académico. No es una evaluación clínica.' : 'No es una evaluación clínica. Completarlo no valida la estimación experimental del modelo.'}</p>

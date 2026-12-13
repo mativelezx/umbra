@@ -26,6 +26,6 @@ export function ScaleExplanation({ entry }: {
       </div>
       <span aria-live="polite" aria-atomic="true">{BFI2S_CHOICES[response - 1]} ({response}). La frase aporta {contribution} porque <span>6 − {response} = {contribution}.</span></span>
     </div>
-    <p><strong>Para obtener el promedio.</strong> Se divide la suma por 6 porque este aspecto reúne seis frases. El rombo marca ese promedio.</p>
+    <p><strong>Para obtener el promedio.</strong> Se divide la suma por 6 porque este aspecto reúne seis frases.</p>
   </details>;
 }

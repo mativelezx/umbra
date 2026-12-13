@@ -14,7 +14,7 @@ export default function LandingPage() {
         <header className={styles.header}>
           <Brand />
           <nav aria-label="Navegación principal" className={styles.headerNav}>
-            <a href="#pilares" className={styles.headerAbout}>Qué hay detrás</a>
+            <a href="#actividades" className={styles.headerAbout}>Actividades</a>
             <a href="#preguntas" className={styles.headerAbout}>Preguntas frecuentes</a>
             <Link href="/register" className={styles.register}>Crear mi cuenta</Link>
             <Link href="/login" className={styles.loginLink}>Ingresar <ArrowRight size={18} aria-hidden="true" /></Link>
@@ -24,14 +24,14 @@ export default function LandingPage() {
           <HeroExperience>
             <div className={styles.heroCopy}>
               <h1 id="landing-title">Tu cabeza,{' '}<br /><span>en palabras.</span></h1>
-              <p className={styles.heroDescription}>Mirá cómo te describís en 30 frases o explorá qué te importa, cómo decidís y qué buscás en tus vínculos.</p>
+              <p className={styles.heroDescription}>Traé al chat algo que te pasó hoy. Elegí una actividad y volvé para contar cómo te fue.</p>
               <div className={styles.heroActions}>
-                <Link href="/cuestionario" className={styles.primaryAction}>Probar sin cuenta <ArrowRight size={21} aria-hidden="true" /></Link>
-                <Link href="/recorrido" className={styles.howLink} prefetch={false}>Explorar la entrevista <ArrowRight size={17} aria-hidden="true" /></Link>
+                <Link href="/interior" prefetch={false} className={styles.primaryAction}>Ver por dentro <ArrowRight size={21} aria-hidden="true" /></Link>
+                <Link href="/cuestionario" className={styles.howLink}>Probar sin cuenta <ArrowRight size={17} aria-hidden="true" /></Link>
               </div>
               <div className={styles.moreLinks}>
                 <a href="#como" className={styles.demoLink}>Ver cómo funciona <ArrowDown size={16} aria-hidden="true" /></a>
-                <Link href="/interior" prefetch={false} className={styles.demoLink}>Ver por dentro <ArrowRight size={16} aria-hidden="true" /></Link>
+                <Link href="/recorrido" prefetch={false} className={styles.demoLink}>Explorar la entrevista <ArrowRight size={16} aria-hidden="true" /></Link>
                 {isDemo && <Link href="/onboarding" className={styles.demoLink}>Ejemplo local <ArrowRight size={16} aria-hidden="true" /></Link>}
               </div>
               <p className={styles.heroLimit}>Desde los 18 años. La IA puede equivocarse.<br />Proyecto académico. No ofrece terapia ni diagnóstico.</p>

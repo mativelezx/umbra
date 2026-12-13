@@ -1,20 +1,23 @@
 import { z } from 'zod';
 import { comparison, contrastAnswers } from '@/lib/onboarding/contrast';
 import { personalSources } from '@/lib/onboarding/sources';
+import { comparisonLabel } from './comparison-factors';
 import { portraitLinks, portraitLinkTitle } from './portrait-links';
-import type { OnboardingTurn, PersonalContext, PersonalSource, Reflection } from '@/types';
+import type { EvidenceRanges, OnboardingTurn, PersonalContext, PersonalSource, Reflection } from '@/types';
 
 export const reviewSchema = z.enum(['unreviewed', 'explore', 'known', 'dismissed']);
 const id = z.string().regex(/^R(?:[1-9]|1[0-6])$/);
 const normalized = (value: string) => value.toLowerCase().normalize('NFD')
   .replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-const statement = z.string().trim().min(15).max(320).refine(value =>
+const prose = (limit: number) => z.string().trim().min(15).max(limit).refine(value =>
   !/["“”«»\n<>]|https?:|(?:\b\d+(?:[.,]\d+)?\s*(?:%|\/\d+))|\b(?:sos|siempre|nunca|trastorno|diagn[oó]stico|mbti|big five|jung|arquetipo|r\d+|[EI][NS][FT][JP])\b/iu.test(value));
+const statement = prose(320);
+const openQuestion = statement.refine(value => /^¿[^?]+\?$/u.test(value));
 const hypothesis = z.object({
   idea: statement,
   alternative: statement,
-  question: statement.refine(value => /^¿[^?]+\?$/u.test(value)),
-  trial: statement,
+  question: openQuestion,
+  trial: prose(520),
 }).refine(value => new Set(Object.values(value).map(normalized)).size === 4);
 const candidateSchema = z.object({
   idea: z.string(), alternative: z.string(), question: z.string(), trial: z.string(),
@@ -52,10 +55,13 @@ export function readReflection(raw: unknown, records: PersonalSource[]): Reflect
   return parsed.success && isSupported(parsed.data, records) ? parsed.data : null;
 }
 
-function groundedCandidate(value: unknown, records: PersonalSource[], comparisonId: string | null): Reflection | null {
+function groundedCandidate(value: unknown, records: PersonalSource[], comparisonId: string | null, target: 'profile' | 'chat' = 'profile'): Reflection | null {
   const parsed = candidateSchema.safeParse(value);
   if (!parsed.success) return null;
   const { evidence, ...copy } = parsed.data;
+  // A chat trial can include two observable outcomes. The profile's
+  // original length limit and its persisted schema stay unchanged.
+  if (target === 'profile' && copy.trial.trim().length > 320) return null;
   const sources = evidence.map(entry => entry.id);
   const reflection: Reflection = { ...copy, sources, review: 'unreviewed', kind: 'model' };
   if (!isSupported(reflection, records) || (comparisonId && !sources.includes(comparisonId))) return null;
@@ -75,6 +81,33 @@ function groundedCandidate(value: unknown, records: PersonalSource[], comparison
   return excerpts.size === sources.length ? reflection : null;
 }
 
+// Model references are one-based within each answer. Keep the exact UTF-16
+// offsets, even if the same sentence occurs more than once. Short sentences
+// stay visible as context but cannot authorize a connection on their own.
+export function sourcePassages(answer: string) {
+  const entries: { start: number; text: string }[] = [];
+  for (const m of answer.matchAll(/\S[\s\S]*?(?:[.!?](?=\s|$)|(?=\r?\n|$))/gu)) {
+    let start = m.index;
+    const end = start + m[0].trimEnd().length;
+    while (start < end) {
+      let cut = end;
+      if (end - start > 200) {
+        const space = answer.lastIndexOf(' ', start + 188);
+        cut = space >= start + 12 ? space : start + 188;
+        if (/[\uD800-\uDBFF]/u.test(answer[cut - 1])) cut--;
+      }
+      entries.push({ start, text: answer.slice(start,cut).trimEnd() });
+      start = cut;
+      while (start < end && /\s/u.test(answer[start])) start++;
+    }
+  }
+  return entries;
+}
+
+const chatProposal = candidateSchema.extend({
+  evidence: z.array(z.object({ id, passage: z.number().int().positive() }).strict()).length(2),
+});
+
 /** A new connection needs first-person evidence. The original comparison
  * is eligible only in its confirmed, unqualified form. */
 export function connectionSources(context: PersonalContext) {
@@ -90,13 +123,34 @@ export function connectionSources(context: PersonalContext) {
 export function chatConnection(value: unknown, context: PersonalContext) {
   const records = connectionSources(context);
   if (!records.length) return null;
-  const proposal = candidateSchema.safeParse(value);
+  const proposal = chatProposal.safeParse(value);
   if (!proposal.success) return null;
   const pair = records.find(record => record.kind === 'choice' &&
     proposal.data.evidence.some(entry => entry.id === record.id));
-  const idea = groundedCandidate(proposal.data, records, pair?.id ?? null);
+  // For new comparisons the model supplies two short factors, not a
+  // retelling of where someone did something. The server poses the question.
+  const first = comparisonLabel(proposal.data.idea);
+  const other = comparisonLabel(proposal.data.alternative);
+  if (!first || !other || first === other) return null;
+  const question = `¿Qué podría pesar más en este caso, ${first} o ${other}?`;
+  const ranges: EvidenceRanges = {};
+  const evidence = [];
+  for (const { id, passage } of proposal.data.evidence) {
+    const record = records.find(item => item.id === id);
+    if (!record) return null;
+    const span = sourcePassages(record.answer)[passage - 1];
+    if (!span) return null;
+    evidence.push({ id, fragment: span.text });
+    ranges[id] = [span.start, span.start + span.text.length];
+  }
+  // An optional follow-up can contain an absolute or an assertion.
+  // Drop it rather than weakening the rule on the comparison or the trial.
+  const followUp = openQuestion.safeParse(proposal.data.question);
+  const copy = { ...proposal.data, evidence, idea: `Tal vez influya ${first}.`, alternative: `Quizás influya ${other}.`,
+    question: followUp.success ? followUp.data : '¿Qué otra explicación tendría sentido para vos?' };
+  const idea = groundedCandidate(copy, records, pair?.id ?? null, 'chat');
   if (!idea || (context.reflection && normalized(context.reflection.idea) === normalized(idea.idea))) return null;
-  return idea;
+  return { comparison: question, trial: idea.trial, question: idea.question, sources: idea.sources, ranges };
 }
 
 // Cross the outcome with the chosen condition. No trait is scored. There

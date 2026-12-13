@@ -4,10 +4,16 @@ La demo es un prototipo para ordenar una experiencia, distinguir entre respuesta
 
 ## Un recorrido con cuatro preguntas
 
-1. **¿Qué me pasa?** En `/#como` elegir una situación de ejemplo. En el alta, contar una ocasión concreta, qué se hizo y cuándo podría ocurrir algo diferente. La guía se puede omitir. El texto reunido se revisa antes de avanzar.
-2. **¿Qué suelo hacer?** El BFI-2-S es opcional. Responder 30 frases en cinco páginas, revisar las 30 y confirmar. En «Mi resultado» abrir un aspecto y elegir un enunciado. Su punto se destaca. «Ver el cálculo» muestra el aporte y la clave.
-3. **¿Qué otras explicaciones hay?** Pedir una lectura. Separar el relato de las hipótesis de la IA y buscar un contraejemplo. En «Otras miradas» revisar las funciones de Jung como preguntas y las seis figuras tomadas del esquema de Pearson como recursos simbólicos. El módulo de aprendizaje automático (ML) explica su límite.
-4. **¿Qué quiero probar?** Elegir o descartar una propuesta. Al marcar una acción y volver a abrir la página se comprueba persistencia. Positive Computing orienta esa libertad de elección. Para evaluar el efecto de realizar la actividad se necesitaría otro estudio.
+La ruta `/interior` abre el caso ficticio de Ana. En la versión con sesión el inicio es `/dashboard`. Conviene mostrar primero la operación cotidiana y abrir el perfil cuando surja una duda sobre el origen de la idea.
+
+1. **¿Qué quiero hacer hoy?** Ana quiere dibujar. En «Hoy» puede empezar un boceto, marcar un paso o elegir una actividad diferente. «Actividades» permite ver el conjunto por tema y volver al paso que dejó abierto.
+2. **¿Qué puedo conversar?** «Hablar de esta actividad» prepara un mensaje editable. También se puede escribir una pregunta libremente. Abrir el chat completo permite continuar la misma charla y buscar conversaciones recientes. En el ejemplo, preguntar «¿Y lo que escribí?» y abrir «¿En qué se basó?».
+3. **¿Por qué aparece esa idea?** Ana contó que ya observaba negocios desde el colectivo y que acordó una salida con su amiga. Fijar fecha y lugar podría ayudarla a comenzar. Otra posibilidad es que lo que cambió haya sido la compañía. Comparar una salida a solas y otra acompañada, con un horario acordado en ambas, permite pensar qué facilitó el primer trazo. Son hipótesis abiertas.
+4. **¿Qué registró el sistema?** En «Perfil» abrir las respuestas, la explicación alternativa y la prueba propuesta. Descartar una idea con «No me representa» la aparta del contexto de la entrevista. El cuestionario opcional tiene su propio cálculo. En «Informe» revisar las secciones y decidir si se incluye la propuesta de la entrevista con sus fuentes.
+
+«Tu lectura» presenta una interpretación que admite objeciones. «Otras miradas» distingue las funciones de Jung, las figuras adaptadas de Pearson y el experimento de aprendizaje automático. Positive Computing orienta la libertad de elección y la posibilidad de retirar una idea. La utilidad percibida y el efecto de las actividades requieren otro estudio.
+
+El documento [Patrones de escritorio](patrones-escritorio.md) vincula las decisiones de diseño con sus referencias y con las pruebas que las cubren.
 
 ## Qué viaja por cada camino
 
@@ -18,7 +24,7 @@ Escritura libre ─────┬──► texto experimental ─► DistilBERT
 Opciones y notas ──► contexto explícito ─────► lectura generativa a petición
 Texto importado ───► con origen identificado  └► hipótesis y sugerencias
 
-30 respuestas BFI ─► clave y media ──────────► 5 dibujos de seis puntos
+30 respuestas BFI ─► clave y media ──────────► 5 aspectos de seis frases
                      └► contexto declarado para nuevas propuestas, si existe
 ```
 
@@ -26,21 +32,45 @@ La entrada del cuestionario no entrena el modelo ni corrige sus predicciones. La
 
 ## Probar sin cuenta
 
-La ruta pública `/cuestionario` comparte el formulario, las frases, la clave y los dibujos con `/assessment`. Exige confirmar la mayoría de edad y la participación voluntaria antes de responder. Calcula en el navegador. No guarda respuestas en una cuenta, en `localStorage` ni en `sessionStorage`. Tampoco las envía a la IA o al módulo ML. Al elegir un tema se abre una propuesta preescrita, independiente del promedio. Borrar y salir descarta el estado. No se traspasan respuestas a la versión guardada.
+- `/interior` reúne Hoy, Actividades, Chat, Perfil, Informe y Cuenta. Las marcas, el historial y la elección de avatar se mantienen en la memoria del ejemplo mientras se navega. Recargar reinicia el caso. Las referencias se limitan a los datos preparados de Ana. El chat de esta ruta elige respuestas con reglas locales.
+- `/recorrido` permite explorar ocho temas con formatos de respuesta distintos. Las asociaciones de la prueba local comparan elecciones estructuradas. La escritura libre de la entrevista se deja fuera de esas reglas.
+- `/ejemplo` usa el caso de Juli para observar cómo cambia una propuesta al contrastar dos situaciones. En los dos recorridos cortos se puede elegir o escribir una pregunta. Se indica la pregunta preparada que se pudo relacionar con el texto. Si ninguna coincide, se aclara el límite.
+
+
+La ruta pública `/cuestionario` comparte el formulario, las frases, la clave y las tarjetas con `/assessment`. Exige confirmar la mayoría de edad y la participación voluntaria antes de responder. Calcula en el navegador. No guarda respuestas en una cuenta, en `localStorage` ni en `sessionStorage`. Tampoco las envía a la IA o al módulo ML. Al elegir un tema se abre una propuesta preescrita, independiente del promedio. Borrar y salir descarta el estado. No se traspasan respuestas a la versión guardada.
 
 La página con sesión requiere consentimiento y perfil. Permite guardar el cuestionario en esa cuenta y emplear sus cinco promedios como contexto de generaciones posteriores. La página pública no altera esos requisitos ni intenta sustituir las operaciones que necesitan revisión de texto.
 
-El 12 de diciembre la API del proveedor de IA informó un límite de uso. Se comprobó que la revisión fallida dejaba el borrador visible y la sesión sin avanzar. Se consultaron lecturas e historial existentes y se recuperó una actividad al recargar. La generación completa con una cuenta nueva debe volver a probarse con servicio disponible.
+El 12 de diciembre de 2026 y durante parte del día 13, Anthropic rechazó solicitudes por un límite de uso. El 13 a las 16:22 de Córdoba, una nueva prueba devolvió texto. Con una cuenta ficticia se completaron la entrevista, el cuestionario, el chat con y sin contexto, la lectura y el plan de actividades. En el primer pedido de plan, la respuesta del proveedor no pasó la validación. El siguiente produjo tres temas. La aplicación conserva el plan anterior si el nuevo llega incompleto. Es necesario comprobar la disponibilidad el día de la exposición.
+
+Para demostrar generación en vivo hay que enviar una pregunta nueva. Una conversación anterior demuestra que se puede recuperar el historial. El ejemplo local usa reglas y respuestas preparadas. No se presenta como una ejecución del proveedor.
+
+## Cómo discutir una respuesta del chat
+
+En la entrevista de ensayo, la persona observa carteles cuando viaja y dibuja en casa. Además acordó salir a dibujar con una amiga. Una versión del chat ubicó el dibujo en el viaje aun cuando había citado las dos respuestas correctas. Este caso permite mostrar la diferencia entre la procedencia de una cita y la validez de lo que se concluye.
+
+Para una comparación nueva, el servidor comprueba los fragmentos literales de dos registros distintos y requiere al menos uno de escritura personal. El chat numera los pasajes de cada respuesta y verifica que existan antes de mostrarlos. La IA selecciona dos condiciones de una lista de la aplicación y redacta una prueba y una pregunta. Es una decisión de diseño para contrastar posibilidades. La lista carece de valor psicométrico. Se puede abrir «¿En qué se basó?» y leer cada fragmento subrayado dentro de su respuesta. El historial conserva, junto con el mensaje, la versión, los identificadores y los intervalos de texto. El verificador comprueba que los fragmentos existen. La persona puede rechazar ambas explicaciones. La inferencia sigue sujeta a error.
+
+«Solo mi mensaje» excluye el perfil y la conversación anterior de la generación de ese turno. El intercambio sigue en el historial de la cuenta. Las sugerencias de la versión sin conexión usan el caso ficticio de Ana.
+
+## Aviso de disponibilidad
 
 Puede configurarse `NEXT_PUBLIC_GENERATION_NOTICE_UNTIL` en la compilación con un vencimiento de aviso en UTC. Es un aviso informativo de un incidente comprobado. Al vencer, deja de mostrarse al abrir o reenfocar la página. Si el servicio se recupera antes, volver a compilar sin esta variable. El aviso no modifica los controles ni certifica disponibilidad.
 
-## Cómo leer un dibujo
+## Cómo leer una tarjeta del cuestionario
 
-Seis puntos de igual tamaño representan seis aportes. El eje horizontal va de menor a mayor presencia declarada de la tendencia. La altura separa empates. Un rombo señala la media. Las frases con sentido opuesto se orientan mediante 6 − respuesta. La respuesta original queda disponible.
+La primera vista describe hasta dos respuestas por aspecto, según las reglas de selección de `lib/assessment/answer-highlights.ts`. Una ilustración identifica el tema. El tamaño y el color carecen de significado numérico. Las seis respuestas se ven al abrir la tarjeta. Cada una conserva su frase, su valor y su contribución al promedio. «Ver el cálculo» muestra la operación.
 
-En «Describirme» se puede elegir otro valor en una frase ficticia. En el resultado del cuestionario se puede tocar una frase invertida antes de abrir «Ver el cálculo». En ambos recorridos, «¿Por qué aparece dos veces el 6?» traza una línea desde la elección hasta su aporte. Para invertir, se usa 6 porque 1 y 5 son los extremos de la escala. El 3 permanece en su lugar. Para promediar, se divide por 6 porque se respondieron seis frases de ese aspecto. La línea usa el mismo aporte que el dibujo y la cuenta. El signo ≈ señala cuándo se redondeó la media. Las opciones sin responder no reciben un valor automático.
+En «Hábitos y tareas» del ejemplo de Ana se puede reconstruir responsabilidad.
 
-En el ejemplo de responsabilidad se usan los ítems 4, 9, 11, 17, 23 y 25. Las respuestas 4, 4, 4, 4, 3 y 4 aportan 4, 4, 4, 2, 3 y 2. Su suma de 19 da 3,17 al dividir por 6 y redondear. Si se cambia solo el ítem 17 de 4 a 2, su aporte pasa de 2 a 4 y la media a 3,50. La dirección indica la redacción del ítem, sin valor moral ni umbrales diagnósticos. La [clave original en español](https://www.colby.edu/wp-content/uploads/2022/07/bfi2s-form-spanish.pdf) se encuentra en la página 3. La administración web de Umbra no se ha validado de forma independiente.
+| Ítem | 4 | 9 | 11 | 17 | 23 | 25 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Respuesta | 4 | 3 | 5 | 3 | 4 | 3 |
+| Aporte | 4 | 3 | 5 | 3 | 2 | 3 |
+
+El ítem 23 se formula en sentido inverso. El acuerdo con la dificultad para empezar aporta 6 − 4 = 2. Se usa 6 porque los extremos de la escala son 1 y 5. Los seis aportes suman 20. Se divide por 6 porque hay seis frases. El resultado redondeado es 3,33 sobre una escala de 1 a 5. Expresa cómo se describió Ana. Para evaluar si el modelo de texto estima ese rasgo harían falta datos de referencia y una evaluación independiente.
+
+El recorrido didáctico de la portada y el caso de Juli usan otras respuestas ficticias. Los resultados pueden diferir aun cuando la regla es la misma.
 
 ## Contratos del prototipo
 

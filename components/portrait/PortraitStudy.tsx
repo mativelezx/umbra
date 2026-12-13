@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight, CaretDown, ChatCircle, List, LockSimple, X } from '@phosphor-icons/react';
+import { LocalQuestion, useLocalQuestion } from '@/components/demo/LocalQuestion';
 import { CaseStudy } from '@/components/context/CaseStudy';
 import { ReflectionCard } from '@/components/context/ReflectionCard';
 import { SourceList } from '@/components/context/SourceList';
@@ -17,17 +18,23 @@ import styles from './Portrait.module.css';
 
 function PreviewChat({ context }: { context: PersonalContext }) {
   const [enabled, setEnabled] = useState(true);
-  const [ask, setAsk] = useState<typeof previewAsks[number]['id']>('why');
-  const response = guidedReply(context, ask, enabled);
-  const sources = context.sources.filter(record => response.ids.includes(record.id));
+  const [choice, setChoice] = useState<typeof previewAsks[number]['id']>('why');
+  const { query, clear, submit } = useLocalQuestion();
+  const ask = !query ? choice : query.topic === 'practice' ? 'try'
+    : query.topic === 'why' || query.topic === 'other' ? query.topic : null;
+  const response = ask ? guidedReply(context, ask, enabled) : null;
+  const sources = context.sources.filter(record => response?.ids.includes(record.id));
   return <div className={styles.previewChat}>
     <h2 className={styles.heading}>Seguir la conversación</h2>
-    <p className={styles.guide}>En esta prueba, las respuestas están preparadas y cambian con tus elecciones. El chat con IA requiere una cuenta.</p>
-    <label className={styles.use}><input type="checkbox" checked={enabled} onChange={event => setEnabled(event.currentTarget.checked)} /> Usar contexto</label>
+    <p className={styles.guide}>Este ejemplo busca entre respuestas preparadas según tus elecciones. El chat con IA requiere una cuenta.</p>
+    <label className={styles.use}><input type="checkbox" checked={enabled} onChange={event => { clear(); setEnabled(event.currentTarget.checked); }} /> Usar contexto</label>
     {enabled && context.interview !== 'dismissed' && <div className={styles.prompts} role="group" aria-label="Preguntas del ejemplo">
-      {previewAsks.map(item => <button key={item.id} type="button" aria-pressed={ask === item.id} onClick={() => setAsk(item.id)}>{item.text}</button>)}
+      {previewAsks.map(item => <button key={item.id} type="button" aria-pressed={ask === item.id} onClick={() => { clear(); setChoice(item.id); }}>{item.text}</button>)}
     </div>}
-    <div className={styles.reply} aria-live="polite"><BrandMark /><p key={response.text}>{response.text}</p></div>
+    {enabled && context.interview !== 'dismissed' && <LocalQuestion query={query} submit={submit}
+      match={previewAsks.find(item => item.id === ask)?.text}
+      hint="Preguntá por el origen de la idea, otra explicación o una forma de probarla." />}
+    {response && <div className={styles.reply} aria-live="polite"><BrandMark /><p key={response.text}>{response.text}</p></div>}
     {sources.length > 0 && <details className={styles.proof} key={ask}><summary>¿En qué se basó? <CaretDown size={17} /></summary>
       <SourceList sources={sources} /></details>}
   </div>;

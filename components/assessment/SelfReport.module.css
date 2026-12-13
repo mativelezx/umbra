@@ -71,6 +71,19 @@
   .consent { padding:18px 22px; }
   .consent p { margin-top:9px; line-height:1.48; }
 }
+@media (min-width:880px) {
+  .form:is([data-assessment=intro],[data-assessment=review]) {
+    grid-template-columns:minmax(285px,30%) minmax(0,1fr);
+    max-width:1260px; gap:clamp(32px,4vw,72px);
+  }
+  .print { padding:clamp(22px,2vw,32px); border-radius:22px; }
+  .form .print h1 { font-size:21px; }
+  .print p { font-size:14px; margin-top:9px; }
+  .print :global(.ink-print) { width:95%; }
+  .instructions h2,.revise h2 { font-size:clamp(22px,1.87vw,26px); }
+  .form[data-assessment=items] .heading h1,.finish h1 { font-size:clamp(21px,1.78vw,25px); }
+  .question legend { font-size:15px; }
+}
 @media (max-width:990px) {
   .form:is([data-assessment=intro],[data-assessment=review]) { grid-template-columns:minmax(260px,33%) minmax(0,1fr); gap:28px; }
 }

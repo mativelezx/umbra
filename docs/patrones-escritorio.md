@@ -1,0 +1,32 @@
+# Cómo se organiza Umbra en escritorio
+
+El uso cotidiano empieza en **Hoy**. La persona puede retomar una actividad y conversar sobre lo que pasó. Si una respuesta le genera dudas, puede abrir el registro que la sostiene y decidir si quiere seguir usándolo. Así puede hacer algo útil sin conocer el nombre de un rasgo.
+
+La secuencia para explicar el diseño ante la mesa es **elegir, probar, conversar y revisar**. La entrevista aporta antecedentes. El cuestionario es opcional. Cada pantalla permite volver a las acciones diarias.
+
+## Qué se tomó de las referencias
+
+Las referencias son antecedentes de interfaz consultados el 13 de diciembre de 2026. Los ejemplos sirven para justificar una decisión de diseño. Comprobar que una persona entiende la decisión requiere observarla usar Umbra.
+
+| Sección | Tarea que queda a la vista | Detalle a pedido | Referencia de diseño |
+| --- | --- | --- | --- |
+| Inicio | Abrir el ejemplo o probar el cuestionario sin cuenta | Cómo funciona y cuáles son sus límites | [Headspace en Mobbin](https://mobbin.com/screens/b61b4ad2-7f3c-44e6-9e35-64316fd8ac98?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp) |
+| Entrevista | Resolver una pregunta a la vez con opciones, orden, posición, imágenes o texto | Agregar un matiz, volver a una respuesta y revisarla | [Páginas de preguntas](https://design-system.service.gov.uk/patterns/question-pages/) y [revisión de respuestas](https://design-system.service.gov.uk/patterns/check-answers/) de GOV.UK |
+| Hoy | Retomar un paso a la izquierda y conversar a la derecha | Elegir otra propuesta, ver su motivo o ampliar la charla | [Vista Hoy de Todoist](https://www.todoist.com/help/todoist/get-started/plan-your-day-with-the-today-view-UVUXaiSs) y [pantalla de escritorio](https://mobbin.com/screens/8514ba3e-5372-4b61-ab79-e11ef6ea7121?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp) |
+| Actividades | Ver la biblioteca agrupada por tema en galería o lista | Filtrar, identificar el siguiente paso y volver al elemento anterior | [Tarea y subtareas de Todoist](https://mobbin.com/screens/70970db6-3b6e-4397-a7a2-d3886d36ecc5?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp) |
+| Chat | Escribir una pregunta o continuar una conversación | Buscar en los chats cargados, cambiar el modo, revisar las fuentes o apagar el contexto | [ChatGPT en Mobbin](https://mobbin.com/screens/5c556404-2ff5-4c49-8bf1-3d796beab3d3?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp), [Claude en Mobbin](https://mobbin.com/screens/41dc0527-d241-4ef3-b2d9-70ce664ff35f?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp) y [búsqueda de conversaciones](https://help.openai.com/en/articles/10056348-finding-your-chats-projects-and-files-in-chatgpt) |
+| Perfil | Distinguir la entrevista, el cuestionario y una interpretación | Consultar de dónde surge una idea, qué otra explicación cabe y cómo contrastarla | [Agrupación de antecedentes en Perplexity](https://mobbin.com/screens/7e1d573a-6062-4c81-b4e9-b5d6a9fe46db?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp) y [lista de resúmenes de GOV.UK](https://design-system.service.gov.uk/components/summary-list/) |
+| Cuestionario | Reconocer ejemplos en lenguaje cotidiano | Abrir las seis frases de un aspecto, consultar los aportes y reproducir la cuenta | [Detalles de GOV.UK](https://design-system.service.gov.uk/components/details/) y [prueba de visualizaciones de Analysis Function](https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-testing-dashboards-for-design-and-accessibility/) |
+| Informe | Elegir las secciones y revisar el contenido antes de descargar | Navegar con el índice y ampliar una página | [Exportación de Canva](https://mobbin.com/screens/42bc487b-3ec1-4243-865c-3bf3c18dc74f?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp) y [marcadores de Adobe Acrobat](https://helpx.adobe.com/acrobat/desktop/view-and-navigate-pdfs/navigate-with-thumbnails-bookmarks-and-articles/page-thumbnails-bookmarks-pdfs.html) |
+| Cuenta | Elegir avatar y reconocer las opciones de identidad y datos | Exportación, investigación y eliminación en recorridos separados | [Configuración de Notion](https://mobbin.com/screens/293d3145-22c7-4d16-9394-709dba74b6f7?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp) y [acciones de advertencia de GOV.UK](https://design-system.service.gov.uk/components/button/) |
+
+## Qué comprobar
+
+- **Proyección.** A 1280 × 720 deben verse los pasos y el campo de escritura de Hoy. La escala de escritorio separa el título de página (22–26 px), los títulos de sección (18–21 px), el texto de lectura y las ayudas. La lectura y los mensajes conservan espacio para crecer. La información adicional puede requerir desplazamiento.
+- **Jerarquía.** El negro señala la elección activa o contiene una herramienta de navegación. El sello identifica la actividad y la línea de pasos muestra acciones marcadas. Las ilustraciones de los aspectos son fijas e independientes del valor. Su tamaño, posición y fondo carecen de significado estadístico.
+- **Continuidad.** Elegir una actividad y marcar un paso debe permitir seguirla en Hoy. El botón para hablar de esa actividad propone un borrador editable. Se requiere una acción explícita para enviarlo. El contexto se puede revisar antes de hacerlo.
+- **Teclado y movimiento.** Las pestañas y los modos admiten flechas. Escape cierra los paneles de conversación. La página respeta la preferencia del sistema para reducir movimiento y ofrece pausa en las escenas. Una pantalla angosta puede mostrar los detalles en línea.
+- **Fuentes.** Se distingue la respuesta original de una hipótesis, del promedio de un autoinforme y de una figura simbólica. Las referencias del chat vinculan registros del perfil. No equivalen a citas bibliográficas. Una fuente disponible tampoco demuestra que la interpretación sea acertada.
+- **Límites.** En el ejemplo de Ana, las respuestas se eligen mediante reglas locales y todo se pierde al recargar. En la cuenta, la generación depende del proveedor. Cuando falta un plan guardado hay prácticas libres, identificadas como tales. Un error de carga se informa por separado.
+
+Las comprobaciones reproducibles se encuentran en `e2e/interior.spec.ts`, `e2e/chat-layout-fixture.spec.ts`, `e2e/portrait.spec.ts`, `e2e/viewport.spec.ts` y las pruebas de componentes de `components/chat` y `components/plan`.

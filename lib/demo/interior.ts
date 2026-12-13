@@ -66,9 +66,16 @@ export function sampleReply(context: PersonalContext, ask: SamplePrompt, enabled
   }
   if (context.interview !== 'available') return 'La entrevista está fuera de esta conversación. Podemos explorar una pregunta nueva o mirar el cuestionario por separado.';
   if (ask === 'writing') {
-    return groundReply(JSON.stringify({ basis: 'profile', sources: ['R3', 'R8'],
-      reply: 'Ya mirabas locales desde el colectivo y tenías un cuaderno. Esta vez sumaste una amiga, un lugar y una fecha. ¿Qué cambiaría si la cita siguiera en pie aunque tu amiga no pudiera ir?\n\nEso podría ayudarte a distinguir si te facilita empezar la compañía o tener un momento reservado.',
-    }), context, false);
+    return groundReply(JSON.stringify({ basis: 'connection', proposal: {
+      idea: 'fecha',
+      alternative: 'compania',
+      trial: 'Elegí una fachada de las que ves desde el colectivo. Si hacen la salida, probá volver por tu cuenta otro sábado a la misma hora. Compará cuánto tardás en abrir el cuaderno.',
+      question: '¿Qué pensarías si empezaras igual de rápido en las dos salidas?',
+      evidence: [
+        { id: 'R3', passage: 2 },
+        { id: 'R8', passage: 1 },
+      ],
+    } }), context, false);
   }
   if (ask === 'report') return 'El ejemplo no tiene un cuestionario disponible.';
   const reply = guidedReply(context, ask, true);

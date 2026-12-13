@@ -1,24 +1,39 @@
 'use client';
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowUp } from '@phosphor-icons/react';
 import { cn } from '@/lib/utils';
 
 interface ChatInputProps {
   onSend: (message: string) => void;
+  onDraft?: (value: string) => void;
   disabled?: boolean;
   initialDraft?: string;
+  draftScope?: string;
   placeholder?: string;
+  controls?: ReactNode;
   suggestions?: (pick: (text: string) => void) => ReactNode;
 }
 
-export function ChatInput({ onSend, disabled, initialDraft = '', suggestions, placeholder = 'Escribí un mensaje…' }: ChatInputProps) {
+export function ChatInput({ onSend, onDraft, disabled, initialDraft = '', draftScope, controls, suggestions, placeholder = 'Escribí un mensaje…' }: ChatInputProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState(initialDraft);
+
+  // Reset the draft on an owner, context or thread change without unmounting
+  // the controls. A person may still have the context dialog open.
+  const previous = useRef(draftScope);
+  useEffect(() => {
+    if (previous.current === draftScope) return;
+    previous.current = draftScope;
+    setValue(initialDraft);
+  }, [draftScope,initialDraft]);
+
+  useEffect(() => { handleInput(); }, [value]);
 
   function handleSend() {
     const trimmed = value.trim();
     if (!trimmed || disabled) return;
+    onDraft?.('');
     onSend(trimmed);
     setValue('');
     if (ref.current) {
@@ -44,6 +59,7 @@ export function ChatInput({ onSend, disabled, initialDraft = '', suggestions, pl
   function prepare(text: string) {
     if (disabled || value) return;
     setValue(text);
+    onDraft?.(text);
     ref.current?.focus({ preventScroll: true });
     requestAnimationFrame(() => {
       handleInput();
@@ -51,9 +67,10 @@ export function ChatInput({ onSend, disabled, initialDraft = '', suggestions, pl
     });
   }
 
+  const prompts = !disabled && !value && suggestions?.(prepare);
   return <>
-    {!value && !disabled && suggestions?.(prepare)}
-    <form
+    {!controls && prompts}
+    <form data-tools={!!controls}
       onSubmit={(e) => {
         e.preventDefault();
         handleSend();
@@ -69,7 +86,7 @@ export function ChatInput({ onSend, disabled, initialDraft = '', suggestions, pl
         value={value}
         onChange={(e) => {
           setValue(e.target.value);
-          handleInput();
+          onDraft?.(e.target.value);
         }}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
@@ -83,6 +100,7 @@ export function ChatInput({ onSend, disabled, initialDraft = '', suggestions, pl
       <span id="chat-input-hint" className="sr-only">
         Presioná Enter para enviar, Shift+Enter para salto de línea. Máximo 2000 caracteres.
       </span>
+      {controls && <div className="chat-composer-actions">{controls}</div>}
       <button
         type="submit"
         disabled={disabled || !value.trim()}
@@ -97,5 +115,6 @@ export function ChatInput({ onSend, disabled, initialDraft = '', suggestions, pl
         <ArrowUp size={18} weight="bold" />
       </button>
     </form>
+    {controls && <div className="chat-ideas">{prompts}</div>}
   </>;
 }

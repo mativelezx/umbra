@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Protected routes redirect unauthenticated users', () => {
   const protectedPaths = [
     '/dashboard',
+    '/dashboard/perfil',
     '/assessment',
     '/chat',
     '/plan',

@@ -9,11 +9,14 @@ import './print.css';
 
 export default function ExportPage() {
   const [data, setData] = useState<ExportData | null>(null);
+  const [retry, setRetry] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
+      setLoading(true);
+      setError(null);
       // Demo mode: load seed
       if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') {
         const seed = await import('@/lib/demo/seed');
@@ -43,20 +46,21 @@ export default function ExportPage() {
         .eq('id', user.id)
         .single();
 
-      const { data: profileRow } = await supabase
+      const { data: profileRow, error: profileError } = await supabase
         .from('psychological_profiles')
         .select('*')
         .eq('user_id', user.id)
         .eq('version', 1)
         .maybeSingle();
 
+      if (profileError) throw new Error('profile_unavailable');
       if (!profileRow) {
         setError('Primero respondé las preguntas para crear tu lectura.');
         setLoading(false);
         return;
       }
 
-      const { data: narrativeRow } = await supabase
+      const { data: narrativeRow, error: narrativeError } = await supabase
         .from('narratives')
         .select('content')
         .eq('user_id', user.id)
@@ -66,7 +70,7 @@ export default function ExportPage() {
         .limit(1)
         .maybeSingle();
 
-      const { data: planRow } = await supabase
+      const { data: planRow, error: planError } = await supabase
         .from('development_plans')
         .select('areas')
         .eq('user_id', user.id)
@@ -76,6 +80,8 @@ export default function ExportPage() {
         .limit(1)
         .maybeSingle();
 
+      // An unavailable section is different from one that hasn't been created.
+      if (narrativeError || planError) throw new Error('report_unavailable');
       setData({
         profile: {
           id: profileRow.id,
@@ -102,8 +108,11 @@ export default function ExportPage() {
       });
       setLoading(false);
     }
-    load();
-  }, []);
+    void load().catch(() => {
+      setError('No pudimos reunir todas las secciones del informe. Volvé a intentarlo.');
+      setLoading(false);
+    });
+  }, [retry]);
 
   if (loading) {
     return (
@@ -117,13 +126,12 @@ export default function ExportPage() {
   }
 
   if (!data) {
-    return (
-      <>
-        <div className="rounded-md border border-accent-rose/30 bg-accent-rose/10 p-6 font-body text-text-2">
-          {error ?? 'Error al cargar tu perfil.'}
-        </div>
-      </>
-    );
+    return <div className="mx-auto flex max-w-lg flex-col items-start gap-4 py-12">
+      <h1>Tu informe</h1>
+      <p role="alert">{error ?? 'No pudimos cargar tu perfil.'}</p>
+      <button className="min-h-11 rounded-full bg-black px-5 text-sm text-white" type="button"
+        onClick={() => setRetry(value => value + 1)}>Volver a cargar</button>
+    </div>;
   }
 
   return <ExportWorkspace data={data} />;

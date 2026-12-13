@@ -47,14 +47,13 @@ test.describe('Authored hero and SVG motion', () => {
       await page.screenshot({ path: `.impeccable/review/story-2026-09-07/${testInfo.project.name}-${width}-landing.png`, fullPage: true });
       await page.screenshot({ path: `.impeccable/review/story-2026-09-07/${testInfo.project.name}-${width}-hero.png` });
       await page.goto('/onboarding');
-      const art = page.locator('.reflection-art').first();
+      const art = page.locator('main [data-plate]');
       await art.scrollIntoViewIfNeeded();
-      await expect(art).toHaveAttribute('data-art-motion', 'reduced');
+      await expect(art).toBeVisible();
       await expect.poll(() => art.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0);
       await page.emulateMedia({ reducedMotion: 'no-preference' });
-      await expect(art).toHaveAttribute('data-art-motion', 'running');
       await expect.poll(() => art.evaluate(element => element.getAnimations({ subtree: true }).length)).toBeGreaterThan(0);
-      expect(await art.evaluate(element => element.getAnimations({ subtree: true }).every(animation => animation.effect?.getTiming().iterations === 1))).toBe(true);
+      await expect.poll(() => art.evaluate(element => element.getAnimations({ subtree: true }).some(animation => animation.effect?.getTiming().iterations === Infinity && animation.playState === 'running'))).toBe(true);
       await page.emulateMedia({ media: 'print' });
       await expect.poll(() => art.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0);
       expect(errors).toEqual([]);

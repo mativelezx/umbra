@@ -96,14 +96,14 @@
 .track i[data-through=true] { background:var(--ink); }
 .leaf { animation:turn .5s var(--turn) both; }
 .card h2,.leaf .heading {
-  font-family:var(--font-sans); font-size:clamp(32px,3.05vw,46px);
-  font-weight:505; letter-spacing:-.047em; line-height:1.09; max-width:23ch; text-wrap:balance;
+  font-family:var(--font-sans); font-size:clamp(24px,2.05vw,30px);
+  font-weight:535; letter-spacing:-.03em; line-height:1.18; max-width:31ch; text-wrap:balance;
 }
-.card .guide,.leaf .guide { font-size:15px; font-weight:420; line-height:1.45; color:var(--muted); margin-top:13px; text-wrap:pretty; }
-.card .field { min-inline-size:0; border:0; margin-top:clamp(20px,3.4vh,36px); }
+.card .guide,.leaf .guide { font-size:14.5px; font-weight:420; line-height:1.48; color:var(--muted); margin-top:10px; text-wrap:pretty; }
+.card .field { min-inline-size:0; border:0; margin-top:clamp(17px,2.6vh,25px); }
 .tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
 .tiles button,.pictures button { border:1px solid #d7d7d0; border-radius:15px; text-align:center; position:relative; }
-.tiles button { min-height:clamp(96px,13vh,130px); display:flex; flex-direction:column; justify-content:center; align-items:center;
+.tiles button { min-height:clamp(82px,10.5vh,102px); display:flex; flex-direction:column; justify-content:center; align-items:center;
   gap:10px; padding:13px 5px; font-size:14px; line-height:1.22; font-weight:480; }
 .tiles button>svg { transition:transform .4s var(--turn); }
 .tiles button>span { display:block; }
@@ -124,7 +124,7 @@
 .noTime>span { display:grid; place-items:center; border:1px solid #858580; border-radius:5px; width:18px; height:18px; }
 .noTime[aria-pressed=true]>span { color:white; background:var(--ink); }
 .actions,.helper,.noteButtons,.dialogHeader,.labels { justify-content:space-between; gap:14px; }
-.card .actions { margin-top:clamp(16px,3.45vh,36px); }
+.card .actions { margin-top:clamp(14px,2.65vh,25px); }
 .stage .primary {
   justify-content:center; gap:22px; color:var(--paper); background:var(--ink);
   border-radius:30px; min-height:52px; padding:12px 24px;
@@ -287,7 +287,7 @@
   .tools button { min-width:37px; }
   .status { font-size:11px; }
 }
-@media(prefers-reduced-motion:reduce) {
+@media print, (prefers-reduced-motion:reduce) {
   .stage *, .stage *::before, .stage *::after { animation:none!important; transition:none!important; }
 }
 
@@ -297,7 +297,7 @@
 .tabs button[aria-pressed=true],.prompts button[aria-pressed=true] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
 .stage .tabs button[aria-pressed=true]:focus-visible,.stage .prompts button[aria-pressed=true]:focus-visible { outline-color:var(--ink); }
 .readout { animation:turn .38s var(--turn) both; }
-.readout section>h2 { font-size:clamp(22px,2.05vw,30px); line-height:1.23; font-weight:500; letter-spacing:-.032em; }
+.readout section>h2 { font-size:clamp(21px,1.77vw,26px); line-height:1.23; font-weight:500; letter-spacing:-.032em; }
 .readout section>div:first-child:not(:last-child) { font-size:13px; }
 .readout section p { line-height:1.48; }
 .readout section>div[role=group] button { min-height:44px; }

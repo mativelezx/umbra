@@ -118,10 +118,10 @@
 }
 
 .pdf-root svg { filter:grayscale(1); }
-.pdf-key { display:flex; align-items:center; justify-content:space-between; min-height:23px; gap:14px; font-size:12px; color:#343434; }
-.pdf-plot { width:148px; }
-.pdf-plot > span:last-child { display:block; font-size:11px; line-height:16px; text-align:center; margin-top:3px; font-variant-numeric:tabular-nums; }
-.pdf-self-report .pdf-dimension { padding-block:9px; }
+.pdf-self-report .pdf-dimension { grid-template-columns:34px 1fr 134px; margin-top:7px; padding:12px 14px; background:#f5f5f2; border-radius:12px; border:0; align-items:center; }
+.pdf-mean { font-size:11px; color:#494949; line-height:1.45; text-align:right; }
+.pdf-mean span { display:block; font-variant-numeric:tabular-nums; }
+.pdf-mean span + span { color:#111; font-weight:550; }
 .pdf-self-report .pdf-dimension h4 { font-size:16px; }
 .pdf-self-report .pdf-dimension p { max-width:385px; line-height:1.42; }
 

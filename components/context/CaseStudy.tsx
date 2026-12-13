@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ArrowCounterClockwise, CaretDown, Check, ChatCircle } from '@phosphor-icons/react';
+import { LocalQuestion, useLocalQuestion } from '@/components/demo/LocalQuestion';
 import { BrandMark } from '@/components/layout/BrandMark';
 import { episodes, exampleContext, exampleReply, exampleReport, exampleTurns } from '@/lib/demo/context-case';
 import { bfi2sContributions, BFI2S_ATTRIBUTION } from '@/lib/assessment/bfi2s';
@@ -42,26 +43,31 @@ function ExampleCalculation() {
 }
 
 function SampleChat({ choices, review }: { choices: string[]; review: ReflectionReview }) {
-  const [ask, setAsk] = useState<'why' | 'next' | 'report'>('why');
+  const [choice, setChoice] = useState<'why' | 'next' | 'report'>('why');
+  const { query, clear, submit } = useLocalQuestion();
+  const ask = !query ? choice : query.topic === 'practice' ? 'next'
+    : query.topic === 'why' || query.topic === 'report' ? query.topic : null;
   const [enabled, setEnabled] = useState(true);
   const withReport = enabled && ask === 'report';
   const context = exampleContext(choices, review, withReport);
-  const message = exampleReply(context, ask, enabled);
-  const sources = context.sources.filter(record => message.ids.includes(record.id));
+  const message = ask ? exampleReply(context, ask, enabled) : null;
+  const sources = context.sources.filter(record => message?.ids.includes(record.id));
   const questions = [{ id: 'why', title: '¿Cómo llegaste a eso?' }, { id: 'next', title: '¿Qué puedo probar?' },
     { id: 'report', title: '¿Y con el cuestionario?' }] as const;
   return <>
     <div className={styles.chatTools}>
-      <label><input type="checkbox" checked={enabled} onChange={event => setEnabled(event.target.checked)} />Usar contexto</label>
+      <label><input type="checkbox" checked={enabled} onChange={event => { clear(); setEnabled(event.target.checked); }} />Usar contexto</label>
       <span>{!enabled ? 'Solo mi mensaje' : context.interview === 'dismissed' ? 'Entrevista excluida' : 'Entrevista disponible'}</span>
     </div>
     <div className={styles.asks} role="group" aria-label="Preguntas preparadas">
-      {questions.map(q => <button type="button" key={q.id} aria-pressed={ask === q.id} onClick={() => setAsk(q.id)}>{q.title}</button>)}
+      {questions.map(q => <button type="button" key={q.id} aria-pressed={ask === q.id} onClick={() => { clear(); setChoice(q.id); }}>{q.title}</button>)}
     </div>
+    {enabled && <LocalQuestion query={query} submit={submit} match={questions.find(q => q.id === ask)?.title}
+      hint="Buscá una respuesta preparada sobre el origen, el próximo paso o el cuestionario de Juli." />}
     {withReport && <p className={styles.small}>Para esta respuesta se suman los promedios de un cuestionario ficticio de Juli.</p>}
-    <div aria-live="polite" className={styles.message}>
+    {message && <div aria-live="polite" className={styles.message}>
       <BrandMark /><p key={message.text}>{message.text}</p>
-    </div>
+    </div>}
     {!!sources.length && <details className={styles.notes} key={ask}>
       <summary>¿En qué se basó? <CaretDown size={16} aria-hidden="true" /></summary>
       <SourceList sources={sources} />
