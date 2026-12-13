@@ -1,3 +1,4 @@
+import { activeReflection } from '@/lib/profile/context';
 import { ARCHETYPE_INFO } from '@/types';
 import { InkPrint } from '@/components/motion/InkPrint';
 import { BIG_FIVE_LABELS } from '@/lib/dimensions/labels';
@@ -20,9 +21,24 @@ export function ContextualGreeting({ profile }: ContextualGreetingProps) {
   const archName = ARCHETYPE_INFO[profile.archetype].name;
   const firstName = profile.firstName ?? null;
 
+  if (profile.context) {
+    const idea = activeReflection(profile.context);
+    const greeting = firstName ? `Hola, ${firstName}` : 'Hola';
+    const description = idea?.kind === 'observation' ? 'Elegiste observar una situación. Podemos pensar qué detalle mirar la próxima vez.'
+      : idea ? 'Esta pregunta salió de tu entrevista. Podés revisar las respuestas que la motivaron en «Qué usa el chat».'
+        : profile.context.reflection?.review === 'known' ? 'Esa idea ya la tenías en cuenta. Podemos buscar cuándo deja de encajar.'
+          : profile.context.interview === 'dismissed' ? 'Tu entrevista quedó fuera del chat. Podemos empezar por lo que te pasa hoy.'
+            : 'Podés traer una situación concreta. Cuando use una respuesta de tu perfil, vas a poder ver de dónde salió.';
+    return <div className="chat-welcome">
+      <InkPrint art="encuentro" className="chat-vignette" />
+      <p>{greeting}</p>
+      <h2>{idea?.question ?? '¿Sobre qué querés pensar hoy?'}</h2>
+      <p>{description}</p>
+    </div>;
+  }
   const measured = quantitativeDimensions(profile.perDimensionStatus ?? RIDGE_V1_STATUS);
   const topBf = (
-    Object.entries(profile.bigFive) as Array<[keyof BigFive, number]>
+    Object.entries(profile.bigFive ?? {}) as Array<[keyof BigFive, number]>
   )
     .filter(([k]) => measured.includes(k))
     .map(([k, v]) => ({ k, v, delta: Math.abs(v - 50) }))

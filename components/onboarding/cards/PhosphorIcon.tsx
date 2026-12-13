@@ -4,6 +4,7 @@ import type { Icon } from '@phosphor-icons/react';
 import {
   ArrowRight,
   Brain,
+  Clock,
   Compass,
   Eye,
   Heart,
@@ -31,6 +32,7 @@ import {
 const MAP: Record<string, Icon> = {
   ArrowRight,
   Brain,
+  Clock,
   Compass,
   Eye,
   Heart,

@@ -7,7 +7,8 @@ test.describe('Landing page', () => {
     await page.evaluate(() => document.fonts.ready);
     await expect(page.getByRole('heading', { name: 'Tu cabeza, en palabras.', exact: true })).toBeVisible();
     await expect(page).toHaveTitle('Umbra — Tu cabeza, en palabras.');
-    await expect(page.getByText('Mirá cómo te describís en 30 frases. Explorá cada respuesta y elegí una pregunta para tu día.', { exact: true })).toBeVisible();
+    await expect(page.getByText('Mirá cómo te describís en 30 frases. Con una cuenta, también podés comparar dos situaciones y conversarlas en el chat.', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Probar una entrevista/ })).toHaveAttribute('href', '/recorrido');
     await expect(page.getByRole('link', { name: 'Probar sin cuenta' })).toBeInViewport();
     await expect(page.getByRole('link', { name: 'Crear mi cuenta', exact: true }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'Ver cómo funciona', exact: true })).toBeVisible();

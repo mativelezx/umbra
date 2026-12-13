@@ -13,7 +13,7 @@ import styles from './DashboardExperience.module.css';
 
 const SECTIONS = [
   { label: 'Tu cuestionario', description: 'Cómo te describís vos', icon: ListChecks },
-  { label: 'Tu lectura', description: 'Interpretación generada por IA', icon: BookOpen },
+  { label: 'Tu lectura', description: 'Una propuesta y sus fuentes', icon: BookOpen },
   { label: 'Otras miradas', description: 'Interpretación y modelo experimental', icon: CirclesFour },
 ] as const;
 
@@ -34,11 +34,11 @@ function NightMargins({ chapter }: { chapter: number }) {
   </div>;
 }
 
-export function ProfileWorkspace({ hasReading = false, questionnaire, reading, measurement, interpretation, letter, firstName }: { hasReading?: boolean; questionnaire: ReactNode; reading: ReactNode; measurement: ReactNode; interpretation: ReactNode; letter?: ReactNode; firstName?: string }) {
+export function ProfileWorkspace({ hasReading = false, hasReflection = false, questionnaire, reading, measurement, interpretation, letter, firstName }: { hasReading?: boolean; hasReflection?: boolean; questionnaire: ReactNode; reading: ReactNode; measurement: ReactNode; interpretation: ReactNode; letter?: ReactNode; firstName?: string }) {
   const [remembered, setActive] = useViewPreference('tab', 0);
   // Never start a new generation just because a previous visit had a reading.
   const [openedReading, setOpenedReading] = useState(false);
-  const active = remembered === 1 && !hasReading && !openedReading ? 0 : remembered;
+  const active = remembered === 1 && !hasReading && !hasReflection && !openedReading ? 0 : remembered;
   const [visited, setVisited] = useState([true, active === 1, active === 2]);
   const id = useId();
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -89,7 +89,13 @@ export function ProfileWorkspace({ hasReading = false, questionnaire, reading, m
     </DashboardIntro>
     <div className={`sheet-body ${styles.body}`}>
     {/* Mount the AI reading only on request, then preserve its state across tabs. */}
-    {[questionnaire, reading, <div className={styles.exploration} key="exploration">
+    {[<div key="questionnaire">
+      {hasReflection && <button type="button" className="mb-5 flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4"
+        onClick={() => { selectSection(1); tabs.current[1]?.focus(); }}>
+        Ver la idea que salió de mi entrevista <ArrowRight size={17} aria-hidden="true" />
+      </button>}
+      {questionnaire}
+    </div>, reading, <div className={styles.exploration} key="exploration">
       {interpretation}
       <details className="activity-rationale">
         <summary>Ver el módulo experimental de ML</summary>

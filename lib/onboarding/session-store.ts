@@ -193,10 +193,11 @@ export async function commitConductorTurn(
   });
 }
 
-export async function commitFallbackTurn(
+export async function commitInterviewTurn(
   svc: Svc,
   session: OnboardingSessionState,
   question: OnboardingQuestion,
+  degraded = false,
 ): Promise<OnboardingSessionState> {
   const turns = [...session.turns];
   turns.push({
@@ -211,8 +212,12 @@ export async function commitFallbackTurn(
   // request after a fallback. Flagged in codex review 2026-04-14.
   return updateSession(svc, session, {
     turns,
-    flags: { ...session.flags, degraded: true },
+    ...(degraded ? { flags: { ...session.flags, degraded: true } } : {}),
   });
+}
+
+export function commitFallbackTurn(svc: Svc, session: OnboardingSessionState, question: OnboardingQuestion) {
+  return commitInterviewTurn(svc, session, question, true);
 }
 
 export async function markCompleted(svc: Svc, session: OnboardingSessionState): Promise<void> {

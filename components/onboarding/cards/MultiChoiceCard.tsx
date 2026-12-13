@@ -13,6 +13,8 @@ import type {
   MultiChoiceQuestion,
 } from '@/types';
 import { PhosphorIcon } from './PhosphorIcon';
+import { comparison } from '@/lib/onboarding/contrast';
+import { ComparisonPicker } from './ComparisonPicker';
 
 interface MultiChoiceCardProps {
   question: MultiChoiceQuestion;
@@ -48,6 +50,15 @@ export function MultiChoiceCard({
       selectedIds: selected,
     });
   }
+
+  if (question.id === comparison.id) return (
+    <div>
+      <header><h2>{question.prompt}</h2></header>
+      <ComparisonPicker value={selected[0] ?? null} disabled={submitting} onChange={id => setSelected(id ? [id] : [])} />
+      <ChoiceActions questionId={question.id} ready={selected.length > 0} submitting={submitting}
+        onChoice={handleSubmit} onWrite={onSubmit} />
+    </div>
+  );
 
   return (
     <div className="flex flex-col gap-5">

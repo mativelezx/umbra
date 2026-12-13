@@ -1,0 +1,32 @@
+.picker {
+  display:grid; gap:16px; margin-block:24px 18px; color:inherit;
+  --line:color-mix(in srgb, currentColor 23%, transparent);
+}
+.picker fieldset { min-width:0; padding:0; margin:0; border:0; }
+.picker legend { display:flex; align-items:center; gap:8px; padding:0; margin:0 0 9px; font-size:15px; font-weight:510; line-height:1.35; }
+.picker fieldset > div { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.picker label { position:relative; cursor:pointer; min-width:0; }
+.picker input { position:absolute; width:1px; height:1px; opacity:0; }
+.picker input + span {
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  min-height:48px; height:100%; border:1px solid var(--line); border-radius:9px;
+  padding:10px 14px; font-size:15px; line-height:1.4; transition:background .18s;
+}
+.picker label:hover input + span, .picker input:checked + span { border-color:currentColor; }
+.picker input:checked + span { background:color-mix(in srgb,currentColor 6%,transparent); font-weight:550; }
+.picker input:focus-visible + span { outline:2px solid currentColor; outline-offset:3px; }
+.picker :disabled + span { cursor:wait; }
+.picker label svg { flex:none; opacity:0; transform:translateY(4px); transition:transform .19s ease-out; }
+.picker input:checked + span svg { opacity:1; transform:translateY(0); }
+.picker .skip { display:flex; align-items:center; gap:10px; text-align:left; padding:0; min-height:44px; font:inherit; font-size:14px; line-height:1.4; }
+.skip span { display:grid; place-items:center; width:19px; height:19px; flex:none; border:1px solid; border-radius:5px; }
+.picker .summary { font-size:14px; line-height:1.5; margin:0; padding-top:12px; border-top:1px solid var(--line); min-height:56px; text-wrap:pretty; color:inherit; }
+.picker .summary[data-ready=false] { color:color-mix(in srgb,currentColor 76%, transparent); }
+@media (max-width:480px) {
+  .picker { margin-block:18px 14px; gap:13px; }
+  .picker input + span { font-size:14px; padding:10px; }
+  .picker label svg { width:14px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .picker input + span, .picker label svg { transition:none; }
+}

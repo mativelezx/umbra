@@ -8,12 +8,13 @@ import { CrisisBanner } from '@/components/chat/CrisisBanner';
 import { ChatThread } from '@/components/chat/ChatThread';
 import { ChatInput } from '@/components/chat/ChatInput';
 import { CrisisCard } from '@/components/chat/CrisisCard';
+import { ChatContext } from '@/components/context/ChatContext';
 import { ProfileContextPill } from '@/components/chat/ProfileContextPill';
 import { QuickPromptChips } from '@/components/chat/QuickPromptChips';
 import { ContextualGreeting } from '@/components/chat/ContextualGreeting';
 import { ConversationsSidebar } from '@/components/chat/ConversationsSidebar';
 import type { CrisisResource } from '@/lib/chat/crisis-resources';
-import type { Archetype, BigFive, JungFunctions, MessageRole } from '@/types';
+import type { Archetype, BigFive, JungFunctions, PersonalContext, MessageRole } from '@/types';
 import type { PerDimensionStatus } from '@/lib/profile/dimension-display';
 
 interface Message {
@@ -32,7 +33,8 @@ interface CrisisState {
 export interface ChatShellProfile {
   firstName: string | null;
   archetype: Archetype;
-  bigFive: BigFive;
+  bigFive?: BigFive;
+  context?: PersonalContext;
   jungFunctions?: JungFunctions;
   perDimensionStatus?: PerDimensionStatus;
 }
@@ -108,6 +110,7 @@ export function ChatShell({ profile }: ChatShellProps) {
   const [error, setError] = useState<string | null>(null);
   const [loadingConversation, setLoadingConversation] = useState(false);
   const [autonomyMode, setAutonomyMode] = useState<AutonomyMode>('guide');
+  const [useContext, setUseContext] = useState(true);
   const [contextOpen, setContextOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const historyToggleRef = useRef<HTMLButtonElement>(null);
@@ -223,6 +226,7 @@ export function ChatShell({ profile }: ChatShellProps) {
           conversationId,
           message,
           mode: autonomyMode,
+          ...(profile?.context ? { useContext, profileVersion: useContext ? profile.context.updatedAt : undefined } : {}),
         }),
         signal: controller.signal,
       });
@@ -299,7 +303,7 @@ export function ChatShell({ profile }: ChatShellProps) {
               );
               break;
             } else if (event.type === 'error') {
-              throw new Error('stream_error');
+              throw new Error(event.message === 'invalid_attribution' || event.message === 'profile_changed' ? event.message : 'stream_error');
             } else {
               throw new Error('invalid_stream_event');
             }
@@ -312,7 +316,11 @@ export function ChatShell({ profile }: ChatShellProps) {
       }
     } catch (e) {
       if (abortRef.current !== controller || controller.signal.aborted || (e instanceof Error && e.name === 'AbortError')) return;
-      setError('Se cortó la conexión. Reintentá.');
+      setError(e instanceof Error && e.message === 'invalid_attribution'
+        ? 'La IA no pudo respaldar la respuesta con las fuentes indicadas. Podés reformular la pregunta o probar sin contexto.'
+        : e instanceof Error && e.message === 'profile_changed'
+          ? 'Tu perfil cambió mientras conversabas. Actualizá la página para usar la versión actual.'
+          : 'Se cortó la conexión. Reintentá.');
       setMessages((prev) =>
         prev.filter((m) => m.id !== assistantMsgId),
       );
@@ -336,7 +344,7 @@ export function ChatShell({ profile }: ChatShellProps) {
       <div className="chat-tools">
         {profile && <button type="button" className="chat-context-toggle" aria-expanded={contextOpen}
           aria-controls="chat-context" onClick={() => { setContextOpen(!contextOpen); setHistoryOpen(false); }}>
-          Contexto <CaretDown size={16} aria-hidden="true" />
+          {useContext ? 'Contexto' : 'Solo mi mensaje'} <CaretDown size={16} aria-hidden="true" />
         </button>}
         <button ref={historyToggleRef} type="button" className="chat-history-toggle"
           aria-expanded={historyOpen} aria-controls="chat-history"
@@ -364,7 +372,8 @@ export function ChatShell({ profile }: ChatShellProps) {
         <div className="chat-reading-surface">
           {profile && !crisis && (
             <div id="chat-context" data-expanded={contextOpen} className="chat-context">
-              <ProfileContextPill profile={profile} />
+              {profile.context ? <ChatContext context={profile.context} enabled={useContext} onEnable={setUseContext} busy={sending} />
+                : <ProfileContextPill profile={profile} />}
               <div className="chat-modes">
                 <AutonomyDial value={autonomyMode} onChange={setAutonomyMode} />
                 <p aria-live="polite">{AUTONOMY_OPTIONS.find(option => option.value === autonomyMode)?.helper}</p>
@@ -381,12 +390,13 @@ export function ChatShell({ profile }: ChatShellProps) {
           ) : (
             <>
               <div className="chat-messages flex flex-col gap-6 pb-6" role="region" aria-label="Mensajes de la conversación" tabIndex={0}>
-                {isEmpty && profile && (
+                {isEmpty && profile && useContext && (
                   <ContextualGreeting profile={profile} />
                 )}
                 <ChatThread
                   messages={messages}
-                  hideDefaultGreeting={profile != null}
+                  context={useContext ? profile?.context : undefined}
+                  hideDefaultGreeting={useContext && profile != null}
                 />
               </div>
               {loadingConversation && (
@@ -405,7 +415,7 @@ export function ChatShell({ profile }: ChatShellProps) {
                 onSend={handleSend}
                 initialDraft={reviewDraft}
                 disabled={sending || loadingConversation}
-                suggestions={profile ? pick => <QuickPromptChips profile={profile} onPick={pick} compact={!isEmpty} /> : undefined}
+                suggestions={profile && useContext ? pick => <QuickPromptChips profile={profile} onPick={pick} compact={!isEmpty} /> : undefined}
               />
             </>
           )}

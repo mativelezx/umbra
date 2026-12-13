@@ -1,12 +1,13 @@
 import type { PsychologicalProfile } from '@/types';
 import { buildPersonalContext } from './personal-context';
+import { personalContext } from '@/lib/profile/context';
 import {
   extractPerDimensionStatus,
   quantitativeDimensions,
   BIG_FIVE_KEYS,
 } from '@/lib/profile/dimension-display';
 
-export const _promptVersion = 'development-plan-2026-09-07-v4';
+export const _promptVersion = 'development-plan-2026-12-13-v5';
 const SYSTEM =
   'Sos un guía de reflexión basado en Jung y Big Five. El perfil es experimental y Jung aporta un lenguaje simbólico, no una medición de identidad. No diagnosticás ni indicás tratamientos. Proponés actividades opcionales en español latinoamericano, concretas y practicables, sin prometer resultados. Tu output es JSON estricto.';
 
@@ -15,7 +16,8 @@ export function buildDevelopmentPlanPrompt(profile: PsychologicalProfile): {
   prompt: string;
 } {
   const { bigFive, archetype } = profile;
-  const dimStatus = extractPerDimensionStatus(profile.analysisRaw);
+  const available = personalContext(profile).interview === 'available';
+  const dimStatus = extractPerDimensionStatus(available ? profile.analysisRaw : undefined);
   const measured = new Set(quantitativeDimensions(dimStatus));
   const bfLine = BIG_FIVE_KEYS.map((k) => {
     const code = k[0].toUpperCase();
@@ -31,9 +33,11 @@ export function buildDevelopmentPlanPrompt(profile: PsychologicalProfile): {
 Big Five (solo las dimensiones con cifra pueden citarse como estimaciones experimentales; las demás no permiten inferencias individuales):
 ${bfLine}
 
-Imagen opcional propuesta por otra IA: ${archetype}. No atribuyas cualidades a partir de esa imagen ni la relaciones con las cifras del cuestionario.
+${available ? `Imagen opcional propuesta por otra IA: ${archetype}. No atribuyas cualidades a partir de esa imagen ni la relaciones con las cifras del cuestionario.` : 'No hay una imagen disponible. No inventes ninguna.'}
 
 ## Tarea
+
+Si hay una propuesta activa, la primera acción debe permitir contrastarla con la explicación alternativa usando la prueba sugerida y un resultado observable. Ante una sola ocasión, usá su pregunta de observación. Respetá lo que la persona descartó. Si faltan datos, ofrecé actividades generales e indicá esa limitación en cada fundamento. Nunca cites identificadores de registros.
 
 Generá un plan de desarrollo personalizado con EXACTAMENTE 3 áreas de crecimiento, basadas en:
 

@@ -1,0 +1,43 @@
+'use client';
+
+import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowUpRight } from '@phosphor-icons/react';
+import type { PersonalContext, ReflectionReview } from '@/types';
+import { ReflectionCard } from './ReflectionCard';
+import styles from './Context.module.css';
+
+export function OwnerReflection({ context, inChat = false }: { context: PersonalContext; inChat?: boolean }) {
+  const router = useRouter();
+  const [saving, setSaving] = useState(false);
+  const [refreshing, startTransition] = useTransition();
+  const [error, setError] = useState('');
+  async function review(next: ReflectionReview) {
+    if (saving || refreshing) return;
+    setSaving(true);
+    setError('');
+    try {
+      const res = await fetch('/api/reflection', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ profileId: context.profileId, updatedAt: context.updatedAt, review: next }),
+      });
+      if (res.status === 409) {
+        setError('Tu perfil cambió en otro lugar. Revisá la versión actual antes de elegir.');
+      } else if (!res.ok || !(await res.json()).ok) {
+        throw new Error('save_failed');
+      }
+      // Always reload the server projection. A client cannot restore
+      // withdrawn sources or reuse an out-of-date generation locally.
+      startTransition(() => router.refresh());
+    } catch {
+      setError('No se pudo guardar tu elección. La anterior sigue vigente. Volvé a intentarlo.');
+    } finally { setSaving(false); }
+  }
+  if (!context.reflection) return null;
+  return <>
+    <ReflectionCard context={context} onReview={review} busy={saving || refreshing} error={error} />
+    {!inChat && context.reflection.review !== 'dismissed' &&
+      <Link className={styles.next} href="/chat" prefetch={false}>Pensarlo en el chat <ArrowUpRight size={17} aria-hidden="true" /></Link>}
+  </>;
+}

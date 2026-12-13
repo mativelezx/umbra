@@ -1,16 +1,17 @@
 # Umbra — mapa de APIs
 
-Este mapa describe la implementación de la reentrega. Los contratos detallados y sus validadores están en las rutas de `app/api`; las respuestas no comparten un formato único en todos los casos. En particular, narrativa y chat transmiten eventos, y la exportación devuelve un archivo JSON, no un ZIP.
+Este mapa describe la versión de trabajo local de Umbra. Los contratos detallados y sus validadores están en las rutas de `app/api`; las respuestas no comparten un formato único en todos los casos. En particular, narrativa y chat transmiten eventos, y la exportación devuelve un archivo JSON, no un ZIP.
 
 ## Recorrido y cálculo
 
 | Ruta | Método | Runtime | Propósito |
 |---|---|---|---|
 | /api/consent | POST | Node | Verifica sesión, versión y hash; guarda aceptación y preferencia de investigación en una operación atómica del servidor. |
-| /api/onboarding/next | POST | Node | Crea o continúa la escritura guiada de la cuenta. Consulta el proveedor y guarda los turnos. |
+| /api/onboarding/next | POST | Node | Crea o continúa la entrevista de la cuenta. Alterna preguntas adaptativas con una comparación guiada sin llamadas extra de generación. |
 | /api/onboarding/undo | POST | Edge | Retrocede el último paso permitido en la sesión propia. |
 | /api/onboarding/seed | POST | Node | Recibe un retrato importado como contexto; no equivale a texto libre válido para entrenar o validar el ML. |
 | /api/analyze | POST | Node | Envía texto elegible al ML, solicita interpretación y guarda el perfil experimental. |
+| /api/reflection | POST | Edge | Guarda la decisión del titular sobre la propuesta vigente. |
 | /api/self-report | POST | Edge | Calcula y guarda el BFI-2-S opcional a partir de exactamente 30 respuestas. |
 | /api/narrative | POST | Node | Genera la lectura del perfil propio mediante un flujo de eventos. |
 | /api/plan | POST | Node | Genera actividades orientativas vinculadas al perfil propio. |
@@ -20,7 +21,17 @@ Este mapa describe la implementación de la reentrega. Los contratos detallados 
 | /api/carta | POST | Node | Guarda una carta de la cuenta con su fecha de apertura. |
 | /api/research/usability | POST | Edge | Recibe respuestas voluntarias a instrumentos de usabilidad; su existencia no demuestra un estudio realizado. |
 
-Las operaciones que generan contenido requieren identidad y consentimiento. El ML no se reemplaza por cifras generadas por Claude si falla. El chat usa los diez mensajes más recientes de la conversación, en orden cronológico, además del mensaje actual.
+Las operaciones que generan contenido requieren identidad y consentimiento. El ML no se reemplaza por cifras generadas por Claude si falla. El chat puede usar hasta diez mensajes recientes de esa conversación en orden cronológico a partir de la última actualización del perfil.
+
+### Revisión de una propuesta
+
+`POST /api/reflection` recibe únicamente `profileId`, `updatedAt` (versión exacta del perfil) y `review`. Los valores posibles son `explore`, `known`, `dismissed` y `unreviewed`. El servidor usa la sesión y sus políticas de acceso, comprueba el consentimiento y exige que la versión leída siga vigente al guardar. Una decisión sin cambios conserva la versión. Una modificación actualiza la fecha y retira del uso las lecturas y planes anteriores. La respuesta contiene `review` y `updatedAt`. Una versión vencida, una propuesta ausente o una edición simultánea devuelven 409. La ruta no recibe texto nuevo ni cambia las respuestas al cuestionario.
+
+### Contexto del chat
+
+En `POST /api/chat`, `useContext` es opcional y su valor inicial es verdadero. Cuando está activo, `profileVersion` permite detectar una pestaña desactualizada. El servidor decide qué registros tiene la cuenta. Con `useContext: false` omite el perfil y el historial para esa respuesta y mantiene la revisión del mensaje actual. La conversación sigue guardada. Las conversaciones nuevas dejan `profile_snapshot` vacío.
+
+Cuando existen fuentes citables, el servidor reúne la respuesta completa y comprueba el formato y las referencias antes de emitir texto. Los errores `invalid_attribution` y `profile_changed` dentro del flujo no entregan un fragmento sin verificar. El mensaje conserva una línea final con los identificadores y la versión cuando se usó el perfil. El cliente solo despliega los extractos si coincide la versión. Ver [límites](ENTREVISTA-Y-CONTEXTO.md).
 
 ### Cuestionario: /api/self-report
 

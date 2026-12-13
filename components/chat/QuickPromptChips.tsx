@@ -5,6 +5,7 @@ import {
   Lightbulb,
   Wind,
 } from '@phosphor-icons/react/dist/ssr';
+import { activeReflection } from '@/lib/profile/context';
 import type { ChatShellProfile } from './ChatShell';
 
 interface QuickPromptChipsProps {
@@ -33,10 +34,29 @@ interface QuickPrompt {
  * these buttons must not smuggle unvalidated scores into the user's message.
  */
 export function QuickPromptChips({
+  profile,
   onPick,
   compact = false,
 }: QuickPromptChipsProps) {
+  const idea = profile.context && activeReflection(profile.context);
   const prompts = buildPrompts();
+  if (idea) {
+    const single = idea.kind === 'observation';
+    prompts.splice(0, 3,
+      { icon: <Lightbulb size={16} />, label: single ? 'Elegir qué observar' : '¿De dónde sale esa idea?',
+        prompt: single ? 'Con el único caso que conté, ayudame a elegir qué observar si se repite. ¿En qué respuesta te basás?'
+          : '¿Qué dos respuestas conectaste para proponer esa idea? Mostrame qué parte conté yo y qué parte estás interpretando.' },
+      { icon: <Compass size={16} />, label: single ? 'Volver a esa situación' : 'Buscar otra explicación',
+        prompt: single ? 'Haceme una pregunta concreta sobre esa ocasión, sin asumir que me pasa seguido.'
+          : '¿Qué otra explicación encaja con lo que conté? Ayudame a encontrar un detalle que permita distinguirlas.' },
+      { icon: <Wind size={16} />, label: 'Probarlo en la práctica',
+        prompt: '¿Cómo podría probar la propuesta de mi recorrido en algo cotidiano? ¿Qué debería observar para cambiar de opinión?' });
+  } else if (profile.context?.reflection?.review === 'known') {
+    prompts[0] = { icon: <Lightbulb size={16} />, label: 'Buscar una excepción',
+      prompt: 'Esa idea ya la conocía. Ayudame a encontrar una situación en la que podría pasar algo distinto y explicame en qué te basás.' };
+  } else if (profile.context && !profile.context.sources.length) {
+    prompts.splice(2);
+  }
 
   if (compact) {
     return (

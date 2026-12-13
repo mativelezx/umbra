@@ -27,6 +27,7 @@ import {
   attachAnswer,
   commitConductorTurn,
   commitFallbackTurn,
+  commitInterviewTurn,
   createSession,
   loadSession,
   markAbandoned,
@@ -36,6 +37,7 @@ import { transcriptCharLength } from '@/lib/onboarding/serialize';
 import { matchesQuestion, polarityPosition } from '@/lib/onboarding/answer';
 import { visibleTurn } from '@/lib/onboarding/visible';
 import { turnPolicy } from '@/lib/onboarding/turn-policy';
+import { nextContrastQuestion } from '@/lib/onboarding/contrast';
 import type { OnboardingNextResponse, OnboardingTurn } from '@/types';
 
 // Nontrivial provider calls can exceed Edge's 25-second first-response limit.
@@ -158,6 +160,14 @@ export const POST = withErrorHandler(async (req) => {
     return reply(pending ?? updated.turns[updated.turns.length - 1], sessionMaxTurns, false);
   }
 
+  // Only advance a reviewed, owner-scoped session. A known card needs
+  // neither a generation request nor a provisional personality estimate.
+  const card = nextContrastQuestion(session.turns, session.flags?.seeded === true);
+  if (card) {
+    const updated = await commitInterviewTurn(service, session, card);
+    return reply(updated.turns[updated.turns.length - 1], updated.turns.length, false);
+  }
+
   const today = new Date().toISOString().slice(0, 10);
   const haiku = getHaikuModelId();
   const estInput = 4500 + Math.ceil(transcriptCharLength(session.turns) / 4);
@@ -232,7 +242,7 @@ export const POST = withErrorHandler(async (req) => {
       const options = next.type === 'multi_choice' || next.type === 'scenario' ? next.options
         : next.type === 'metaphor' ? next.cards : next.type === 'ranking' ? next.items : [];
       if (new Set(options.map(option => option.id)).size !== options.length) throw new Error('duplicate_options');
-      if (session.turns.some(turn => turn.question.id === next.id)) next.id = crypto.randomUUID();
+      if (next.id.startsWith('umbra-') || session.turns.some(turn => turn.question.id === next.id)) next.id = crypto.randomUUID();
       if (next.type === 'open_text') {
         next.minWords = Math.max(10, Math.min(next.minWords, 20));
         next.maxWords = Math.max(120, next.maxWords);

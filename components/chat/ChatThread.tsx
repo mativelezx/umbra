@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { MessageBubble } from './MessageBubble';
-import type { MessageRole } from '@/types';
+import type { MessageRole, PersonalContext } from '@/types';
 
 interface ChatMessage {
   id: string;
@@ -14,10 +14,12 @@ interface ChatMessage {
 interface ChatThreadProps {
   messages: ChatMessage[];
   hideDefaultGreeting?: boolean;
+  context?: PersonalContext;
 }
 
 export function ChatThread({
   messages,
+  context,
   hideDefaultGreeting = false,
 }: ChatThreadProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -41,6 +43,7 @@ export function ChatThread({
           key={m.id}
           role={m.role}
           content={m.content}
+          context={context}
           streaming={m.streaming}
         />
       ))}

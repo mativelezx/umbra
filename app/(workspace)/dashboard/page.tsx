@@ -1,4 +1,6 @@
 import { describeSources } from '@/lib/onboarding/sources';
+import { contextForOwner } from '@/lib/profile/context';
+import { OwnerReflection } from '@/components/context/OwnerReflection';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { ArchetypeCard } from '@/components/dashboard/ArchetypeCard';
@@ -30,6 +32,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 interface DashboardData {
+  context?: ReturnType<typeof contextForOwner>;
   selfReport?: BigFiveSelfReport | null;
   fullName: string | null;
   createdAt: string;
@@ -54,7 +57,11 @@ function DashboardView({ data }: { data: DashboardData }) {
         hasReading={Boolean(data.narrativeContent)}
         firstName={data.fullName?.split(' ')[0]}
         questionnaire={<SelfReportSummary report={data.selfReport ?? null} />}
-        reading={<NarrativeSection profileId={data.profileId} initialContent={data.narrativeContent} sources={data.sources} hasReport={Boolean(data.selfReport)} />}
+        hasReflection={Boolean(data.context?.reflection)}
+        reading={<>
+          {data.context && <OwnerReflection context={data.context} />}
+          <NarrativeSection key={data.context?.updatedAt} profileId={data.profileId} initialContent={data.narrativeContent} sources={data.context?.interview === 'available' ? data.sources : undefined} hasReport={Boolean(data.selfReport)} />
+        </>}
         measurement={<BigFiveDimensions bigFive={data.bigFive} status={data.perDimensionStatus} hasSelfReport={Boolean(data.selfReport)} />}
         interpretation={<div className="symbolic-view">
           <div className="mb-5"><h2 className="focus-title">Una mirada simbólica</h2><p className="mt-3 max-w-2xl text-sm text-text-2">Una metáfora puede ayudarte a mirar lo que contaste desde otro ángulo. Leela como una pregunta abierta.</p></div>
@@ -154,6 +161,7 @@ export default async function DashboardPage() {
   return (
     <DashboardView
       data={{
+        context: contextForOwner(profileRow),
         selfReport: extractSelfReport(profileRow.analysis_raw),
         fullName: profileMeta?.full_name ?? null,
         createdAt: profileMeta?.created_at ?? profileRow.created_at,

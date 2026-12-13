@@ -86,7 +86,7 @@ export function NarrativeSection({ profileId, initialContent, sources, hasReport
         {sources?.imported && <p>También compartiste un texto de ChatGPT. Se identifica como un texto de otra IA.</p>}
         {Boolean(sources?.unknown) && <p>Hay textos anteriores en los que no se puede distinguir una elección de una respuesta libre.</p>}
         <p>{hasReport ? 'También están disponibles los cinco promedios de tu cuestionario. Los calculamos con tus 30 respuestas.' : 'No hay un cuestionario completo. La IA no puede asignarte sus cinco promedios.'}</p>
-        <p>Para generar la lectura, Claude, de Anthropic, recibe este contexto y las metáforas propuestas. Si un texto es largo, puede recibir solo fragmentos. La IA puede pasar por alto un matiz o sugerir algo que no encaje con vos.</p>
+        <p>Para generar la lectura, Claude, de Anthropic, recibe el contexto disponible. Si un texto es largo, puede recibir solo fragmentos. La IA puede pasar por alto un matiz o sugerir algo que no encaje con vos.</p>
         <p>Estas son las fuentes disponibles. No podemos saber qué parte influyó en cada frase. Para contrastar una idea, pensá en una ocasión en la que actuaste distinto.</p>
       </details>}
       {!isDemo && !content && !streaming && !error && <div className="reading-start">

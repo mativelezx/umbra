@@ -58,6 +58,36 @@ export interface PsychologicalProfile {
   updatedAt: string;
 }
 
+/** Bounded extracts for the owner. Attribution survives a choice with a
+ * handwritten clarification, which should never become a model score. */
+export type SourceKind = 'writing' | 'choice' | 'scale' | 'scenario' | 'ranking' | 'metaphor' | 'import' | 'legacy' | 'report';
+export interface PersonalSource {
+  id: string;
+  kind: SourceKind;
+  question: string;
+  answer: string;
+  note?: string;
+}
+
+export type ReflectionReview = 'unreviewed' | 'explore' | 'known' | 'dismissed';
+export interface Reflection {
+  kind: 'model' | 'comparison' | 'observation';
+  sources: string[];
+  idea: string;
+  alternative: string | null;
+  question: string;
+  trial: string;
+  review: ReflectionReview;
+}
+
+export interface PersonalContext {
+  profileId: string;
+  updatedAt: string;
+  interview: 'available' | 'dismissed' | 'unavailable';
+  sources: PersonalSource[];
+  reflection: Reflection | null;
+}
+
 // ─── Narrative ───
 export interface Narrative {
   id: string;

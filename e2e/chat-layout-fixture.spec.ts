@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { build } from 'esbuild';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -18,9 +18,18 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
           import { ChatShell } from './components/chat/ChatShell';
           import { LayoutShell } from './components/layout/LayoutShell';
           import { DEMO_BIG_FIVE, DEMO_JUNG_FUNCTIONS } from './lib/demo/seed';
-          createRoot(document.getElementById('fixture-root')).render(
-            <LayoutShell><ChatShell profile={{ firstName: 'Ana (prueba sintética)', archetype: 'sage', bigFive: DEMO_BIG_FIVE, jungFunctions: DEMO_JUNG_FUNCTIONS }} /></LayoutShell>
-          );`,
+          import { exampleContext } from './lib/demo/context-case';
+          function App() {
+            const [review, changeReview] = React.useState('unreviewed');
+            React.useEffect(() => {
+              window.updateFixture = changeReview;
+              return () => { delete window.updateFixture; };
+            }, []);
+            const context = window.withInterview ? exampleContext(['1', 'action', '75', 'roles'], review) : undefined;
+            if (context && review === 'dismissed') context.updatedAt = '2026-12-13T05:00:00.000Z';
+            return <LayoutShell><ChatShell profile={{ firstName: 'Ana (prueba sintética)', archetype: 'sage', bigFive: DEMO_BIG_FIVE, jungFunctions: DEMO_JUNG_FUNCTIONS, context }} /></LayoutShell>;
+          }
+          createRoot(document.getElementById('fixture-root')).render(<App/>);`,
         resolveDir: process.cwd(), loader: 'tsx',
       },
       bundle: true, write: false, outfile: 'chat.js', format: 'iife', platform: 'browser', jsx: 'automatic',
@@ -32,7 +41,7 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
           builder.onResolve({ filter: /^(next\/navigation|next\/link|@\/lib\/providers\/auth-context)$/ }, (args) => ({ path: args.path, namespace: 'fixture' }));
           builder.onLoad({ filter: /.*/, namespace: 'fixture' }, (args) => ({
             contents: args.path === 'next/navigation'
-              ? `export const usePathname = () => '/chat';`
+              ? `export const usePathname = () => '/chat'; export const useRouter = () => ({ refresh() {window.updateFixture?.(window.fixtureReview);} });`
               : args.path === 'next/link'
                 ? `import React from 'react'; export default function Link({children, ...props}) { return <a {...props}>{children}</a>; }`
                 : `export const useAuth = () => ({user: null, signOut: async () => {}});`,
@@ -45,23 +54,28 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
     fixtureStyles = result.outputFiles.find(file => file.path.endsWith('.css'))?.text ?? '';
   });
 
+  async function renderFixture(page: Page, width: number, withInterview = false) {
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route('**/api/chat/conversations*', (route) => route.fulfill({
+      json: { data: { conversations: [{ id: 'test-only-conversation', title: 'Conversación sintética', lastMessageAt: '2026-09-07', messageCount: 1 }] } },
+    }));
+    await page.goto('/dashboard');
+    const styles = await page.locator('link[rel="stylesheet"]').evaluateAll((links) => links.map((link) => link.outerHTML).join(''));
+    const fontClass = await page.locator('body').getAttribute('class');
+    const fontVariable = await page.locator('html').getAttribute('class');
+    await page.setContent(`<html lang="es" class="${fontVariable ?? ''}"><head><title>Prueba aislada de ChatShell</title>${styles}<style>${fixtureStyles}</style></head><body class="${fontClass ?? ''}"><div role="note" style="padding:12px;background:#fff;color:#242424">Prueba aislada · datos y servicios simulados · no es una sesión real</div><div id="fixture-root"></div></body></html>`);
+    await page.addScriptTag({ content: 'window.withInterview = ' + JSON.stringify(withInterview) + ';' + fixtureScript });
+    await page.evaluate(() => document.fonts.ready);
+    expect(errors).toEqual([]);
+    return errors;
+  }
+
   for (const width of [390, 1152, 1440]) {
     test(`history and composer remain accessible at ${width}px`, async ({ page }) => {
-      const errors: string[] = [];
-      page.on('pageerror', error => errors.push(error.message));
-      await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.route('**/api/chat/conversations*', (route) => route.fulfill({
-        json: { data: { conversations: [{ id: 'test-only-conversation', title: 'Conversación sintética', lastMessageAt: '2026-09-07', messageCount: 1 }] } },
-      }));
-      await page.goto('/dashboard');
-      const styles = await page.locator('link[rel="stylesheet"]').evaluateAll((links) => links.map((link) => link.outerHTML).join(''));
-      const fontClass = await page.locator('body').getAttribute('class');
-      const fontVariable = await page.locator('html').getAttribute('class');
-      await page.setContent(`<html lang="es" class="${fontVariable ?? ''}"><head><title>Prueba aislada de ChatShell</title>${styles}<style>${fixtureStyles}</style></head><body class="${fontClass ?? ''}"><div role="note" style="padding:12px;background:#fff;color:#242424">Prueba aislada · datos y servicios simulados · no es una sesión real</div><div id="fixture-root"></div></body></html>`);
-      await page.addScriptTag({ content: fixtureScript });
-      await page.evaluate(() => document.fonts.ready);
-      expect(errors).toEqual([]);
+      await renderFixture(page, width);
       const toggle = page.getByRole('button', { name: 'Tus conversaciones' });
       const newChat = page.getByRole('button', { name: 'Empezar una conversación nueva' });
       if (width < 1280) {
@@ -114,4 +128,59 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
       }
     });
   }
+
+  test('the active interview, cited answer, per-turn switch and correction use the same version', async ({ page }, info) => {
+    const mobile = info.project.name === 'mobile';
+    const received: { useContext: boolean; profileVersion?: string }[] = [];
+    await page.route('**/api/chat', route => {
+      const input = route.request().postDataJSON();
+      received.push(input);
+      const message = input.useContext
+        ? '¿Quién se ocupó de comprobar el resultado?\n\nBase de Umbra · R2, R4 · 2026-12-13T00:00:00.000Z'
+        : '¿Qué te gustaría explorar ahora?';
+      return route.fulfill({ contentType: 'text/event-stream',
+        body: [{ type: 'start', conversationId: 'a83952de-7d00-47eb-8ced-f6ca36fc0875' },
+          { type: 'text', chunk: message }, { type: 'done' }].map(event => `data: ${JSON.stringify(event)}\n\n`).join('') });
+    });
+    await page.route('**/api/reflection', async route => {
+      const input = route.request().postDataJSON();
+      await page.evaluate(value => { Object.assign(window, { fixtureReview: value }); }, input.review);
+      await route.fulfill({ json: { ok: true, data: { review: input.review } } });
+    });
+    const errors = await renderFixture(page, mobile ? 390 : 1440, true);
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    if (mobile) await button('Contexto').click();
+    await button('Qué usa el chat').click();
+    const dialog = page.getByRole('dialog', { name: 'Qué usa el chat' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByText('¿De dónde sale?', { exact: true }).click();
+    await expect(dialog.getByText('Respuesta 4 · Una opción que elegiste').first()).toBeVisible();
+    await expect(dialog.getByText('Una opción que elegiste', { exact: false }).first()).toBeVisible();
+    expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+    if (process.env.UMBRA_CAPTURE_DIR) await page.screenshot({ path: `${process.env.UMBRA_CAPTURE_DIR}/${info.project.name}-chat-dialog.png`, scale: 'css' });
+    const audit = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+    expect(audit.violations.filter(v => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+    await button('Cerrar contexto').click();
+    if (mobile) await button('Contexto').click();
+    await button('¿De dónde sale esa idea?').click();
+    expect(received).toEqual([]);
+    await button('Enviar mensaje').click();
+    await page.getByText('¿En qué se basó?', { exact: true }).click();
+    await expect(page.locator('.message-reply').getByText(/Cómo se repartían las tareas/)).toBeVisible();
+    expect(received[0]).toMatchObject({ useContext: true, profileVersion: '2026-12-13T00:00:00.000Z' });
+    if (mobile) await button('Contexto').click();
+    await button('Qué usa el chat').click();
+    await button('No me representa').click();
+    await expect(dialog.getByText('Dejamos esta idea afuera.')).toBeVisible();
+    await expect(dialog.getByText(/diapositivas|Cómo se repartían/)).toHaveCount(0);
+    await page.getByLabel('Usar mi perfil y la conversación').uncheck();
+    await button('Cerrar contexto').click();
+    await expect(page.getByText(/La versión del perfil usada/)).toBeVisible();
+    await page.getByRole('textbox', { name: 'Tu mensaje' }).fill('Quiero pensar en otra cosa.');
+    await button('Enviar mensaje').click();
+    await expect(page.getByText('¿Qué te gustaría explorar ahora?')).toBeVisible();
+    expect(received[1].useContext).toBe(false);
+    expect(received[1]).not.toHaveProperty('profileVersion');
+    expect(errors).toEqual([]);
+  });
 });

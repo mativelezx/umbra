@@ -12,6 +12,7 @@ import {
 import { claudeText, getModelId } from '@/lib/claude/client';
 import { costUsdCents } from '@/lib/claude/pricing';
 import { buildInterpretNarrativePrompt } from '@/lib/prompts/interpret-narrative';
+import { createReflection } from '@/lib/profile/reflection';
 import { extractPerDimensionStatus } from '@/lib/profile/dimension-display';
 import { buildEvidencePrompt, evidenceTraits, filterHighlights } from '@/lib/prompts/analyze-evidence';
 import { computeHash, CURRENT_PEPPER_VERSION } from '@/lib/security/peppers';
@@ -131,8 +132,8 @@ export const POST = withErrorHandler(async (req) => {
   // Apply the same scientific restrictions before generation as in the UI.
   const perDimensionStatus = extractPerDimensionStatus({ ml: mlResult });
   // Estimate tokens + cost para la pasada narrativa (Pass 1.5 + Pass 2)
-  const estInput = 3000 + Math.ceil(combinedText.length / 4);
-  const estOutput = 1200;
+  const estInput = 3600 + Math.ceil(combinedText.length / 4);
+  const estOutput = 1800;
   const estCostCents = costUsdCents(model, estInput, estOutput);
 
   // Atomic charge_rate_limit
@@ -172,7 +173,7 @@ export const POST = withErrorHandler(async (req) => {
       system,
       prompt,
       temperature: 0,
-      maxTokens: 1500,
+      maxTokens: estOutput,
     });
     actualInput = claudeResult.inputTokens;
     actualOutput = claudeResult.outputTokens;
@@ -199,6 +200,9 @@ export const POST = withErrorHandler(async (req) => {
     };
 
     const interpret = InterpretResponseSchema.parse(sanitized);
+    // The provider cannot set review state, questionnaire answers or
+    // provenance. Unusable optional proposals do not break the profile.
+    const reflection = createReflection(session.turns, augmentedTexts, rawJson.reflection);
 
     const profile: AnalyzeResponse = {
       bigFive: normalizeBigFiveForStorage(mlResult.bigFive),
@@ -226,7 +230,8 @@ export const POST = withErrorHandler(async (req) => {
           archetype: profile.archetype,
           archetype_secondary: profile.archetypeSecondary,
           analysis_raw: {
-            ...rawJson,
+            ...interpret,
+            ...(reflection ? { reflection } : {}),
             ml: {
               inputSource: 'user_open_answers',
               modelVersion: mlResult.modelVersion,

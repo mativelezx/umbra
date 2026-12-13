@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { createEdgeClient, createEdgeServiceClient } from '@/lib/supabase/edge';
 import { CrisisDetected, RateLimitError, SessionExpiredError } from '@/lib/errors';
+import { citeableSources, personalContext } from '@/lib/profile/context';
+import { AttributionError, groundReply } from '@/lib/chat/grounding';
+import { replyForHistory } from '@/lib/chat/attribution';
 import { reviewInput } from '@/lib/chat/review';
 import { claudeStream, getModelId } from '@/lib/claude/client';
 import { costUsdCents } from '@/lib/claude/pricing';
@@ -15,7 +18,9 @@ export const maxDuration = 120;
 
 const ChatInputSchema = z.object({
   conversationId: z.string().uuid().optional(),
-  message: z.string().min(1).max(2000),
+  message: z.string().trim().min(1).max(2000),
+  useContext: z.boolean().default(true),
+  profileVersion: z.string().datetime({ offset: true }).optional(),
   /**
    * Autonomy dial — controls how assertive Umbra should be during
    * this turn. See lib/prompts/chat-context.ts ChatAutonomyMode.
@@ -62,6 +67,54 @@ export async function POST(req: Request) {
 
   const service = createEdgeServiceClient();
 
+  // Fetch profile for system prompt
+  const { data: profileRow, error: profileError } = !body.useContext ? { data: null, error: null } : await supabase
+    .from('psychological_profiles')
+    .select('*')
+    .eq('user_id', user.id)
+    .eq('version', 1)
+    .maybeSingle();
+
+  if (profileError) return Response.json({ ok: false, error: 'storage_unavailable' }, { status: 503 });
+  if (body.useContext && body.profileVersion && profileRow?.updated_at !== body.profileVersion) {
+    return Response.json({ ok: false, error: 'profile_changed' }, { status: 409 });
+  }
+  const profile: PsychologicalProfile | null = profileRow
+    ? {
+        id: profileRow.id,
+        userId: profileRow.user_id,
+        bigFive: {
+          openness: profileRow.openness ?? 50,
+          conscientiousness: profileRow.conscientiousness ?? 50,
+          extraversion: profileRow.extraversion ?? 50,
+          agreeableness: profileRow.agreeableness ?? 50,
+          neuroticism: profileRow.neuroticism ?? 50,
+        },
+        jungFunctions: profileRow.jung_functions ?? {
+          Se: 50,
+          Si: 50,
+          Ne: 50,
+          Ni: 50,
+          Te: 50,
+          Ti: 50,
+          Fe: 50,
+          Fi: 50,
+        },
+        archetype: profileRow.archetype,
+        archetypeSecondary: profileRow.archetype_secondary ?? '',
+        analysisRaw: profileRow.analysis_raw ?? undefined,
+        inputMode: profileRow.input_mode,
+        inputTexts: profileRow.input_texts ?? [],
+        createdAt: profileRow.created_at,
+        updatedAt: profileRow.updated_at,
+      }
+    : null;
+
+
+  const context = profile ? personalContext(profile) : null;
+  const structured = context && citeableSources(context).length > 0 ? context : null;
+  const cutoff = profile?.updatedAt ?? '1970-01-01T00:00:00Z';
+
   // Fetch or create conversation
   let conversationId = body.conversationId;
   let lastActivityAt: Date | null = null;
@@ -89,29 +142,23 @@ export async function POST(req: Request) {
     }
 
     // Fetch last assistant turn for classifier context
-    const { data: lastMsg } = await supabase
+    const { data: lastMsg } = !body.useContext || context?.interview === 'unavailable' ? { data: null } : await supabase
       .from('messages')
       .select('content')
       .eq('conversation_id', conversationId)
       .eq('role', 'assistant')
+      .gte('created_at', cutoff)
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
-    priorAssistantTurn = lastMsg?.content;
+    priorAssistantTurn = lastMsg?.content ? replyForHistory(lastMsg.content, cutoff) ?? undefined : undefined;
   } else {
-    // Create new conversation with profile snapshot
-    const { data: profileRow } = await supabase
-      .from('psychological_profiles')
-      .select('*')
-      .eq('user_id', user.id)
-      .eq('version', 1)
-      .maybeSingle();
-
+    // Load the live context on each turn, never duplicate sources in a conversation.
     const { data: conv, error: convError } = await supabase
       .from('conversations')
       .insert({
         user_id: user.id,
-        profile_snapshot: profileRow,
+        profile_snapshot: null,
         last_activity_at: new Date().toISOString(),
       })
       .select('id')
@@ -161,11 +208,29 @@ export async function POST(req: Request) {
     return Response.json({ ok: false, error: 'internal' }, { status: 500 });
   }
 
+  // A revision retires the old conversation as a source for generation.
+  // The owner can still read it. Isolated turns receive neither history nor profile.
+  const { data: history, error: historyError } = !body.useContext || context?.interview === 'unavailable'
+    ? { data: [], error: null } : await supabase
+      .from('messages')
+      .select('role, content')
+      .eq('conversation_id', conversationId)
+      .gte('created_at', cutoff)
+      .order('created_at', { ascending: false })
+      .limit(10);
+  if (historyError) return Response.json({ ok: false, error: 'storage_unavailable' }, { status: 503 });
+  const recent = (history ?? []).slice().reverse().flatMap(m => {
+    const content = m.role === 'assistant' ? replyForHistory(m.content, cutoff) : m.content;
+    return content === null ? [] : [{ role: m.role, content }];
+  });
+  const system = buildChatSystemPrompt(profile, body.mode ?? 'guide', !body.useContext);
+  const fullPrompt = JSON.stringify({ history: recent, message: body.message });
+
   // === STAGE 3: Rate limit check (atomic) ===
   const today = new Date().toISOString().slice(0, 10);
   const model = getModelId();
-  const estInput = 2000 + Math.ceil(body.message.length / 4);
-  const estOutput = 1000;
+  const estInput = Math.ceil((system.length + fullPrompt.length) / 3) + 120;
+  const estOutput = 1024;
   const estCostCents = costUsdCents(model, estInput, estOutput);
 
   const { data: charge } = await service.rpc('charge_rate_limit', {
@@ -182,64 +247,8 @@ export async function POST(req: Request) {
     return Response.json({ ok: false, error: 'rate_limited' }, { status: 429 });
   }
 
-  // Fetch profile for system prompt
-  const { data: profileRow } = await supabase
-    .from('psychological_profiles')
-    .select('*')
-    .eq('user_id', user.id)
-    .eq('version', 1)
-    .maybeSingle();
-
-  const profile: PsychologicalProfile | null = profileRow
-    ? {
-        id: profileRow.id,
-        userId: profileRow.user_id,
-        bigFive: {
-          openness: profileRow.openness ?? 50,
-          conscientiousness: profileRow.conscientiousness ?? 50,
-          extraversion: profileRow.extraversion ?? 50,
-          agreeableness: profileRow.agreeableness ?? 50,
-          neuroticism: profileRow.neuroticism ?? 50,
-        },
-        jungFunctions: profileRow.jung_functions ?? {
-          Se: 50,
-          Si: 50,
-          Ne: 50,
-          Ni: 50,
-          Te: 50,
-          Ti: 50,
-          Fe: 50,
-          Fi: 50,
-        },
-        archetype: profileRow.archetype,
-        archetypeSecondary: profileRow.archetype_secondary ?? '',
-        analysisRaw: profileRow.analysis_raw ?? undefined,
-        inputMode: profileRow.input_mode,
-        inputTexts: profileRow.input_texts ?? [],
-        createdAt: profileRow.created_at,
-        updatedAt: profileRow.updated_at,
-      }
-    : null;
-
-  // Build conversation history for Claude (last 10 messages)
-  const { data: history } = await supabase
-    .from('messages')
-    .select('role, content')
-    .eq('conversation_id', conversationId)
-    .order('created_at', { ascending: false })
-    .limit(10);
-
-  const historyText = (history ?? [])
-    .slice()
-    .reverse()
-    .map((m) => `${m.role === 'user' ? 'Usuario' : 'Umbra'}: ${m.content}`)
-    .join('\n\n');
-
-  const system = buildChatSystemPrompt(profile, body.mode ?? 'guide');
-  const fullPrompt = `${historyText ? `## Historia de la conversación\n\n${historyText}\n\n` : ''}## Nuevo mensaje del usuario\n\n${body.message}`;
-
   // Persist user message immediately
-  await service.from('messages').insert({
+  const { error: writeError } = await service.from('messages').insert({
     conversation_id: conversationId,
     role: 'user',
     content: body.message,
@@ -251,10 +260,6 @@ export async function POST(req: Request) {
   // Keep the reservation for any usage the provider never reports.
   let inputTokens = estInput;
   let outputTokens = estOutput;
-  // Idempotency guard: persistAssistantMessage() is called from both the
-  // happy path and the error path, and the happy path can itself throw
-  // between the insert and the final enqueue. Without a flag we risk
-  // inserting the same assistant row twice on certain error shapes.
   let assistantPersisted = false;
 
   async function persistAssistantMessage() {
@@ -266,8 +271,7 @@ export async function POST(req: Request) {
       content: fullText,
     });
     if (insertErr) {
-      console.error('[chat] assistant insert failed', insertErr);
-      return;
+      throw new Error('assistant_write_failed');
     }
     assistantPersisted = true;
   }
@@ -290,40 +294,59 @@ export async function POST(req: Request) {
       );
 
       try {
+        if (writeError) {
+          inputTokens = outputTokens = 0;
+          throw new Error('user_write_failed');
+        }
+        let completed = false;
         for await (const event of claudeStream({
           system,
           prompt: fullPrompt,
           temperature: 0.5,
-          maxTokens: 1024,
+          maxTokens: estOutput,
         })) {
           if (event.type === 'text') {
             fullText += event.text;
-            controller.enqueue(
+            if (!structured) controller.enqueue(
               encoder.encode(
                 `data: ${JSON.stringify({ type: 'text', chunk: event.text })}\n\n`,
               ),
             );
           } else if (event.type === 'usage' || event.type === 'done') {
+            if (event.type === 'done') completed = true;
             inputTokens = event.inputTokens ?? inputTokens;
             outputTokens = event.outputTokens ?? outputTokens;
           }
         }
 
+        if (!completed || !fullText.trim()) throw new Error('incomplete');
+        if (structured) {
+          fullText = groundReply(fullText, structured, recent.length > 0);
+          // A correction arriving during generation takes priority.
+          const current = await supabase.from('psychological_profiles').select('updated_at')
+            .eq('user_id', user.id).eq('id', structured.profileId).eq('version', 1).maybeSingle();
+          if (current.error || current.data?.updated_at !== structured.updatedAt) throw new Error('profile_changed');
+        }
         await persistAssistantMessage();
+        if (structured) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'text', chunk: fullText })}\n\n`));
+        }
         await bumpActivity();
 
         controller.enqueue(
           encoder.encode(`data: ${JSON.stringify({ type: 'done' })}\n\n`),
         );
       } catch (e) {
-        console.error('[chat] stream error', e);
+        const message = e instanceof AttributionError ? 'invalid_attribution'
+          : e instanceof Error && e.message === 'profile_changed' ? 'profile_changed' : 'stream_error';
+        console.error('[chat] stream error', message);
         // An incomplete answer must not reappear as a normal message when the
         // conversation is reopened. The user's message is already preserved.
         controller.enqueue(
           encoder.encode(
             `data: ${JSON.stringify({
               type: 'error',
-              message: 'stream_error',
+              message,
               partial: assistantPersisted,
             })}\n\n`,
           ),

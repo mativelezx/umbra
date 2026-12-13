@@ -3,6 +3,8 @@ import { buildArchetypesBlock } from '@/lib/knowledge/archetypes';
 import type { BigFive } from '@/types';
 import { BIG_FIVE_KEYS } from '@/lib/profile/dimension-display';
 
+export const _promptVersion = 'interpret-narrative-2026-12-13-v1';
+
 /**
  * Pass 1.5 — Lectura interpretativa (capa narrativa).
  *
@@ -86,6 +88,11 @@ textual literal del usuario solo si aparece en palabras propias. Si falta, indic
 Aclarás explícitamente que la lectura Jung+arquetipo es interpretativa
 y no medición.
 
+### 6. Una relación para explorar
+En reflection buscá una relación entre dos respuestas que aporte algo que la persona todavía no haya dicho. Si comparó dos ocasiones, usá su relato y la opción que eligió sobre cómo actuó y qué pasó la otra vez. Si no hay comparación explícita, necesitás dos relatos propios distintos. Si dijo que no tiene otra ocasión, falta evidencia, una aclaración contradice la opción o solo podés parafrasear, devolvé null.
+Separá una explicación tentativa, otra igualmente posible, una pregunta que permita distinguirlas y una pequeña prueba observable que la persona pueda decidir hacer. Especificá qué observar si tu primera explicación fuera equivocada. Usá palabras de la vida diaria. No inventes citas ni hechos, no atribuyas intenciones, rasgos, causas o diagnósticos. Sin cifras, metáforas ni nombres de modelos. Una frase por campo.
+En evidence incluí los identificadores R de los dos registros y, en fragment, entre 12 y 200 caracteres literales de cada respuesta. Si usás una comparación, copiá la etiqueta completa que se eligió, con la acción y su resultado. Nunca cites la pregunta, una ficción, un texto importado, ni la interpretación de otro modelo. Los fragmentos sirven para verificar la procedencia y no van en el texto de la propuesta.
+
 ## Formato de respuesta (JSON estricto — solo el JSON)
 
 {
@@ -98,7 +105,14 @@ y no medición.
   "archetype": "hero|sage|explorer|creator|caregiver|rebel",
   "archetypeSecondary": "<nombre del arquetipo secundario>",
   "confidence": <0-100>,
-  "reasoning": "<lectura interpretativa, 2-3 párrafos, voseo, sin diagnóstico>"
+  "reasoning": "<lectura interpretativa, 2-3 párrafos, voseo, sin diagnóstico>",
+  "reflection": {
+    "idea": "<una hipótesis concreta o usá null en todo reflection si falta fundamento>",
+    "alternative": "<otra explicación posible>",
+    "question": "¿<qué detalle distinguiría una de la otra>?",
+    "trial": "<qué probar y qué mirar después>",
+    "evidence": [{"id":"<R del relato>", "fragment":"<texto exacto>"}, {"id":"<R de la comparación o de otro relato>", "fragment":"<texto exacto>"}]
+  }
 }
 
 ## Reglas críticas
@@ -114,10 +128,9 @@ export function buildInterpretNarrativePrompt(
 ): { system: string; prompt: string } {
   const { texts, areas, bigFive, perDimensionStatus } = params;
 
-  const textBlock =
-    areas && areas.length === texts.length
-      ? areas.map((area, i) => `### ${area}\n${texts[i] ?? ''}`).join('\n\n')
-      : texts.join('\n\n');
+  const textBlock = JSON.stringify(texts.map((text, index) => ({
+    id: `R${index + 1}`, area: areas?.[index], text,
+  })));
 
   const sections: string[] = [];
 

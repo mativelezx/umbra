@@ -1,5 +1,9 @@
 import { Companion } from '@/components/ui/Companion';
-import type { MessageRole } from '@/types';
+import type { MessageRole, PersonalContext } from '@/types';
+import { CaretDown } from '@phosphor-icons/react';
+import { splitReply } from '@/lib/chat/attribution';
+import { SourceList } from '@/components/context/SourceList';
+import styles from '@/components/context/Context.module.css';
 import { cn } from '@/lib/utils';
 import { ExplainedText } from '@/components/ui/ExplainedText';
 
@@ -7,10 +11,14 @@ interface MessageBubbleProps {
   role: MessageRole;
   content: string;
   streaming?: boolean;
+  context?: PersonalContext;
 }
 
-export function MessageBubble({ role, content, streaming = false }: MessageBubbleProps) {
+export function MessageBubble({ role, content, streaming = false, context }: MessageBubbleProps) {
   const isUser = role === 'user';
+  const parsed = isUser ? null : splitReply(content);
+  const sources = parsed && context && parsed.version === Date.parse(context.updatedAt)
+    ? context.sources.filter(source => parsed.ids.includes(source.id)) : [];
   return (
     <div className={cn('flex gap-2 items-end', isUser ? 'message-author justify-end' : 'message-reply justify-start')}>
       <div
@@ -22,11 +30,18 @@ export function MessageBubble({ role, content, streaming = false }: MessageBubbl
         )}
       >
         <p className="whitespace-pre-wrap font-body text-sm leading-relaxed md:text-base">
-          {isUser ? content : <ExplainedText text={content} />}
+          {isUser ? content : <ExplainedText text={parsed?.text ?? content} />}
           {streaming && (
             <span className="ml-1 inline-block h-4 w-0.5 animate-pulse bg-violet-400 align-middle" />
           )}
         </p>
+        {parsed && parsed.ids.length > 0 && <details className={`${styles.detail} ${styles.citation}`}>
+          <summary>¿En qué se basó? <CaretDown size={15} aria-hidden="true" /></summary>
+          {sources.length === parsed.ids.length ? <>
+            <SourceList sources={sources} />
+            <span className={styles.notice}>La IA señaló estas respuestas. Podés cuestionar la relación que propuso.</span>
+          </> : <span className={styles.notice}>La versión del perfil usada en esta respuesta no está disponible en el contexto actual.</span>}
+        </details>}
       </div>
       {isUser && <Companion />}
     </div>

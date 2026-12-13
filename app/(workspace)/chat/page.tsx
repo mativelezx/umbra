@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { ChatShell, type ChatShellProfile } from '@/components/chat/ChatShell';
-import type { Archetype, BigFive } from '@/types';
-import { extractPerDimensionStatus } from '@/lib/profile/dimension-display';
+import type { Archetype } from '@/types';
+import { contextForOwner } from '@/lib/profile/context';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +19,7 @@ export default async function ChatPage() {
     supabase
       .from('psychological_profiles')
       .select(
-        'openness, conscientiousness, extraversion, agreeableness, neuroticism, archetype, analysis_raw',
+        'id, updated_at, input_texts, archetype, analysis_raw',
       )
       .eq('user_id', user.id)
       .eq('version', 1)
@@ -28,18 +28,10 @@ export default async function ChatPage() {
 
   let profile: ChatShellProfile | null = null;
   if (profileRow) {
-    const bigFive: BigFive = {
-      openness: profileRow.openness ?? 50,
-      conscientiousness: profileRow.conscientiousness ?? 50,
-      extraversion: profileRow.extraversion ?? 50,
-      agreeableness: profileRow.agreeableness ?? 50,
-      neuroticism: profileRow.neuroticism ?? 50,
-    };
     profile = {
       firstName: profileMeta?.full_name?.split(' ')[0] ?? null,
-      perDimensionStatus: extractPerDimensionStatus(profileRow.analysis_raw),
+      context: contextForOwner(profileRow),
       archetype: (profileRow.archetype ?? 'sage') as Archetype,
-      bigFive,
     };
   }
 

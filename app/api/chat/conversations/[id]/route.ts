@@ -11,7 +11,6 @@ interface ConversationRow {
   id: string;
   user_id: string;
   created_at: string;
-  profile_snapshot: unknown;
 }
 
 interface MessageRow {
@@ -53,7 +52,7 @@ export const GET = withErrorHandler(async (req) => {
 
   const { data: conversation } = await service
     .from('conversations')
-    .select('id, user_id, created_at, profile_snapshot')
+    .select('id, user_id, created_at')
     .eq('id', id)
     .eq('user_id', user.id)
     .maybeSingle();

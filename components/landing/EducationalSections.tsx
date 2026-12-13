@@ -54,13 +54,14 @@ export function LandingEducation({ isDemo }: { isDemo: boolean }) {
         <h2 tabIndex={-1} id="possibilities-title">Una situación, distintas miradas.</h2>
         <p className={styles.intro}>Elegí un tema para ver qué contás vos, qué calcula Umbra y qué puede sugerir la IA. Nada de este ejemplo se guarda.</p>
         <Walkthrough />
+        <p><Link className="inline-flex min-h-11 items-center gap-2" href="/recorrido">Probar una entrevista y ver cómo sigue en el chat <ArrowRight size={16} aria-hidden="true" /></Link></p>
       </section>
       <section id="pilares" className={styles.container} aria-labelledby="big-five-title">
         <div className={styles.sectionHeading}>
           <h2 tabIndex={-1} id="big-five-title">Big Five, en palabras simples.</h2>
           <div>
             <p>Big Five significa «los cinco grandes». Es una forma de estudiar cinco aspectos de la personalidad, como la curiosidad o la manera de organizarte.</p>
-            <p>El cuestionario de 30 afirmaciones es la referencia principal de tu resultado en Umbra. Resume cómo te describís vos: no te encasilla en un tipo de persona. Responderlo es opcional.</p>
+            <p>El cuestionario opcional de 30 afirmaciones resume cómo te describís vos. En la entrevista, Umbra compara situaciones que elegís contar. Podés revisar qué respuestas motivaron cada propuesta.</p>
           </div>
         </div>
         <div className={styles.dimensionList}>
@@ -187,7 +188,7 @@ export function LandingEducation({ isDemo }: { isDemo: boolean }) {
           </details>
           <details>
             <summary>¿Dónde interviene la inteligencia artificial?<CaretDown size={21} aria-hidden="true" /></summary>
-            <div><p>Claude, de Anthropic, ayuda a generar preguntas, lecturas, actividades y respuestas del chat a partir de tu contexto. Puede equivocarse: compará lo que dice con tu experiencia.</p><p>Los promedios del cuestionario se calculan con una regla fija, no con IA. El modelo propio que intenta estimar rasgos desde texto sigue siendo experimental y muestra sus límites por separado.</p></div>
+            <div><p>Claude, de Anthropic, ayuda a generar preguntas, lecturas, actividades y respuestas del chat. Algunas comparaciones siguen reglas fijas. Podés ver qué respuestas usó Umbra, descartar una idea o conversar sin usar el perfil.</p><p>El cuestionario se calcula con una fórmula. El modelo propio que intenta estimar rasgos desde texto sigue siendo experimental y muestra sus límites por separado.</p></div>
           </details>
           <details>
             <summary>¿Es un test de personalidad o una consulta profesional?<CaretDown size={21} aria-hidden="true" /></summary>

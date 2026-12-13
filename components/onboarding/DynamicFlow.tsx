@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { DisclaimerCard } from '@/components/onboarding/DisclaimerCard';
 import { WritingSources } from './WritingSources';
 import { QuestionCard } from './QuestionCard';
+import { comparison } from '@/lib/onboarding/contrast';
 import { ThinkingIndicator } from './ThinkingIndicator';
 import { useOnboardingStore } from '@/lib/store/onboarding-store';
 import { DEMO_ONBOARDING_SCRIPT } from '@/lib/demo/onboarding-script';
@@ -45,6 +46,8 @@ type FlowError =
 export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
   const [currentQuestion, setCurrentQuestion] = useState<OnboardingTurn['question'] | null>(null);
   const [revision, setRevision] = useState<OnboardingAnswer | null>(null);
+  // An optional reminder while comparing. Never persist this on-device.
+  const [episode, setEpisode] = useState('');
   const [thinking, setThinking] = useState(false);
   const [turnNumber, setTurnNumber] = useState(1);
   const [maxTurns, setMaxTurns] = useState(seededSessionId ? 3 : DEFAULT_MAX_TURNS);
@@ -54,7 +57,8 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
   const demoStep = useRef(0);
   const demoAnswers = useRef<OnboardingAnswer[]>([]);
   const mounted = useRef(true);
-  const ownerAtMount = useRef(useOnboardingStore.getState().ownerId);
+  const owner = useOnboardingStore(state => state.ownerId);
+  const ownerAtMount = useRef(owner);
   const isCurrentFlow = useCallback(() => mounted.current
     && useOnboardingStore.getState().ownerId === ownerAtMount.current, []);
 
@@ -116,6 +120,7 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
           setError({ kind: 'review_unavailable' });
         } else if (code === 'crisis' || code === 'session_closed') {
           api.reset();
+          setEpisode('');
           setCurrentQuestion(null);
           setRevision(null);
           setError(code === 'crisis' ? { kind: 'crisis' } : { kind: 'generic', message: code });
@@ -127,12 +132,18 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
       if (!envelope?.sessionId || !envelope.turn?.question) throw new Error('empty_response');
       api.startSession(envelope.sessionId);
       if (envelope.done) {
+        setEpisode('');
         setCurrentQuestion(null);
         setRevision(null);
         await synthesizeAndComplete();
         return;
       }
       setRevision(prior => prior?.questionId === envelope.turn.question.id ? prior : null);
+      if (envelope.turn.question.id === comparison.id && previousAnswer?.type === 'open_text') {
+        setEpisode(previousAnswer.text);
+      } else if (!envelope.turn.question.id.startsWith('umbra-')) {
+        setEpisode('');
+      }
       setCurrentQuestion(envelope.turn.question);
       setTurnNumber(envelope.turnNumber);
       setMaxTurns(envelope.maxTurns ?? DEFAULT_MAX_TURNS);
@@ -204,6 +215,9 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
     else showDemoStep(demoStep.current + 1);
   }
 
+  // Hide the previous account's input while the keyed page remounts.
+  if (!isDemo && owner !== ownerAtMount.current) return <p role="status">Cambiando de cuenta…</p>;
+
   return (
     <WritingRoom art={plates[(turnNumber - 1) % plates.length] ?? 'laguna'} name="Escritura" className="writing-desk">
       <h1 className="sr-only">Un momento para responder</h1>
@@ -232,6 +246,12 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
             error ? null : <ThinkingIndicator />
           ) : (
             <>
+              {episode && currentQuestion.id.startsWith('umbra-') && (
+                <details key={currentQuestion.id} className="mt-2 text-sm">
+                  <summary className="min-h-11 cursor-pointer">Volver a leer la primera situación</summary>
+                  <p className="whitespace-pre-line break-words border-l border-current pl-4 leading-relaxed">{episode}</p>
+                </details>
+              )}
               <QuestionCard
                 question={currentQuestion}
                 revision={revision}

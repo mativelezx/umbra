@@ -3,11 +3,12 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { CrisisDetected } from '@/lib/errors';
 import type { OnboardingSessionState, OnboardingTurn } from '@/types';
 import { emptyWorkingProfile, buildFallbackOpenTextQuestion } from '@/lib/prompts/onboarding-conductor';
+import { exampleTurns } from '@/lib/demo/context-case';
 
 const fixture = vi.hoisted(() => ({
   session: null as OnboardingSessionState | null,
   abandon:vi.fn(), attach:vi.fn(), review:vi.fn(),
-  charge: vi.fn(), provider: vi.fn(), completed: vi.fn(), fallback: vi.fn(), commit:vi.fn(),
+  charge: vi.fn(), provider: vi.fn(), completed: vi.fn(), fallback: vi.fn(), interview: vi.fn(), commit:vi.fn(),
 }));
 vi.mock('@/lib/supabase/edge', () => ({
   createEdgeClient: () => ({
@@ -23,7 +24,8 @@ vi.mock('@/lib/supabase/edge', () => ({
 vi.mock('@/lib/onboarding/session-store', () => ({
   loadSession: async () => fixture.session,
   createSession: vi.fn(), attachAnswer: fixture.attach, commitConductorTurn: fixture.commit,
-  commitFallbackTurn: fixture.fallback, markCompleted: fixture.completed, markAbandoned: fixture.abandon,
+  commitFallbackTurn: fixture.fallback, commitInterviewTurn: fixture.interview,
+  markCompleted: fixture.completed, markAbandoned: fixture.abandon,
 }));
 vi.mock('@/lib/claude/client', () => ({ claudeText: fixture.provider, getHaikuModelId: () => 'unused', getModelId: () => 'unused' }));
 vi.mock('@/lib/chat/review', () => ({ reviewInput: fixture.review }));
@@ -48,6 +50,24 @@ beforeEach(() => {
     ...session, turns: [...session.turns, { question: next, answer: null, insights: [], signals: [] }],
   }));
 });
+it.each([
+  { choices: ['1'], expected: 'umbra-comparison-v1' },
+  { choices: ['1', 'action'], expected: 'umbra-margin-contrast-v1' },
+  { choices: ['1', 'single'], expected: 'umbra-margin-v1' },
+  { choices: ['1', 'single', '75'], expected: 'umbra-observe-v1' },
+  { choices: ['1', 'both', '50'], expected: 'umbra-difference-v1' },
+])('advances to $expected without billing or setting a degraded state', async ({ choices, expected }) => {
+  fixture.session!.flags = {};
+  fixture.session!.turns = exampleTurns(choices);
+  fixture.interview.mockImplementation(fixture.fallback.getMockImplementation()!);
+  const response = await run();
+  expect((await response.json()).data).toMatchObject({ done: false, turnNumber: choices.length + 1, turn: { question: { id: expected } } });
+  expect(fixture.interview).toHaveBeenCalledOnce();
+  expect(fixture.charge).not.toHaveBeenCalled();
+  expect(fixture.provider).not.toHaveBeenCalled();
+  expect(fixture.fallback).not.toHaveBeenCalled();
+});
+
 it.each([3, 8])('stops at %i answered cards without charging for another question', async limit => {
   fixture.session!.flags = { seeded: limit === 3 };
   fixture.session!.turns = [turn(true), ...Array.from({ length: limit - 1 }, () => turn(false))];

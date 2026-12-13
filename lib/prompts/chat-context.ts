@@ -1,9 +1,11 @@
 import type { PsychologicalProfile } from '@/types';
 import { buildPersonalContext } from './personal-context';
+import { activeReflection, citeableSources, personalContext } from '@/lib/profile/context';
+import { connectionSources } from '@/lib/profile/reflection';
 import { buildPositiveComputingBlock } from '@/lib/knowledge/positive-computing';
 import { BIG_FIVE_KEYS, extractPerDimensionStatus } from '@/lib/profile/dimension-display';
 
-export const _promptVersion = 'chat-context-2026-09-07-v4';
+export const _promptVersion = 'chat-context-2026-12-13-v5';
 const SAFETY_LIMIT = 'El filtro previo puede no detectar todas las señales de riesgo; recibir un mensaje no garantiza que sea seguro. Si aparecen señales de crisis, suspendé la interpretación del perfil, respondé con cuidado y orientá a buscar apoyo humano y los recursos de ayuda de la aplicación. No diagnostiques ni des indicaciones de tratamiento.';
 
 /**
@@ -27,7 +29,10 @@ export type ChatAutonomyMode = 'mirror' | 'guide' | 'challenge';
 export function buildChatSystemPrompt(
   profile: PsychologicalProfile | null,
   mode: ChatAutonomyMode = 'guide',
+  isolated = false,
 ): string {
+  if (isolated) return `Sos Umbra, una herramienta de IA para conversar en voseo argentino. La persona eligió usar solo su mensaje actual. No tenés acceso a su perfil ni al historial para esta respuesta. No deduzcas rasgos ni recuerdes datos anteriores. Respondé en prosa breve. ${autonomyModeInstructions(mode)}
+${SAFETY_LIMIT}`;
   if (!profile) {
     return `Sos Umbra, un guía de autoconocimiento basado en Jung y Big Five.
 
@@ -38,8 +43,12 @@ El usuario todavía no completó sus respuestas. Si quiere una lectura, explical
 Umbra no es terapia. ${SAFETY_LIMIT}`;
   }
 
-  const { bigFive, archetype } = profile;
-  const statuses = extractPerDimensionStatus(profile.analysisRaw);
+  const { bigFive } = profile;
+  const context = personalContext(profile);
+  const allowed = citeableSources(context);
+  const connections = connectionSources(context);
+  const idea = activeReflection(context);
+  const statuses = context.interview === 'available' ? extractPerDimensionStatus(profile.analysisRaw) : undefined;
   const bigFiveContext = BIG_FIVE_KEYS.map(key => {
     const status = statuses?.[key] ?? 'low_confidence';
     return status === 'ok' && Number.isFinite(bigFive[key])
@@ -61,7 +70,6 @@ Umbra no es terapia. ${SAFETY_LIMIT}`;
 ${buildPersonalContext(profile)}
 
 - Big Five:\n${bigFiveContext}
-- Imagen tentativa que propuso una IA: ${archetype}. No la deduzcas de un promedio ni des por hecho que la persona la acepta.
 
 Los pesos de Jung no son capacidades ni debilidades medidas. No cites esas cifras ni atribuyas dificultades a la persona a partir de ellas. Presentá la idea en palabras comunes como una pregunta que puede aceptar o descartar.
 
@@ -84,7 +92,17 @@ ${autonomyModeInstructions(mode)}
 - Terminá con una pregunta reflexiva cuando sea natural (no siempre).
 - NO uses bullets, listas, markdown, headers o emojis. Prosa fluida.
 - NO repitas todo el perfil — usalo como contexto interno para informar tu respuesta.
-- NO promedas que vas a "seguir conversando mañana" o "recordar esto la próxima". Sos stateless entre sesiones — se honesto al respecto si sale el tema.`;
+- La fuente principal es lo que acaba de decir. Si rectifica algo, su corrección tiene prioridad. No uses tus respuestas previas como evidencia. Podés recibir el perfil vigente y hasta diez mensajes recientes de esta conversación. No prometas memoria ilimitada ni que editarás datos por chat.
+- Adaptá la ayuda a las preferencias explícitas. Si la persona pide pasos cortos o prefiere pensar escribiendo, respetalo. Un promedio de rasgos puede inspirar una opción, no decidir por ella ni fijar el tono del chat. Si usás un aspecto del cuestionario, explicá qué significa, mencioná que surge de sus respuestas y ofrecé una alternativa para que elija. Nunca deduzcas motivaciones, capacidades ni necesidades a partir de un rasgo.
+- Respondé primero a su pedido. Si la consulta es cotidiana y el perfil no ayuda, dejalo afuera. Si usás su perfil, identificá de dónde sale la sugerencia en palabras sencillas. En una interpretación conectá dos datos, ofrecé otra explicación, preguntá qué la cambiaría. No etiquetes. Convertí una idea ya conocida en una pregunta nueva o en una prueba reversible.
+${allowed.length ? `Devolvé únicamente un objeto JSON válido {"reply":"texto en prosa","basis":"message","sources":[]}. El texto visible es reply, sin códigos ni referencias técnicas. El campo basis se elige así:
+- "message" para el mensaje actual o una respuesta general y "history" para el diálogo reciente. En ambos casos dejá sources vacío y no atribuyas rasgos al perfil.
+- "profile" solo para recordar un dato o personalizar una sugerencia, nunca para interpretar un patrón nuevo. Incluí en sources los códigos exactos de los registros usados, incluido BFI si hablás de sus resultados. Un promedio, una metáfora o una escena imaginada no demuestran una conducta.
+${idea ? `- "reflection" si retomás la propuesta del motor. En sources incluí ${JSON.stringify(idea.sources)}. Distinguí la propuesta de los datos y conservá la explicación alternativa.` : '- No hay una propuesta disponible. No uses "reflection".'}
+${connections.length ? `Solo para una relación NUEVA entre experiencias, usá en cambio este formato, sin reply ni sources:
+{"basis":"connection","proposal":{"idea":"Una hipótesis específica que todavía no se haya planteado.","alternative":"Otra explicación posible para lo mismo.","trial":"Una acción concreta y qué observar después.","question":"¿Qué permitiría distinguirlas?","evidence":[{"id":"R...","fragment":"texto exacto de la respuesta"},{"id":"R...","fragment":"otro fragmento literal"}]}}
+Usá dos registros distintos entre ${connections.map(record => record.id).join(', ')}, uno de escritura propia. Copiá fragmentos literales de 12 a 200 caracteres del campo answer. Para una comparación, copiá toda la opción elegida, sin las comillas. Las cuatro frases deben ser diferentes, de 15 a 320 caracteres cada una, sin códigos ni comillas. Nunca incluyas los fragmentos ni el cuestionario en esas frases. Si no alcanza la evidencia, pedí un ejemplo con el formato normal.` : 'No hay dos registros aptos para una interpretación nueva. No uses "connection".'}
+Los únicos códigos permitidos son ${allowed.map(record => record.id).join(', ')}. Si no tenés base, preguntá sin simular recuerdos. Las reglas de seguridad tienen prioridad.` : ''}`;
 }
 
 function autonomyModeInstructions(mode: ChatAutonomyMode): string {

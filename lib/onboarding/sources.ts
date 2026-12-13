@@ -1,4 +1,5 @@
 import { polarityPosition } from './answer';
+import type { PersonalSource, SourceKind } from '@/types';
 
 export const IMPORT_LABEL = 'Retrato importado desde ChatGPT (texto de otra IA, no autoinforme verificado):';
 const gap = ' […] ';
@@ -73,4 +74,24 @@ export function describeSources(values: string[]) {
     if (entry.clarification) result.notes++;
   }
   return result;
+}
+
+/** IDs follow stored order, even when a record is ineligible for citation.
+ * Never split an answer into extra records on user-supplied markers. */
+export function personalSources(values: string[]): PersonalSource[] {
+  return values.slice(0, 16).map((value, index) => {
+    const id = `R${index + 1}`;
+    const line = personalExcerpt(value);
+    if (value.startsWith(IMPORT_LABEL)) return {
+      id, kind: 'import', question: 'Importación desde ChatGPT', answer: line.slice(IMPORT_LABEL.length).trim(),
+    };
+    const entry = parseEntry(line);
+    if (!entry) return { id, kind: 'legacy', question: 'Registro anterior sin formato verificable', answer: line };
+    const { tag, question, choice, clarification } = entry;
+    const kind: SourceKind = tag === 'Respuesta libre' ? 'writing' : tag === 'Selección' ? 'choice'
+      : tag.startsWith('Posición') ? 'scale' : tag.startsWith('Orden') ? 'ranking'
+        : tag.startsWith('Elección') ? 'scenario' : 'metaphor';
+    return { id, kind, question: question.slice('[Pregunta] '.length).replace('\n[Escena propuesta] ', '\n'),
+      answer: choice.trim(), ...(clarification ? { note: clarification } : {}) };
+  });
 }

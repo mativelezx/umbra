@@ -7,7 +7,6 @@ export const runtime = 'edge';
 interface ConversationRow {
   id: string;
   created_at: string;
-  profile_snapshot: unknown;
 }
 
 interface MessageAggregate {
@@ -40,7 +39,7 @@ export const GET = withErrorHandler(async (req) => {
 
   const { data: rows } = await service
     .from('conversations')
-    .select('id, created_at, profile_snapshot')
+    .select('id, created_at')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
     .limit(50);

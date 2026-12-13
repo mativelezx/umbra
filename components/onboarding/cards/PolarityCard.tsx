@@ -6,6 +6,7 @@ import { useId, useState } from 'react';
 import { ArrowLeft, ArrowRight } from '@phosphor-icons/react';
 import type { OpenTextAnswer, PolarityAnswer, PolarityQuestion } from '@/types';
 import { ChoiceActions } from './ChoiceActions';
+import { marginLabel } from '@/lib/onboarding/contrast';
 
 export function PolarityCard({ question, onSubmit, submitting }: {
   question: PolarityQuestion;
@@ -17,8 +18,8 @@ export function PolarityCard({ question, onSubmit, submitting }: {
   const help = useId();
   const value = choice ?? 50;
   const side = value < 50 ? question.leftPole.label : question.rightPole.label;
-  const description = choice === null ? 'Sin respuesta' : value === 50 ? 'En el medio, sin inclinarme por un lado'
-    : `${value === 0 || value === 100 ? 'Mucho' : 'Un poco'} más cerca de «${side}»`;
+  const description = choice === null ? 'Sin respuesta' : marginLabel(question.id, choice) ??
+    (value === 50 ? 'En el medio, sin inclinarme por un lado' : `${value === 0 || value === 100 ? 'Mucho' : 'Un poco'} más cerca de «${side}»`);
 
   return <div className="polarity-question">
     <header>

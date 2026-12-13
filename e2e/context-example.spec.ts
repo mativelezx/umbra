@@ -1,0 +1,133 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { pathToFileURL } from 'node:url';
+
+const location = process.env.UMBRA_OFFLINE_EXAMPLE ? pathToFileURL(process.env.UMBRA_OFFLINE_EXAMPLE).href : '/recorrido';
+
+test('a comparison, review and versioned references reach a guided conversation without network writes', async ({ page }, info) => {
+  const errors: string[] = [];
+  const remote: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('request', request => {
+    if (request.method() !== 'GET' || (location.startsWith('file:') && request.url().startsWith('http'))) remote.push(request.url());
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(location);
+  const capture = async (name: string) => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    if (process.env.UMBRA_CAPTURE_DIR) {
+      await page.screenshot({ path: `${process.env.UMBRA_CAPTURE_DIR}/${info.project.name}-${name}.png`, fullPage: true, scale: 'css' });
+    }
+  };
+  const button = (name: string | RegExp) => page.getByRole('button', { name });
+  await expect(button(/Preparar una entrega/)).toBeVisible();
+  await capture('start');
+  await button(/Preparar una entrega/).click();
+  await page.getByText('Algo distinto', { exact: true }).click();
+  await expect(button('Continuar')).toBeDisabled();
+  await page.getByText('Parecido', { exact: true }).click();
+  await expect(page.getByText('Actué distinto y el resultado fue parecido')).toBeVisible();
+  await capture('pair');
+  await button('Continuar').click();
+  await expect(button('Continuar')).toBeDisabled();
+  await button('Más margen').click();
+  await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', 'Mucho más margen');
+  await button('Continuar').click();
+  await button('Cómo se repartían las tareas').click();
+  await expect(page.getByRole('heading', { name: /repartir el trabajo/ })).toBeVisible();
+  await capture('comparison');
+  await page.getByText('¿De dónde sale?', { exact: true }).click();
+  await expect(page.getByText('Respuesta 2 · Una opción que elegiste')).toBeVisible();
+  await expect(page.getByText('Respuesta 4 · Una opción que elegiste')).toBeVisible();
+  await button('Me sirve').click();
+  await expect(page.getByText(/Al repartir una tarea/)).toBeVisible();
+  await button('Ver cómo sigue el chat').click();
+  await expect(page.getByText(/Esa otra vez marcaste más margen/)).toBeVisible();
+  await capture('conversation');
+  await page.getByText('¿En qué se basó?', { exact: true }).click();
+  await expect(page.locator('details[open]').getByText('Respuesta 1 · Lo que escribiste')).toBeVisible();
+  await button('¿Qué puedo probar?').click();
+  await expect(page.getByText(/Al repartir una tarea/)).toBeVisible();
+  await expect(page.getByText('Cómo se calculó ese rasgo')).toHaveCount(0);
+  await button('¿Y con el cuestionario?').click();
+  await expect(page.getByText(/Eso no explica por qué volviste a abrir el archivo/)).toBeVisible();
+  await page.getByText('¿En qué se basó?', { exact: true }).click();
+  await expect(page.locator('details[open]').getByText(/Responsabilidad · 4,00 de 5/)).toBeVisible();
+  await page.getByText('¿En qué se basó?', { exact: true }).click();
+  await page.getByText('Cómo se calculó ese rasgo').click();
+  await expect(page.getByText('(4 + 4 + 5 + 4 + 3 + 4) ÷ 6 = 4,00')).toBeVisible();
+  await capture('report');
+  await page.getByLabel('Usar contexto').uncheck();
+  await expect(page.getByText(/Para responder solo con tu mensaje/)).toBeVisible();
+  await expect(page.getByText('Cómo se calculó ese rasgo')).toHaveCount(0);
+  await expect(page.getByText('¿En qué se basó?', { exact: true })).toHaveCount(0);
+  await button('Volver al paso anterior').click();
+  await button('No me representa').click();
+  await button('Ver cómo sigue el chat').click();
+  await expect(page.getByText(/Dejaste afuera la entrevista/)).toBeVisible();
+  await expect(page.getByText(/diapositivas/)).toHaveCount(0);
+  await button('¿Y con el cuestionario?').click();
+  await expect(page.getByText(/pensando en voz alta/)).toBeVisible();
+  await page.getByText('¿En qué se basó?', { exact: true }).click();
+  await expect(page.locator('details[open] li')).toHaveCount(1);
+  await expect(page.locator('details[open]').getByText(/Responsabilidad · 4,00 de 5/)).toBeVisible();
+  await expect(page.getByText(/archivo|diapositivas/)).toHaveCount(0);
+  await button('Volver al paso anterior').click();
+  await button('Volver a incluir la entrevista').click();
+  await button('Ya lo sabía').click();
+  await button('Ver cómo sigue el chat').click();
+  await expect(page.getByText(/Probemos con una excepción/)).toBeVisible();
+  await button('Reiniciar').click();
+  await expect(button(/Organizar una salida/)).toBeVisible();
+  expect(errors).toEqual([]);
+  expect(remote).toEqual([]);
+});
+
+test('one case supports observation only, and an uncertain comparison abstains', async ({ page }) => {
+  await page.goto(location);
+  const button = (name: string | RegExp) => page.getByRole('button', { name });
+  await button(/Organizar una salida/).click();
+  await button(/No tengo otra ocasión/).click();
+  await button('Continuar').click();
+  await button('Elegir el punto medio').click();
+  await button('Continuar').click();
+  await button('Cuándo tomo la primera decisión').click();
+  await expect(page.getByRole('heading', { name: /todavía podías elegir otro camino/ })).toBeVisible();
+  await expect(page.getByText('Otra posibilidad')).toHaveCount(0);
+  await button('Ver cómo sigue el chat').click();
+  await expect(page.getByText(/una sola experiencia/)).toBeVisible();
+  await button('Probar otro recorrido').click();
+  await button(/Organizar una salida/).click();
+  await page.getByText('Algo parecido', { exact: true }).click();
+  await page.getByText('Distinto', { exact: true }).click();
+  await button('Continuar').click();
+  await button('Menos margen').click();
+  await button('Continuar').click();
+  await button('No distingo una diferencia clara').click();
+  await expect(page.getByRole('heading', { name: /Falta un dato/ })).toBeVisible();
+  await expect(button('Me sirve')).toHaveCount(0);
+});
+
+test('the public example has no serious accessibility findings', async ({ page }) => {
+  test.skip(location.startsWith('file:'), 'axe injects a frame, which is disabled in the self-contained document');
+  await page.goto(location);
+  await expect(page.getByRole('button', { name: /Organizar una salida/ })).toBeVisible();
+  const scan = async () => {
+    const results = await new AxeBuilder({ page }).include('main').analyze();
+    expect(results.violations.filter(v => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+  };
+  await scan();
+  await page.getByRole('button', { name: /Organizar una salida/ }).click();
+  await page.getByText('Algo distinto', { exact: true }).click();
+  await page.getByText('Parecido', { exact: true }).click();
+  await scan();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByRole('button', { name: 'Elegir el punto medio' }).click();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByRole('button', { name: 'Cómo se repartían las tareas' }).click();
+  await scan();
+  await page.getByRole('button', { name: 'Ver cómo sigue el chat' }).click();
+  await page.getByRole('button', { name: '¿Y con el cuestionario?' }).click();
+  await page.getByText('Cómo se calculó ese rasgo').click();
+  await scan();
+});

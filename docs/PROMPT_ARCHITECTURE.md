@@ -13,12 +13,7 @@
    into the system prompt.
 3. **No inline prompts.** Never define prompts in API routes or
    components. CLAUDE.md enforces this as a project rule.
-4. **Capas separadas medido vs interpretativo.** El módulo analítico
-   propio en `ml/` mide las cinco dimensiones Big Five (ADR-026). La
-   capa narrativa (este directorio `lib/prompts/`) **lee
-   interpretativamente** desde los Big Five medidos hacia funciones
-   Jung y arquetipo (ADR-002 + ADR-007). Ningún prompt infiere Big
-   Five; ese trabajo es del módulo ML.
+4. **Fuentes diferenciadas.** El BFI-2-S opcional se calcula con reglas fijas sobre las respuestas al cuestionario. El módulo de ML intenta estimar cinco dimensiones desde texto libre. Los resultados de `ridge_v1` carecen de respaldo para mostrarse como cifras individuales. Jung y Pearson aportan metáforas para explorar el relato. Ningún componente convierte promedios o estimaciones en funciones de Jung.
 5. **Identificador de modelo fijado.** `ANTHROPIC_MODEL_ID` se resuelve
    en runtime y se cita en la sección de métodos de la tesis (ADR-005).
 6. **Graceful KB degradation.** Si un knowledge block está vacío, el
@@ -62,101 +57,28 @@ algún item no tiene el bloque.
 
 | File | Purpose | Temperature | Streaming |
 |---|---|---|---|
-| `interpret-narrative.ts` | Pass 1.5 — lectura interpretativa Jung + arquetipo a partir del Big Five medido por el módulo ML | 0 | No, JSON mode |
-| `analyze-evidence.ts` | Pass 2 — phrase-level evidence highlights | 0.3 | No |
-| `generate-narrative.ts` | Retrato narrativo (800-1200 palabras) | 0.7 | Yes, SSE |
-| `chat-context.ts` | System prompt para chat contextualizado | 0.5 | Yes, SSE |
-| `crisis-classifier.ts` | Clasificador de crisis (JSON mode) | 0 | No |
-| `development-plan.ts` | Plan de desarrollo en 3 áreas | 0.4 | No |
+| `onboarding-conductor.ts` | Preguntas adaptativas fuera del tramo de comparación guiada | 0,4 | No |
+| `interpret-narrative.ts` | Lectura simbólica y posible relación entre respuestas de la entrevista | 0 | JSON |
+| `analyze-evidence.ts` | Fragmentos literales solo para dimensiones habilitadas | 0,3 | No |
+| `generate-narrative.ts` | Lectura de 350 a 500 palabras en cinco secciones | 0,7 | SSE |
+| `chat-context.ts` | Respuesta situada con posibilidad de apagar el contexto | 0,5 | SSE, con validación previa para las respuestas con fuentes |
+| `crisis-classifier.ts` | Revisión preventiva del texto | 0 | JSON |
+| `development-plan.ts` | Actividades en tres áreas | 0,4 | JSON |
 
-`analyze-profile.ts` quedó como helper deprecated cuando la inferencia
-Big Five se trasladó al módulo analítico propio (ADR-026). El flujo
-actual usa `interpret-narrative.ts` como Pass 1.5.
+### Cómo se arma y revisa una propuesta
 
-### Pattern de construcción
+1. El servidor lee el recorrido finalizado de la cuenta. La transcripción conserva preguntas, elecciones, escenas y aclaraciones. Solo las respuestas libres propias llegan al predictor experimental.
+2. `interpret-narrative.ts` recibe registros identificados y distingue fuentes. La salida principal de la IA incluye pesos simbólicos de Jung, dos figuras, un peso heurístico y una justificación. Los pesos se acotan al intervalo de 0 a 100. Carecen de interpretación psicométrica. `app/api/analyze/route.ts` valida la respuesta y no guarda campos arbitrarios del proveedor.
+3. La propiedad opcional `reflection` requiere dos o tres fragmentos literales que el servidor pueda localizar en respuestas distintas. `lib/profile/reflection.ts` admite una relación tentativa, una explicación alternativa, una pregunta y una prueba. Si solo falla esta parte opcional, puede usarse una regla explícita de comparación o quedar sin propuesta. Una caída del proveedor o del filtro de seguridad sigue el manejo de errores normal.
+4. `lib/profile/context.ts` proyecta la versión vigente, la decisión del titular, los extractos disponibles y el cuestionario si lo completó. `lib/prompts/personal-context.ts` aplica el mismo criterio a lectura, actividades y chat.
+5. `lib/chat/grounding.ts` comprueba la estructura y los identificadores de una respuesta con contexto antes de entregarla. `lib/chat/attribution.ts` conserva solo referencias y versión junto al texto del mensaje. La existencia de los registros no demuestra que la interpretación sea acertada.
+6. Para una nueva interpretación, el modelo debe declarar `basis: "connection"` y devolver una propuesta completa. El servidor comprueba los fragmentos literales y compone el mensaje con la idea, la alternativa, la prueba y la pregunta. Solo se admiten relatos propios o la comparación explícita sin aclaraciones, con al menos un relato propio. La conversación no sustituye la propuesta guardada en el perfil. La clasificación declarada por el modelo puede ser errónea.
 
-```ts
-import { buildJungBlock } from '@/lib/knowledge/jung-functions';
-import { buildArchetypesBlock } from '@/lib/knowledge/archetypes';
+### Alcance de las cifras
 
-export function buildInterpretNarrativePrompt(params: InterpretNarrativeParams): { system: string; prompt: string } {
-  const sections: string[] = [];
-  sections.push(buildBigFiveBlock(params.bigFive));  // del módulo ML
-  const jung = buildJungBlock();
-  if (jung) sections.push(`## Funciones cognitivas Jung (insumo narrativo)\n${jung}`);
-  const arch = buildArchetypesBlock();
-  if (arch) sections.push(`## Arquetipos Pearson (insumo narrativo)\n${arch}`);
-  sections.push(`## Textos introspectivos del usuario\n${textBlock}`);
-  sections.push(INSTRUCTIONS);
-  return { system: SYSTEM, prompt: sections.join('\n\n') };
-}
-```
+Los estados por dimensión son `ok`, `low_confidence` y `not_applicable`. Las cifras omitidas permanecen fuera de las instrucciones generativas. `extractPerDimensionStatus` aplica el criterio conservador también a perfiles antiguos de `ridge_v1`. La media del cuestionario procede del autoinforme y no valida el predictor. El chat no recibe las 30 respuestas individuales como parte de ese autoinforme.
 
-Los `if (block)` evitan que un knowledge block vacío se renderice como
-placeholder y empuje al LLM a alucinar citas.
-
-## Capa interpretativa: anatomía de `interpret-narrative.ts`
-
-El prompt más importante del flujo de análisis. Recibe los Big Five
-medidos por el módulo ML y produce el JSON con la lectura
-interpretativa.
-
-### Estructura
-
-```
-[System — intérprete narrativo, no diagnóstico]
-    ↓
-[Big Five medido por el módulo ML + per_dimension_status]
-    ↓
-[Jung functions knowledge block]
-    ↓
-[Archetypes knowledge block]
-    ↓
-[User's introspective text]
-    ↓
-[Instructions]
-  1. Inferir Jung functions 0-100 (lectura interpretativa)
-  2. Asignar arquetipo dominante + secundario
-  3. Reportar confianza global de la lectura
-  4. Justificar citando evidencia textual
-    ↓
-[Output schema: JSON]
-    ↓
-[Reglas]
-  - No inventar valores Big Five (los del módulo ML son verdad de medida)
-  - No usar lenguaje diagnóstico ni MBTI
-  - Aclarar que Jung + arquetipo son LECTURA INTERPRETATIVA
-  - Español latinoamericano (voseo)
-```
-
-### Output schema (validado por Zod post-parse)
-
-```ts
-z.object({
-  jungFunctions: z.object({
-    Se: z.number(), Si: z.number(),
-    Ne: z.number(), Ni: z.number(),
-    Te: z.number(), Ti: z.number(),
-    Fe: z.number(), Fi: z.number(),
-  }),
-  archetype: z.enum(['hero', 'sage', 'explorer', 'creator', 'caregiver', 'rebel']),
-  archetypeSecondary: z.string(),
-  confidence: z.number().min(0).max(100),
-  reasoning: z.string().min(100).max(2000),
-})
-```
-
-Out-of-range scores se clampean. Malformed JSON dispara 1 retry con
-instrucción de JSON más fuerte; segundo fallo → 503.
-
-### Manejo de `per_dimension_status`
-
-El módulo ML envía un `per_dimension_status` por dimensión Big Five
-(`"ok" | "low_confidence"`, ADR-027). Si alguna dimensión llega como
-`low_confidence`, el prompt lo declara explícitamente y modera la
-lectura interpretativa correspondiente (por ejemplo, no interpreta
-con fuerza una función Jung dependiente de una dimensión Big Five
-marcada como preliminar).
+Ver [recorrido, comparación externa y límites de verificación](ENTREVISTA-Y-CONTEXTO.md) y [contratos de las rutas](API_MAP.md).
 
 ## Crisis classifier prompt
 

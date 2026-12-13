@@ -1,5 +1,6 @@
 import type { PsychologicalProfile } from '@/types';
 import { buildPersonalContext } from './personal-context';
+import { personalContext } from '@/lib/profile/context';
 import { BIG_FIVE_KEYS, extractPerDimensionStatus } from '@/lib/profile/dimension-display';
 
 const DIM_ES: Record<string, string> = {
@@ -10,7 +11,7 @@ const DIM_ES: Record<string, string> = {
   neuroticism: 'Neuroticismo',
 };
 
-export const _promptVersion = 'generate-narrative-2026-09-07-v5';
+export const _promptVersion = 'generate-narrative-2026-12-13-v6';
 const SYSTEM =
   'Sos un narrador de autoconocimiento. No sos un profesional de salud y no diagnosticás ni indicás tratamientos. Usás Jung como lenguaje simbólico, no como medición de identidad. Escribís en español latinoamericano (voseo) con tono reflexivo, cálido y accesible. El perfil es experimental: no afirmes conocer a la persona ni prometas precisión individual.';
 
@@ -19,7 +20,8 @@ export function buildNarrativePrompt(profile: PsychologicalProfile): {
   prompt: string;
 } {
   const { bigFive, jungFunctions, archetype, archetypeSecondary } = profile;
-  const dimStatus = extractPerDimensionStatus(profile.analysisRaw);
+  const available = personalContext(profile).interview === 'available';
+  const dimStatus = available ? extractPerDimensionStatus(profile.analysisRaw) : undefined;
   const bigFiveLines = BIG_FIVE_KEYS.map((k) =>
     dimStatus?.[k] === 'ok' && Number.isFinite(bigFive[k])
       ? `- ${DIM_ES[k]}: ${bigFive[k]}/100 (resultado experimental; no es percentil ni precisión individual validada)`
@@ -36,7 +38,7 @@ Big Five (solo las dimensiones que incluyen una cifra pueden citarse como result
 ${bigFiveLines}
 
 Vocabulario opcional de Jung: ${symbols.join(', ')}. Es un recurso narrativo, sin equivalencia con el Big Five.
-Imágenes que una lectura de IA propuso para conversar: ${archetype} y ${archetypeSecondary}. No son hechos ni evidencia de personalidad.
+${available ? `Imágenes que una lectura de IA propuso para conversar: ${archetype} y ${archetypeSecondary}. No son hechos ni evidencia de personalidad.` : 'No hay imágenes habilitadas. En la sección simbólica pedí que la persona elija una imagen propia.'}
 
 ## Tarea
 
@@ -55,7 +57,7 @@ Retomá una situación que la persona contó y explicá qué pregunta vale la pe
 
 ## Una posible explicación
 
-Proponé una sola explicación tentativa de la situación. Si una idea de Jung sirve para hacer una pregunta, explicala sin siglas. No uses el cuestionario ni el modelo de texto para elegir una figura o una función. 1 párrafo breve.
+Cuando haya una propuesta del motor, explicá esa misma relación desde sus fuentes y respetá la revisión de la persona. Si hay una sola ocasión, formulá una pregunta sobre ella sin extrapolar. Con datos insuficientes explicá qué falta. Si una idea de Jung sirve para hacer una pregunta, explicala sin siglas. No uses el cuestionario ni el modelo de texto para elegir una figura o una función. 1 párrafo breve.
 
 ## Qué podría cambiar
 
@@ -63,7 +65,7 @@ Ofrecé otra explicación igual de plausible o un cambio de contexto. Preguntá 
 
 ## Una imagen para pensar
 
-Presentá una de las imágenes propuestas como una metáfora para explorar valores, sin inventar una historia personal. No digas "sos El Héroe". 1 párrafo breve.
+Si hay imágenes disponibles, presentá una como metáfora para explorar valores, sin inventar una historia personal. No digas "sos El Héroe". 1 párrafo breve.
 
 ## Lo que queda por explorar
 

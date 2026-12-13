@@ -1,0 +1,44 @@
+import { z } from 'zod';
+import { activeReflection, citeableSources } from '@/lib/profile/context';
+import { chatConnection } from '@/lib/profile/reflection';
+import type { PersonalContext } from '@/types';
+import { attributedReply } from './attribution';
+
+const envelope = z.union([z.object({
+  reply: z.string().trim().min(1).max(4200),
+  basis: z.enum(['message', 'history', 'profile', 'reflection']),
+  sources: z.array(z.string().max(3)).max(4),
+}).strict(), z.object({ basis: z.literal('connection'), proposal: z.unknown() }).strict()]);
+
+export class AttributionError extends Error {
+  constructor() { super('invalid_attribution'); }
+}
+
+function renderAnswer(value: z.infer<typeof envelope>, context: PersonalContext) {
+  if (value.basis !== 'connection') return value;
+  const idea = chatConnection(value.proposal, context);
+  if (!idea) throw new AttributionError();
+  return { basis: value.basis, sources: idea.sources,
+    reply: [idea.idea, idea.alternative, idea.trial, idea.question].join('\n\n') };
+}
+
+/** Never stream unvalidated references. ID existence is a provenance
+ * check, not a judgement that the generated explanation is true. */
+export function groundReply(text: string, context: PersonalContext, hasHistory: boolean) {
+  let value: unknown;
+  try { value = JSON.parse(text.trim()); } catch { throw new AttributionError(); }
+  const parsed = envelope.safeParse(value);
+  if (!parsed.success) throw new AttributionError();
+  const { reply, basis, sources } = renderAnswer(parsed.data, context);
+  const allowed = citeableSources(context);
+  const records = sources.map(id => allowed.find(record => record.id === id));
+  const idea = activeReflection(context);
+  if (records.some(source => !source) || sources.length !== new Set(sources).size ||
+    (basis === 'history' && !hasHistory) ||
+    ((basis === 'message' || basis === 'history') !== (sources.length === 0)) ||
+    (basis === 'reflection' && (!idea || !idea.sources.every(id => sources.includes(id)))) ||
+    (/\b(?:en tu cuestionario|tus respuestas al cuestionario|tu resultado en el (?:cuestionario|bfi)|tu promedio de)\b/iu.test(reply) && !sources.includes('BFI')) ||
+    /\bR(?:[1-9]|1[0-6])\b|Base de Umbra · /u.test(reply)
+  ) throw new AttributionError();
+  return attributedReply(reply, sources, context);
+}

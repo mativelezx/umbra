@@ -1,6 +1,7 @@
 'use client';
 
 import { GenerationNotice } from '@/components/ui/GenerationNotice';
+import Link from 'next/link';
 
 import { ArrowRight } from '@phosphor-icons/react';
 import { ReflectionArt } from '@/components/ui/ReflectionArt';
@@ -10,7 +11,7 @@ export type OnboardingEntryMode = 'dynamic' | 'chatgpt-seed';
 interface ModeSelectorProps { onPick: (mode: OnboardingEntryMode) => void; }
 
 const paths = [
-  { mode: 'dynamic', title: 'Responder preguntas', body: 'Hasta 8 preguntas sobre tu día a día. Podés escribir con una guía, elegir opciones y agregar matices.', art: 'dialogue' },
+  { mode: 'dynamic', title: 'Responder preguntas', body: 'Contá una situación y comparala con otra si querés. En hasta 8 preguntas podés escribir, elegir y aclarar tu respuesta.', art: 'dialogue' },
   { mode: 'chatgpt-seed', title: 'Traer un texto de ChatGPT', body: 'Pegá y revisá tu texto. Después respondés hasta 3 preguntas. Al menos una la escribís vos.', art: 'pages' },
 ] as const;
 
@@ -29,6 +30,7 @@ export function ModeSelector({ onPick }: ModeSelectorProps) {
         <span aria-hidden="true"><ArrowRight size={18} /></span>
       </button>)}
     </div>
-    <p className="studio-note">Después podés sumar un cuestionario opcional y leer la interpretación de la IA. Puede equivocarse. Vos decidís qué te representa. No es terapia ni diagnóstico.</p>
+    <p className="studio-note">Después podés sumar un cuestionario opcional. El chat puede retomar tu entrevista y mostrarte qué usó. Podés apagar el contexto o descartar una propuesta. La IA puede equivocarse. Umbra no ofrece terapia ni diagnóstico.</p>
+    <Link className="inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4" href="/recorrido">Ver un ejemplo sin ingresar datos <ArrowRight size={16} aria-hidden="true" /></Link>
   </WritingRoom>;
 }
