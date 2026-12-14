@@ -1,7 +1,7 @@
 import { createSelfReport } from '@/lib/assessment/bfi2s';
 import { groundReply } from '@/lib/chat/grounding';
 import { attributedReply } from '@/lib/chat/attribution';
-import { portraitLength, portraitStep } from '@/lib/onboarding/portrait';
+import { endings, portraitClosing, portraitLength, portraitStep } from '@/lib/onboarding/portrait';
 import { serializeDynamicTranscript } from '@/lib/onboarding/serialize';
 import { personalSources } from '@/lib/onboarding/sources';
 import { personalContext } from '@/lib/profile/context';
@@ -30,7 +30,11 @@ export function sampleInterview() {
     { ...base, type: 'open_text', text: ana.eighth },
   ];
   for (let index = 0; index < portraitLength; index++) {
-    const question = portraitStep(index, turns.at(-1)?.answer);
+    const previous = turns.at(-1)?.answer;
+    // The connected interview selected this follow-up from the closing prompts.
+    const question = index === portraitLength - 1
+      ? portraitClosing(previous, false, endings.exception)
+      : portraitStep(index, previous);
     const answer = { ...answers[index], questionId: question.id };
     turns.push({ question, answer, signals: [], insights: [] });
   }
@@ -41,6 +45,8 @@ export function sampleProfile(review: ReflectionReview) {
   const inputTexts = sampleInterview();
   const first = portraitLinks(personalSources(inputTexts))[0];
   return { ...DEMO_PROFILE, updatedAt: at, inputTexts,
+    archetype: 'creator' as const, archetypeSecondary: ana.archetypeSecondary,
+    jungFunctions: { ...ana.jungFunctions }, bigFive: { ...ana.bigFive },
     analysisRaw: { ...DEMO_PROFILE.analysisRaw, selfReport: sampleReport, reflection: { ...first, review } } };
 }
 
@@ -67,8 +73,8 @@ export function sampleReply(context: PersonalContext, ask: SamplePrompt, enabled
     return groundReply(JSON.stringify({ basis: 'connection', proposal: {
       idea: 'compania',
       alternative: 'mostrar',
-      trial: 'Dibujá con tu amiga sin mostrarle el cuaderno. Compará el comienzo de la salida con las veces que dibujás sola. ¿En qué momento te costó más?',
-      question: '¿Te ayudó que alguien te esperara aunque el dibujo quedara en tu cuaderno?',
+      trial: ana.writing.trial,
+      question: ana.writing.question,
       evidence: [
         { id: 'R3', passage: 3 },
         { id: 'R8', passage: 1 },
@@ -80,33 +86,7 @@ export function sampleReply(context: PersonalContext, ask: SamplePrompt, enabled
   return attributedReply(reply.text, reply.ids, context);
 }
 
-export const sampleReading = `## Apertura
-
-Hay algo que ya hacés antes de abrir el cuaderno. Desde el colectivo elegís en qué persiana o en qué cartel detenerte. Esa parte del dibujo ya tiene lugar en tu rutina.
-
-¿Qué pasaría si al bajar anotaras una sola línea de lo que viste?
-
-## Cómo te movés por el mundo
-
-Preferís recuperar energía a solas. En una conversación importante, en cambio, buscás otro punto de vista. Tal vez te sirva separar dos momentos del dibujo. Primero elegir vos qué mirar y después ver qué eligió alguien más desde la misma esquina.
-
-## Lo que te cuesta
-
-Las últimas semanas dedicaste tiempo a aprender y a descansar. Querías crear algo. Puede que el curso haya sido una forma de prepararte, o que lo hayas disfrutado por el simple hecho de aprender.
-
-Una manera de distinguirlo sería probar un boceto antes de la próxima clase y observar qué dudas aparecen.
-
-## Lo que te mueve
-
-Elegiste primero lo que podrías sostener. La cita del sábado con tu amiga tiene algo que el deseo de dibujar todavía no tenía. Ya tiene día y lugar.
-
-¿Te sirve más que alguien te espere o saber cuándo vas a empezar?
-
-## Lo que queda por explorar
-
-Probá volver a la misma esquina otro día, esta vez por tu cuenta. Compará qué te llamó la atención y qué te ayudó a abrir el cuaderno.
-
-Una sola salida no alcanza para saber si esto se repite. Podés cambiar de idea cuando tengas otro ejemplo.`;
+export const sampleReading = ana.narrative;
 
 // Fresh checkboxes on every visit. No account or session identifiers are bundled.
 export function sampleAreas(): DevelopmentArea[] {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { splitReply } from '@/lib/chat/attribution';
 import { activeReflection } from '@/lib/profile/context';
 import { portraitLinks } from '@/lib/profile/portrait-links';
-import { interiorPrompts, sampleAreas, sampleContext, sampleReply, sampleReport } from './interior';
+import { interiorPrompts, sampleAreas, sampleContext, sampleProfile, sampleReading, sampleReply, sampleReport } from './interior';
 
 describe('Inside Umbra, fictional case', () => {
   it('keeps the eight original answers distinct from the scored self-report', () => {
@@ -26,6 +26,21 @@ describe('Inside Umbra, fictional case', () => {
     expect(actions).toHaveLength(6);
     expect(actions[0].title).toBe('Compartir un dibujo ese sábado');
     expect(actions.flatMap(action => action.microGoals)).toHaveLength(12);
+  });
+
+  it('replays the follow-up, saved reading and chat excerpts of the same fictional interview', () => {
+    const context = sampleContext('unreviewed');
+    const profile = sampleProfile('unreviewed');
+    expect(context.sources[7].question).toBe('¿Cuándo elegiste algo distinto de lo que solés priorizar? ¿Qué tuvo de especial esa vez?');
+    expect(profile).toMatchObject({ archetype: 'creator', archetypeSecondary: 'Explorador' });
+    expect(sampleReading.match(/^## .+$/gm)).toEqual([
+      '## Lo que contaste', '## Una posible explicación', '## Qué podría cambiar',
+      '## Una imagen para pensar', '## Lo que queda por explorar',
+    ]);
+    const reply = splitReply(sampleReply(context, 'writing', true));
+    expect(reply.text).toContain('El sábado dibujá junto a tu amiga sin enseñarle el cuaderno');
+    expect(reply.ids).toEqual(['R3', 'R8']);
+    expect(sampleReading + reply.text).not.toMatch(/@|https?:|[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}/i);
   });
 
   it('grounds each prepared reply in the right version and type of evidence', () => {

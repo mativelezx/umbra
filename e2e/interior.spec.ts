@@ -69,6 +69,7 @@ test('the eight sources, optional detail and reading are independently navigable
   await page.keyboard.press('ArrowRight');
   await expect(dialog).toContainText('Vínculos · 4 de 8');
   await button(page, 'Ver Cambios, respuesta 8').click();
+  await expect(dialog).toContainText('¿Cuándo elegiste algo distinto de lo que solés priorizar?');
   await expect(dialog).toContainText('Elegimos una esquina cerca de su casa');
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
@@ -99,7 +100,7 @@ test('the eight sources, optional detail and reading are independently navigable
   await expect(paragraph).toHaveCSS('color', 'rgb(238, 238, 238)');
   await inspect(page, info, 'reading');
   await button(page, 'Siguiente sección').click();
-  await expect(page.getByRole('heading', { name: 'Cómo te movés por el mundo' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Una posible explicación' })).toBeVisible();
   await button(page, 'Leer sobre papel').click();
   await expect(paragraph).not.toHaveCSS('color', 'rgb(238, 238, 238)');
   await button(page, 'Leer de noche').click();
@@ -111,7 +112,7 @@ test('the eight sources, optional detail and reading are independently navigable
   await tab(page, 'Tu cuestionario').click();
   await expect(button(page, 'Ocultar cálculo')).toBeVisible();
   await tab(page, 'Tu lectura').click();
-  await expect(page.getByRole('heading', { name: 'Cómo te movés por el mundo' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Una posible explicación' })).toBeVisible();
 });
 
 test('context has a per-chat switch and a separate reversible interview withdrawal', async ({ page }, info) => {
@@ -206,7 +207,7 @@ test('the page preview is legible and the report and data downloads are real', a
   await expect.poll(async () => (await cover.boundingBox())?.width).toBeLessThan(page.viewportSize()!.width);
   await inspect(page, info, 'report');
   await index.selectOption({ label: '3 / 8 · Tu lectura' });
-  await expect(page.locator('.report-preview [data-current]')).toContainText('Desde el colectivo');
+  await expect(page.locator('.report-preview [data-current]')).toContainText('Contaste que viajás en colectivo');
   const include = page.getByRole('checkbox', { name: /Incluir la propuesta de la entrevista/ });
   const appendix = page.locator('.pdf-root .pdf-interview');
   await expect(include).not.toBeChecked();

@@ -100,5 +100,28 @@
         }
       ]
     }
-  ]
+  ],
+  "archetypeSecondary": "Explorador",
+  "jungFunctions": {
+    "Fe": 22,
+    "Fi": 68,
+    "Ne": 38,
+    "Ni": 30,
+    "Se": 42,
+    "Si": 55,
+    "Te": 25,
+    "Ti": 35
+  },
+  "bigFive": {
+    "openness": 35,
+    "conscientiousness": 57,
+    "extraversion": 61,
+    "agreeableness": 60,
+    "neuroticism": 19
+  },
+  "narrative": "## Lo que contaste\n\nContaste que viajás en colectivo por Córdoba mirando persianas y carteles, que llevás un cuaderno en la mochila y que a veces hacés un dibujo al volver a casa. También contaste que te cuesta mostrárselo a alguien. Eso es una pregunta en sí misma: ¿qué pasa entre el momento en que dibujás y el momento en que alguien más podría verlo?\n\n## Una posible explicación\n\nHay una idea que vale la pena mirar: elegiste aprender y descansar como destino de tu tiempo libre, y al mismo tiempo dijiste que querés darle más lugar a crear algo. El motor sugiere que aprender puede acercarte a crear o puede quedarse en la etapa de preparación. Pero hay otra lectura igual de válida: quizás lo que aprendés y lo que querés crear pertenecen a mundos distintos, y el dibujo ya es tu forma de crear, aunque todavía no lo nombrés así.\n\n> El dibujo ya podría ser tu forma de crear, aunque todavía no lo nombrés así.\n\n## Qué podría cambiar\n\nTambién puede ser que el freno no sea la preparación sino la exposición. Dijiste que te cuesta mostrar los dibujos, no que te cueste hacerlos. Eso es diferente. Si lo que aprendés en un curso te da más seguridad técnica pero el dibujo ya sale, quizás lo que falta no es más conocimiento sino una primera vez en que alguien más lo vea. La salida del sábado con tu amiga podría ser ese momento, o podría ser otra cosa distinta. ¿Qué te imaginarías sintiendo si ella viera uno de esos dibujos que hacés sola?\n\n> Dijiste que te cuesta mostrar los dibujos, no que te cueste hacerlos.\n\n## Una imagen para pensar\n\nUna de las imágenes que apareció en tu recorrido es la del explorador, alguien que recorre territorios antes de hacer un mapa. No para quedarse en el camino, sino para tener algo concreto que contar después. Mirás las persianas, anotás, dibujás en casa. Puede ser que ya estés haciendo el recorrido, y que el mapa todavía no lo hayas decidido compartir.\n\n> Puede ser que ya estés haciendo el recorrido, y que el mapa todavía no lo hayas decidido compartir.\n\n## Lo que queda por explorar\n\nElegiste como imagen un brote: algo que está empezando. Eso no dice hacia dónde va, solo que hay movimiento. La pregunta que queda abierta no es si vas a crear, sino qué condiciones te permiten hacerlo sin que se sienta como una prueba. ¿Qué tendría que tener ese primer momento de mostrar algo para que valiera la pena?",
+  "writing": {
+    "trial": "El sábado dibujá junto a tu amiga sin enseñarle el cuaderno al terminar. Si la salida te resultó más fácil que las veces que dibujás sola en casa, eso sugeriría que la compañía ayuda a arrancar aunque el mostrar siga siendo tuyo. Si en cambio sentís el mismo freno que cuando dibujás sola, puede que lo que pese más sea decidir cuándo mostrar.",
+    "question": "¿Hubo alguna vez que mostraste un dibujo y el momento te resultó más fácil de lo que esperabas?"
+  }
 }

@@ -440,6 +440,6 @@ reference('H','Fuentes y materiales de reproducción','Los enlaces abren documen
  ['Lectura de texto',consult('Sanh y colaboradores · DistilBERT, 2019','https://arxiv.org/abs/1910.01108')+' · '+consult('Modelo multilingüe','https://huggingface.co/distilbert/distilbert-base-multilingual-cased')],
  ['Aprendizaje',consult('scikit-learn · TF-IDF','https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html')+' · '+consult('Ridge','https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html')],
  ['Corpus y evaluación',consult('PersonText','https://catalabs.mx/datasets/persontext/')+' · '+consult('Protocolo, código y resultados agregados',laburl)],
- ['Prototipo',consult('Aplicación','https://umbra-sigma.vercel.app/')+' · '+consult('Versión del código evaluada','https://github.com/mativelezx/umbra/tree/27866a4e9761953e02370274f923cf64a3486c54')]
+ ['Prototipo',consult('Aplicación','https://umbra-sigma.vercel.app/')+' · '+consult('Código de la defensa','https://github.com/mativelezx/umbra/tree/defensa-umbra-20261214')]
  ],'Se utilizó asistencia generativa en código, redacción, ilustraciones y casos ficticios. El alcance se detalla en el TFG.',
  30)
