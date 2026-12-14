@@ -70,7 +70,7 @@ const cases = {
   sharing: {
     pattern: /\b(?:mostrar\w*|compartir|verguenza|publicar|mostrarlo|juicio|critica\w*|privado|opinion)\b/,
     ids: ['R3','R4'],
-    detail: 'Contaste que todavía no mostraste el cuaderno. También elegiste escuchar otra perspectiva cuando hablás de algo importante.',
+    detail: 'Contaste que todavía te cuesta mostrar lo que dibujás. También elegiste escuchar otra perspectiva cuando hablás de algo importante.',
     guide: '¿Qué te gustaría saber de alguien que vea uno de tus dibujos?',
     other: 'Puede que disfrutes dibujar en privado. ¿Hay alguna ventaja en dejar el cuaderno solo para vos?',
     practice: 'Si te da curiosidad, mostrale un solo detalle a alguien y preguntale qué le llamó la atención. Podés guardar el resto para vos.',
@@ -106,6 +106,8 @@ export type LocalFocus = { topic: Topic; version: string; turn: number };
 export interface LocalTurn { content: string; focus?: LocalFocus }
 
 function topicOf(text: string) {
+  if (/\b(?:compartir un dibujo|fotografiar y guardar|retomar el dibujo|acordar una segunda salida|elegir una esquina)\b/.test(text)) return 'writing';
+  if (/\b(?:hacer una version con lo que ya sabes|registrar que pregunta surge al hacer)\b/.test(text)) return 'time';
   const explicit = domains.find(([pattern]) => pattern.test(text));
   if (explicit) return explicit[1];
   if (/\b(cuestionario|puntaje|puntua\w*|puntos|promedio|big five|bfi|escala)\b/.test(text)) return 'report';
@@ -173,6 +175,9 @@ function findAnswer(message: string, context: PersonalContext, enabled: boolean,
   const entry = cases[topic as keyof typeof cases];
   if (!entry || !entry.ids.every(id => references.some(source => source.id === id))) {
     return { content:'No tengo las respuestas necesarias para sostener esa relación.' };
+  }
+  if (mode === 'guide' && topic === 'writing' && /\bretomar el dibujo\b/.test(input)) {
+    return { content:sampleReply(context, 'writing', true), focus };
   }
   if (mode === 'guide' && prompt && (topic === 'time' || prompt.id === 'writing')) {
     return { content:sampleReply(context,prompt.id,true), focus };

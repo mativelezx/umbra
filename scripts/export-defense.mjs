@@ -28,7 +28,9 @@ try {
     const ext = 'webp';
     images[name] = `data:image/${ext};base64,${await encode('art/' + name + '.' + ext)}`;
   }
+  const { third, eighth, answers } = JSON.parse(await readFile(join(root, 'lib/demo/ana.json'), 'utf8'));
   const fields = {
+    rehearsal: json({ first: third, second: eighth, answers }).replaceAll('<', '\\u003c'),
     demo: json(await readFile(workspace, 'utf8')).replaceAll('<', '\\u003c'),
     publicData: json(JSON.parse(await read('chapters.json'))),
     example: (await read('example.json')).trim(),

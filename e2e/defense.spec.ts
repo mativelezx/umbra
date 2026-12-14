@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { pathToFileURL } from 'node:url';
 import results from '../scripts/defense/results.json';
-import { BFI2S_ITEMS, BFI2S_KEY, bfi2sContributions, bfi2sPoints } from '../lib/assessment/bfi2s';
+import { BFI2S_ITEMS, bfi2sContributions, bfi2sPoints } from '../lib/assessment/bfi2s';
 import { sampleReport } from '../lib/demo/interior';
 
 const offline = process.env.UMBRA_OFFLINE_DEFENSE;
@@ -32,10 +32,18 @@ test('a jury can follow the evidence, change a worked example, and enter the fic
     await expect(active).toHaveAttribute('data-n', String(n));
   };
   await expect(page.locator('.slide')).toHaveCount(38);
+  for (let n = 31; n <= 38; n++) {
+    const parent = await page.locator(`.slide[data-n="${n}"] [data-to]`).first().getAttribute('data-to');
+    expect(Number(parent)).toBeGreaterThan(0);
+    expect(Number(parent)).toBeLessThanOrEqual(30);
+  }
+  await expect(page.locator('.slide[data-n="24"] .source')).toContainText('96');
+  await expect(page.locator('.slide[data-n="15"] .source')).toContainText('70');
+
   await expect(active.locator('h1')).toContainText('Plataforma web');
   await expect(page.locator('.source')).toHaveCount(37);
   await go(2);
-  await expect(active.locator('h2')).toContainText('¿Cómo distinguir');
+  await expect(active.locator('h2')).toContainText('Después de leer un perfil');
   await go(5);
   await expect(active.locator('.principles svg')).toHaveCount(4);
   await expect(active.locator('.principles img')).toHaveCount(0);
@@ -51,10 +59,10 @@ test('a jury can follow the evidence, change a worked example, and enter the fic
   await expect(active.locator('.seqhead')).toHaveCount(5);
   await expect(active.locator('path.edge')).toHaveCount(8);
   await go(12);
-  // The six responses printed on p. 24 differ from the later fictional demo.
+  // The account and the thesis now share the same six answers.
   const domain = 'conscientiousness';
-  const thesis = Array<number>(30).fill(3);
-  BFI2S_KEY[domain].forEach((item, i) => { thesis[Math.abs(item) - 1] = [4, 4, 4, 4, 3, 4][i]; });
+  await expect(active).toContainText('Ana · pág. 26');
+  await expect(active.locator('#addition')).toHaveText('4 + 3 + 5 + 3 + 2 + 3 = 20');
   const checkExample = async (values: number[], exampleItem: number) => {
     const rows = bfi2sContributions(values, domain);
     await expect(active.locator('#out')).toHaveText(fixed(bfi2sPoints(values, domain) / 6));
@@ -67,16 +75,19 @@ test('a jury can follow the evidence, change a worked example, and enter the fic
     await active.locator('#resetScale').click();
     await expect(active.locator('#out')).toHaveText(fixed(bfi2sPoints(values, domain) / 6));
   };
-  await expect(active.locator('#out')).toHaveText('3,17');
-  await checkExample(thesis, 17);
-  await active.locator('[data-case="ana"]').click();
   await expect(active.locator('#out')).toHaveText('3,33');
   await checkExample(sampleReport.answers, 23);
-  await active.locator('[data-case="tfg"]').click();
-  await expect(active.locator('#out')).toHaveText('3,17');
+  await active.locator('[data-item="0"]').click();
+  await checkExample(sampleReport.answers, 4);
   await go(31);
-  await expect(active).toContainText('19 ÷ 6 = 3,17');
   await expect(active).toContainText('20 ÷ 6 = 3,33');
+  await go(14);
+  await expect(active.locator('mark').nth(0)).toContainText('todavía me cuesta mostrárselo');
+  await expect(active.locator('mark').nth(1)).toContainText('le propuse a una amiga salir el sábado');
+  await go(27);
+  await expect(active).toContainText('filtro previo');
+  await expect(active).toContainText('86,2 %');
+  await expect(active).not.toContainText('Reglas solas');
   await go(17);
   await expect(active).toContainText('transcripciones del habla');
   await go(19);
@@ -102,7 +113,7 @@ test('a jury can follow the evidence, change a worked example, and enter the fic
   await go(15);
   await active.locator('[data-demo]').click();
   const workspace = page.frameLocator('#demo iframe');
-  await expect(workspace.getByText('Un boceto de diez minutos', { exact: true }).first()).toBeVisible();
+  await expect(workspace.getByText('Compartir un dibujo ese sábado', { exact: true }).first()).toBeVisible();
   await workspace.getByRole('link', { name: 'Chat', exact: true }).first().click();
   const message = workspace.getByRole('textbox', { name: 'Tu mensaje' });
   await message.fill('¿Y lo que escribí?');

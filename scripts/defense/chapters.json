@@ -12,15 +12,16 @@
   },
   {
     "n": 2,
-    "title": "Problema de ingeniería",
+    "title": "De una descripción a una decisión",
     "t": "00:30 a 01:45",
     "section": "Problema y propuesta",
     "icon": "MagnifyingGlass",
-    "source": "Problema y justificación, pp. 7 y 9–10.",
+    "source": "Problema, propuesta y aporte de ingeniería · pp. 7, 9–10 y 65.",
     "pages": [
       7,
       9,
-      10
+      10,
+      65
     ]
   },
   {
@@ -29,10 +30,10 @@
     "t": "01:45 a 02:45",
     "section": "Problema y propuesta",
     "icon": "Crosshair",
-    "source": "Objetivo general, transcripción de la p. 11. Objetivos específicos resumidos. Alcance, pp. 9 y 32.",
+    "source": "Objetivo general, objetivos específicos y alcance · pp. 11 y 34.",
     "pages": [
       11,
-      32
+      34
     ]
   },
   {
@@ -41,11 +42,12 @@
     "t": "02:45 a 03:45",
     "section": "Problema y propuesta",
     "icon": "CheckCircle",
-    "source": "Relevamiento documental, tabla 1 y pp. 20 y 25. HU-05, p. 36. Sin visitas ni observación de usuarios.",
+    "source": "Tabla 1, relevamiento documental y requisito HU-05 · pp. 21, 26, 30 y 38.",
     "pages": [
-      20,
-      25,
-      36
+      21,
+      26,
+      30,
+      38
     ]
   },
   {
@@ -54,8 +56,9 @@
     "t": "03:45 a 04:55",
     "section": "Problema y propuesta",
     "icon": "Compass",
-    "source": "Marco teórico y articulación de los cuatro enfoques, pp. 11–16.",
+    "source": "Fundamento y función de cada marco teórico · pp. 11–16.",
     "pages": [
+      11,
       12,
       13,
       14,
@@ -69,12 +72,12 @@
     "t": "04:55 a 06:00",
     "section": "Problema y propuesta",
     "icon": "StackSimple",
-    "source": "Justificación, p. 10. Autoinforme, pp. 24–25. Datos del perfil, tabla 13, p. 45.",
+    "source": "Autoinforme opcional, escritura e interpretación · pp. 10, 26, 34 y 44.",
     "pages": [
       10,
-      24,
-      25,
-      45
+      26,
+      34,
+      44
     ]
   },
   {
@@ -83,15 +86,13 @@
     "t": "06:00 a 07:20",
     "section": "Sistema y demostración",
     "icon": "Function",
-    "source": "Modelo propio, pp. 17 y 23–25. ADR-026 y ADR-027, p. 72. Vector y reentrenamiento, p. 89.",
+    "source": "DistilBERT, cinco regresores y evaluación separada · pp. 17, 24, 57, 78 y 95.",
     "pages": [
       17,
-      23,
       24,
-      25,
-      52,
-      72,
-      89
+      57,
+      78,
+      95
     ]
   },
   {
@@ -100,11 +101,11 @@
     "t": "07:20 a 08:35",
     "section": "Sistema y demostración",
     "icon": "SquaresFour",
-    "source": "Diagrama de componentes reconstruido a partir de la figura 8 y su explicación, pp. 51–53.",
+    "source": "Figura 8 y descripción de los componentes · pp. 24 y 56–57.",
     "pages": [
-      51,
-      52,
-      53
+      24,
+      56,
+      57
     ]
   },
   {
@@ -113,11 +114,11 @@
     "t": "08:35 a 09:40",
     "section": "Sistema y demostración",
     "icon": "ArrowBendUpLeft",
-    "source": "Flujo de escritura propia y contexto, pp. 24–25 y 52. Secuencia basada en la ruta de análisis de diciembre.",
+    "source": "Análisis de la escritura. La secuencia representa la revisión de diciembre · pp. 26, 44 y 57.",
     "pages": [
-      24,
-      25,
-      52
+      26,
+      44,
+      57
     ]
   },
   {
@@ -126,13 +127,14 @@
     "t": "09:40 a 10:35",
     "section": "Sistema y demostración",
     "icon": "Keyhole",
-    "source": "Modelo relacional, figuras 3 y 4, pp. 42–43. Tablas 11–26, pp. 44–49. Políticas de acceso, p. 53.",
+    "source": "Figuras 3 y 4, diccionario de datos y control de acceso · pp. 45–46, 48, 53 y 57–58.",
     "pages": [
-      42,
-      43,
-      44,
       45,
-      53
+      46,
+      48,
+      53,
+      57,
+      58
     ]
   },
   {
@@ -141,11 +143,12 @@
     "t": "10:35 a 11:25",
     "section": "Sistema y demostración",
     "icon": "ChatCircle",
-    "source": "Conversación y controles, HU-11 y HU-12, pp. 37–38. Selector de contexto de la versión de diciembre.",
+    "source": "HU-11, HU-12 y fuentes del chat. Revisión de diciembre · pp. 40, 57, 83 y 86.",
     "pages": [
-      37,
-      38,
-      52
+      40,
+      57,
+      83,
+      86
     ]
   },
   {
@@ -154,12 +157,12 @@
     "t": "11:25 a 12:30",
     "section": "Sistema y demostración",
     "icon": "SlidersHorizontal",
-    "source": "Ejemplo original del TFG, p. 24. BFI-2-S, pp. 12 y 36. La serie de Ana pertenece a la demostración de diciembre.",
+    "source": "Clave del BFI-2-S y ejemplo de la cuenta ficticia de Ana · pp. 26, 38, 70 y 73.",
     "pages": [
-      24,
-      12,
-      36,
-      50
+      26,
+      38,
+      70,
+      73
     ]
   },
   {
@@ -168,12 +171,12 @@
     "t": "12:30 a 13:10",
     "section": "Sistema y demostración",
     "icon": "Eye",
-    "source": "Riesgo de sobreinterpretación, pp. 16, 57–58 y 82. Paráfrasis de una prueba complementaria de diciembre.",
+    "source": "Interpretación y riesgo de confundir una sugerencia con una evaluación · pp. 16, 63 y 87–88.",
     "pages": [
       16,
-      57,
-      58,
-      82
+      63,
+      87,
+      88
     ]
   },
   {
@@ -182,12 +185,11 @@
     "t": "13:10 a 14:00",
     "section": "Sistema y demostración",
     "icon": "Quotes",
-    "source": "Alcance, pp. 32 y 36–38. Ejemplo ficticio. El control de citas y versión se amplió en diciembre.",
+    "source": "Dos fragmentos del caso ficticio. Revisión de diciembre · pp. 34, 70 y 83.",
     "pages": [
-      32,
-      36,
-      37,
-      38
+      34,
+      70,
+      83
     ]
   },
   {
@@ -196,11 +198,13 @@
     "t": "14:00 a 20:00",
     "section": "Sistema y demostración",
     "icon": "Play",
-    "source": "Prototipo, figuras 5–7, pp. 49–50. Acceso, p. 64. Interfaz revisada en diciembre.",
+    "source": "Figuras 5 a 7 de septiembre, demo y pruebas de diciembre · pp. 53–55, 70 y 83.",
     "pages": [
-      49,
-      50,
-      64
+      53,
+      54,
+      55,
+      70,
+      83
     ]
   },
   {
@@ -209,15 +213,14 @@
     "t": "20:00 a 21:00",
     "section": "Evaluación del modelo",
     "icon": "BookOpen",
-    "source": "Archivos y datos de partida, p. 24. Tablas 29–32, pp. 59 y 73–74. Traducciones, anexo H, pp. 86–88.",
+    "source": "Corpus inicial, evaluación histórica y traducciones · pp. 25, 64, 80–81 y 92–93.",
     "pages": [
-      24,
-      59,
-      73,
-      74,
-      86,
-      87,
-      88
+      25,
+      64,
+      80,
+      81,
+      92,
+      93
     ]
   },
   {
@@ -226,11 +229,10 @@
     "t": "21:00 a 21:55",
     "section": "Evaluación del modelo",
     "icon": "UserCircle",
-    "source": "Transcripciones en español, pp. 24 y 60. Tabla 41, p. 89. Se excluyeron los datos de un menor.",
+    "source": "PersonText. Transcripciones de 80 adultos de desarrollo y otros 30 de prueba · pp. 25 y 95.",
     "pages": [
-      24,
-      60,
-      89
+      25,
+      95
     ]
   },
   {
@@ -239,11 +241,11 @@
     "t": "21:55 a 22:50",
     "section": "Evaluación del modelo",
     "icon": "Crosshair",
-    "source": "Comparación con una constante, p. 59. Protocolo de PersonText, pp. 89–91.",
+    "source": "Comparaciones de los modelos y tabla 42 · pp. 64 y 95–96.",
     "pages": [
-      59,
-      89,
-      90
+      64,
+      95,
+      96
     ]
   },
   {
@@ -252,10 +254,12 @@
     "t": "22:50 a 23:55",
     "section": "Evaluación del modelo",
     "icon": "TextAa",
-    "source": "Regresión y representación, pp. 17 y 89. Ejemplo didáctico de TF-IDF con cuatro textos ficticios y scikit-learn.",
+    "source": "TF-IDF. El ejemplo de cuatro textos es didáctico · pp. 17, 25, 95 y 101.",
     "pages": [
       17,
-      89
+      25,
+      95,
+      101
     ]
   },
   {
@@ -264,11 +268,13 @@
     "t": "23:55 a 25:00",
     "section": "Evaluación del modelo",
     "icon": "SquaresFour",
-    "source": "Extractor y representación de 768 valores, pp. 17, 72 y 89. Ejemplo didáctico. [SEP] marca el final y ## une fragmentos.",
+    "source": "DistilBERT. Representación del texto con los pesos fijos · pp. 17, 57, 78, 95 y 100.",
     "pages": [
       17,
-      72,
-      89
+      57,
+      78,
+      95,
+      100
     ]
   },
   {
@@ -277,11 +283,12 @@
     "t": "25:00 a 26:05",
     "section": "Evaluación del modelo",
     "icon": "Function",
-    "source": "Regresión Ridge, pp. 17, 72 y 89. Ejemplo numérico con una entrada, independiente de los datos de prueba.",
+    "source": "Ridge. El ejemplo con una sola entrada es didáctico · pp. 17, 78, 95 y 101.",
     "pages": [
       17,
-      72,
-      89
+      78,
+      95,
+      101
     ]
   },
   {
@@ -290,10 +297,11 @@
     "t": "26:05 a 26:55",
     "section": "Evaluación del modelo",
     "icon": "SelectionAll",
-    "source": "Validación anidada, pp. 24 y 89. Se ilustra la selección final. En desarrollo hubo además cinco particiones externas.",
+    "source": "Validación interna y participantes reservados · pp. 25, 95 y 101.",
     "pages": [
-      24,
-      89
+      25,
+      95,
+      101
     ]
   },
   {
@@ -302,10 +310,11 @@
     "t": "26:55 a 27:40",
     "section": "Evaluación del modelo",
     "icon": "Minus",
-    "source": "Escala IPIP y evaluación, pp. 89–90. Esta cuenta utiliza dos valores ficticios.",
+    "source": "Error por participante y tabla 42. Ejemplo didáctico · pp. 95–96 y 102.",
     "pages": [
-      89,
-      90
+      95,
+      96,
+      102
     ]
   },
   {
@@ -314,11 +323,10 @@
     "t": "27:40 a 28:45",
     "section": "Evaluación del modelo",
     "icon": "Rows",
-    "source": "Resultados, tabla 42, p. 90. *La orientación de neuroticismo requiere contrastar el artículo con el archivo de datos, p. 62.",
+    "source": "Tabla 42. Menor error indica mayor proximidad al valor de referencia · pp. 63 y 96.",
     "pages": [
-      90,
-      59,
-      62
+      63,
+      96
     ]
   },
   {
@@ -327,12 +335,10 @@
     "t": "28:45 a 29:50",
     "section": "Evaluación del modelo",
     "icon": "EyeSlash",
-    "source": "Criterios, p. 72 y tabla 43, p. 90. El R² usa la media de prueba. La constante previa usa la de desarrollo.",
+    "source": "Criterios experimentales, tabla 43. El R² utiliza la media de prueba · pp. 79 y 96.",
     "pages": [
-      58,
-      59,
-      72,
-      90
+      79,
+      96
     ]
   },
   {
@@ -341,10 +347,13 @@
     "t": "29:50 a 30:35",
     "section": "Verificación y cierre",
     "icon": "ClockClockwise",
-    "source": "Guardado en HU-05, p. 36 y tabla 13, p. 45. El conflicto de versión se simuló en una prueba de la API de diciembre.",
+    "source": "HU-05 y tabla 13. Conflicto simulado en una prueba de la API · pp. 26, 38–39, 49 y 105.",
     "pages": [
-      36,
-      45
+      26,
+      38,
+      39,
+      49,
+      105
     ]
   },
   {
@@ -353,30 +362,26 @@
     "t": "30:35 a 31:30",
     "section": "Verificación y cierre",
     "icon": "ShieldCheck",
-    "source": "Evaluación del clasificador, anexo C, pp. 74–75 y p. 80. Sin revisión profesional independiente.",
+    "source": "Anexo C y control del chat. Etiquetas internas sin revisión externa · pp. 81–82 y 86–87.",
     "pages": [
-      74,
-      75,
-      80
+      81,
+      82,
+      86,
+      87
     ]
   },
   {
     "n": 28,
-    "title": "Comprobación operativa",
+    "title": "Qué se pudo comprobar",
     "t": "31:30 a 32:30",
     "section": "Verificación y cierre",
     "icon": "CheckCircle",
-    "source": "Controles, pp. 52–54 y 76–80. Límite del proveedor, p. 60. Comprobación complementaria del 13 de diciembre.",
+    "source": "Respaldo local, correo y pruebas con la cuenta ficticia · pp. 57–58, 70 y 83.",
     "pages": [
-      60,
-      52,
-      53,
-      54,
-      76,
-      77,
-      78,
-      79,
-      80
+      57,
+      58,
+      70,
+      83
     ]
   },
   {
@@ -385,11 +390,11 @@
     "t": "32:30 a 33:30",
     "section": "Verificación y cierre",
     "icon": "Clock",
-    "source": "Presupuesto del proyecto, pp. 54–56. Tarifas del escenario original. Se excluyen impuestos, dominio y excedentes.",
+    "source": "Escenario de costos del trabajo. Valores de referencia históricos · pp. 59–61.",
     "pages": [
-      54,
-      55,
-      56
+      59,
+      60,
+      61
     ]
   },
   {
@@ -398,28 +403,26 @@
     "t": "33:30 a 35:00",
     "section": "Verificación y cierre",
     "icon": "GraduationCap",
-    "source": "Objetivos, p. 11. Conclusiones y límites, pp. 58–64.",
+    "source": "Objetivos, resultados, limitaciones y trabajo futuro · pp. 11, 63, 65 y 68.",
     "pages": [
-      58,
-      59,
-      60,
-      61,
-      62,
+      11,
       63,
-      64
+      65,
+      68
     ]
   },
   {
     "n": 31,
-    "title": "Dos cálculos con la misma clave",
+    "title": "Las seis respuestas de Ana",
     "t": "Consulta A",
     "section": "Anexos técnicos",
     "icon": "SlidersHorizontal",
-    "source": "Cálculo del escrito, p. 24. Caso de Ana, versión de diciembre. BFI-2-S en español de John y Soto, clave en la p. 3 del instrumento.",
+    "source": "Ejemplo de Ana y clave de John y Soto en la página 3 del instrumento · pp. 26, 38, 70 y 73.",
     "pages": [
-      24,
-      12,
-      50
+      26,
+      38,
+      70,
+      73
     ]
   },
   {
@@ -428,11 +431,10 @@
     "t": "Consulta B",
     "section": "Anexos técnicos",
     "icon": "Rows",
-    "source": "Tabla 42, p. 90. *La orientación de neuroticismo es provisional, p. 62.",
+    "source": "Tabla 42. Comparación con el predictor anterior · pp. 63 y 96.",
     "pages": [
-      90,
-      59,
-      62
+      63,
+      96
     ]
   },
   {
@@ -441,11 +443,11 @@
     "t": "Consulta C",
     "section": "Anexos técnicos",
     "icon": "Function",
-    "source": "Tablas 43 y 44, pp. 90–91. Se restó antes de redondear. *Ver salvedad de la p. 62.",
+    "source": "Tablas 43 y 44. Intervalos y orientación provisional de neuroticismo · pp. 96–97 y 102.",
     "pages": [
-      91,
-      90,
-      62
+      96,
+      97,
+      102
     ]
   },
   {
@@ -454,14 +456,13 @@
     "t": "Consulta D",
     "section": "Anexos técnicos",
     "icon": "GearSix",
-    "source": "Figura 8, pp. 51–53. Operaciones de guardado y consulta, pp. 36–38. Rutas verificadas en el código de diciembre.",
+    "source": "Figura 8 y operaciones verificadas en el código · pp. 38–40 y 56–57.",
     "pages": [
-      51,
-      52,
-      53,
-      36,
-      37,
-      38
+      38,
+      39,
+      40,
+      56,
+      57
     ]
   },
   {
@@ -470,13 +471,14 @@
     "t": "Consulta E",
     "section": "Anexos técnicos",
     "icon": "CalendarBlank",
-    "source": "Planificación reconstruida, pp. 26–27 y 34–41. Tabla 8, p. 39.",
+    "source": "Planificación reconstruida y desarrollo incremental · pp. 24, 28–29, 36 y 42–43.",
     "pages": [
-      26,
-      27,
-      34,
-      39,
-      40
+      24,
+      28,
+      29,
+      36,
+      42,
+      43
     ]
   },
   {
@@ -485,13 +487,13 @@
     "t": "Consulta F",
     "section": "Anexos técnicos",
     "icon": "Function",
-    "source": "Métricas, pp. 59, 72–74 y 89–91. AUC de apertura según los resultados de PersonText.",
+    "source": "Criterios de evaluación y tablas de resultados · pp. 64, 79–80 y 96–97.",
     "pages": [
-      59,
-      72,
-      73,
-      90,
-      91
+      64,
+      79,
+      80,
+      96,
+      97
     ]
   },
   {
@@ -500,11 +502,12 @@
     "t": "Consulta G",
     "section": "Anexos técnicos",
     "icon": "TextAa",
-    "source": "Tabla 39, p. 87. Limitaciones de la traducción automática y del tamaño de muestra, pp. 86–88.",
+    "source": "Anexo H. Comparación de 248 textos y sus traducciones · pp. 66 y 92–94.",
     "pages": [
-      86,
-      87,
-      88
+      66,
+      92,
+      93,
+      94
     ]
   },
   {
@@ -513,13 +516,18 @@
     "t": "Consulta H",
     "section": "Anexos técnicos",
     "icon": "BookOpen",
-    "source": "Declaración sobre asistencia generativa, pp. 23 y 63–64. Referencias completas, pp. 65–70.",
+    "source": "Asistencia generativa, referencias y evidencia de reproducción · pp. 24, 69, 71–76, 81 y 97.",
     "pages": [
-      23,
-      63,
-      64,
-      65,
-      70
+      24,
+      69,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      81,
+      97
     ]
   }
 ]

@@ -52,3 +52,21 @@ for (const [i, trait] of traits.entries()) {
 }
 assert.equal(chapters[6].title, 'Modelo de ML propio');
 assert.ok(chapters.every(c => c.pages.length > 0 && c.source.length > 0 && c.icon.length > 0));
+
+// One disclosed set of fictional responses for the app, the PDF and the interactive calculation.
+const rehearsal = JSON.parse(await readFile(new URL('../../lib/demo/ana.json',import.meta.url),'utf8'));
+assert.equal(rehearsal.answers.length,30);
+assert.deepEqual([4,9,11,17,23,25].map(n => rehearsal.answers[n-1]),[4,3,5,3,4,3]);
+assert.equal(rehearsal.areas.flatMap(group=>group.actions).length,6);
+assert.equal(rehearsal.areas.flatMap(group=>group.actions.flatMap(action=>action.steps)).length,12);
+assert.equal(rehearsal.areas[0].actions[0].title,'Compartir un dibujo ese sábado');
+const folios=JSON.parse(await readFile(new URL('chapters.json',import.meta.url),'utf8'));
+assert.equal(folios.length,38);
+for(const [i,chapter] of folios.entries()){
+  assert.equal(chapter.n,i+1);
+  assert.ok(chapter.pages.every(n=>n>=(i===0?0:1)&&n<=106));
+  if(i>0) assert.ok(chapter.source.includes(String(chapter.pages[0])));
+}
+assert.ok(folios[11].pages.includes(26));
+assert.ok(folios[23].pages.includes(96));
+assert.ok(folios[26].pages.includes(82));

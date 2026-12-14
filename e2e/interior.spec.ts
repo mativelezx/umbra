@@ -64,12 +64,12 @@ test('the eight sources, optional detail and reading are independently navigable
     await button(page, 'Respuesta 3, Identidad').click();
   }
   const dialog = page.getByRole('dialog', { name: 'Mis respuestas' });
-  await expect(dialog).toContainText('En los viajes en colectivo');
+  await expect(dialog).toContainText('Cuando viajo en colectivo');
   await inspect(page, info, 'answers');
   await page.keyboard.press('ArrowRight');
   await expect(dialog).toContainText('Vínculos · 4 de 8');
   await button(page, 'Ver Cambios, respuesta 8').click();
-  await expect(dialog).toContainText('Ya elegimos la esquina.');
+  await expect(dialog).toContainText('Elegimos una esquina cerca de su casa');
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   await page.getByText('¿De dónde sale?', { exact: true }).first().click();
@@ -130,8 +130,8 @@ test('context has a per-chat switch and a separate reversible interview withdraw
   await expect(sources.getByText(/Respuesta 3 · Lo que escribiste/)).toBeVisible();
   await expect(sources.getByText(/Respuesta 8 · Lo que escribiste/)).toBeVisible();
   await expect(sources.locator('mark')).toHaveCount(2);
-  await expect(sources.locator('mark').first()).toHaveText('En los viajes en colectivo miro las persianas y los carteles.');
-  await expect(sources.locator('mark').last()).toContainText('le propuse a una amiga');
+  await expect(sources.locator('mark').first()).toHaveText('A veces hago un dibujo al volver a casa, pero todavía me cuesta mostrárselo a alguien.');
+  await expect(sources.locator('mark').last()).toContainText('le propuse a una amiga salir el sábado a dibujar fachadas.');
   await inspect(page, info, 'evidence');
   await button(page, 'Qué usa el chat').click();
   const toggle = page.getByRole('checkbox', { name: 'Usar el perfil de Ana' });
@@ -173,13 +173,13 @@ test('context has a per-chat switch and a separate reversible interview withdraw
 });
 
 test('an activity can be finished, revisited and undone', async ({ page }, info) => {
-  const open = button(page, 'Abrir Un boceto de diez minutos');
+  const open = button(page, 'Abrir Compartir un dibujo ese sábado');
   await link(page, 'Actividades').click();
   await expect(open).toBeVisible();
   await inspect(page, info, 'activities');
   await open.click();
   const goals = page.getByRole('region', { name: 'Actividad elegida' }).getByRole('checkbox');
-  await expect(goals).toHaveCount(3);
+  await expect(goals).toHaveCount(2);
   for (const goal of await goals.all()) await goal.press('Space');
   const reflection = page.getByRole('heading', { name: 'Al terminar' });
   await expect(reflection).toBeVisible();
@@ -216,7 +216,7 @@ test('the page preview is legible and the report and data downloads are real', a
   await expect(appendix).toBeVisible();
   await expect(appendix).toContainText('Respuesta 1 ·');
   await expect(appendix).toContainText('Respuesta 5 ·');
-  await expect(appendix).not.toContainText('En los viajes en colectivo');
+  await expect(appendix).not.toContainText('Cuando viajo en colectivo');
   await inspect(page, info, 'appendix');
   await include.uncheck();
   await expect(appendix).toHaveCount(0);
@@ -301,7 +301,7 @@ test('the illustration pause persists between sections and respects reduced moti
   await button(page, 'Pausar ilustración').first().click();
   await expect(portrait).toHaveAttribute('data-scene-motion', 'paused');
   await link(page, 'Actividades').click();
-  await expect(button(page, 'Abrir Un boceto de diez minutos')).toBeVisible();
+  await expect(button(page, 'Abrir Compartir un dibujo ese sábado')).toBeVisible();
   await expect(portrait).toHaveAttribute('data-scene-motion', 'paused');
   await expect(shell).toHaveAttribute('data-workspace-motion', 'quiet');
   await button(page, 'Reproducir ilustración').first().click();
@@ -314,24 +314,24 @@ test('Hoy joins an activity, a draft, a cited answer and the same thread across 
   const daily = page.getByRole('region', { name: 'Actividad de hoy' });
   const chat = page.getByRole('region', { name: 'Conversación de hoy' });
   const input = page.getByRole('textbox', { name: 'Tu mensaje' });
-  await expect(daily.getByRole('heading', { name: 'Un boceto de diez minutos' })).toBeVisible();
+  await expect(daily.getByRole('heading', { name: 'Compartir un dibujo ese sábado' })).toBeVisible();
   await expect(chat.getByRole('heading', { name: 'Chat', exact: true })).toBeVisible();
   await expect(tab(page,'Tu entrevista')).toHaveCount(0);
   await inspect(page,info,'today');
   await button(page,'Elegir otra').click();
-  await page.getByRole('dialog').getByRole('button',{ name:/Caminata sin destino/ }).click();
+  await page.getByRole('dialog').getByRole('button',{ name:/Fotografiar y guardar lo dibujado/ }).click();
   await expect(daily.getByRole('checkbox')).toHaveCount(2);
   await button(page,'Actividad anterior').click();
   await button(page,'¿Por qué?').click();
   await expect(link(page,'Revisar mi perfil')).toBeVisible();
   await button(page,'¿Por qué?').click();
   await daily.getByRole('checkbox').first().press('Space');
-  await expect(daily).toContainText('1 de 3');
+  await expect(daily).toContainText('1 de 2');
   await button(page,'Hablar de esta actividad').click();
-  await expect(input).toHaveValue('Quiero hablar de «Un boceto de diez minutos». ');
+  await expect(input).toHaveValue('Quiero hablar de «Compartir un dibujo ese sábado». ');
   await expect(page.locator('.message-reply')).toHaveCount(0);
   await link(page,'Abrir chat completo').click();
-  await expect(input).toHaveValue('Quiero hablar de «Un boceto de diez minutos». ');
+  await expect(input).toHaveValue('Quiero hablar de «Compartir un dibujo ese sábado». ');
   await input.fill('Me cuesta empezar el boceto, ¿cómo lo pruebo?');
   await input.press('Enter');
   await expect(page.locator('.message-reply')).toContainText('contorno');
@@ -352,7 +352,7 @@ test('Hoy joins an activity, a draft, a cited answer and the same thread across 
   await page.getByRole('button', { name:/Me cuesta empezar/ }).click();
   await expect(chat.locator('.message-reply')).toContainText('contorno');
   await link(page,'Actividades').click();
-  await button(page,'Abrir Un boceto de diez minutos').click();
+  await button(page,'Abrir Compartir un dibujo ese sábado').click();
   const first = page.getByRole('region', { name:'Actividad elegida' }).getByRole('checkbox').first();
   await expect(first).toBeChecked();
   await first.press('Space');
@@ -405,7 +405,7 @@ test('keyboard opens history, switches the reply style and copies only the visib
   await expect(page.locator('.message-author')).toHaveCount(0);
   await input.press('Enter');
   const answer = page.locator('.message-reply');
-  await expect(answer).toContainText('colectivo');
+  await expect(answer).toContainText('contar con compañía');
   await answer.getByText('¿En qué se basó?', { exact:true }).click();
   const source = page.getByRole('region',{name:'Fuentes de esta respuesta'});
   await expect(source).toContainText('colectivo');
@@ -416,8 +416,8 @@ test('keyboard opens history, switches the reply style and copies only the visib
   await button(page,'Copiar respuesta').click();
   await expect(button(page,'Copiar respuesta')).toHaveAttribute('data-status','Copiado');
   const copied = await page.locator('body').getAttribute('data-clipboard');
-  expect(copied).toContain('colectivo');
-  expect(copied).not.toMatch(/persianas|no lo mostré|Respuesta 3|basis|<umbra/i);
+  expect(copied).toContain('contar con compañía');
+  expect(copied).not.toMatch(/persianas|me cuesta mostrárselo|Respuesta 3|Resp. 8|basis|<umbra/i);
   if (info.project.name !== 'mobile') {
     await button(page,'Cerrar detalle').click();
     await expect(source).toHaveCount(0);
@@ -434,20 +434,20 @@ test('the activity overview fits a notebook, filters by topic and shows the next
   const library = page.getByRole('region',{name:'Tus actividades'});
   const filters = page.getByRole('group',{name:'Filtrar actividades por tema'});
   const cards = library.getByRole('button',{ name:/^Abrir / });
-  await expect(cards).toHaveCount(5);
+  await expect(cards).toHaveCount(6);
   await expect(cards.last()).toBeInViewport({ratio:1});
   await filters.getByRole('button',{name:/Pasar de aprender/}).click();
   await expect(cards).toHaveCount(2);
-  await expect(cards.first()).toContainText('Elegí un objeto');
+  await expect(cards.first()).toContainText('Hoy anotá una técnica');
   await inspect(page,info,'topic-filter');
   await cards.first().click();
   await page.getByRole('checkbox').first().press('Space');
   await button(page,'Volver a actividades').click();
   await expect(cards.first()).toBeFocused();
-  await expect(cards.first()).toContainText('Dibujalo durante diez minutos');
+  await expect(cards.first()).toContainText('Después de la salida');
   await filters.getByRole('button',{name:/Todos los temas/}).click();
   await button(page,'Lista').click();
-  await expect(cards).toHaveCount(5);
+  await expect(cards).toHaveCount(6);
   await expect(cards.last()).toBeInViewport({ratio:1});
   await inspect(page,info,'activity-list');
 });

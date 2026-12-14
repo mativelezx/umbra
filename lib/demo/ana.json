@@ -1,0 +1,104 @@
+{
+  "third": "Cuando viajo en colectivo por Córdoba miro las persianas de los negocios y las letras de los carteles. Llevo un cuaderno en la mochila. A veces hago un dibujo al volver a casa, pero todavía me cuesta mostrárselo a alguien.",
+  "eighth": "Esta vez, en lugar de anotarme en otro curso de dibujo, le propuse a una amiga salir el sábado a dibujar fachadas. Elegimos una esquina cerca de su casa y quedamos en llevar cada una su cuaderno. Me entusiasma tener una fecha y alguien con quien empezar.",
+  "answers": [
+    4,
+    2,
+    5,
+    4,
+    3,
+    2,
+    3,
+    4,
+    3,
+    4,
+    5,
+    3,
+    4,
+    2,
+    4,
+    3,
+    3,
+    2,
+    4,
+    4,
+    2,
+    5,
+    4,
+    3,
+    3,
+    4,
+    2,
+    4,
+    4,
+    3
+  ],
+  "areas": [
+    {
+      "name": "Mostrar lo que ya hacés",
+      "rationale": "Contaste que dibujás fachadas y carteles pero te cuesta mostrarlos. La salida del sábado con tu amiga es una apertura concreta: ya hay una fecha y una persona de confianza.",
+      "actions": [
+        {
+          "title": "Compartir un dibujo ese sábado",
+          "description": "Llevá el cuaderno a la salida acordada y mostrá al menos un dibujo anterior a tu amiga, sin explicarlo demasiado.",
+          "steps": [
+            "Antes del sábado, elegí un dibujo del cuaderno que puedas llevar. Anotá cuál es.",
+            "Después de mostrarlo, escribí una línea: qué sentiste al hacerlo y qué dijo ella."
+          ]
+        },
+        {
+          "title": "Fotografiar y guardar lo dibujado",
+          "description": "Sacale una foto a cada dibujo que hagas en las próximas dos semanas para tener un registro propio antes de decidir si lo compartís.",
+          "steps": [
+            "Al terminar cada dibujo esta semana, fotografialo antes de cerrar el cuaderno.",
+            "Al final de la segunda semana, revisá las fotos y anotá cuál te parece más tuyo y por qué."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pasar de aprender a hacer",
+      "rationale": "Elegiste aprender y crear como prioridades, y en lugar de anotarte en otro curso propusiste salir a dibujar. Esa diferencia puede valer la pena explorarla un poco más.",
+      "actions": [
+        {
+          "title": "Hacer una versión con lo que ya sabés",
+          "description": "Elegí una técnica o recurso que ya aprendiste y usalo en el dibujo del sábado, sin buscar material nuevo antes.",
+          "steps": [
+            "Hoy anotá una técnica que ya conozcas y que podrías aplicar el sábado. Solo una.",
+            "Después de la salida, escribí si esa técnica te alcanzó o qué duda concreta apareció."
+          ]
+        },
+        {
+          "title": "Registrar qué pregunta surge al hacer",
+          "description": "Cuando algo no te salga como querés, anotá la duda exacta en el cuaderno en vez de buscar un curso nuevo de inmediato.",
+          "steps": [
+            "Durante la salida del sábado, si algo no sale, escribí la duda en el cuaderno en ese momento.",
+            "Una semana después, revisá si esa duda se resolvió sola con la práctica o si sigue siendo relevante."
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sostener el impulso del brote",
+      "rationale": "Elegiste la imagen de un brote y contaste que lo que te entusiasma de la salida es tener una fecha y alguien con quien empezar. Eso sugiere que la estructura concreta te ayuda a sostener el arranque.",
+      "actions": [
+        {
+          "title": "Acordar una segunda salida antes de la primera",
+          "description": "Antes de que termine el sábado, proponele a tu amiga una fecha tentativa para repetirlo, aunque sea provisional.",
+          "steps": [
+            "El sábado, antes de despedirte, mencioná una fecha posible para la próxima salida. Anotala.",
+            "Dos días después, revisá si la fecha sigue siendo viable y confirmala o ajustala con ella."
+          ]
+        },
+        {
+          "title": "Elegir una esquina para la próxima vez",
+          "description": "Antes de la segunda salida, elegí vos la esquina. Usá lo que ya observás en el colectivo como punto de partida.",
+          "steps": [
+            "Esta semana, en algún viaje en colectivo, anotá el nombre de una calle o esquina que te llame la atención.",
+            "Antes de la segunda salida, compartí esa elección con tu amiga y registrá si ella propone algo distinto."
+          ]
+        }
+      ]
+    }
+  ]
+}

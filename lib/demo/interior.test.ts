@@ -12,8 +12,20 @@ describe('Inside Umbra, fictional case', () => {
     expect(portraitLinks(context.sources)).toHaveLength(3);
     expect(context.reflection?.sources).toEqual(['R1', 'R5']);
     expect(sampleReport.answers).toHaveLength(30);
-    expect(sampleReport.scores.openness).toBeCloseTo((5 + 4 + 5 + 5 + 5 + 4) / 6);
-    expect(context.sources.at(-1)?.answer).toContain('4,67');
+    expect(sampleReport.scores.openness).toBeCloseTo(3);
+    expect(context.sources.at(-1)?.answer).toContain('3,33');
+  });
+
+  it('rehearses the same calculation and activity state as the fictional account', () => {
+    const context = sampleContext('unreviewed');
+    expect(context.sources[2].answer).toContain('Cuando viajo en colectivo por Córdoba');
+    expect(context.sources[7].answer).toContain('Me entusiasma tener una fecha');
+    expect([4, 9, 11, 17, 23, 25].map(i => sampleReport.answers[i - 1])).toEqual([4, 3, 5, 3, 4, 3]);
+    expect(sampleReport.scores.conscientiousness).toBeCloseTo(20 / 6);
+    const actions = sampleAreas().flatMap(a => a.actions);
+    expect(actions).toHaveLength(6);
+    expect(actions[0].title).toBe('Compartir un dibujo ese sábado');
+    expect(actions.flatMap(action => action.microGoals)).toHaveLength(12);
   });
 
   it('grounds each prepared reply in the right version and type of evidence', () => {

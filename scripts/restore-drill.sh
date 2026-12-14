@@ -37,9 +37,29 @@ DO $$ BEGIN
  IF (SELECT count(*) FROM public.profiles p JOIN public.psychological_profiles r ON p.id=r.user_id JOIN public.development_plans a ON r.id=a.profile_id WHERE a.areas->0->>'completed'='true' AND r.analysis_raw->'ml'->>'modelVersion'='ridge_v1') <> 2 THEN RAISE EXCEPTION 'Incomplete restore'; END IF;
 END $$;
 SET ROLE authenticated;
-SET request.jwt.claim.sub='00000000-0000-4000-8000-000000000001';
-DO $$ BEGIN
- IF (SELECT count(*) FROM public.profiles)<>1 OR (SELECT count(*) FROM public.psychological_profiles)<>1 OR (SELECT count(*) FROM public.development_plans)<>1 OR EXISTS (SELECT 1 FROM public.development_plans WHERE user_id<>auth.uid()) THEN RAISE EXCEPTION 'RLS failure'; END IF;
+DO $$
+DECLARE
+  actor uuid;
+BEGIN
+  FOREACH actor IN ARRAY ARRAY[
+    '00000000-0000-4000-8000-000000000001'::uuid,
+    '00000000-0000-4000-8000-000000000002'::uuid
+  ] LOOP
+    PERFORM set_config('request.jwt.claim.sub', actor::text, true);
+    IF auth.uid() IS DISTINCT FROM actor
+      OR (SELECT count(*) FROM public.profiles) <> 1
+      OR (SELECT count(*) FROM public.psychological_profiles) <> 1
+      OR (SELECT count(*) FROM public.development_plans) <> 1
+      OR NOT EXISTS (
+        SELECT 1
+        FROM public.profiles p
+        JOIN public.psychological_profiles r ON r.user_id = p.id
+        JOIN public.development_plans a ON a.profile_id = r.id AND a.user_id = p.id
+        WHERE p.id = actor AND a.areas->0->>'completed' = 'true'
+          AND r.analysis_raw->'ml'->>'modelVersion' = 'ridge_v1'
+      )
+    THEN RAISE EXCEPTION 'Incomplete or cross-account restore'; END IF;
+  END LOOP;
 END $$;
 SQL
-echo 'PASS restore PostgreSQL, 2 synthetic accounts, profile/plan joins, ML metadata, RLS. Stub Auth. No production data, cron, storage or provider recovery.'
+echo 'PASS restore PostgreSQL, 2 synthetic accounts, profile/plan joins, ML metadata, RLS in both directions. Stub Auth. No production data, cron, storage or provider recovery.'

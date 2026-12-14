@@ -6,6 +6,7 @@ import { serializeDynamicTranscript } from '@/lib/onboarding/serialize';
 import { personalSources } from '@/lib/onboarding/sources';
 import { personalContext } from '@/lib/profile/context';
 import { portraitLinks } from '@/lib/profile/portrait-links';
+import ana from './ana.json';
 import { DEMO_PROFILE } from './seed';
 import { guidedReply, previewAsks } from './portrait';
 import type { DevelopmentArea, OnboardingAnswer, OnboardingTurn, PersonalContext, ReflectionReview } from '@/types';
@@ -13,23 +14,20 @@ import type { DevelopmentArea, OnboardingAnswer, OnboardingTurn, PersonalContext
 // This is an authored, fictional case. The parsing, rules, questionnaire
 // scoring and reference checks are the same ones the connected views use.
 const at = '2026-12-13T14:00:00.000Z';
-export const sampleReport = createSelfReport([
-  4, 3, 5, 4, 4, 5, 2, 3, 3, 3, 5, 2, 2, 4, 5,
-  3, 3, 1, 4, 5, 3, 2, 4, 3, 3, 2, 4, 3, 4, 2,
-], at);
+export const sampleReport = createSelfReport(ana.answers, at);
 
 export function sampleInterview() {
   const turns: OnboardingTurn[] = [];
   const base = { questionId: '', answeredAt: at };
   const answers: OnboardingAnswer[] = [
     { ...base, type: 'multi_choice', selectedIds: ['make'] },
-    { ...base, type: 'polarity', value: 25 },
-    { ...base, type: 'open_text', text: 'Me gusta dibujar los negocios del barrio. En los viajes en colectivo miro las persianas y los carteles. Todavía no le mostré a nadie el cuaderno.' },
+    { ...base, type: 'polarity', value: 0 },
+    { ...base, type: 'open_text', text: ana.third },
     { ...base, type: 'multi_choice', selectedIds: ['perspective'] },
     { ...base, type: 'multi_choice', selectedIds: ['learn', 'rest'] },
     { ...base, type: 'ranking', orderedIds: ['future', 'freedom', 'curiosity', 'others'] },
     { ...base, type: 'metaphor', selectedId: 'bloom' },
-    { ...base, type: 'open_text', text: 'En vez de anotarme en otro curso de dibujo, le propuse a una amiga salir a dibujar el sábado. Ya elegimos la esquina.' },
+    { ...base, type: 'open_text', text: ana.eighth },
   ];
   for (let index = 0; index < portraitLength; index++) {
     const question = portraitStep(index, turns.at(-1)?.answer);
@@ -61,18 +59,18 @@ export function sampleReply(context: PersonalContext, ask: SamplePrompt, enabled
   if (!enabled) return 'Ahora solo tengo tu pregunta. ¿Qué te gustaría intentar y qué suele pasar justo antes de empezar?';
   if (ask === 'report' && context.sources.some(source => source.id === 'BFI')) {
     return groundReply(JSON.stringify({ basis: 'profile', sources: ['BFI'],
-      reply: 'En tu cuestionario te describiste como alguien con interés por las ideas y el arte. Eso cuenta algo de lo que te atrae. Para saber qué te ayuda a empezar hace falta mirar un momento concreto. ¿Cuándo te resultó más fácil dar el primer paso?',
+      reply: 'En el cuestionario, el promedio de responsabilidad fue 3,33 sobre 5. Resume tus seis respuestas sobre hábitos y tareas. Podemos mirar si te reconocés en ellas al pensar en la salida del sábado. ¿Cuándo te resultó más fácil dar el primer paso?',
     }), context, false);
   }
   if (context.interview !== 'available') return 'La entrevista está fuera de esta conversación. Podemos explorar una pregunta nueva o mirar el cuestionario por separado.';
   if (ask === 'writing') {
     return groundReply(JSON.stringify({ basis: 'connection', proposal: {
-      idea: 'fecha',
-      alternative: 'compania',
-      trial: 'Elegí una fachada de las que ves desde el colectivo. Si hacen la salida, probá volver por tu cuenta otro sábado a la misma hora. Compará cuánto tardás en abrir el cuaderno.',
-      question: '¿Qué pensarías si empezaras igual de rápido en las dos salidas?',
+      idea: 'compania',
+      alternative: 'mostrar',
+      trial: 'Dibujá con tu amiga sin mostrarle el cuaderno. Compará el comienzo de la salida con las veces que dibujás sola. ¿En qué momento te costó más?',
+      question: '¿Te ayudó que alguien te esperara aunque el dibujo quedara en tu cuaderno?',
       evidence: [
-        { id: 'R3', passage: 2 },
+        { id: 'R3', passage: 3 },
         { id: 'R8', passage: 1 },
       ],
     } }), context, false);
@@ -110,40 +108,15 @@ Probá volver a la misma esquina otro día, esta vez por tu cuenta. Compará qu�
 
 Una sola salida no alcanza para saber si esto se repite. Podés cambiar de idea cuando tengas otro ejemplo.`;
 
-function action(id: string, title: string, description: string, steps: string[]) {
-  return { id, title, description, microGoals: steps.map((text, i) => ({ id: id + '-' + i, text, completed: false })) };
-}
-
+// Fresh checkboxes on every visit. No account or session identifiers are bundled.
 export function sampleAreas(): DevelopmentArea[] {
-  return [
-    { id: 'draw', name: 'Pasar de aprender a crear',
-      rationale: 'Ana eligió crear algo y contó que pasó parte de la quincena aprendiendo. Estos ejercicios le permiten ver si ya sabe lo suficiente para empezar un dibujo.',
-      actions: [
-        action('sketch', 'Un boceto de diez minutos', 'Antes de ver otro tutorial, dibujá lo que tengas a la vista. Puede ser la taza de la mesa.', [
-          'Elegí un objeto y prepará una hoja.',
-          'Dibujalo durante diez minutos con lo que ya sabés.',
-          'Anotá qué necesitaste aprender recién después de intentarlo.',
-        ]),
-        action('walk', 'Caminata sin destino', 'Salí a mirar las fachadas de tu barrio. Buscá un detalle que nunca hayas dibujado.', [
-          'Elegí una cuadra que conozcas bien.', 'Frená en un detalle y dibujalo de memoria al volver.',
-        ]),
-      ] },
-    { id: 'show', name: 'Compartir otro punto de vista',
-      rationale: 'Ana pidió otra perspectiva al hablar de algo importante. También eligió recuperar energía a solas. La propuesta deja espacio para ambas cosas.',
-      actions: [
-        action('talk', 'La misma esquina', 'Compará lo que dos personas ven cuando miran desde el mismo lugar.', [
-          'Invitá a alguien a elegir un detalle en una esquina.', 'Elijan por separado y cuéntense qué observaron.',
-        ]),
-        action('write', 'Una nota para después', 'Guardá una primera impresión antes de pedirle su opinión a alguien.', [
-          'Anotá qué te llama la atención.', 'Después de la charla, volvé a esa nota. ¿Qué cambió?',
-        ]),
-      ] },
-    { id: 'keep', name: 'Sostener lo que empezaste',
-      rationale: 'Al ordenar prioridades, Ana puso primero lo que podría sostener. Un solo intento es una ocasión para observar qué hace más fácil volver.',
-      actions: [
-        action('again', 'Volver al cuaderno', 'Dejá listo un punto de partida para la próxima vez.', [
-          'Al terminar, elegí qué detalle te gustaría retomar.', 'Dejá el cuaderno abierto en esa página.', 'La próxima vez, observá si eso te ayudó a empezar.',
-        ]),
-      ] },
-  ];
+  return ana.areas.map(({ name, rationale, actions }, topic) => ({
+    id: `ana-${topic}`, name, rationale,
+    actions: actions.map(({ title, description, steps }, index) => ({
+      id: `ana-${topic}-${index}`, title, description,
+      microGoals: steps.map((text, step) => ({
+        id: `ana-${topic}-${index}-${step}`, text, completed: false,
+      })),
+    })),
+  }));
 }
