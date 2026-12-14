@@ -15,6 +15,15 @@ async function deliver(to: string, content: UmbraEmailContent, idempotencyKey?: 
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.EMAIL_FROM?.trim();
   if (!apiKey || !from) throw new EmailConfigError('Configure RESEND_API_KEY and EMAIL_FROM privately.');
+  // A test sender must be bound to one mailbox, even if the provider's policy changes.
+  const recipient = process.env.UMBRA_TEST_RECIPIENT?.trim().toLowerCase();
+  const isTestSender = /@resend\.dev\b/i.test(from);
+  if (isTestSender || recipient) {
+    if (!recipient || !/^[^\s,;<>@]+@[^\s,;<>@]+$/.test(recipient) || to.trim().toLowerCase() !== recipient) {
+      throw new EmailConfigError('Delivery restricted to the configured test recipient.');
+    }
+    to = recipient;
+  }
   const attachments = await Promise.all(['email-lockup','email-aperture'].map(async name => ({
     filename:`${name}.png`, content_type:'image/png', content_id:name,
     content:(await readFile(join(process.cwd(),'public','brand',`${name}.png`))).toString('base64'),

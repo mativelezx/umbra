@@ -24,18 +24,36 @@ describe('Umbra email identity and contracts',()=>{
     vi.stubEnv('NODE_ENV','production');vi.stubEnv('RESEND_API_KEY','');
     await expect(sendDeleteConfirmationEmail({to:'qa@example.com',magicLink:'https://umbra.example/settings/delete/confirm?token=qa',expiresAt:new Date(Date.now()+300000).toISOString()})).rejects.toThrow('Configure');
   });
+  it.each(['', 'someone@example.com', 'qa@example.com,second@example.com'])('blocks a sandbox delivery with an absent, different or invalid recipient (%s)',async recipient=>{
+    vi.stubEnv('RESEND_API_KEY','synthetic-not-a-real-key');vi.stubEnv('EMAIL_FROM','umbra <onboarding@resend.dev>');
+    vi.stubEnv('UMBRA_TEST_RECIPIENT',recipient);
+    const fetchMock=vi.fn();vi.stubGlobal('fetch',fetchMock);
+    await expect(sendWelcomeEmail({to:'qa@example.com',siteUrl:'https://umbra.example',idempotencyKey:'qa-only'})).rejects.toThrow('restricted');
+    await expect(sendDeleteConfirmationEmail({to:'qa@example.com',magicLink:'https://umbra.example/settings/delete/confirm?token=qa',expiresAt:new Date(Date.now()+300000).toISOString()})).rejects.toThrow('restricted');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it('retains a configured restriction when the sender changes',async()=>{
+    vi.stubEnv('RESEND_API_KEY','synthetic-not-a-real-key');vi.stubEnv('EMAIL_FROM','accounts@example.com');
+    vi.stubEnv('UMBRA_TEST_RECIPIENT','qa@example.com');
+    const fetchMock=vi.fn();vi.stubGlobal('fetch',fetchMock);
+    await expect(sendWelcomeEmail({to:'other@example.com',siteUrl:'https://umbra.example',idempotencyKey:'qa-only'})).rejects.toThrow('restricted');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
   it('sends the welcome with inline brand assets and an idempotency key',async()=>{
     vi.stubEnv('RESEND_API_KEY','synthetic-not-a-real-key');vi.stubEnv('EMAIL_FROM','umbra <onboarding@resend.dev>');
+    vi.stubEnv('UMBRA_TEST_RECIPIENT',' QA@example.com ');
     const fetchMock=vi.fn().mockResolvedValue(new Response('{}',{status:200}));vi.stubGlobal('fetch',fetchMock);
     await sendWelcomeEmail({to:'qa@example.com',siteUrl:'https://umbra.example',idempotencyKey:'qa-only'});
     const init=fetchMock.mock.calls[0][1] as RequestInit;
     expect(init.signal).toBeInstanceOf(AbortSignal);
-    const body=JSON.parse(String(init.body)) as {html:string;attachments:unknown[]};
+    const body=JSON.parse(String(init.body)) as {html:string;attachments:unknown[];to:string};
+    expect(body.to).toBe('qa@example.com');
     expect(new Headers(init.headers).get('Idempotency-Key')).toBe('qa-only');
     expect(body.html).toContain('src="cid:email-lockup"');expect(body.attachments).toHaveLength(2);
   });
   it('reports a timed-out provider instead of claiming email delivery',async()=>{
     vi.stubEnv('RESEND_API_KEY','synthetic-not-a-real-key');vi.stubEnv('EMAIL_FROM','umbra <onboarding@resend.dev>');
+    vi.stubEnv('UMBRA_TEST_RECIPIENT','qa@example.com');
     vi.stubGlobal('fetch',vi.fn().mockRejectedValue(new DOMException('synthetic timeout','TimeoutError')));
     await expect(sendWelcomeEmail({to:'qa@example.com',siteUrl:'https://umbra.example',idempotencyKey:'qa-only'}))
       .rejects.toThrow('Email provider could not be reached.');

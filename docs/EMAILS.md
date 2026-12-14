@@ -36,7 +36,7 @@ Los PNG de `public/brand` se derivan del lettering y símbolo existentes. Resend
 
 - Supabase local entrega sus correos en Mailpit (`http://127.0.0.1:54324`); esto no equivale a enviarlos a Gmail.
 - Resend usa `RESEND_API_KEY` y `EMAIL_FROM`, sólo en configuración privada del servidor. Nunca deben incluirse en Git, el ZIP o el video.
-- El remitente `onboarding@resend.dev` permite pruebas al titular de la cuenta. No habilita destinatarios arbitrarios. Hace falta verificar un dominio propio para eso.
+- Con el remitente `onboarding@resend.dev`, la app exige `UMBRA_TEST_RECIPIENT` con la casilla del titular. Si falta o el destinatario es otro, detiene el envío antes de contactar a Resend. La restricción permanece aunque cambie el remitente mientras esa variable tenga valor. Para abrir el servicio a terceros se requiere una decisión separada y un dominio propio verificado.
 - Las plantillas del repositorio no se instalan automáticamente en un Supabase remoto: configurar allí Auth → Email Templates, Site URL, redirecciones y SMTP verificado antes de afirmar que está publicado.
 - Limitación comprobada de CLI 2.84.2: lee las dos configuraciones `auth.email.notification`, pero su arranque local no las transmite a GoTrue. Los diseños «Contraseña actualizada» y «Email actualizado» están preparados; **esos dos avisos no se envían automáticamente en este entorno local**. No se disfrazó esa ausencia como un envío correcto. El correo de recuperación sí tiene plantilla activa. Para verificar avisos en un entorno que los habilite, ejecutar el E2E con `E2E_AUTH_NOTIFICATIONS=true`.
 - La bienvenida admite sólo cuentas de hasta una hora y usa una clave de idempotencia estable. La recuperación evita informar si el email está registrado.
