@@ -1,39 +1,37 @@
 # Cómo comprobar y repetir el experimento
 
-## Entorno usado
+## Verificaciones sin datos personales
 
-Python 3.11 del snapshot entregado: `/private/tmp/umbra-entrega-audit.B6Tyg8/repo/ml/.venv/bin/python`.
-
-Código ML del snapshot: `/private/tmp/umbra-entrega-audit.B6Tyg8/repo/ml`, commit `f6eb9bb7edf1351bad8ba463fbf0fe4fd550eb06`. Paquetes exactos en `training-manifest.json`: NumPy 2.1.1, scikit-learn 1.5.2, torch 2.4.1, transformers 4.44.2, MLflow 2.16.2 y DVC 3.55.2.
-
-El código principal del repositorio está en un árbol con cambios previos. No usarlo silenciosamente en lugar del snapshot. No instalar ni actualizar paquetes en producción para este experimento.
-
-Los comandos siguientes se ejecutan desde `/Users/matiasvelez/Developer/umbra/plans/reentrenamiento-persontext-2026-09-08`.
-
-## Comprobar los resultados existentes
+El directorio de este archivo contiene los programas, el protocolo y los resultados agregados. Desde la raíz del repositorio, con las dependencias instaladas en un entorno virtual, se pueden ejecutar los siguientes controles.
 
 ```bash
-/private/tmp/umbra-entrega-audit.B6Tyg8/repo/ml/.venv/bin/python -m unittest -v test_retrain
-/private/tmp/umbra-entrega-audit.B6Tyg8/repo/ml/.venv/bin/python verify_evidence.py --private /Users/matiasvelez/Documents/Umbra-Reentrega-2026-09-08/experimento-ml-persontext-privado --ml-root /private/tmp/umbra-entrega-audit.B6Tyg8/repo/ml
-/private/tmp/umbra-entrega-audit.B6Tyg8/repo/ml/.venv/bin/python execute_notebook.py
+node scripts/defense/verify.mjs
+cd artifacts/audits/persontext-retraining-2026-09-08
+python -m unittest -v test_retrain
 ```
 
-La segunda orden vuelve a calcular métricas y compara los modelos guardados; no los vuelve a entrenar. La tercera ejecuta secuencialmente todas las celdas Python del notebook y guarda sus salidas. No usa un kernel Jupyter: en este entorno no están instalados `nbformat`, `nbclient` ni `ipykernel`. El archivo tiene estructura notebook 4.5, comprobada por el ejecutor local. En un entorno con Jupyter puede abrirse como notebook; esa ejecución mediante kernel no se verificó aquí.
+El primero coteja los valores de la presentación con las métricas publicadas. Las quince pruebas del segundo emplean casos ficticios para verificar la separación por participante, los cálculos y el ajuste. El recálculo con las predicciones individuales se documentó en [verification.json](verification.json).
 
-## Qué quedó guardado
+## Entorno y archivos
 
-La carpeta privada permanente contiene los dos CSV originales, sus referencias DVC, los dos bundles experimentales, embeddings y predicciones privadas, manifiestos y corridas MLflow. Conserva la copia exacta del directorio temporal original `/private/tmp/umbra-retrain-persontext-20260908.Bezcb0`.
+El experimento original usó Python 3.11, NumPy 2.1.1, scikit-learn 1.5.2, torch 2.4.1, transformers 4.44.2, MLflow 2.16.2 y DVC 3.55.2. [training-manifest.json](training-manifest.json) identifica los archivos por su SHA-256. Las entradas que comienzan con `original/` se resuelven desde `ml/` en la raíz del repositorio. El archivo auxiliar es `../evaluacion-persontext-2026-09-08/evaluation.py`.
 
-Las rutas históricas internas de artefactos MLflow y caché DVC siguen apuntando a ese temporal: no se reescribió la evidencia al copiarla. `verify_evidence.py` admite la copia permanente y comprueba los archivos por hash. Para navegar artefactos con la UI de MLflow una vez eliminado el temporal, se deberá reubicar su almacén explícitamente o abrir los archivos conservados; no se afirma que esa interfaz esté desplegada.
+Para volver a calcular las métricas y los intervalos se necesitan los datos autorizados de PersonText, los archivos DVC, los parámetros ajustados, las matrices, las predicciones, el manifiesto de entrenamiento y los registros de MLflow del experimento. El repositorio público excluye los datos de los participantes y los modelos derivados.
 
-Regresores experimentales: `ridge_persontext_v1.joblib` y `tfidf_persontext_v1.joblib`. Son archivos privados locales, **no sustitutos instalados** de `ml/models/ridge_v1.joblib`.
+El comando siguiente se ejecuta desde una copia de esta carpeta para preservar el registro agregado original. Definí `RUTA_PRIVADA` como la ubicación absoluta de los archivos privados del experimento y `RUTA_ML` como la de la carpeta `ml` que coincide con el manifiesto. Se requieren ambos directorios completos.
 
-## Repetir entrenamiento: sólo en una carpeta privada nueva
+```bash
+python verify_evidence.py --private "${RUTA_PRIVADA:?}" --ml-root "${RUTA_ML:?}"
+```
+
+Se comprueban las huellas, los grupos de participantes y los resultados guardados. El programa escribe `verification.json` en el directorio de trabajo. No vuelve a entrenar ni modifica el servicio publicado.
+
+## Repetir el entrenamiento en un directorio privado nuevo
 
 1. Conservar una copia de este informe. Crear un directorio nuevo con permisos 700, fuera de Git; no reutilizar el del examen terminado.
 2. Obtener los CSV desde los enlaces oficiales del protocolo y comprobar sus SHA-256. Sólo uso académico local; no redistribuirlos. No cambiar el archivo para hacer coincidir resultados.
 3. Inicializar DVC con `--no-scm` en ese directorio; fijar `DVC_SITE_CACHE_DIR` dentro de él y ejecutar `dvc add persontext-v1.csv persontext-v2.csv`. El primer intento sin ese ajuste falló porque DVC buscó caché en `/Library/Caches`; no hace falta modificar esa carpeta del sistema.
-4. Restaurar el snapshot y las dependencias exactas; tener el encoder de la revisión documentada en caché. El runner fuerza modo offline y CPU.
+4. Verificar los archivos de ml según el manifiesto y preparar las dependencias exactas y el codificador documentado en la caché local. El programa trabaja sin conexión y utiliza CPU.
 5. Ejecutar `python run_retraining.py train --private RUTA_PRIVADA_NUEVA --ml-root RUTA_DEL_SNAPSHOT_ML`.
 6. Verificar que se generó `training-manifest.json` y que dice `test_predictions_computed: false`.
 7. Ejecutar `python run_retraining.py evaluate --private RUTA_PRIVADA_NUEVA --ml-root RUTA_DEL_SNAPSHOT_ML` en una copia nueva de esta carpeta de scripts, sin `results.json` ni los otros resultados generados. El programa rechaza sobrescribir evidencia del test.

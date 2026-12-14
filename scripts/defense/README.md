@@ -14,6 +14,12 @@ PLAYWRIGHT_BASE_URL=https://umbra-sigma.vercel.app UMBRA_OFFLINE_DEFENSE="$PWD/p
 
 El segundo comando genera `public/defensa.html`. En la prueba sin conexión, la URL base evita que se inicie un servidor de desarrollo. La prueba abre el archivo local y bloquea el tráfico web. Para probar la versión publicada, omití la variable `UMBRA_OFFLINE_DEFENSE`.
 
+## Comprobaciones con el servicio conectado
+
+En la pantalla 11 se resumen dos conversaciones nuevas iniciadas con el mismo pedido ficticio. Se solicitó un paso concreto para retomar el dibujo el sábado y el fundamento de la propuesta. Se alternó el control de contexto. En el segundo caso se cotejaron las referencias con las respuestas 3 y 8. La redacción de una nueva consulta puede variar. La pantalla 14 presenta otro intercambio guardado que se puede revisar en la demostración.
+
+La pantalla 28 informa qué cubrieron la copia cifrada, la restauración, la entrega de los correos y el borrado de una cuenta temporal. La prueba de correo está limitada al titular. El ensayo de recuperación del proyecto completo y la evaluación de utilidad con participantes quedan fuera de estas verificaciones.
+
 ## Evidencia reproducible
 
 - `example.json` corresponde a cuatro textos ficticios, a dos representaciones del extractor de Umbra y a una regresión con tres observaciones inventadas. Ejecutá `python scripts/defense/reproduce.py` desde la raíz con las versiones de NumPy, scikit-learn, PyTorch y Transformers indicadas en `ml/requirements.txt`. El extractor utiliza la revisión local de DistilBERT fijada en `ml/src/extract_embeddings.py`. La ejecución es sin red y necesita que los pesos estén en caché. Puede haber diferencias de redondeo entre equipos.

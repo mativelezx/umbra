@@ -1,57 +1,32 @@
-# umbra
+# Umbra
 
-Prototipo de autoconocimiento para el Trabajo Final de Graduación de Ingeniería en Software, Universidad Siglo 21. Reúne escritura personal, un cuestionario opcional, una lectura orientativa y actividades para elegir. No es terapia, diagnóstico ni una medición psicológica validada.
+Trabajo Final de Graduación de Ingeniería en Software, Universidad Siglo 21. El prototipo permite relacionar una consulta con situaciones que una persona escribió, examinar el origen de una sugerencia y elegir una actividad. Está destinado al autoconocimiento de adultos hispanohablantes. Su alcance es orientativo y excluye el diagnóstico y la atención clínica.
 
-## Recorrido de la plataforma en esta revisión local
+## Recorrido de la demostración
 
-Con el proyecto en marcha, elegí **Ver por dentro** en la portada o abrí `/interior`. El recorrido usa un perfil ficticio. Permite revisar las ocho respuestas de Ana, consultar el cálculo del cuestionario, leer por capítulos, marcar pasos, explorar un chat guiado y descargar un informe. El chat trae respuestas preparadas y el navegador descarta los cambios al recargar.
+La [aplicación](https://umbra-sigma.vercel.app) y la [presentación](https://umbra-sigma.vercel.app/defensa) utilizan el caso ficticio de Ana. La cuenta preparada se entrega por separado. No ingreses información privada en la demostración.
 
-Para ensayar sin servidor ni cuenta, generá un archivo autónomo con `node scripts/export-interior.mjs /ruta/existente/Umbra-interior.html`. La [guía técnica de entrevista y contexto](docs/ENTREVISTA-Y-CONTEXTO.md#la-plataforma-por-dentro) detalla las diferencias con una sesión autenticada.
+1. Ana dibuja al volver a casa y le cuesta mostrar el cuaderno. En la respuesta 8 cuenta que acordó salir a dibujar con una amiga. En **Perfil** se pueden leer las ocho respuestas, abrir otras explicaciones y revisar las fuentes.
+2. En **Tu cuestionario**, desplegá responsabilidad y elegí **Ver el cálculo**. Las seis respuestas, con las inversiones correspondientes, suman 20. Su promedio es 3,33 sobre 5.
+3. En **Chat**, buscá «retomar el dibujo». Abrí la conversación y el detalle de sus fuentes. La respuesta guardada diferencia salir a dibujar con alguien de decidir cuándo mostrar lo dibujado.
+4. En **Actividades**, elegí **Compartir un dibujo ese sábado**, marcá un paso y volvé a cargar la página. Podés desmarcarlo al terminar. En **Informe** se descarga el PDF personal.
 
-## Revisión técnica para la defensa · 12 de diciembre de 2026
+La [vista de práctica](https://umbra-sigma.vercel.app/interior) permite recorrer el ejemplo preparado sin tener una cuenta. En la pantalla 15 de la presentación, **Ensayar sin conexión** abre ese caso sin solicitudes a servicios externos. Una conversación nueva con el servicio conectado puede dar otra respuesta.
 
-La rama `defensa-20261212` parte de `6a2e998`. Para la demostración se usa una cuenta ficticia ya confirmada. La fecha identifica la revisión, no la mesa. El acceso se conserva fuera de Git. Las cifras y publicaciones de septiembre, identificadas abajo, describen esa entrega.
+Para generar un ejemplo autónomo usá `node scripts/export-interior.mjs /ruta/existente/Umbra-interior.html`. Los comandos y las pruebas de la presentación se detallan en la [guía de la defensa](scripts/defense/README.md).
 
-Desde la portada, [Probar sin cuenta](https://umbra-sigma.vercel.app/cuestionario) abre las 30 frases en el navegador. Este recorrido público se calcula sin IA, no guarda respuestas y permite revisar cómo cambia un dibujo. El perfil con sesión sigue siendo un recorrido distinto.
+## Componentes
 
-En la verificación del 12/12 el proveedor de IA informó un límite de uso. Esto impidió completar una nueva sesión de escritura. Los cálculos del cuestionario, la consulta de contenidos guardados, los cambios de pasos y el informe siguieron disponibles. La demo identifica toda lectura recuperada como anterior y separa su consulta de la generación de texto nuevo.
+- El cuestionario opcional BFI-2-S calcula cinco promedios de 1 a 5 con treinta respuestas y la clave de corrección en español.
+- El módulo de aprendizaje automático usa DistilBERT con parámetros fijos para transformar la escritura en vectores y cinco regresiones Ridge para estimar rasgos. Las cinco dimensiones indican evidencia insuficiente. Las cifras del modelo se excluyen de la devolución individual.
+- Claude redacta interpretaciones y sugerencias a partir del contexto autorizado. Las referencias a Jung y Pearson orientan la lectura. La aplicación permite discutirla, retirarla y elegir qué hacer con ella.
+- Supabase gestiona la identidad, el consentimiento, los permisos por cuenta y la persistencia en PostgreSQL.
 
-La [guía técnica de la versión](docs/defensa-diciembre.md) vincula la interfaz con la implementación y explica las diferencias con los diseños históricos.
-
-1. En `/#como` elegí un tema y recorré Contar, Describirme, Explorar y Elegir. En Mi resultado abrí una dimensión, señalá una frase y elegí «Ver el cálculo». Los seis puntos muestran sus aportes y el rombo marca el promedio. Abrí «¿Por qué aparece dos veces el 6?» para distinguir la inversión de una respuesta del cálculo de la media.
-2. Compará la lectura generada con el módulo experimental. Las predicciones con evidencia insuficiente se ocultan. El texto importado ya no inicializa puntuaciones. El servicio ML conserva sus pesos.
-3. En actividades, completá un paso y recargá para comprobar la persistencia. En ajustes se puede elegir una ilustración de fauna generada con IA. La selección dura en la pestaña y queda fuera del análisis.
-4. Contrastá el historial de conversación y la exportación del informe usando solo información ficticia.
-
-Se revisan todas las entradas de texto que pasan por el control de chat, importación, respuestas abiertas y aclaraciones. En 100 casos sintéticos, reglas solas dieron 13 aciertos positivos, 12 omisiones y 0 alertas indebidas. La revisión completa dio 25 aciertos positivos, 0 omisiones y 4 alertas indebidas. No hay validación profesional. Las consultas adicionales consumen cuota.
-
-Con PostgreSQL 17 en PATH, `bash scripts/restore-drill.sh` crea un clúster temporal sin TCP, usa dos identidades de prueba y verifica restauración y aislamiento. La prueba no cubre el entorno remoto. El correo de ensayo llegó al titular del proveedor en sandbox. No dar por resuelto el envío público.
-
-## Antecedentes de septiembre de 2026
-
-Demo publicada: https://umbra-sigma.vercel.app. Código de reentrega: rama `codex/reentrega-final-2026-09-07`. Se probó el recorrido remoto con cuenta ficticia: ingreso, consentimiento, escritura con Claude, análisis ML, cuestionario, lectura y actividades guardadas. La cuenta se confirmó por administración; el correo externo sigue pendiente. Usar sólo datos ficticios para esta demostración académica.
-
-No hace falta un ZIP para consultar este repositorio. Las instrucciones siguientes se ejecutan desde un checkout de esta versión. No se incluyen contraseñas, claves de proveedores, datos de cuentas, dependencias instaladas ni cachés.
-
-[Tesis vigente con cronograma incremental](https://github.com/mativelezx/umbra/releases/tag/entrega-cae-cronograma-2026-09-08) y [detalle de la corrección](plans/cronograma-incremental-2026-09-08.md). El [cierre integral](plans/cierre-integral-2026-09-08.md) conserva la evidencia funcional y del experimento PersonText; su Gantt anterior queda sustituido por esta revisión. El cuestionario es la referencia principal del resultado; la lectura de IA, Jung y el ML experimental conservan su origen y sus límites. La [guía BFI](docs/ENTREGA-BFI-2026-09-08.md), sus 52 capturas y las publicaciones anteriores se conservan como antecedentes identificados. El acceso de la cuenta ficticia se comparte por separado y no se versiona. La carpeta `thesis/` conserva un esqueleto histórico, no la versión de entrega.
-
-La aplicación publicada en septiembre correspondía a `1e57acd261deee87602514417459abe8813f5e2b`: 414 pruebas web en 67 archivos, tipos y lint aprobados de nuevo el 8/9. La [nota de presentación didáctica](plans/resultado-didactico-2026-09-08.md) registra build y cuatro recorridos locales aprobados de esa versión. El barrido publicado de cuatro recorridos y 52 estados pertenece a `faa991a35e131dd6e01e116837e1064b6f0ead04`, y los 167 controles documentales/181 destinos de índice corresponden al PDF BFI anterior; no se atribuyen al documento integral. La fecha del autoinforme usa el mismo huso argentino en pantalla y PDF. Los commits posteriores de documentación no cambian el runtime. El correo externo sigue requiriendo configuración y verificación.
-
-## Qué hace cada componente
-
-- **Cuestionario BFI-2-S:** 30 afirmaciones de la versión española publicada. Calcula cinco promedios de 1 a 5 con su clave y las respuestas inversas. Es la primera referencia visible y sigue siendo opcional; no es un porcentaje ni una comparación con otras personas. Se ofrece después de la escritura y el análisis inicial, no como entrada independiente.
-- **ML propio:** DistilBERT preentrenado y congelado convierte el texto en números; cinco regresores Ridge producen estimaciones experimentales. No se entrenó DistilBERT desde cero.
-- **Claude:** usa el contexto declarado para redactar la lectura, conversar y proponer actividades. Jung y los arquetipos se presentan como recursos interpretativos; no son resultados del Ridge.
-- **Supabase:** registra la cuenta, el consentimiento y los datos; aplica permisos por usuario.
-- **Interfaz:** permite revisar las fuentes, guardar actividades, conversar, descargar el informe y administrar los datos.
-
-Las cinco dimensiones del modelo actual conservan `low_confidence`. Hacer más pruebas con textos inventados no valida puntuaciones psicológicas. El cuestionario ofrece una fuente directa de respuestas, separada del ML. No se realizó un estudio propio de uso de Umbra con participantes ni una evaluación de usabilidad humana.
-
-El [experimento PersonText](artifacts/audits/persontext-retraining-2026-09-08/VEREDICTO.md) entrenó cinco Ridge nuevos con DistilBERT congelado y comparó TF-IDF + Ridge: 80 adultos para desarrollo (210 textos) y 30 adultos nuevos para examen (89 textos únicos). Son textos humanos originalmente españoles procedentes de transcripciones del corpus, no respuestas recolectadas en Umbra ni traducciones automáticas. Ninguna dimensión alcanzó conjuntamente los criterios conservados: resultado **0/5**. El candidato redujo el error frente al modelo histórico, pero no superó la referencia constante en MAE en los cinco rasgos. Los pesos nuevos no fueron desplegados. Se publican protocolo, código, resultados agregados, manifiestos y notebook; CSV, embeddings, modelos, predicciones individuales y corridas privadas quedan fuera del repositorio.
+El [experimento PersonText](artifacts/audits/persontext-retraining-2026-09-08/VEREDICTO.md) utilizó 210 transcripciones de 80 adultos para desarrollar los modelos y 89 de otros 30 para probarlos. El error de DistilBERT con Ridge fue mayor en los cinco rasgos que el obtenido al asignar a cada persona el promedio del grupo de desarrollo. Los datos proceden del corpus publicado. La utilidad de Umbra requiere una evaluación con usuarios.
 
 ## Requisitos
 
-Node.js 24 LTS, pnpm 9.15.0, Python 3.11 para el entorno ML local y Docker si se usa Supabase local. La web utiliza Next.js 15.5.25, React 18, TypeScript estricto y Tailwind 3.4. No usar Node 20: el cliente actual de Supabase requiere WebSocket nativo. El servicio de Vercel usa Python 3.12; una inferencia sintética comparada produjo exactamente los mismos cinco valores que el servicio local. Esto no demuestra validez psicológica.
+Node.js 24, pnpm 9.15.0 y Docker para Supabase local. La web utiliza Next.js 15.5.29, React 18, TypeScript en modo estricto y Tailwind 3.4. La integración del servicio de análisis se verificó con Python 3.12. El experimento original de PersonText documenta su entorno por separado.
 
 ```text
 app/                   pantallas y APIs Next.js
@@ -104,7 +79,7 @@ Desde la raíz:
 
 ```bash
 cd ml
-python3.11 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 export HF_HOME="$PWD/.hf_cache"
@@ -119,44 +94,35 @@ No ejecutar entrenamiento, `make clean` o `dvc repro` para grabar la demo: puede
 
 ## Pruebas y alcance
 
-Comprobaciones actuales y evidencia previa identificada:
-
-| Comprobación | Resultado |
+| Componente | Evidencia del prototipo |
 |---|---|
-| Vitest, lógica y componentes | Actual: 414 pruebas aprobadas, 67 archivos; Node 24.19.0, código equivalente a `1e57acd` |
-| Tipos y lint | Actual: aprobados en la verificación independiente del 8/9 |
-| Compilación y cuatro recorridos locales | Aprobados en la pasada didáctica de `1e57acd`; datos ficticios; ver nota de presentación |
-| Web pública y ML | Actual: acceso/registro/recuperación HTTP 200; tablero anónimo redirige al login; ML con pesos cargados, `ridge_v1`, cinco `low_confidence`, inferencia anónima rechazada con 401 |
-| Auditoría de dependencias web de producción | Pasada didáctica anterior: sin vulnerabilidades conocidas high/critical reportadas por pnpm audit; no repetida en este cierre documental |
-| Python con pesos reales | Evidencia previa: 37 pruebas aprobadas, ninguna omitida |
-| Retención | Evidencia previa: prueba aislada aprobada; conserva resultados y elimina sólo el contenido técnico vencido |
-| Supabase nuevo | Evidencia previa: 15 tablas con RLS y tres tareas activas; seis grupos remotos de aislamiento, permisos y consentimiento aprobados |
-| Navegador, servicios remotos | Evidencia previa: recorrido completo; 32 controles públicos de escritorio/móvil; actividad, PDF y chat real persistido comprobados |
-| GitHub Actions | Evidencia previa de la reentrega; consultar el resultado correspondiente al commit actual antes de afirmar CI vigente |
-| PersonText | Experimento local del 8/9: 15 pruebas y verificación agregada registrados en sus artefactos; 0/5 criterios, sin promoción a producción |
+| Aplicación web | 608 pruebas en 86 archivos con Vitest. Control de tipos y lint aprobados. |
+| Servicio de análisis | 37 pruebas con Python 3.12, incluida la codificación de dos textos con los pesos de DistilBERT. |
+| Procedimientos experimentales | 10 pruebas de traducción y 15 de PersonText con datos de ensayo. El [registro agregado](artifacts/audits/persontext-retraining-2026-09-08/verification.json) documenta el recálculo de 110 métricas y 15 intervalos. |
+| Recorrido publicado | Consentimiento, ocho respuestas, análisis, cuestionario completo, lectura, chat, guardado de pasos y descarga de informe en el navegador con cuentas ficticias. |
+| Contexto | Con el mismo pedido de una actividad para retomar el dibujo, sin el perfil apareció una sugerencia sobre un objeto cercano. Con el perfil se sugirió una fachada y se pudieron abrir las respuestas 3 y 8. El resultado documenta una ejecución y no mide utilidad. |
+| Mensajes sensibles | Al revisar los 100 ejemplos ficticios se identificaron los 25 casos previstos y hubo cuatro alertas adicionales. El chat interrumpe la respuesta si falla el clasificador. Se requiere evaluación independiente. |
+| Respaldo | Se cifraron 68 registros de nueve tablas de dos cuentas de ensayo. Desde el soporte externo se restauraron los datos en PostgreSQL 17 y en dos cuentas nuevas del mismo proyecto Supabase. Se contrastaron las filas, las sesiones y el aislamiento. Se retiraron las cuentas temporales. |
+| Baja | Con una cuenta temporal confirmada por administración se verificaron bienvenida, correo de confirmación de borrado, baja, ausencia del perfil y rechazo de ingreso. Envío restringido al titular. |
 
-El barrido publicado de la entrega BFI comenzó el 8/9 a las 16:51 UTC sobre `faa991a`: cuatro recorridos y 52 pantallas/estados, sin omisiones ni reintentos. Su [galería histórica](docs/evidence/bfi-primary-2026-09-08/galeria.html) conserva cada comprobación y un PDF real descargado con datos ficticios. También pasaron entonces 22 casos locales y diez pruebas del procedimiento de traducción. Las 37 pruebas ML y los seis grupos de base remota de la tabla son evidencia previa del 7–8/9. No se suman los conteos como si fueran pruebas independientes. La verificación pública actual no regeneró el recorrido con Claude ni probó correo externo.
+El ensayo de restauración cubrió datos de la aplicación y utilizó credenciales nuevas. La recuperación de toda la infraestructura, las credenciales anteriores, los archivos, las tareas y la configuración de los proveedores queda fuera de ese ensayo. Se prevén copias manuales semanales mientras haya datos de ensayo y antes de cambios de estructura. La conservación de copias automáticas diarias no se verificó.
 
 ```bash
 pnpm typecheck
 pnpm lint
 pnpm test
-pnpm audit --prod
-bash scripts/test-profile-retention.sh
+node scripts/defense/verify.mjs
+bash scripts/restore-drill.sh
 cd ml
 ML_RUN_MODEL_TESTS=1 HF_HOME="$PWD/.hf_cache" python -m pytest tests -q
 ```
 
-La suite web limita la concurrencia para funcionar en una computadora de estudiante con Supabase y ML activos. Los casos de navegador distinguen fixtures, servicios locales y llamadas pagas reales. No ejecutar toda la carpeta E2E sin revisar sus opt-ins: crea cuentas y algunos recorridos consumen crédito de Anthropic. Las capturas y respuestas sintéticas no representan participantes humanos.
+El ensayo de `scripts/restore-drill.sh` usa un clúster local temporal de PostgreSQL 17 y datos de prueba. La ejecución con pesos requiere cargar el modelo indicado en la configuración. Las pruebas de errores simulados y la operación con proveedores reales se verifican por separado.
 
 ## Correo y operación
 
-Las plantillas de bienvenida, autenticación, recuperación, cambio de email y eliminación están en `lib/email/` y `supabase/templates/`. La guía es [docs/EMAILS.md](docs/EMAILS.md). Diseñar una plantilla no configura SMTP: el remitente de prueba de Resend sólo puede enviar al titular. Para destinatarios externos hace falta un dominio verificado.
+La [guía de correo](docs/EMAILS.md) distingue los mensajes de la aplicación de los de Supabase Auth. El entorno de demostración limita la bienvenida y el enlace de eliminación a la casilla del titular. El proveedor registró la entrega de ambos mensajes y se confirmó el enlace dentro de su vigencia de cinco minutos. El registro automático y la recuperación de contraseña por correo requieren pruebas específicas. La demostración no ofrece envío a terceros.
 
-La consulta de configuración productiva del 8/9 comprobó que el proyecto web no tiene `RESEND_API_KEY` ni `EMAIL_FROM`. Por eso la bienvenida opcional y el correo necesario para solicitar eliminación no están operativos. El estado del SMTP de Supabase/Auth se verifica por separado: no se envió correo de confirmación ni recuperación durante este cierre.
+El presupuesto diario por cuenta limita las solicitudes de generación. Los importes efectivos dependen de la facturación del proveedor. El corte automático de consumo global queda por implementar y comprobar. Si el servicio de generación falla, la aplicación informa el error. Las transcripciones de práctica se usan solo en el ejemplo preparado.
 
-El límite de consumo por usuario sí se aplica. Para esta demo se configuraron 120.000 tokens y 200 centavos por día: el tope anterior de 60.000 tokens impedía continuar en el chat después del recorrido completo. Los importes de la aplicación son estimaciones redondeadas, no una factura. `GLOBAL_DAILY_BUDGET_USD` es un parámetro declarado cuyo corte automático no está implementado; no asumir que limita toda la cuenta. No abrir el prototipo a uso masivo sin cerrar ese control.
-
-Las seis rutas con generación usan Node y un máximo de 120 segundos. La primera prueba remota encontró que Edge cortaba el análisis antes de su respuesta inicial a los 25 segundos; después del cambio pasó el recorrido. La interfaz también conserva las respuestas y ofrece reintentar ante un error no JSON del alojamiento. No se modificaron ni ocultaron los resultados ML para aprobar la prueba.
-
-La reentrega requiere lectura y revisión del autor. La aprobación académica corresponde al CAE; ni los tests ni este README la garantizan. Debe reconocerse la asistencia utilizada, sin inventar investigación, fechas, resultados ni autoría.
+El autor empleó asistencia generativa en el código, los ejemplos ficticios, las pruebas, las ilustraciones y la preparación de los textos. Los resultados de software acreditan las operaciones ensayadas. La interpretación de las experiencias y el efecto sobre el autoconocimiento requieren una evaluación diferente.

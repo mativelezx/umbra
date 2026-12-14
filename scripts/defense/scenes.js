@@ -55,12 +55,12 @@ const seq=(key,names,steps,sub)=>{let pos=names.map((x,i)=>107+i*(1066/(names.le
 const plate=(k,size=30)=>`<span class="principle-icon" style="--size:${size}px">${ic(k)}</span>`
 const concept=(icon,name,body)=>`<div class="rise">${plate(icon,41)}<h3>${name}</h3><p>${body}</p></div>`
 add('problem','white','Planteamiento del problema',`
- <h2 class="rise">Después de leer un perfil, ¿cómo decidir<br>qué probar en la vida cotidiana?</h2>
+ <h2 class="rise">Una sugerencia cambia cuando<br>conocemos la situación de Ana</h2>
  <div class="problem-split">
-  <div class="rise">${plate('SlidersHorizontal',44)}<h3>El cuestionario</h3><p>Un informe resume cómo la persona dice que actúa. Para entender una cifra necesita saber qué respuestas se usaron.</p></div>
-  <div class="rise">${plate('PencilLine',44)}<h3>El relato personal</h3><p>El chat puede proponer una explicación convincente. Para discutirla, la persona necesita volver a lo que escribió.</p></div>
+  <div class="rise">${plate('SlidersHorizontal',44)}<h3>Una consulta breve</h3><p>Ana quiere retomar el dibujo. La IA puede sugerirle que reserve tiempo para practicar, algo que ella ya hace.</p></div>
+  <div class="rise">${plate('PencilLine',44)}<h3>Dos detalles de su relato</h3><p>Le cuesta mostrar lo que dibuja. A la vez, le entusiasma salir el sábado a dibujar con una amiga.</p></div>
  </div>
- <div class="problem-end rise">${plate('MagnifyingGlass',45)}<p>El problema de ingeniería es conservar esas fuentes al pasar de la lectura a la acción. <strong>Umbra las vincula con el chat y permite elegir una actividad y retomar el avance.</strong></p></div>`)
+ <div class="problem-end rise">${plate('MagnifyingGlass',45)}<p><strong>Empezar en compañía y mostrar un dibujo son decisiones distintas.</strong> Umbra permite volver a los relatos, revisar la sugerencia y elegir un paso.</p></div>`)
 add('objective','ink','Objetivo general y objetivos específicos',`
  <h2 class="rise">Desarrollar una plataforma web de autoconocimiento que vincule experiencias personales con una lectura orientativa y actividades de reflexión, mediante una arquitectura híbrida de inteligencia artificial.</h2>
  <div class="objective-grid">
@@ -71,11 +71,11 @@ add('objective','ink','Objetivo general y objetivos específicos',`
  </div>
  <p class="target-audience rise">Para adultos de habla hispana. El alcance es orientativo y excluye el diagnóstico psicológico.</p>`)
 add('engineering spec','paper','Relevamiento documental · Requisitos de la solución',`
- ${titleBlock('¿Cómo se convirtió el problema en requisitos?','El relevamiento comparó los cuestionarios de 16Personalities y Truity, las recomendaciones de Crystal Knows y el chat de The Pattern. De sus formas de presentar resultados se derivaron requisitos para Umbra.')}
- <div class="spec-body rise">${rowTable(['Pregunta de la persona','Decisión de diseño','Prueba de aceptación'],[
- ['¿Cómo salió ese número?','Mostrar la clave y los seis aportes de cada promedio.','Modificar una respuesta y repetir la cuenta a mano.'],
- ['¿De dónde sacó esa idea?','Vincular la interpretación con las respuestas que cita.','Volver al chat y encontrar los fragmentos originales.'],
- ['¿Qué significa la predicción?','Exigir evidencia antes de publicar cifras individuales.','Comparar el error con una referencia simple.']
+ ${titleBlock('Del relevamiento a los requisitos','Se comparó la documentación de 16Personalities, Truity, Crystal y The Pattern. A partir de esas fuentes se modelaron los recorridos, sin observar usuarios ni relevar una organización real.')}
+ <div class="spec-body rise">${rowTable(['Necesidad','Decisión de diseño','Prueba de aceptación'],[
+ ['Rehacer un cálculo','Mostrar la clave y los seis aportes de cada promedio.','Modificar una respuesta y repetir la cuenta a mano.'],
+ ['Revisar una interpretación','Vincular la interpretación con las respuestas que cita.','Volver al chat y encontrar los fragmentos originales.'],
+ ['Entender una predicción','Exigir evidencia antes de publicar cifras individuales.','Comparar el error con una referencia simple.']
  ])}</div>
  ${takeaway('<strong>HU-05.</strong> Esta historia de usuario pide que se pueda reconstruir el procedimiento y entender sus límites.','MagnifyingGlass')}`)
 const symbols={
@@ -97,7 +97,7 @@ add('engineering ideas','paper','Marco teórico · Integración en el diseño',`
  </div>
  ${takeaway('La aplicación no convierte una puntuación de Big Five en una función de Jung ni en un arquetipo.','CirclesThree')}`)
 add('engineering origins','white','Solución de ingeniería · Separar el origen de los resultados',`
- ${titleBlock('¿Qué calcula Umbra y qué genera la IA?','El sistema guarda por separado los datos que aporta la persona, la salida del predictor y la lectura generada. Así puede aplicar un criterio de verificación distinto en cada caso.')}
+ ${titleBlock('El origen de cada resultado','El sistema guarda por separado los datos que aporta la persona, la salida del predictor y la lectura generada. Así puede aplicar un criterio de verificación distinto en cada caso.')}
  <div class="origin-table rise">
   <div class="origin-top"><span>Entrada</span><span>Procedimiento</span><span>Qué recibe la persona</span></div>
   ${[
@@ -129,7 +129,7 @@ add('engineering machine-learning','ink','Modelo propio de aprendizaje automáti
  ${takeaway('El servicio Python usa el modelo inicial, ridge_v1. El candidato reentrenado con textos en español se evaluó por separado.','Function')}`)
 
 add('engineering architecture','ink','Arquitectura · Diagrama de componentes',`
- ${titleBlock('¿Dónde se procesa lo que escribe la persona?','Next.js verifica la sesión y el consentimiento. Su API, el conjunto de operaciones que ofrece el servidor, conecta la interfaz con la base de datos, el predictor y el servicio de lenguaje.')}
+ ${titleBlock('El recorrido de los datos en la aplicación','Next.js verifica la sesión y el consentimiento. Su API, el conjunto de operaciones que ofrece el servidor, conecta la interfaz con la base de datos, el predictor y el servicio de lenguaje.')}
  ${diagram('arch','El navegador se comunica con Next.js. El servidor consulta Supabase, envía la escritura propia a FastAPI y contexto autorizado a Claude. Las líneas discontinuas indican lo que retorna cada uno.',
  node(0,149,280,110,'Navegador','React · Interfaz','UserCircle')+
  lineArrow(183,281,525,'arch','Datos de entrada',0)+lineArrow(229,525,281,'arch','Vista y respuesta',7,true)+
@@ -145,7 +145,7 @@ add('engineering architecture','ink','Arquitectura · Diagrama de componentes',`
  label(2,340,'→  Solicitud','key','start')+label(2,379,'┄  Respuesta del servicio','key','start'),410)}
  ${takeaway('FastAPI expone el modelo de aprendizaje automático por HTTP. Claude se encarga de redactar la interpretación.','GearSix')}`)
 add('engineering sequence','white','Flujo de datos · Del formulario al perfil',`
- ${titleBlock('¿Qué partes de la entrevista recibe cada modelo?','El predictor recibe las respuestas libres. Para proponer una interpretación, Claude también recibe las elecciones que la persona marcó en la entrevista.')}
+ ${titleBlock('Dos usos de la entrevista','El predictor recibe las respuestas libres. Para proponer una interpretación, Claude también recibe las elecciones que la persona marcó en la entrevista.')}
  ${seq('intro',['React','API de Umbra','Supabase','Modelo de ML','Claude'],[
  [0,1,'ID de sesión','POST /api/analyze'],
  [1,2,'Consulta del titular','Sesión completa y consentimiento'],
@@ -173,26 +173,26 @@ add('engineering entity','paper','Persistencia · Modelo relacional simplificado
  ${takeaway('Antes de una escritura privilegiada, el servidor también verifica la titularidad del registro.','Keyhole')}`)
 
 add('engineering context','ink','Conversación · POST /api/chat',`
- ${titleBlock('¿Qué información recibe Claude en el chat?','La persona puede autorizar el uso de su perfil o limitar la consulta al mensaje actual. El servidor prepara cada pedido según la opción elegida.')}
+ ${titleBlock('El mismo pedido con y sin la entrevista','En dos conversaciones nuevas, Ana pidió un paso concreto para retomar el dibujo el sábado. Solo cambió el acceso al contexto de su cuenta.')}
  <div class="channel rise">
   <div class="twopaths">
-   <div><small>Con mi contexto</small><p>Mensaje, datos habilitados del perfil e historial reciente disponible.</p></div>
-   <div><small>Solo mi mensaje</small><p>Consulta actual. Se excluyen el perfil y el historial del pedido.</p></div>
+   <div><small>Con mi contexto</small><p>Con la entrevista, el chat sugirió dibujar un detalle de una fachada. Citó las respuestas 3 y 8.</p></div>
+   <div><small>Solo mi mensaje</small><p>Sin perfil ni historial, sugirió dibujar un objeto cercano durante veinte minutos.</p></div>
   </div>
   <div class="bridge">${diagram('pass','Ambas opciones pasan por el control de permisos y la revisión de seguridad.','<path class="edge" d="M0 77 H35 Q52 77 52 96V245Q52 262 35 262H0"/>'+wire('M52 170 H95','pass',2),340).replace('1280 340','100 340')}</div>
   <div class="middle"><div>${ic('ShieldCheck')}<h3>API de Umbra</h3><p>Controla acceso, consentimiento y revisión del mensaje.</p></div></div>
   <div class="bridge">${ic('ArrowRight')}</div>
-  <div class="middle"><div>${ic('ChatCircle')}<h3>Claude</h3><p>Genera la respuesta con la información recibida.</p></div></div>
+  <div class="middle"><div>${ic('ChatCircle')}<h3>Claude</h3><p>Redacta con los datos que recibió.</p></div></div>
  </div>
- ${takeaway('«Solo mi mensaje» cambia el contexto enviado. La conversación se sigue guardando en la cuenta.','Info')}`)
+ ${takeaway('Las dos respuestas se guardaron en la cuenta. El ensayo muestra qué fuentes se usaron. La utilidad requiere otra evaluación.','Info')}`)
 const items=[[4,'Formal, constante'],[9,'Que mantiene todo limpio y ordenado'],[11,'Tenaz, que trabaja hasta terminar la tarea'],[17,'Que tiende a ser desorganizado/a'],[23,'A quien le cuesta empezar las tareas'],[25,'Que puede ser algo descuidado/a']]
 const choices=['Muy en desacuerdo','Algo en desacuerdo','Neutral, sin opinión','Algo de acuerdo','Muy de acuerdo']
 const baseRaw=items.map(([n])=>evidence.answers[n-1])
 // The thesis, offline workspace and rehearsal all use this fictional interview.
 let raw=baseRaw.slice(),sel=4
 add('mean','white','El cuestionario opcional',`
- <h2 class="rise">¿Cómo se calcula el promedio de responsabilidad?</h2>
- <p class="deck-lead rise">El BFI-2-S es el inventario breve de los cinco grandes. Agrupa 30 frases en cinco dimensiones. Cada promedio usa seis respuestas de 1 a 5. En las frases inversas se resta la respuesta a seis.</p><div class="scale-editor rise">
+ <h2 class="rise">La responsabilidad según las respuestas de Ana</h2>
+ <p class="deck-lead rise">El BFI-2-S es un cuestionario breve de 30 frases. Cada promedio reúne seis respuestas de 1 a 5. Si una frase expresa el rasgo en sentido contrario, se resta la respuesta de seis.</p><div class="scale-editor rise">
   <div class="scale-head"><div class="example-chooser" aria-label="Caso de la tesis"><b>Ana · pág. 26</b></div><small>Aporte por frase</small><button id="resetScale" class="plain">${ic('ArrowCounterClockwise')} Restablecer</button></div>
   <div class="contributions" id="contrib" role="group" aria-label="Elegir una frase">${items.map(([id],i)=>`<button data-item="${i}" aria-pressed="${i===sel}"><span>Frase ${id}</span><strong></strong></button>`).join('')}</div>
   <div class="q-line"><span id="phrase"></span><span id="kind"></span></div>
@@ -215,10 +215,10 @@ add('incident','white','Aplicación · Un error observado en una prueba',`
  </div><div class="bus-img reveal">${fig('viaje','Una pasajera observa fachadas desde la ventanilla. El cuaderno sigue cerrado.')}</div>`)
 add('evidence-pair','paper','Aplicación · Caso ficticio de Ana',`
  <div class="scene-left">
-  <h2 class="rise">¿Empezar acompañada<br>o mostrar el dibujo?</h2>
+  <h2 class="rise">Dibujar juntas y<br>mostrar el dibujo</h2>
   <p class="lead rise">A Ana le entusiasma dibujar con una amiga, pero le cuesta mostrar lo que hace.</p>
-  <p class="lead rise">El chat sugiere dibujar juntas sin mostrar el cuaderno. ¿Le resulta más fácil empezar así?</p>
-  <p class="modest rise">Todavía se desconoce el resultado de esa prueba.</p>
+  <p class="lead rise">El chat le propone empezar juntas y guardar el cuaderno. Otra actividad le permite compartir un dibujo si lo desea.</p>
+  <p class="modest rise">La elección queda en manos de Ana.</p>
  </div>
  <div class="evidence rise">
   <div class="ev-title">${ic('Quotes')}<span>Las dos respuestas de Ana</span></div>
@@ -241,8 +241,8 @@ add('live','ink','Demostración',`
 
 
 
-add('engineering history','white','Modelo de aprendizaje automático · Datos de la primera versión',`
- ${titleBlock('El modelo inicial se entrenó sobre todo con textos en inglés','Para investigar si serviría en español había que separar dos preguntas. ¿Cambian los resultados al traducir el mismo texto? ¿Qué ocurre con relatos producidos originalmente en español?')}
+add('engineering history','white','Modelo de aprendizaje automático · Datos de entrenamiento',`
+ ${titleBlock('El modelo inicial se entrenó sobre todo con textos en inglés','Se estudió el efecto de traducir los mismos ensayos. Después se entrenaron modelos con transcripciones de personas que se expresaron originalmente en español.')}
  <div class="corpus-grid rise">
   <section>${plate('BookOpen',38)}<h3>Datos de partida</h3>
    <p><b>2.467</b> ensayos en inglés con etiquetas binarias, 0 o 1.</p>
@@ -265,12 +265,12 @@ add('engineering splits','paper','Preparación de datos · PersonText',`
  <div><div class="partition-heading"><strong>30</strong><p><b>Adultos de prueba</b>89 relatos únicos de la versión 2</p></div>${people(30,'reserved')}<p class="duplicate">Se retiró la segunda copia de un relato duplicado. Se conservaron los 30 autores.</p></div></div>
  ${takeaway('Cada adulto contó una vez. Queda por comprobar si el modelo funciona con textos escritos en Umbra.','UserCircle')}`)
 add('engineering compare-inputs','paper','Diseño experimental · Modelos de referencia',`
- ${titleBlock('¿Aporta información leer el texto de cada autor?','Se buscó estimar la puntuación del autor para cada rasgo. Se usaron valores IPIP reescalados de 0 a 100. El cuestionario BFI-2-S de la aplicación se calcula aparte, de 1 a 5.')}
+ ${titleBlock('El promedio del grupo como punto de partida','Se buscó estimar la puntuación del autor para cada rasgo. Se usaron valores IPIP reescalados de 0 a 100. El cuestionario BFI-2-S de la aplicación se calcula aparte, de 1 a 5.')}
  <div class="alternatives">
  ${[
- ['Minus','Media constante','¿Qué pasa si se ignora el texto?','Asigna a todos la media del grupo de desarrollo para ese rasgo.'],
- ['TextAa','TF-IDF y Ridge','¿Alcanza con contar palabras?','TF-IDF pondera palabras y pares. Ridge aprende a combinar sus pesos.'],
- ['Function','DistilBERT y Ridge','¿Mejora al usar el contexto?','DistilBERT representa el significado en contexto. Ridge aprende a partir de sus 768 valores.']
+ ['Minus','Media constante','Un mismo valor para todos','Asigna a todos la media del grupo de desarrollo para ese rasgo.'],
+ ['TextAa','TF-IDF y Ridge','Frecuencia de las palabras','TF-IDF pondera palabras y pares. Ridge aprende a combinar sus pesos.'],
+ ['Function','DistilBERT y Ridge','Palabras en su contexto','DistilBERT representa el significado en contexto. Ridge aprende a partir de sus 768 valores.']
  ].map(([key,t,q,p])=>`<section class="rise">${plate(key,40)}<h3>${t}</h3><b>${q}</b><p>${p}</p></section>`).join('')}
  </div>
  ${takeaway('Se ajustaron cinco regresores nuevos por método de texto. También se midió el error del modelo histórico, sin modificarlo.','GearSix')}`)
@@ -295,7 +295,7 @@ add('engineering latent','ink','Método 2 · DistilBERT y regresión Ridge',`
  ${takeaway('Umbra usa el primer token, [CLS], para resumir la frase. Cada celda es un valor del vector. Los más altos se ven más claros.','SquaresFour')}`)
 const ridge=example.ridge
 add('engineering ridge-work','paper','Implementación · Regresión lineal regularizada',`
- ${titleBlock('¿Qué aprende Ridge a partir de esos números?','Ridge ajusta una ecuación que combina los números del vector para estimar un rasgo. Busca reducir el error y penaliza los pesos muy grandes, que podrían ajustarse demasiado a la muestra.')}
+ ${titleBlock('Ridge combina los números para estimar un rasgo','Ridge ajusta una ecuación que combina los números del vector para estimar un rasgo. Busca reducir el error y penaliza los pesos muy grandes, que podrían ajustarse demasiado a la muestra.')}
  <div class="fit-example rise">
   <div class="train"><h3>Ejemplo con una entrada</h3>
    ${rowTable(['Entrada','Valor conocido'],[['−1','40'],['0','50'],['1','60']])}
@@ -310,7 +310,7 @@ add('engineering ridge-work','paper','Implementación · Regresión lineal regul
  </div>
  ${takeaway('Se ajustaron cinco ecuaciones por método, una por rasgo. Los pesos de DistilBERT quedaron fijos y se aprendieron los de Ridge.','Function')}`)
 add('engineering tuning','white','Método de evaluación · Validación cruzada',`
- ${titleBlock('¿Cómo elegir la penalización sin tocar la prueba final?','Durante el desarrollo se probaron cinco valores de α. En cada ronda se entrena con cuatro partes de los datos y se mide el error en la parte que quedó afuera.')}
+ ${titleBlock('La penalización se eligió con el grupo de desarrollo','Durante el desarrollo se probaron cinco valores de α. En cada ronda se entrena con cuatro partes de los datos y se mide el error en la parte que quedó afuera.')}
  <div class="validation rise">
   <div class="fold-layout">
    <h3>Desarrollo · 80 personas</h3>
@@ -321,7 +321,7 @@ add('engineering tuning','white','Método de evaluación · Validación cruzada'
  </div>
  ${takeaway('Recién después de fijar los modelos se evaluó una vez a los 30 participantes reservados.','Keyhole')}`)
 add('distance','ink','Cómo se midió el error',`
- <h2 class="rise">¿Cuánto se alejó la predicción?</h2>
+ <h2 class="rise">La distancia entre el valor real y el estimado</h2>
  <p class="lead rise">El error absoluto medio (MAE) es el promedio de las distancias entre las estimaciones y los autoinformes. La escala del experimento va de 0 a 100 puntos.</p>
  <div class="math rise"><div><strong id="pred-num">70</strong><small>Predicción</small></div><span>−</span><div><strong>60</strong><small>Autoinforme IPIP</small></div><span>=</span><div><strong id="dist-num" aria-live="polite">10</strong><small>Error absoluto</small></div></div>
  <div class="range-row rise"><span>0</span><div class="range-line"><i></i><input type="range" min="0" max="100" value="70" step="1" id="pred" aria-label="Predicción en el ejemplo"><b></b></div><span>100</span></div>
@@ -334,15 +334,15 @@ add('engineering outcome','white','Resultado principal · 30 participantes de pr
  <div class="groups">${results.map((row,i)=>`<figure><div class="columns">${row.mae.slice(0,3).map((x,j)=>`<div class="col" style="--h:${x/25*100}%;--wait:${.14+i*.07+j*.048}s"><strong>${dec(x)}</strong><i class="s${j}"></i></div>`).join('')}</div><figcaption>${row.name}</figcaption></figure>`).join('')}</div></div>
  ${takeaway('En apertura, la referencia erró por 13,40 puntos y DistilBERT por 15,87. TF-IDF quedó entre ambos.','Function')}`)
 add('engineering gate','ink','Decisión de producto · Criterios experimentales',`
- ${titleBlock('¿Alcanza la evidencia para publicar una cifra individual?','En apertura, las estimaciones tendían a subir con los autoinformes, pero quedaban lejos de sus valores. La decisión exigía cumplir tres condiciones a la vez.')}
+ ${titleBlock('El error impide presentar una cifra individual','En apertura, las estimaciones tendían a subir con los autoinformes, pero quedaban lejos de sus valores. La decisión exigía cumplir tres condiciones a la vez.')}
  <div class="gates rise">${rowTable(['En la dimensión apertura','Criterio interno','Resultado','Decisión'],[
  ['Tamaño del grupo de prueba','30 o más personas','30','Cumple'],
- ['Correlación de Pearson (r)<small>¿Suben juntas la estimación y la referencia?</small>','Mayor que 0,30','0,373','Cumple'],
- ['Coeficiente de determinación (R²)<small>¿Baja el error cuadrático frente a la media de prueba?</small>','Mayor que 0,20','−0,742','Insuficiente']
+ ['Correlación de Pearson (r)<small>Relación entre la estimación y la referencia</small>','Mayor que 0,30','0,373','Cumple'],
+ ['Coeficiente de determinación (R²)<small>Reducción del error frente a la media de prueba</small>','Mayor que 0,20','−0,742','Insuficiente']
  ])}</div>
  ${takeaway('Ningún rasgo superó el umbral de R². El servicio conserva ridge_v1. Sus cifras quedan ocultas y el perfil muestra el autoinforme.','EyeSlash')}`)
 add('engineering parallel','white','Integridad de datos · Un fallo posible en el guardado',`
- ${titleBlock('¿Qué pasa si dos pedidos intentan guardar a la vez?','Para guardar el cuestionario, la API lee el perfil y luego lo actualiza. Si otra operación lo modifica entre esos dos pasos, escribir sobre la copia anterior podría borrar el cambio.')}
+ ${titleBlock('Dos intentos de guardar el mismo perfil','Para guardar el cuestionario, la API lee el perfil y luego lo actualiza. Si otra operación lo modifica entre esos dos pasos, escribir sobre la copia anterior podría borrar el cambio.')}
  ${diagram('sync','Dos solicitudes leen la misma versión del perfil. La primera guarda un cambio. Al intentar actualizar, la segunda encuentra una versión distinta y recibe HTTP 409.',
  label(2,36,'Tiempo','node-head','start')+wire('M130 29 H1268','sync',0)+
  label(3,120,'Pedido A','node-head','start')+label(3,223,'Perfil','node-head','start')+label(3,330,'Pedido B','node-head','start')+
@@ -355,20 +355,20 @@ add('engineering parallel','white','Integridad de datos · Un fallo posible en e
  '<circle cx="712" cy="217" r="7" fill="var(--fg)"/>'+label(741,207,'El perfil ya cambió','flow-txt','start'),375)}
  ${takeaway('El servidor exige el mismo titular y la fecha que acaba de leer. Si la versión cambió, rechaza el segundo guardado.','ShieldCheck')}`)
 add('engineering protection','paper','Prueba de la revisión de mensajes',`
- ${titleBlock('¿Por qué hubo 29 alertas si se esperaban 25?','Se probaron 100 mensajes ficticios. Según las etiquetas internas, 25 requerían una intervención. Se comparó el uso de un filtro previo con el análisis de los cien mensajes por el clasificador.')}
+ ${titleBlock('El chat detectó los 25 casos previstos y alertó en otros 4','Se probaron 100 mensajes ficticios. Según las etiquetas internas, 25 requerían una intervención. Se comparó el uso de un filtro previo con el análisis de los cien mensajes por el clasificador.')}
  <div class="shield-body rise"><div><div class="matrix" role="img" aria-label="25 alertas correctas en negro, 4 adicionales rayadas y 71 mensajes sin alerta en blanco">${Array.from({length:100},(_,i)=>`<i class="${i<25?'yes':i<29?'extra':'clear'}" style="--start:${i*6}ms"></i>`).join('')}</div><div class="swatches"><b></b> Prevista <i></i> Adicional</div></div>
  <div class="confusion">${rowTable(['Decisión','Con filtro','Todos'],[['Alertas correctas','13','25'],['Casos omitidos','12','0'],['Alertas de más','0','4'],['Sin alerta, como se esperaba','75','71']])}
  <p>De las 29 alertas, 25 estaban previstas y cuatro fueron adicionales. La precisión fue del 86,2 %.</p></div>
  </div>
  ${takeaway('Se detectaron los 25 casos previstos. Esa exhaustividad del 100 % corresponde a este conjunto ficticio.','Info')}`)
 add('engineering operations','white','Verificación del prototipo · Pruebas reproducibles',`
- ${titleBlock('¿Qué se comprobó con la cuenta de ensayo?','El 14 de diciembre se probó la aplicación publicada con una cuenta ficticia. Se comprobó cada cambio al volver a abrir la pantalla.')}
+ ${titleBlock('Pruebas en la aplicación publicada','Con cuentas ficticias se completaron la entrevista, el análisis y el cuestionario. También se generó una lectura, se guardó el avance de una actividad y se descargó el informe.')}
  <div class="evidence-grid rise">
- ${[['Chat','Una respuesta nueva vinculó dos referencias. Al reabrir el chat, ambas citas seguían allí.','ChatCircle'],['Actividad','Se marcó un paso, se recargó la cuenta y se comprobó el estado. Después se deshizo la marca.','CheckCircle'],['Exportación','Se descargó el informe de Ana con los resultados del cuestionario y las actividades propuestas.','FilePdf']].map(([name,sym,icon])=>`<div>${ic(icon)}<h3>${name}</h3><p>${sym}</p></div>`).join('')}
+ ${[['Chat','Al reabrir el chat se recuperaron los textos que respaldan la respuesta.','ChatCircle'],['Respaldo','Se recuperaron 68 registros de dos cuentas en PostgreSQL y en el mismo proyecto de Supabase.','FolderOpen'],['Correo','Se entregó la bienvenida y se confirmó la baja de una cuenta temporal. El acceso posterior fue rechazado.','PaperPlaneTilt']].map(([name,sym,icon])=>`<div>${ic(icon)}<h3>${name}</h3><p>${sym}</p></div>`).join('')}
  </div>
- ${takeaway('La restauración se ensayó en PostgreSQL local y el correo en una sola casilla. Queda probar la recuperación remota completa.','StackSimple')}`)
+ ${takeaway('El correo se limitó al titular. El respaldo cubrió los datos de prueba. Queda ensayar la recuperación del servicio completo.','StackSimple')}`)
 add('engineering costs','paper','Factibilidad · Presupuesto del trabajo',`
- ${titleBlock('¿Cuánto costaría sostener el prototipo?','La viabilidad depende del uso de los servicios externos. El presupuesto supone 100 usuarios por mes, con un recorrido y 20 intercambios de chat por persona.')}
+ ${titleBlock('Costos de desarrollo y operación','La viabilidad depende del uso de los servicios externos. El presupuesto supone 100 usuarios por mes, con un recorrido y 20 intercambios de chat por persona.')}
  <div class="cost-work rise"><div class="fixed"><h3>Desarrollo estimado</h3><b>USD 2.920</b><p>280 horas a USD 10 la hora<br>y USD 120 por uso del equipo.</p></div>
  <div class="month"><h3>Operación mensual estimada</h3>
  <div class="ledger"><p><span>100 recorridos × USD 0,48</span><b>USD 48</b></p><p><span>2.000 mensajes × USD 0,0195</span><b>USD 39</b></p><p><span>Alojamiento base</span><b>USD 20</b></p></div>
@@ -380,31 +380,31 @@ add('close','ink','',`
  <div class="lockup rise" aria-label="Umbra">${wordmark}</div>
  <div class="close-copy">
  <h2 class="rise">El objetivo se<br>alcanzó en parte.</h2>
- <p class="lead rise">El informe distingue lo calculado de lo interpretado. Las fuentes se pueden revisar en el chat y la persona elige una actividad.</p>
- <p class="fade rise">El modelo de texto se equivocó más que el promedio. Queda evaluar la utilidad con usuarios y ensayar la recuperación del servicio completo.</p>
+ <p class="lead rise">Ana puede revisar las dos respuestas y decidir si prefiere dibujar acompañada o compartir un dibujo. El sistema conserva su elección.</p>
+ <p class="fade rise">El modelo tuvo más error que el promedio en los cinco rasgos. Queda evaluar con personas la utilidad de las sugerencias.</p>
  <button class="plain rise" data-act="menu">${ic('Rows')} Preguntas y anexos</button></div>
  <div class="signature rise"><strong>Matías Vélez</strong> <span>Ingeniería en Software</span></div>`)
 
 const consult=(text,url)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${text} ${ic('ArrowUpRight')}</a>`
-const laburl='https://github.com/mativelezx/umbra/tree/27866a4e9761953e02370274f923cf64a3486c54/artifacts/audits/persontext-retraining-2026-09-08'
+const laburl='https://github.com/mativelezx/umbra/tree/umbra-cae-unica-20261214/artifacts/audits/persontext-retraining-2026-09-08'
 const reference=(name,head,sub,cols,data,note,parent,style='')=>{
  add('technical annex-'+name+' '+style,'white','Consulta '+name+' · '+materials[stages.length].title,
  `<h2 class="rise">${head}</h2><p class="deck-lead rise">${sub}</p><div class="supp rise">${rowTable(cols,data)}</div>
  <div class="subnote rise">${note}</div>${go(parent,'Volver al tema')}`)
 }
-reference('A','¿Cómo se llega a 3,33 en responsabilidad?','Ana respondió treinta frases. Solo seis corresponden a este rasgo. En las tres últimas se invierte el sentido de la respuesta para que todas aporten en la misma dirección.',
+reference('A','Las seis respuestas que dan 3,33','Ana respondió treinta frases. Solo seis corresponden a este rasgo. En las tres últimas se invierte el sentido de la respuesta para que todas aporten en la misma dirección.',
 ['Ítem','Texto de la frase','Clave','Respuesta','Aporte'],items.map(([id,name],i)=>[id,name,i>=3?'Inversa':'Directa',String(baseRaw[i]),i>=3?'6 − '+baseRaw[i]+' = '+(6-baseRaw[i]):String(baseRaw[i])]),
 '4 + 3 + 5 + 3 + 2 + 3 = 20. El promedio es 20 ÷ 6 = 3,33 sobre 5. Describe las respuestas de Ana.',
 12)
-reference('B','¿Sirvió volver a entrenar el modelo?','En los 30 adultos reservados, el nuevo modelo con DistilBERT redujo el error frente al histórico. La constante siguió por debajo del nuevo modelo en los cinco rasgos.',
+reference('B','El efecto de entrenar con textos en español','En los 30 adultos reservados, el nuevo modelo con DistilBERT redujo el error frente al histórico. La constante siguió por debajo del nuevo modelo en los cinco rasgos.',
 ['Error medio','Histórico','DistilBERT nuevo','TF-IDF nuevo','Constante'],results.map(o=>[o.name,...[3,2,1,0].map(i=>dec(o.mae[i]))]),
 'Producción conserva ridge_v1, basado en ensayos en inglés con etiquetas binarias. Los candidatos se evaluaron por separado.',
 24)
-reference('C','¿Cuánta incertidumbre hay en la comparación?','La diferencia resta el error de la constante al de DistilBERT. Se hicieron 2.000 remuestreos por persona, manteniendo emparejadas las dos predicciones.',
+reference('C','Incertidumbre de la comparación','La diferencia resta el error de la constante al de DistilBERT. Se hicieron 2.000 remuestreos por persona, manteniendo emparejadas las dos predicciones.',
 ['Dimensión','Diferencia','Intervalo del 95 %','R²','Pearson r'],results.map(o=>[o.name,markNumber(o.delta),o.interval.map(x=>dec(x)).join(' a '),dec(o.r2,3),dec(o.r,3)]),
 'Tres intervalos incluyen el cero y admiten diferencias en ambos sentidos. *La orientación de neuroticismo es provisional.',
 25)
-reference('D','¿Qué contrato ofrece el servidor?','Una API es el conjunto de operaciones que el cliente puede solicitar al servidor. Cada operación con datos privados comprueba quién la solicita.',
+reference('D','Datos que recibe y devuelve el servidor','Una API es el conjunto de operaciones que el cliente puede solicitar al servidor. Cada operación con datos privados comprueba quién la solicita.',
 ['Ruta de Umbra','Entrada principal','Control y resultado'],[
  ['/api/analyze','Identificador de entrevista','Lee la sesión completa del titular y crea su perfil.'],
  ['/api/self-report','Perfil, consentimiento y 30 valores','Calcula cinco medias. Detecta cambios durante el guardado.'],
@@ -412,7 +412,7 @@ reference('D','¿Qué contrato ofrece el servidor?','Una API es el conjunto de o
  ['/api/plan','Identificador de perfil','Recupera o genera el plan de actividades.'],
  ['FastAPI · /infer','Texto libre propio','Devuelve estimaciones, versión y estado por dimensión.']
  ],'El navegador usa las rutas de Umbra. La llamada al predictor se realiza desde el servidor.',8)
-reference('E','¿Cómo se organizó la construcción?','La planificación se reconstruyó con entregas, registros y versiones del código. Las historias de usuario describen comportamientos esperados y permiten elegir qué probar.',
+reference('E','Organización del desarrollo','La planificación se reconstruyó con entregas, registros y versiones del código. Las historias de usuario describen comportamientos esperados y permiten elegir qué probar.',
 ['Incremento','Necesidad','Comprobación'],[
  ['S1–S2','Identidad y consentimiento','La sesión habilita el acceso a los datos del titular.'],
  ['S3–S4','Entrevista y devolución','El cálculo se puede reconstruir desde las respuestas.'],
@@ -421,16 +421,16 @@ reference('E','¿Cómo se organizó la construcción?','La planificación se rec
  ['Módulo analítico','Contrastar un modelo propio','Se reservaron autores y se comparó el error.']
  ],'La cronología documenta incrementos y evidencia disponible. Las horas del presupuesto son estimaciones.',
  4)
-reference('F','¿Por qué una métrica favorable no alcanza?','Se quiso estimar un valor continuo. Ordenar a los participantes o separarlos en dos grupos responde a otras preguntas.',
-['Medida','Qué pregunta responde','Cómo leerla'],[
- ['MAE','¿Cuántos puntos se desvía en promedio?','Se promedian distancias absolutas. Menos es mejor.'],
- ['MSE','¿Cuánto pesan los errores grandes?','Se promedian errores al cuadrado. Sirvió para elegir α.'],
- ['R²','¿Se mejora la media del grupo de prueba?','Un resultado negativo indica mayor error cuadrático.'],
- ['Pearson r','¿Los valores varían juntos linealmente?','Puede ser positivo incluso con errores grandes.'],
- ['AUC','¿Ordena bien dos grupos separados por un corte?','0,795 en apertura no equivale al 79,5 % de aciertos.']
+reference('F','Aporte y límites de cada medida','Se quiso estimar un valor continuo. Ordenar a los participantes o separarlos en dos grupos responde a otras preguntas.',
+['Medida','Aspecto evaluado','Cómo leerla'],[
+ ['MAE','Desvío medio en puntos','Se promedian distancias absolutas. Menos es mejor.'],
+ ['MSE','Peso de los errores grandes','Se promedian errores al cuadrado. Sirvió para elegir α.'],
+ ['R²','Mejora frente al promedio de prueba','Un resultado negativo indica mayor error cuadrático.'],
+ ['Pearson r','Asociación lineal entre dos valores','Puede ser positivo incluso con errores grandes.'],
+ ['AUC','Ordenamiento de dos grupos','0,795 en apertura no equivale al 79,5 % de aciertos.']
  ],'La decisión exigía 30 casos como mínimo, R² mayor que 0,20 y r mayor que 0,30 a la vez.',
  25)
-reference('G','¿Cambió el resultado al traducir los mismos textos?','La AUC mide la capacidad de ordenar dos grupos. Un valor de 0,5 equivale al azar. Se usaron los mismos 248 ensayos y el mismo modelo en ambos idiomas.',
+reference('G','Efecto de la traducción en los mismos ensayos','La AUC mide la capacidad de ordenar dos grupos. Un valor de 0,5 equivale al azar. Se usaron los mismos 248 ensayos y el mismo modelo en ambos idiomas.',
 ['Rasgo','AUC original','AUC traducido','Exactitud balanceada al traducir'],translations.map(([name,...row])=>[name,...row.map(n=>dec(n,3))]),
 'Los cinco intervalos de la diferencia entre versiones incluyeron el cero. Esto no demuestra que los idiomas sean equivalentes.',
 16)
@@ -440,6 +440,6 @@ reference('H','Fuentes y materiales de reproducción','Los enlaces abren documen
  ['Lectura de texto',consult('Sanh y colaboradores · DistilBERT, 2019','https://arxiv.org/abs/1910.01108')+' · '+consult('Modelo multilingüe','https://huggingface.co/distilbert/distilbert-base-multilingual-cased')],
  ['Aprendizaje',consult('scikit-learn · TF-IDF','https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html')+' · '+consult('Ridge','https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html')],
  ['Corpus y evaluación',consult('PersonText','https://catalabs.mx/datasets/persontext/')+' · '+consult('Protocolo, código y resultados agregados',laburl)],
- ['Prototipo',consult('Aplicación','https://umbra-sigma.vercel.app/')+' · '+consult('Código de la defensa','https://github.com/mativelezx/umbra/tree/defensa-umbra-20261214')]
+ ['Prototipo',consult('Aplicación','https://umbra-sigma.vercel.app/')+' · '+consult('Código del prototipo','https://github.com/mativelezx/umbra/tree/umbra-cae-unica-20261214')]
  ],'Se utilizó asistencia generativa en código, redacción, ilustraciones y casos ficticios. El alcance se detalla en el TFG.',
  30)

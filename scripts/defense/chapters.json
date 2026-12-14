@@ -12,11 +12,11 @@
   },
   {
     "n": 2,
-    "title": "De una descripción a una decisión",
+    "title": "El contexto de una sugerencia",
     "t": "00:30 a 01:45",
     "section": "Problema y propuesta",
     "icon": "MagnifyingGlass",
-    "source": "Problema, propuesta y aporte de ingeniería · pp. 7, 9–10 y 65.",
+    "source": "Problema, experiencia de Ana y aporte de ingeniería · pp. 7, 9–10 y 65.",
     "pages": [
       7,
       9,
@@ -114,7 +114,7 @@
     "t": "08:35 a 09:40",
     "section": "Sistema y demostración",
     "icon": "ArrowBendUpLeft",
-    "source": "Análisis de la escritura. La secuencia representa la revisión de diciembre · pp. 26, 44 y 57.",
+    "source": "Análisis de la escritura y generación de la lectura · pp. 26, 44 y 57.",
     "pages": [
       26,
       44,
@@ -143,7 +143,7 @@
     "t": "10:35 a 11:25",
     "section": "Sistema y demostración",
     "icon": "ChatCircle",
-    "source": "HU-11, HU-12 y fuentes del chat. Revisión de diciembre · pp. 40, 57, 83 y 86.",
+    "source": "HU-11, contexto del chat y comparación de la consulta · pp. 40, 57, 83 y 86.",
     "pages": [
       40,
       57,
@@ -185,9 +185,11 @@
     "t": "13:10 a 14:00",
     "section": "Sistema y demostración",
     "icon": "Quotes",
-    "source": "Dos fragmentos del caso ficticio. Revisión de diciembre · pp. 34, 70 y 83.",
+    "source": "Relatos de Ana, actividad y propuesta del chat · pp. 34, 53, 65, 70 y 83.",
     "pages": [
       34,
+      53,
+      65,
       70,
       83
     ]
@@ -198,7 +200,7 @@
     "t": "14:00 a 20:00",
     "section": "Sistema y demostración",
     "icon": "Play",
-    "source": "Figuras 5 a 7 de septiembre, demo y pruebas de diciembre · pp. 53–55, 70 y 83.",
+    "source": "Figuras 5 a 7, demostración y pruebas de funcionamiento · pp. 53–55, 70 y 83.",
     "pages": [
       53,
       54,
@@ -372,16 +374,17 @@
   },
   {
     "n": 28,
-    "title": "Qué se pudo comprobar",
+    "title": "Pruebas operativas",
     "t": "31:30 a 32:30",
     "section": "Verificación y cierre",
     "icon": "CheckCircle",
-    "source": "Respaldo local, correo y pruebas con la cuenta ficticia · pp. 57–58, 70 y 83.",
+    "source": "Recuperación de datos, correo al titular y baja de una cuenta · pp. 57–58, 70, 83 y 86.",
     "pages": [
       57,
       58,
       70,
-      83
+      83,
+      86
     ]
   },
   {

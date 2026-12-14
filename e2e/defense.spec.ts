@@ -43,7 +43,10 @@ test('a jury can follow the evidence, change a worked example, and enter the fic
   await expect(active.locator('h1')).toContainText('Plataforma web');
   await expect(page.locator('.source')).toHaveCount(37);
   await go(2);
-  await expect(active.locator('h2')).toContainText('Después de leer un perfil');
+  await expect(active.locator('h2')).toContainText('Una sugerencia cambia cuando');
+  await expect(active).toContainText('mostrar un dibujo');
+  await expect(page.locator('.slide h2').filter({ hasText: '¿' })).toHaveCount(0);
+  await expect(page.locator('.slide .source').filter({ hasText: /septiembre|diciembre|reentrega/i })).toHaveCount(0);
   await go(5);
   await expect(active.locator('.principles svg')).toHaveCount(4);
   await expect(active.locator('.principles img')).toHaveCount(0);
@@ -58,6 +61,14 @@ test('a jury can follow the evidence, change a worked example, and enter the fic
   await go(9);
   await expect(active.locator('.seqhead')).toHaveCount(5);
   await expect(active.locator('path.edge')).toHaveCount(8);
+  await go(11);
+  await expect(active).toContainText('las respuestas 3 y 8');
+  await expect(active).toContainText('un objeto cercano');
+  await expect(active).toContainText('una fachada');
+  await go(28);
+  await expect(active).toContainText('68 registros de dos cuentas');
+  await expect(active).toContainText('El correo se limitó al titular');
+  await expect(active).toContainText('El acceso posterior fue rechazado');
   await go(12);
   // The account and the thesis now share the same six answers.
   const domain = 'conscientiousness';
