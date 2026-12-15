@@ -64,9 +64,11 @@ const folios=JSON.parse(await readFile(new URL('chapters.json',import.meta.url),
 assert.equal(folios.length,38);
 for(const [i,chapter] of folios.entries()){
   assert.equal(chapter.n,i+1);
-  assert.ok(chapter.pages.every(n=>n>=(i===0?0:1)&&n<=106));
+  // 103 sheets, with an unnumbered cover.
+  assert.ok(chapter.pages.every(n=>Number.isInteger(n)&&n>=(i===0?0:1)&&n<=102));
   if(i>0) assert.ok(chapter.source.includes(String(chapter.pages[0])));
 }
 assert.ok(folios[11].pages.includes(26));
 assert.ok(folios[23].pages.includes(96));
 assert.ok(folios[26].pages.includes(82));
+assert.deepEqual(folios[27].pages,[57,58,83,86,88]);

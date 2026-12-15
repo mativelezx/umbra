@@ -43,8 +43,10 @@ test('a jury can follow the evidence, change a worked example, and enter the fic
   await expect(active.locator('h1')).toContainText('Plataforma web');
   await expect(page.locator('.source')).toHaveCount(37);
   await go(2);
-  await expect(active.locator('h2')).toContainText('Una sugerencia cambia cuando');
-  await expect(active).toContainText('mostrar un dibujo');
+  await expect(active.locator('h2')).toContainText('Una misma consulta a la IA');
+  await expect(active).toContainText('Solo el mensaje');
+  await expect(active).toContainText('Con el perfil autorizado');
+  await expect(active).toContainText('El usuario decide cuándo compartir su perfil');
   await expect(page.locator('.slide h2').filter({ hasText: '¿' })).toHaveCount(0);
   await expect(page.locator('.slide .source').filter({ hasText: /septiembre|diciembre|reentrega/i })).toHaveCount(0);
   await go(5);
@@ -66,9 +68,11 @@ test('a jury can follow the evidence, change a worked example, and enter the fic
   await expect(active).toContainText('un objeto cercano');
   await expect(active).toContainText('una fachada');
   await go(28);
-  await expect(active).toContainText('68 registros de dos cuentas');
-  await expect(active).toContainText('El correo se limitó al titular');
-  await expect(active).toContainText('El acceso posterior fue rechazado');
+  await expect(active).toContainText('En otra instalación se recuperaron 68 registros');
+  await expect(active).toContainText('Cada cuenta accedió solo a sus datos');
+  await expect(active).toContainText('El titular recibió la bienvenida y el enlace de baja');
+  await expect(active).toContainText('El alta y el cambio de clave se probaron en un buzón local');
+  await expect(active).toContainText('26,2 segundos con la base y la autenticación ya instaladas');
   await go(12);
   // The account and the thesis now share the same six answers.
   const domain = 'conscientiousness';
@@ -138,6 +142,48 @@ test('a jury can follow the evidence, change a worked example, and enter the fic
   await expect(page.locator('#toc')).toBeVisible();
   await page.locator('#toc [data-to="38"]').click();
   await expect(active.locator('a[href^="https:"]')).toHaveCount(9);
+  await expect(active.getByRole('link', { name: 'Código del prototipo' })).toHaveAttribute(
+    'href', 'https://github.com/mativelezx/umbra/tree/8b02d22ca5331bcc2e47bd81cde4b441f384ab56',
+  );
   expect(traffic).toEqual([]);
   expect(issues).toEqual([]);
+});
+
+test('the short talk follows 21 screens, keeps the annexes and can switch back to the full talk', async ({ page, context }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  if (offline) await context.route(/^https?:/, route => route.abort());
+  await page.goto(address);
+  const active = page.locator('.slide.active');
+  const ready = () => expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  await ready();
+  await page.keyboard.press('h');
+  const help = page.locator('#help');
+  await expect(help).toContainText('Guion completo de 35 minutos');
+  await expect(help.getByText('Abrir respaldo PDF')).toHaveAttribute('href', 'https://umbra-sigma.vercel.app/defensa.pdf');
+  await expect(help.getByText('Ver recorrido grabado')).toHaveAttribute('href', 'https://umbra-sigma.vercel.app/defensa-recorrido.mp4');
+  await help.getByText('Usar guion breve').click();
+  await expect(page).toHaveURL(/\?ritmo=breve#1$/);
+  await ready();
+  const route = [1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 14, 15, 16, 17, 18, 23, 24, 25, 27, 28, 30];
+  for (const n of route) {
+    if (n !== 1) await page.keyboard.press('ArrowRight');
+    await expect(active).toHaveAttribute('data-n', String(n));
+  }
+  await page.keyboard.press('ArrowLeft');
+  await expect(active).toHaveAttribute('data-n', '28');
+  await page.keyboard.press('m');
+  await page.locator('#toc [data-to="38"]').click();
+  await expect(active).toHaveAttribute('data-n', '38');
+  await page.keyboard.press('h');
+  await expect(help).toContainText('Guion breve de 26 minutos y medio');
+  await help.getByText('Usar guion completo').click();
+  await expect(page).toHaveURL(/\?ritmo=completo#1$/);
+  await ready();
+  await expect(active).toHaveAttribute('data-n', '1');
+  await page.keyboard.press('m');
+  await page.locator('#toc [data-to="8"]').click();
+  await page.keyboard.press('ArrowRight');
+  await expect(active).toHaveAttribute('data-n', '9');
 });

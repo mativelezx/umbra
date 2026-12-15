@@ -16,11 +16,12 @@
     "t": "00:30 a 01:45",
     "section": "Problema y propuesta",
     "icon": "MagnifyingGlass",
-    "source": "Problema, experiencia de Ana y aporte de ingeniería · pp. 7, 9–10 y 65.",
+    "source": "Problema, diagnóstico y aporte de ingeniería · pp. 7, 9–10, 33 y 65.",
     "pages": [
       7,
       9,
       10,
+      33,
       65
     ]
   },
@@ -42,12 +43,15 @@
     "t": "02:45 a 03:45",
     "section": "Problema y propuesta",
     "icon": "CheckCircle",
-    "source": "Tabla 1, relevamiento documental y requisito HU-05 · pp. 21, 26, 30 y 38.",
+    "source": "Antecedentes, diagnóstico y requisitos HU-05 y HU-11 · pp. 9, 19–21, 33, 38 y 40.",
     "pages": [
+      9,
+      19,
+      20,
       21,
-      26,
-      30,
-      38
+      33,
+      38,
+      40
     ]
   },
   {
@@ -143,12 +147,13 @@
     "t": "10:35 a 11:25",
     "section": "Sistema y demostración",
     "icon": "ChatCircle",
-    "source": "HU-11, contexto del chat y comparación de la consulta · pp. 40, 57, 83 y 86.",
+    "source": "HU-11, contexto del chat y comparación de la consulta · pp. 40, 57, 83, 86 y 88.",
     "pages": [
       40,
       57,
       83,
-      86
+      86,
+      88
     ]
   },
   {
@@ -185,10 +190,11 @@
     "t": "13:10 a 14:00",
     "section": "Sistema y demostración",
     "icon": "Quotes",
-    "source": "Relatos de Ana, actividad y propuesta del chat · pp. 34, 53, 65, 70 y 83.",
+    "source": "Relatos de Ana, actividad y propuesta del chat · pp. 34, 53, 57, 65, 70 y 83.",
     "pages": [
       34,
       53,
+      57,
       65,
       70,
       83
@@ -256,12 +262,12 @@
     "t": "22:50 a 23:55",
     "section": "Evaluación del modelo",
     "icon": "TextAa",
-    "source": "TF-IDF. El ejemplo de cuatro textos es didáctico · pp. 17, 25, 95 y 101.",
+    "source": "TF-IDF. El ejemplo de cuatro textos es didáctico · pp. 17, 25, 95 y 100.",
     "pages": [
       17,
       25,
       95,
-      101
+      100
     ]
   },
   {
@@ -270,13 +276,13 @@
     "t": "23:55 a 25:00",
     "section": "Evaluación del modelo",
     "icon": "SquaresFour",
-    "source": "DistilBERT. Representación del texto con los pesos fijos · pp. 17, 57, 78, 95 y 100.",
+    "source": "DistilBERT. Representación del texto con los pesos fijos · pp. 17, 57, 78, 95 y 99.",
     "pages": [
       17,
       57,
       78,
       95,
-      100
+      99
     ]
   },
   {
@@ -285,12 +291,12 @@
     "t": "25:00 a 26:05",
     "section": "Evaluación del modelo",
     "icon": "Function",
-    "source": "Ridge. El ejemplo con una sola entrada es didáctico · pp. 17, 78, 95 y 101.",
+    "source": "Ridge. El ejemplo con una sola entrada es didáctico · pp. 17, 78, 95 y 99.",
     "pages": [
       17,
       78,
       95,
-      101
+      99
     ]
   },
   {
@@ -299,11 +305,11 @@
     "t": "26:05 a 26:55",
     "section": "Evaluación del modelo",
     "icon": "SelectionAll",
-    "source": "Validación interna y participantes reservados · pp. 25, 95 y 101.",
+    "source": "Validación interna y participantes reservados · pp. 25, 95 y 100.",
     "pages": [
       25,
       95,
-      101
+      100
     ]
   },
   {
@@ -312,11 +318,11 @@
     "t": "26:55 a 27:40",
     "section": "Evaluación del modelo",
     "icon": "Minus",
-    "source": "Error por participante y tabla 42. Ejemplo didáctico · pp. 95–96 y 102.",
+    "source": "Error por participante y tabla 42. Ejemplo didáctico · pp. 95–96 y 100.",
     "pages": [
       95,
       96,
-      102
+      100
     ]
   },
   {
@@ -337,10 +343,11 @@
     "t": "28:45 a 29:50",
     "section": "Evaluación del modelo",
     "icon": "EyeSlash",
-    "source": "Criterios experimentales, tabla 43. El R² utiliza la media de prueba · pp. 79 y 96.",
+    "source": "Criterios experimentales, tabla 43. El R² utiliza la media de prueba · pp. 79, 96 y 100.",
     "pages": [
       79,
-      96
+      96,
+      100
     ]
   },
   {
@@ -349,13 +356,13 @@
     "t": "29:50 a 30:35",
     "section": "Verificación y cierre",
     "icon": "ClockClockwise",
-    "source": "HU-05 y tabla 13. Conflicto simulado en una prueba de la API · pp. 26, 38–39, 49 y 105.",
+    "source": "HU-05 y tabla 13. Conflicto simulado en una prueba de la API · pp. 26, 38–39, 48 y 102.",
     "pages": [
       26,
       38,
       39,
-      49,
-      105
+      48,
+      102
     ]
   },
   {
@@ -364,12 +371,13 @@
     "t": "30:35 a 31:30",
     "section": "Verificación y cierre",
     "icon": "ShieldCheck",
-    "source": "Anexo C y control del chat. Etiquetas internas sin revisión externa · pp. 81–82 y 86–87.",
+    "source": "Anexo C y control del chat. Etiquetas internas sin revisión externa · pp. 81–82 y 86–88.",
     "pages": [
       81,
       82,
       86,
-      87
+      87,
+      88
     ]
   },
   {
@@ -378,13 +386,13 @@
     "t": "31:30 a 32:30",
     "section": "Verificación y cierre",
     "icon": "CheckCircle",
-    "source": "Recuperación de datos, correo al titular y baja de una cuenta · pp. 57–58, 70, 83 y 86.",
+    "source": "Prueba publicada, recuperación independiente y correo · pp. 57–58, 83, 86 y 88.",
     "pages": [
       57,
       58,
-      70,
       83,
-      86
+      86,
+      88
     ]
   },
   {
@@ -446,11 +454,11 @@
     "t": "Consulta C",
     "section": "Anexos técnicos",
     "icon": "Function",
-    "source": "Tablas 43 y 44. Intervalos y orientación provisional de neuroticismo · pp. 96–97 y 102.",
+    "source": "Tablas 43 y 44. Intervalos y orientación provisional de neuroticismo · pp. 96–97 y 100.",
     "pages": [
       96,
       97,
-      102
+      100
     ]
   },
   {
@@ -519,7 +527,7 @@
     "t": "Consulta H",
     "section": "Anexos técnicos",
     "icon": "BookOpen",
-    "source": "Asistencia generativa, referencias y evidencia de reproducción · pp. 24, 69, 71–76, 81 y 97.",
+    "source": "Metodología, fuentes y reproducción del experimento · pp. 24, 69, 71–76, 81 y 97.",
     "pages": [
       24,
       69,

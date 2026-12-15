@@ -6,6 +6,8 @@ Trabajo Final de Graduación de Ingeniería en Software, Universidad Siglo 21. E
 
 La [aplicación](https://umbra-sigma.vercel.app) y la [presentación](https://umbra-sigma.vercel.app/defensa) utilizan el caso ficticio de Ana. La cuenta preparada se entrega por separado. No ingreses información privada en la demostración.
 
+La presentación permite recorrer el [guion breve](https://umbra-sigma.vercel.app/defensa?ritmo=breve#1) o el completo. La tecla **H** abre los controles para cambiar de guion y acceder al [PDF de las diapositivas](https://umbra-sigma.vercel.app/defensa.pdf) y al [video del recorrido](https://umbra-sigma.vercel.app/defensa-recorrido.mp4). La tecla **M** abre el índice con los ocho anexos.
+
 1. Ana dibuja al volver a casa y le cuesta mostrar el cuaderno. En la respuesta 8 cuenta que acordó salir a dibujar con una amiga. En **Perfil** se pueden leer las ocho respuestas, abrir otras explicaciones y revisar las fuentes.
 2. En **Tu cuestionario**, desplegá responsabilidad y elegí **Ver el cálculo**. Las seis respuestas, con las inversiones correspondientes, suman 20. Su promedio es 3,33 sobre 5.
 3. En **Chat**, buscá «retomar el dibujo». Abrí la conversación y el detalle de sus fuentes. La respuesta guardada diferencia salir a dibujar con alguien de decidir cuándo mostrar lo dibujado.
@@ -102,10 +104,10 @@ No ejecutar entrenamiento, `make clean` o `dvc repro` para grabar la demo: puede
 | Recorrido publicado | Consentimiento, ocho respuestas, análisis, cuestionario completo, lectura, chat, guardado de pasos y descarga de informe en el navegador con cuentas ficticias. |
 | Contexto | Con el mismo pedido de una actividad para retomar el dibujo, sin el perfil apareció una sugerencia sobre un objeto cercano. Con el perfil se sugirió una fachada y se pudieron abrir las respuestas 3 y 8. El resultado documenta una ejecución y no mide utilidad. |
 | Mensajes sensibles | Al revisar los 100 ejemplos ficticios se identificaron los 25 casos previstos y hubo cuatro alertas adicionales. El chat interrumpe la respuesta si falla el clasificador. Se requiere evaluación independiente. |
-| Respaldo | Se cifraron 68 registros de nueve tablas de dos cuentas de ensayo. Desde el soporte externo se restauraron los datos en PostgreSQL 17 y en dos cuentas nuevas del mismo proyecto Supabase. Se contrastaron las filas, las sesiones y el aislamiento. Se retiraron las cuentas temporales. |
-| Baja | Con una cuenta temporal confirmada por administración se verificaron bienvenida, correo de confirmación de borrado, baja, ausencia del perfil y rechazo de ingreso. Envío restringido al titular. |
+| Respaldo | Se recuperaron 68 registros de nueve tablas de dos cuentas ficticias a partir de una copia cifrada en un soporte externo. En una instalación independiente se cotejaron los campos, se comprobó que cada cuenta accediera solo a sus datos y se volvió a solicitar el consentimiento para usar el chat. |
+| Correo y baja | El titular recibió la bienvenida y el enlace de eliminación. En un servidor de correo aislado se probaron la confirmación del registro y el cambio de contraseña. La baja de la cuenta temporal impidió volver a ingresar. |
 
-El ensayo de restauración cubrió datos de la aplicación y utilizó credenciales nuevas. La recuperación de toda la infraestructura, las credenciales anteriores, los archivos, las tareas y la configuración de los proveedores queda fuera de ese ensayo. Se prevén copias manuales semanales mientras haya datos de ensayo y antes de cambios de estructura. La conservación de copias automáticas diarias no se verificó.
+La importación y el cotejo llevaron 26,2 segundos con la base y la autenticación ya instaladas. Se crearon dos identidades nuevas y se probaron las tres tareas de limpieza en la instalación aislada. La medición excluye la preparación del entorno y las pruebas de la aplicación y del correo. La copia excluye credenciales, consentimientos, archivos externos y configuración del proveedor. Se prevén copias manuales semanales mientras haya datos de ensayo y antes de cambios de estructura. La conservación de copias automáticas diarias no se verificó.
 
 ```bash
 pnpm typecheck
@@ -121,7 +123,7 @@ El ensayo de `scripts/restore-drill.sh` usa un clúster local temporal de Postgr
 
 ## Correo y operación
 
-La [guía de correo](docs/EMAILS.md) distingue los mensajes de la aplicación de los de Supabase Auth. El entorno de demostración limita la bienvenida y el enlace de eliminación a la casilla del titular. El proveedor registró la entrega de ambos mensajes y se confirmó el enlace dentro de su vigencia de cinco minutos. El registro automático y la recuperación de contraseña por correo requieren pruebas específicas. La demostración no ofrece envío a terceros.
+La [guía de correo](docs/EMAILS.md) distingue los mensajes de la aplicación de los de Supabase Auth. El entorno de demostración limita la bienvenida y el enlace de eliminación a la casilla del titular. El proveedor registró la entrega de ambos mensajes y se confirmó el enlace dentro de su vigencia de cinco minutos. En el entorno aislado se rechazó el acceso antes de confirmar el alta. Después del cambio de contraseña se pudo ingresar con la nueva y se rechazó la anterior. La demostración no ofrece envío a terceros.
 
 El presupuesto diario por cuenta limita las solicitudes de generación. Los importes efectivos dependen de la facturación del proveedor. El corte automático de consumo global queda por implementar y comprobar. Si el servicio de generación falla, la aplicación informa el error. Las transcripciones de práctica se usan solo en el ejemplo preparado.
 

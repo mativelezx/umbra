@@ -71,13 +71,25 @@ function display(to,fromURL=false){
  right.innerHTML=ic(to===total?'Rows':'CaretRight')
  right.setAttribute('aria-label',to===total?'Abrir preguntas y anexos':'Siguiente')
  right.title=to===total?'Preguntas y anexos (M)':'Siguiente (→)'
- document.title='Umbra · '+shortNames[to-1]+' · '+folio(to)
+ document.title='Umbra · '+shortNames[to-1]+' · '+folio(to)+(briefMode?' · Guion breve':'')
  if(!fromURL){try{history.replaceState(null,'','#'+to)}catch{location.hash=String(to)}}
  wake(k?2500:4600);skyPaint()
+}
+const briefStages=[1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 14, 15, 16, 17, 18, 23, 24, 25, 27, 28, 30]
+const briefMode=new URLSearchParams(location.search).get('ritmo')==='breve'
+if(briefMode){
+ document.getElementById('ritmo').href='?ritmo=completo#1'
+ document.getElementById('ritmo').textContent='Usar guion completo'
+ document.getElementById('modoactual').textContent='Guion breve de 26 minutos y medio. Las flechas recorren 21 pantallas. El índice conserva todos los temas y anexos.'
 }
 function progress(d){
  if(active===total&&d>0)return openToc()
  if(active===total+1&&d<0)return display(returnFromAnnex)
+ if(briefMode&&active<=total){
+  const next=d>0?briefStages.find(n=>n>active):[...briefStages].reverse().find(n=>n<active)
+  if(next)return display(next)
+  if(active===1&&d<0)return
+ }
  display(active+d)
 }
 function motion(){

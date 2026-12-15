@@ -55,12 +55,12 @@ const seq=(key,names,steps,sub)=>{let pos=names.map((x,i)=>107+i*(1066/(names.le
 const plate=(k,size=30)=>`<span class="principle-icon" style="--size:${size}px">${ic(k)}</span>`
 const concept=(icon,name,body)=>`<div class="rise">${plate(icon,41)}<h3>${name}</h3><p>${body}</p></div>`
 add('problem','white','Planteamiento del problema',`
- <h2 class="rise">Una sugerencia cambia cuando<br>conocemos la situación de Ana</h2>
+ <h2 class="rise">Una misma consulta a la IA<br>con y sin contexto personal</h2>
  <div class="problem-split">
-  <div class="rise">${plate('SlidersHorizontal',44)}<h3>Una consulta breve</h3><p>Ana quiere retomar el dibujo. La IA puede sugerirle que reserve tiempo para practicar, algo que ella ya hace.</p></div>
-  <div class="rise">${plate('PencilLine',44)}<h3>Dos detalles de su relato</h3><p>Le cuesta mostrar lo que dibuja. A la vez, le entusiasma salir el sábado a dibujar con una amiga.</p></div>
+  <div class="rise">${plate('SlidersHorizontal',44)}<h3>Solo el mensaje</h3><p>Si la consulta omite lo que la persona ya intentó, el asistente puede darle una sugerencia demasiado general.</p></div>
+  <div class="rise">${plate('PencilLine',44)}<h3>Con el perfil autorizado</h3><p>El asistente puede consultar antecedentes de la entrevista y los resultados del cuestionario opcional.</p></div>
  </div>
- <div class="problem-end rise">${plate('MagnifyingGlass',45)}<p><strong>Empezar en compañía y mostrar un dibujo son decisiones distintas.</strong> Umbra permite volver a los relatos, revisar la sugerencia y elegir un paso.</p></div>`)
+ <div class="problem-end rise">${plate('MagnifyingGlass',45)}<p><strong>El usuario decide cuándo compartir su perfil.</strong> Desde el chat puede abrir los pasajes citados y revisar el fundamento de la respuesta.</p></div>`)
 add('objective','ink','Objetivo general y objetivos específicos',`
  <h2 class="rise">Desarrollar una plataforma web de autoconocimiento que vincule experiencias personales con una lectura orientativa y actividades de reflexión, mediante una arquitectura híbrida de inteligencia artificial.</h2>
  <div class="objective-grid">
@@ -71,13 +71,13 @@ add('objective','ink','Objetivo general y objetivos específicos',`
  </div>
  <p class="target-audience rise">Para adultos de habla hispana. El alcance es orientativo y excluye el diagnóstico psicológico.</p>`)
 add('engineering spec','paper','Relevamiento documental · Requisitos de la solución',`
- ${titleBlock('Del relevamiento a los requisitos','Se comparó la documentación de 16Personalities, Truity, Crystal y The Pattern. A partir de esas fuentes se modelaron los recorridos, sin observar usuarios ni relevar una organización real.')}
+ ${titleBlock('Del relevamiento a los requisitos','16Personalities y Truity ofrecen cuestionarios de personalidad. Crystal estima estilos de comunicación laboral. The Pattern genera lecturas astrológicas a partir de datos de nacimiento.')}
  <div class="spec-body rise">${rowTable(['Necesidad','Decisión de diseño','Prueba de aceptación'],[
  ['Rehacer un cálculo','Mostrar la clave y los seis aportes de cada promedio.','Modificar una respuesta y repetir la cuenta a mano.'],
- ['Revisar una interpretación','Vincular la interpretación con las respuestas que cita.','Volver al chat y encontrar los fragmentos originales.'],
+ ['Controlar el contexto','Permitir una consulta con o sin perfil.','Repetir el pedido y abrir las fuentes citadas.'],
  ['Entender una predicción','Exigir evidencia antes de publicar cifras individuales.','Comparar el error con una referencia simple.']
  ])}</div>
- ${takeaway('<strong>HU-05.</strong> Esta historia de usuario pide que se pueda reconstruir el procedimiento y entender sus límites.','MagnifyingGlass')}`)
+ ${takeaway('<strong>Relevamiento documental.</strong> Los requisitos surgieron del análisis de fuentes públicas, sin entrevistas ni observación de usuarios.','MagnifyingGlass')}`)
 const symbols={
  five: `<g>${[0,1,2,3,4].map((j)=>`<path d="M${27+j*23} 26V112"/><circle cx="${27+j*23}" cy="${[50,86,41,70,58][j]}" r="6.6" fill="currentColor"/>`).join('')}</g>`,
  functions:`<circle cx="72" cy="69" r="46"/><circle cx="72" cy="69" r="5" fill="currentColor"/><path d="M72 11V35M72 103V127M14 69H38M106 69H130M41 101 60 57 103 37 84 81Z"/><path d="M60 57 103 37 84 81 72 69Z" fill="currentColor"/>`,
@@ -361,12 +361,12 @@ add('engineering protection','paper','Prueba de la revisión de mensajes',`
  <p>De las 29 alertas, 25 estaban previstas y cuatro fueron adicionales. La precisión fue del 86,2 %.</p></div>
  </div>
  ${takeaway('Se detectaron los 25 casos previstos. Esa exhaustividad del 100 % corresponde a este conjunto ficticio.','Info')}`)
-add('engineering operations','white','Verificación del prototipo · Pruebas reproducibles',`
- ${titleBlock('Pruebas en la aplicación publicada','Con cuentas ficticias se completaron la entrevista, el análisis y el cuestionario. También se generó una lectura, se guardó el avance de una actividad y se descargó el informe.')}
+add('engineering operations','white','Verificación del prototipo · Cuentas ficticias',`
+ ${titleBlock('Pruebas de funcionamiento y recuperación','En la web publicada se completaron la entrevista, el análisis y el cuestionario. Se generó una lectura, se guardó el avance de una actividad y se descargó el informe.')}
  <div class="evidence-grid rise">
- ${[['Chat','Al reabrir el chat se recuperaron los textos que respaldan la respuesta.','ChatCircle'],['Respaldo','Se recuperaron 68 registros de dos cuentas en PostgreSQL y en el mismo proyecto de Supabase.','FolderOpen'],['Correo','Se entregó la bienvenida y se confirmó la baja de una cuenta temporal. El acceso posterior fue rechazado.','PaperPlaneTilt']].map(([name,sym,icon])=>`<div>${ic(icon)}<h3>${name}</h3><p>${sym}</p></div>`).join('')}
+ ${[['Chat','Con el perfil habilitado se abrieron dos fuentes. Al omitirlo se excluyeron los antecedentes.','ChatCircle'],['Respaldo','En otra instalación se recuperaron 68 registros. Cada cuenta accedió solo a sus datos.','FolderOpen'],['Correo','El titular recibió la bienvenida y el enlace de baja. El alta y el cambio de clave se probaron en un buzón local.','PaperPlaneTilt']].map(([name,sym,icon])=>`<div>${ic(icon)}<h3>${name}</h3><p>${sym}</p></div>`).join('')}
  </div>
- ${takeaway('El correo se limitó al titular. El respaldo cubrió los datos de prueba. Queda ensayar la recuperación del servicio completo.','StackSimple')}`)
+ ${takeaway('Importar y cotejar los datos llevó 26,2 segundos con la base y la autenticación ya instaladas.','StackSimple')}`)
 add('engineering costs','paper','Factibilidad · Presupuesto del trabajo',`
  ${titleBlock('Costos de desarrollo y operación','La viabilidad depende del uso de los servicios externos. El presupuesto supone 100 usuarios por mes, con un recorrido y 20 intercambios de chat por persona.')}
  <div class="cost-work rise"><div class="fixed"><h3>Desarrollo estimado</h3><b>USD 2.920</b><p>280 horas a USD 10 la hora<br>y USD 120 por uso del equipo.</p></div>
@@ -380,13 +380,13 @@ add('close','ink','',`
  <div class="lockup rise" aria-label="Umbra">${wordmark}</div>
  <div class="close-copy">
  <h2 class="rise">El objetivo se<br>alcanzó en parte.</h2>
- <p class="lead rise">Ana puede revisar las dos respuestas y decidir si prefiere dibujar acompañada o compartir un dibujo. El sistema conserva su elección.</p>
- <p class="fade rise">El modelo tuvo más error que el promedio en los cinco rasgos. Queda evaluar con personas la utilidad de las sugerencias.</p>
+ <p class="lead rise">Con la misma consulta, el asistente usó dos antecedentes del perfil autorizado. Se pudo volver a las fuentes y comprobar las citas.</p>
+ <p class="fade rise">DistilBERT con Ridge tuvo más error que el promedio en los cinco rasgos. Queda evaluar con personas la utilidad de las sugerencias.</p>
  <button class="plain rise" data-act="menu">${ic('Rows')} Preguntas y anexos</button></div>
  <div class="signature rise"><strong>Matías Vélez</strong> <span>Ingeniería en Software</span></div>`)
 
 const consult=(text,url)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${text} ${ic('ArrowUpRight')}</a>`
-const laburl='https://github.com/mativelezx/umbra/tree/umbra-cae-unica-20261214/artifacts/audits/persontext-retraining-2026-09-08'
+const laburl='https://github.com/mativelezx/umbra/tree/8b02d22ca5331bcc2e47bd81cde4b441f384ab56/artifacts/audits/persontext-retraining-2026-09-08'
 const reference=(name,head,sub,cols,data,note,parent,style='')=>{
  add('technical annex-'+name+' '+style,'white','Consulta '+name+' · '+materials[stages.length].title,
  `<h2 class="rise">${head}</h2><p class="deck-lead rise">${sub}</p><div class="supp rise">${rowTable(cols,data)}</div>
@@ -440,6 +440,6 @@ reference('H','Fuentes y materiales de reproducción','Los enlaces abren documen
  ['Lectura de texto',consult('Sanh y colaboradores · DistilBERT, 2019','https://arxiv.org/abs/1910.01108')+' · '+consult('Modelo multilingüe','https://huggingface.co/distilbert/distilbert-base-multilingual-cased')],
  ['Aprendizaje',consult('scikit-learn · TF-IDF','https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html')+' · '+consult('Ridge','https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html')],
  ['Corpus y evaluación',consult('PersonText','https://catalabs.mx/datasets/persontext/')+' · '+consult('Protocolo, código y resultados agregados',laburl)],
- ['Prototipo',consult('Aplicación','https://umbra-sigma.vercel.app/')+' · '+consult('Código del prototipo','https://github.com/mativelezx/umbra/tree/umbra-cae-unica-20261214')]
- ],'Se utilizó asistencia generativa en código, redacción, ilustraciones y casos ficticios. El alcance se detalla en el TFG.',
+ ['Prototipo',consult('Aplicación','https://umbra-sigma.vercel.app/')+' · '+consult('Código del prototipo','https://github.com/mativelezx/umbra/tree/8b02d22ca5331bcc2e47bd81cde4b441f384ab56')]
+ ],'El anexo C documenta los mensajes ficticios de prueba y sus límites. El anexo I contiene los resultados del experimento con PersonText.',
  30)

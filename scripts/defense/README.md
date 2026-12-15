@@ -4,11 +4,14 @@ La ruta pública [defensa](https://umbra-sigma.vercel.app/defensa) abre un HTML 
 
 Los enlaces a la cuenta, los materiales externos y las fuentes bibliográficas requieren conexión. «Ensayar sin conexión» abre el caso ficticio de Ana. Conserva las ocho preguntas y respuestas, las 30 elecciones del cuestionario, la lectura y las seis actividades del ensayo con cuenta. En el chat local, «¿Y lo que escribí?» recupera la respuesta guardada y permite abrir los dos fragmentos citados. Las demás consultas usan ejemplos y reglas locales. El ensayo funciona sin llamar al modelo ni guardar el progreso. La cuenta real requiere iniciar sesión. El sitio ofrece [el PDF](https://umbra-sigma.vercel.app/defensa.pdf) y [el recorrido grabado](https://umbra-sigma.vercel.app/defensa-recorrido.mp4). El PDF y el video son copias de la revisión de diciembre. Revisalos si cambia la aplicación o la exposición.
 
+El [guion breve](https://umbra-sigma.vercel.app/defensa?ritmo=breve#1) recorre 21 pantallas en unos 26 minutos y medio. El completo organiza 30 pantallas en 35 minutos. Son tiempos de ensayo. **H** permite cambiar de guion y **M** abre el índice con las 38 pantallas, incluidos los ocho anexos. Los números de página remiten al escrito de 103 hojas, cuya portada va sin numerar.
+
 ## Reproducir desde la raíz del repositorio
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm defense:export
+node scripts/defense/verify.mjs
 PLAYWRIGHT_BASE_URL=https://umbra-sigma.vercel.app UMBRA_OFFLINE_DEFENSE="$PWD/public/defensa.html" pnpm exec playwright test e2e/defense.spec.ts --workers=1
 ```
 
@@ -18,7 +21,7 @@ El segundo comando genera `public/defensa.html`. En la prueba sin conexión, la 
 
 En la pantalla 11 se resumen dos conversaciones nuevas iniciadas con el mismo pedido ficticio. Se solicitó un paso concreto para retomar el dibujo el sábado y el fundamento de la propuesta. Se alternó el control de contexto. En el segundo caso se cotejaron las referencias con las respuestas 3 y 8. La redacción de una nueva consulta puede variar. La pantalla 14 presenta otro intercambio guardado que se puede revisar en la demostración.
 
-La pantalla 28 informa qué cubrieron la copia cifrada, la restauración, la entrega de los correos y el borrado de una cuenta temporal. La prueba de correo está limitada al titular. El ensayo de recuperación del proyecto completo y la evaluación de utilidad con participantes quedan fuera de estas verificaciones.
+La pantalla 28 resume el ensayo de recuperación en una instalación independiente. Se cotejaron 68 registros de dos cuentas y se verificó que cada una solo accediera a sus datos. Los 26,2 segundos corresponden a la importación y al cotejo con los servicios ya instalados. El titular recibió la bienvenida y el enlace de baja. El registro y la recuperación de contraseña se verificaron en un buzón local. Quedan fuera de estas pruebas la recuperación de toda la infraestructura y la evaluación de utilidad con participantes.
 
 ## Evidencia reproducible
 
