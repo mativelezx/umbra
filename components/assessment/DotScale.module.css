@@ -1,0 +1,9 @@
+.scale { --dot:14px; --gap:5px; display:block; }
+.scale > span:first-child { position:relative; display:block; height:calc((var(--dot) + var(--gap)) * var(--rows,4) + 4px); border-bottom:1.5px solid #bdbdb6; }
+.scale i { position:absolute; left:calc((var(--x) - .5) * 20%); bottom:var(--gap); width:var(--dot); height:var(--dot); margin-left:calc(var(--dot) / -2); border-radius:50%; background:currentColor; translate:0 calc(var(--y) * -1 * (var(--dot) + var(--gap))); }
+.scale i[data-mark] { background:transparent; box-shadow:inset 0 0 0 3.5px currentColor; }
+.scale > span:last-child { display:grid; grid-template-columns:repeat(5,1fr); padding-top:6px; }
+.scale small { text-align:center; font-size:14px; line-height:1.3; color:var(--muted-ink); font-variant-numeric:tabular-nums; }
+@media (prefers-reduced-motion:no-preference) {
+  .scale i { transition:left .6s var(--quick),translate .45s var(--quick); }
+}

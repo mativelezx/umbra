@@ -33,12 +33,7 @@
 /* One finite reveal for each legacy symbolic vector, not a spinning score. */
 .archetype-art { display: inline-flex; }
 .archetype-art > svg > :is(path, circle, rect, line) { transform-origin: 128px 128px; animation: symbol-settle 1200ms var(--art-ease) both paused; }
-.archetype-explorer > svg > path { animation-name: compass-settle; }
-.archetype-creator > svg > rect { animation-name: compass-settle; }
-.archetype-sage > svg > circle { animation-name: symbol-focus; }
 @keyframes symbol-settle { from { opacity: .45; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
-@keyframes compass-settle { from { rotate: -22deg; } to { rotate: 0deg; } }
-@keyframes symbol-focus { from { scale: .9; } to { scale: 1; } }
 
 /* Phosphor controls: feedback on hover, keyboard focus and press. Individual
    translate leaves existing chevron rotations and loading spinners intact. */
@@ -48,73 +43,27 @@
 :where(a, button, [role='tab'], label):is(:hover, :focus-visible) > svg:not(.brand-mark):not(.brand-wordmark) { translate: 2px -1px; }
 :where(a, button, [role='tab']):active > svg:not(.brand-mark):not(.brand-wordmark) { scale: .9; }
 :where(button:disabled, [aria-disabled='true']) > svg { translate: none; scale: none; }
+.brand-link { letter-spacing: -.035em; }
 .brand-mark { overflow: visible; flex-shrink: 0; }
 .brand-wordmark { display: block; flex-shrink: 0; }
+.brand-link .brand-wordmark { max-width: clamp(90px, 10vw, 128px); }
 .brand-mark > path { transform-origin: 24px 24px; transition: transform 420ms var(--art-ease); }
 .brand-link:is(:hover, :focus-visible) .brand-moon { transform: translateY(-2px); }
 .brand-link:is(:hover, :focus-visible) .brand-pages { transform: translateY(1px); }
-@keyframes brand-write { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 
 /* html2canvas uses screen styles, so it also needs the static artwork rule. */
 .pdf-root :is(svg, svg *), .pdf-root .svg-artwork { animation: none !important; transition: none !important; translate: none !important; rotate: none !important; scale: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .svg-artwork, .svg-artwork *, .brand-mark * { animation: none !important; transition: none !important; transition-property: none !important; }
   :where(a, button, [role='tab'], label):is(:hover, :focus-visible, :active) > svg { translate: none !important; scale: none !important; transition: none !important; }
-  .brand-mark > path, .mode-choice:hover .svg-artwork { transform: none !important; }
+  .brand-mark > path { transform: none !important; }
 }
 @media print {
   .svg-artwork, svg, svg * { animation: none !important; transition: none !important; transition-property: none !important; translate: none !important; rotate: none !important; scale: none !important; }
-  .mode-choice:hover .svg-artwork { transform: none !important; }
 }
 
-.analysis-film[data-paused] .turning-sheet { animation:none; }
-@media (prefers-reduced-motion: no-preference) {
-  .chapter-artwork svg > * { animation: ink-detail 1400ms var(--art-ease) both paused; transform-origin: center; transform-box: fill-box; }
-  .chapter-artwork .reading-art-reveal { animation: book-open 1600ms var(--art-ease) both paused; }
-  .chapter-artwork-1 .reading-art-reveal { animation-name: direction-settle; }
-  .chapter-artwork-2 .reading-art-reveal { animation-name: bridge-tension; }
-  .chapter-artwork-3 .reading-art-reveal { animation-name: facet-turn; }
-  .chapter-artwork-4 .reading-art-reveal { animation-name: door-open; }
-  .chapter-artwork[data-art-motion='running'] svg > * { animation-play-state: running; }
-  @keyframes ink-detail { from { opacity: .4; } to { opacity: 1; } }
-  @keyframes book-open { from { transform: scaleX(.4); } to { transform: scaleX(1); } }
-  @keyframes direction-settle { from { transform: rotate(-40deg); } to { transform: rotate(0); } }
-  @keyframes bridge-tension { 0% { transform: scaleY(.65); } 50% { transform: scaleY(1.08); } 100% { transform: scaleY(1); } }
-  @keyframes facet-turn { from { transform: rotate(-12deg) scale(.85); } to { transform: none; } }
-  @keyframes door-open { from { transform: scaleX(.1); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }
-  .activity-illustration > :not(.activity-progress-line) { transform-box: fill-box; transform-origin: center; transition: transform 650ms var(--art-ease), opacity 500ms; }
-  button:is(:hover,:focus-visible) .activity-illustration-walk > path:nth-child(2) { transform: translate(5px,-5px); }
-  button:is(:hover,:focus-visible) .activity-illustration-meal > path:last-of-type { transform: rotate(12deg); }
-  button:is(:hover,:focus-visible) .activity-illustration-write > path:nth-last-of-type(3) { transform: translate(-6px,3px) rotate(-8deg); }
-  button:is(:hover,:focus-visible) .activity-illustration-talk > path:nth-child(2) { transform: translate(6px,-3px); }
-  button:is(:hover,:focus-visible) .activity-illustration-open > path:first-child { transform: scaleX(1.05); }
-}
-@media (prefers-reduced-motion: reduce), print {
-  .reflection-scene *, .chapter-artwork *, .activity-illustration * { animation: none !important; transition: none !important; transform: none !important; }
-}
-.ink-print,.ink-print-frame { position:relative; }
-.ink-print-frame { display:block; width:100%; aspect-ratio:3/2; overflow:hidden; }
-.ink-print img { width:100%; height:100%; object-fit:contain; filter:grayscale(1); }
-.living-ink { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
-.motion-toggle { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; color:#ddd; }
-.ink-print > .motion-toggle { position:absolute; bottom:-10px; right:-10px; background:rgba(0,0,0,.55); }
-.motion-toggle:enabled:hover { color:white; background:#252525; }
-.motion-toggle:disabled { visibility:hidden; }
-.motion-toggle:focus-visible { outline:2px solid white; outline-offset:1px; }
-@media (prefers-reduced-motion:no-preference) {
-  .ink-print[data-playback='running'] .ink-print-frame { animation:ink-arrives .6s var(--art-ease); }
-  .ink-seal { transition:scale .25s var(--art-ease); }
-  .ink-seal g > * { transform-box:fill-box; transform-origin:center; animation:seal-press .56s var(--art-ease) backwards; }
-  .ink-seal g > :nth-child(2) { animation-delay:.08s; }
-  .ink-seal g > :nth-child(3) { animation-delay:.13s; }
-  :is(button,summary):hover .ink-seal { scale:1.065; }
-  @keyframes ink-arrives { from { opacity:.2; clip-path:ellipse(20% 34% at 50% 60%); } to { opacity:1; clip-path:ellipse(88% 88% at 50% 60%); } }
-  @keyframes seal-press { from { transform:translateY(5px); opacity:.45; } }
-}
-@media print { .living-ink,.motion-toggle { display:none; } }
 .progress-count { font:inherit; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .progress-count number-flow-react { display:inline-block; vertical-align:baseline; }
 @media (prefers-reduced-motion:no-preference) {
-  .question-progress [role=progressbar] span { transition:background .42s var(--art-ease); }
   [data-assessment=items] progress::-webkit-progress-value { transition:width .42s var(--art-ease); }
 }

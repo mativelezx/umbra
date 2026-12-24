@@ -69,8 +69,20 @@ function clamp(n: unknown): number {
   return Math.min(100, Math.max(0, Math.round(num)));
 }
 
+/** Adds how long a component worked, for the standard `Server-Timing` header.
+ * The panel in `/por-dentro` shows it. It carries no text and no result. */
+async function timed<T>(marks: string[], name: string, work: Promise<T>): Promise<T> {
+  const started = performance.now();
+  try {
+    return await work;
+  } finally {
+    marks.push(`${name};dur=${Math.round(performance.now() - started)}`);
+  }
+}
+
 export const POST = withErrorHandler(async (req) => {
   const body = AnalyzeInputSchema.parse(await req.json());
+  const marks: string[] = [];
   const response = new Response();
   const supabase = createEdgeClient(req, response);
 
@@ -114,16 +126,16 @@ export const POST = withErrorHandler(async (req) => {
   let mlResult;
   try {
     // Imported AI prose must not stand in for the user's writing in our model.
-    mlResult = await inferBigFive(originalText);
+    mlResult = await timed(marks, 'model', inferBigFive(originalText));
   } catch (e) {
     if (e instanceof MlApiUnavailableError) {
       throw new MlUnavailableError(
-        'El módulo de análisis no está disponible en este momento. Probá de nuevo en unos minutos.',
+        'El análisis no está disponible en este momento. Probá de nuevo en unos minutos.',
       );
     }
     if (e instanceof MlApiError) {
       throw new MlUnavailableError(
-        'El módulo de análisis devolvió un error inesperado. Probá de nuevo.',
+        'El análisis devolvió un error inesperado. Probá de nuevo.',
       );
     }
     throw e;
@@ -169,12 +181,12 @@ export const POST = withErrorHandler(async (req) => {
   let actualCost = 0;
 
   try {
-    const claudeResult = await claudeText({
+    const claudeResult = await timed(marks, 'claude', claudeText({
       system,
       prompt,
       temperature: 0,
       maxTokens: estOutput,
-    });
+    }));
     actualInput = claudeResult.inputTokens;
     actualOutput = claudeResult.outputTokens;
     actualCost = costUsdCents(model, actualInput, actualOutput);
@@ -293,7 +305,7 @@ export const POST = withErrorHandler(async (req) => {
     });
 
     // No raw estimates, symbolic weights or provider reasoning in the UI payload.
-    return { profileId, counts };
+    return Response.json({ ok: true, data: { profileId, counts } }, { headers: { 'Server-Timing': marks.join(', ') } });
   } catch (e) {
     console.error('[analyze] interpret pass or persist failed', e instanceof Error ? e.name : 'invalid_output');
     throw new ClaudeError(e);

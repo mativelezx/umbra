@@ -102,3 +102,17 @@ PLAYWRIGHT_BASE_URL=https://umbra-sigma.vercel.app pnpm exec playwright test --w
 ```
 
 El segundo comando usa datos de prueba en el cuestionario local del navegador y verifica la redirección sin iniciar sesión. No crea cuentas ni envía respuestas al servidor. Ejecutar sin variables de modo demo en la terminal de la segunda prueba.
+
+## Publicación del 23 de diciembre
+
+A pedido del autor, la interfaz de los ADR-029 a 033 reemplazó a la que acompañó la entrega en https://umbra-sigma.vercel.app. La versión entregada sigue disponible en https://umbra-entrega.vercel.app.
+
+| Punto | Registro |
+|---|---|
+| Qué cambia | Pantallas, textos, ilustraciones, comparación de dos respuestas, etiquetas de origen, `/por-dentro` y la presentación de `/defensa`. |
+| Qué no cambia | Base de datos, permisos por cuenta, consentimiento, revisión de riesgo, módulo de aprendizaje automático, modelos de Claude y límites diarios. |
+| Qué recibe Claude de otra forma | En el chat y la lectura, la «propuesta del motor» pasa a llamarse «propuesta de la entrevista». En las actividades, el pedido suma los identificadores de las respuestas que las sostienen. |
+| Modo de datos | Producción, con dos cuentas ficticias. Sin datos de otras personas y sin migraciones. |
+| Pruebas | Vitest, tipos, lint y Playwright en computadora y celular, con la demostración y sin ella. En una dirección previa, con las dos cuentas: 39 aperturas de pantalla sin errores, la demostración completa con dos mensajes y una entrevista de ocho respuestas con los dos modelos. |
+| Vuelta atrás | Promover en Vercel el despliegue de la versión entregada. No toca la base. La interfaz anterior mostraría como texto la marca «Base de Umbra · solo mensaje» de los mensajes nuevos que no citaron. |
+| Riesgo que queda | La interfaz nueva no se probó con personas ajenas al proyecto. La base gratuita se pausa después de siete días sin uso, el alojamiento se detiene si se llega al tope de gasto y el servicio del modelo demora más en el primer pedido. |

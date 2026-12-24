@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { OnDeviceQuestionnaire } from '@/components/assessment/OnDeviceQuestionnaire';
+import { PageRoot } from '@/components/layout/PageRoot';
 
 export const metadata: Metadata = {
   title: 'Cuestionario sin cuenta',
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function QuestionnairePage() {
-  return <OnDeviceQuestionnaire />;
+  return <PageRoot><OnDeviceQuestionnaire /></PageRoot>;
 }

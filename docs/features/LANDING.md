@@ -1,189 +1,39 @@
-# Feature — Landing Page + Auth (Register / Login)
+# Portada e ingreso
 
-## Phase
-2
+Estado al 23 de diciembre de 2026. Reemplaza a la especificación inicial de la Fase 2, que queda en el historial de git. La regla visual está en [DESIGN.md](../../DESIGN.md) y las referencias, en [Patrones y referencias](../patrones-escritorio.md).
 
-## Routes
-- `/` — Landing page (public)
-- `/(auth)/login` — Login form
-- `/(auth)/register` — Registration form
-- `/privacy` — Privacy policy (public)
-- `/terms` — Terms of service (public)
+## Qué tiene que lograr la portada
 
-## Landing page layout
+Que alguien entienda la idea antes de leer una explicación: **la misma pregunta, con o sin tu historia**. Después, que pueda probarla sin dejar un dato.
 
-```
-┌───────────────────────────────────────────────────┐
-│  Umbra · cosmic background (3 orbs + noise)       │
-│  ─────────                                        │
-│                                                   │
-│         [logo]                                    │
-│                                                   │
-│         Conocé tu sombra.                         │
-│         Iluminá tu camino.                        │
-│                                                   │
-│         (Instrument Serif, 8xl desktop,           │
-│          italic violet-300 for the 2nd line)      │
-│                                                   │
-│         [Comenzar viaje] [Saber más]              │
-│                                                   │
-│  ─────────────────────────────────────────────────│
-│                                                   │
-│  Cuatro pilares                                   │
-│                                                   │
-│  [Rigor] [Jung directo] [Positive Computing]      │
-│  [Argentino]                                      │
-│                                                   │
-│  (4 glass cards with icons + 1-sentence descs)    │
-│                                                   │
-│  ─────────────────────────────────────────────────│
-│                                                   │
-│  Footer: links | Umbra no es terapia | © 2026     │
-└───────────────────────────────────────────────────┘
-```
+| Parte | Qué muestra | Componente |
+| --- | --- | --- |
+| Titular | «La misma pregunta, con tu historia». «Con» es un interruptor: cambia la luz, la sombra y la respuesta. | `Hero` |
+| Cuatro niveles | Lo dijiste vos, lo da una cuenta, lo propone la IA y lo que no tiene respaldo. De lo nítido a lo borroso; el último, sin número. | `Levels` |
+| Tres pasos | «Contás. Umbra propone. Decidís.» Hojas que se apilan: negras las de la persona, blanca la de Umbra. | `Steps` |
+| La cuenta de Ana | Un personaje ficticio con el día, el chat, el perfil y el informe completos. | `app/page.tsx` |
+| Lo que no hace | No es terapia. No da diagnósticos. No te pone una etiqueta. | `app/page.tsx` |
+| Lecturas y preguntas | Cuatro temas de la guía y cinco respuestas cortas. | `Questions` |
+| Cierre | «Tu cabeza, en palabras.», la marca grande y los teléfonos de ayuda. | `app/page.tsx` |
 
-## Hero copy
+Hay tres maneras de probar sin cuenta: el ejemplo de Ana (`/interior`), el cuestionario (`/cuestionario`) y la entrevista (`/recorrido`).
 
-- **Title**: "Conocé tu sombra. Iluminá tu camino."
-- **Subtitle**: "Autoconocimiento con rigor académico. Jung, Big Five, Positive Computing. En tu idioma."
-- **Primary CTA**: "Comenzar viaje" → `/(auth)/register`
-- **Secondary CTA**: "Saber más" → scroll to principles section
+La pregunta y las dos respuestas del titular son del ejemplo de Ana y se identifican como ficticias debajo del botón. La portada no dice que una respuesta con historia sea mejor: en la tesis no se midió esa ventaja.
 
-## Four pilares section
+## Ingreso, registro y contraseña
 
-Glass cards with Phosphor icons:
+Las tres pantallas comparten `Room`: de un lado una escena, del otro el formulario. Quien vuelve encuentra la escena en negro («Lo que contaste sigue acá»). Quien crea la cuenta, en blanco («Empezás en blanco»). El texto del formulario es directo.
 
-1. **Brain** — "Base teórica real — extraída de fuentes académicas"
-2. **Compass** — "Jung directo, no MBTI — funciones cognitivas auténticas"
-3. **Sparkle** — "Positive Computing — diseño para bienestar, no engagement"
-4. **Path** — "Español latinoamericano — en el tono que hablás"
+- Registro: nombre opcional, email y contraseña. Al enviarlo se avisa que falta confirmar el email.
+- Ingreso: email y contraseña. `lib/auth/auth-error-key.ts` traduce cada falla: una de conexión no se confunde con una contraseña equivocada.
+- El middleware lleva a `/consent` a quien todavía no aceptó y a `/login` a quien no tiene sesión. Ver [tech/AUTH.md](../tech/AUTH.md) y [CONSENT.md](CONSENT.md).
 
-## Typography hierarchy
+## Celular y accesibilidad
 
-- Title: `font-display text-6xl md:text-8xl leading-[1.05]`
-- Subtitle: `font-body text-lg md:text-xl text-text-2 max-w-2xl`
-- Pilar headings: `font-heading text-xl`
-- Pilar descriptions: `font-body text-sm text-text-2`
+- En el celular, la persona y la pregunta entran en la primera vista, con el interruptor al alcance del pulgar.
+- El interruptor es un `switch` con nombre («Usar tu historia») y funciona con teclado.
+- Con movimiento reducido la luz cambia sin animación. En pantallas bajas las hojas de los pasos dejan de superponerse.
 
-## Footer
+## Cómo se comprueba
 
-```
-┌───────────────────────────────────────────────────┐
-│  Umbra · TFG Ingeniería en Software · Siglo 21    │
-│                                                   │
-│  [Privacidad] [Términos] [Github]                 │
-│                                                   │
-│  Umbra no es terapia.                             │
-│  Si estás en crisis: 135 (Argentina) · 911        │
-│                                                   │
-│  © 2026                                           │
-└───────────────────────────────────────────────────┘
-```
-
-## Register page (`/(auth)/register`)
-
-Simple glass card centered:
-
-```
-┌─────────────────────────────────────┐
-│          Empezá tu viaje             │
-│                                     │
-│   Nombre completo                   │
-│   [                              ]  │
-│                                     │
-│   Email                             │
-│   [                              ]  │
-│                                     │
-│   Contraseña (mín 8 caracteres)     │
-│   [                              ]  │
-│                                     │
-│   [Crear cuenta]                    │
-│                                     │
-│   ¿Ya tenés cuenta? [Ingresar]      │
-└─────────────────────────────────────┘
-```
-
-Submit:
-- `supabase.auth.signUp({ email, password, options: { data: { full_name } } })`
-- If successful → session cookie set → redirect to `/consent`
-- Error handling: email already exists, weak password, network error
-
-## Login page (`/(auth)/login`)
-
-```
-┌─────────────────────────────────────┐
-│              Ingresar                │
-│                                     │
-│   Email                             │
-│   [                              ]  │
-│                                     │
-│   Contraseña                        │
-│   [                              ]  │
-│                                     │
-│   [Ingresar]                        │
-│                                     │
-│   ¿Olvidaste tu contraseña?         │
-│   [Recuperar]                       │
-│                                     │
-│   ¿No tenés cuenta? [Registrarte]   │
-└─────────────────────────────────────┘
-```
-
-Submit:
-- `supabase.auth.signInWithPassword({ email, password })`
-- If successful → session → middleware decides `/consent` or `/dashboard`
-
-## Middleware behavior (see [tech/AUTH.md](../tech/AUTH.md))
-
-- Authenticated user on `/(auth)/*` → redirect to `/dashboard`
-- Unauthenticated user on gated routes → redirect to `/login?redirectedFrom=...`
-- Authenticated user without consent on gated routes → redirect to `/consent`
-
-## Components (Phase 2)
-
-- `app/page.tsx` — landing (server component)
-- `app/(auth)/login/page.tsx` — login form (client)
-- `app/(auth)/register/page.tsx` — register form (client)
-- `app/privacy/page.tsx` — privacy policy (static content from `biz/LEGAL.md`)
-- `app/terms/page.tsx` — terms of service (static content)
-- `components/landing/Hero.tsx`
-- `components/landing/PilaresSection.tsx`
-- `components/landing/Footer.tsx`
-- `components/ui/Button.tsx`
-- `components/ui/Input.tsx`
-
-## Testing
-
-- `app/page.test.tsx` — landing renders all pilares + CTAs
-- `app/(auth)/register/page.test.tsx` — form validation
-- `app/(auth)/login/page.test.tsx` — form validation
-- `e2e/register-flow.spec.ts` — new user signup → consent
-- `e2e/login-flow.spec.ts` — existing user login → dashboard
-
-## SEO
-
-- `<title>`: "Umbra — Conocé tu sombra. Iluminá tu camino."
-- `<meta description>`: "Plataforma de autoconocimiento con rigor académico. Jung, Big Five, Positive Computing. En español latinoamericano."
-- og:title, og:description, og:image (1200×630, cosmic branding)
-- Twitter card
-
-## Performance
-
-- Server-rendered (RSC) — first paint < 1.5s
-- Critical CSS inlined (Next.js handles)
-- Fonts preloaded via Google Fonts `preconnect`
-- No client JS for the landing itself (only for interactive buttons)
-
-## Accessibility
-
-- Skip-to-content link at top
-- ARIA labels on all buttons
-- Form inputs have `<label>`
-- Focus visible on all interactive elements
-- WCAG AA contrast
-
-## See also
-
-- [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) — tokens + typography
-- [tech/AUTH.md](../tech/AUTH.md) — middleware + redirects
-- [CONSENT.md](CONSENT.md) — what happens after registration
+`e2e/landing.spec.ts`, `e2e/hero-motion.spec.ts`, `e2e/landing-education.spec.ts`, `e2e/viewport.spec.ts`, `e2e/a11y.spec.ts`, `e2e/protected-routes.spec.ts` y las pruebas de `components/landing`.

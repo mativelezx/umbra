@@ -3,7 +3,8 @@ import { createEdgeClient, createEdgeServiceClient } from '@/lib/supabase/edge';
 import { CrisisDetected, RateLimitError, SessionExpiredError } from '@/lib/errors';
 import { citeableSources, personalContext } from '@/lib/profile/context';
 import { AttributionError, groundReply } from '@/lib/chat/grounding';
-import { replyForHistory } from '@/lib/chat/attribution';
+import { basisMark, replyForHistory, splitReply } from '@/lib/chat/attribution';
+import { quotaLeft } from '@/lib/chat/quota';
 import { reviewInput } from '@/lib/chat/review';
 import { claudeStream, getModelId } from '@/lib/claude/client';
 import { costUsdCents } from '@/lib/claude/pricing';
@@ -20,6 +21,11 @@ const ChatInputSchema = z.object({
   conversationId: z.string().uuid().optional(),
   message: z.string().trim().min(1).max(2000),
   useContext: z.boolean().default(true),
+  /**
+   * Ask the same question again to compare both answers. The profile may
+   * still apply, but the previous exchange must not influence the new one.
+   */
+  fresh: z.boolean().default(false),
   profileVersion: z.string().datetime({ offset: true }).optional(),
   /**
    * Autonomy dial — controls how assertive Umbra should be during
@@ -136,8 +142,8 @@ export async function POST(req: Request) {
     // Session timeout check
     if (Date.now() - lastActivityAt.getTime() > SESSION_IDLE_MS) {
       return Response.json(
-        { ok: false, error: 'session_expired', message: 'empezá una conversación nueva' },
-        { status: 401 },
+        { ok: false, error: 'conversation_closed' },
+        { status: 409 },
       );
     }
 
@@ -210,7 +216,7 @@ export async function POST(req: Request) {
 
   // A revision retires the old conversation as a source for generation.
   // The owner can still read it. Isolated turns receive neither history nor profile.
-  const { data: history, error: historyError } = !body.useContext || context?.interview === 'unavailable'
+  const { data: history, error: historyError } = !body.useContext || body.fresh || context?.interview === 'unavailable'
     ? { data: [], error: null } : await supabase
       .from('messages')
       .select('role, content')
@@ -289,7 +295,8 @@ export async function POST(req: Request) {
       // Send conversation ID first for client tracking
       controller.enqueue(
         encoder.encode(
-          `data: ${JSON.stringify({ type: 'start', conversationId })}\n\n`,
+          `data: ${JSON.stringify({ type: 'start', conversationId,
+            quota: quotaLeft(chargeRow, { tokens: DAILY_TOKEN_CAP, cents: DAILY_COST_CAP_CENTS }) })}\n\n`,
         ),
       );
 
@@ -321,11 +328,17 @@ export async function POST(req: Request) {
 
         if (!completed || !fullText.trim()) throw new Error('incomplete');
         if (structured) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'status', step: 'checking' })}\n\n`));
           fullText = groundReply(fullText, structured, recent.length > 0);
           // A correction arriving during generation takes priority.
           const current = await supabase.from('psychological_profiles').select('updated_at')
             .eq('user_id', user.id).eq('id', structured.profileId).eq('version', 1).maybeSingle();
           if (current.error || current.data?.updated_at !== structured.updatedAt) throw new Error('profile_changed');
+          if (!splitReply(fullText).ids.length) fullText += basisMark('uncited');
+        } else if (!body.useContext) {
+          const mark = basisMark('isolated');
+          fullText += mark;
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'text', chunk: mark })}\n\n`));
         }
         await persistAssistantMessage();
         if (structured) {

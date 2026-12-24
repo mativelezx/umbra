@@ -5,7 +5,9 @@ import { BFI2S_ITEMS, bfi2sContributions, bfi2sPoints } from '../lib/assessment/
 import { sampleReport } from '../lib/demo/interior';
 
 const offline = process.env.UMBRA_OFFLINE_DEFENSE;
-const address = offline ? pathToFileURL(offline).href : '/defensa';
+const address = offline ? pathToFileURL(offline).href : '';
+// The earlier presentation: it only runs against a file built with `pnpm defense:export`.
+test.beforeEach(() => { test.skip(!offline, 'Needs UMBRA_OFFLINE_DEFENSE'); });
 const fixed = (value: number) => value.toFixed(2).replace('.', ',');
 
 test('a jury can follow the evidence, change a worked example, and enter the fictional demo', async ({ page, context }) => {
@@ -133,7 +135,7 @@ test('a jury can follow the evidence, change a worked example, and enter the fic
   const message = workspace.getByRole('textbox', { name: 'Tu mensaje' });
   await message.fill('¿Y lo que escribí?');
   await message.press('Enter');
-  await workspace.getByText('¿En qué se basó?', { exact: true }).last().click();
+  await workspace.getByRole('button', { name: /^De dónde salió/ }).last().click();
   await expect(workspace.locator('mark')).toHaveCount(2);
   await page.locator('#returnDemo').click();
   await expect(active).toHaveAttribute('data-n', '15');

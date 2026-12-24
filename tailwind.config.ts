@@ -34,12 +34,13 @@ const config: Config = {
           800: '#393936',
           900: '#242424',
         },
+        // Sin color: el estado se dice con palabras e íconos, igual que en la tesis y la presentación.
         accent: {
-          indigo: '#46566C',
-          cyan: '#28636A',
-          emerald: '#34624D',
-          amber: '#805720',
-          rose: '#A13D3D',
+          indigo: '#53534F',
+          cyan: '#53534F',
+          emerald: '#53534F',
+          amber: '#53534F',
+          rose: '#242424',
         },
         text: {
           1: '#242424',

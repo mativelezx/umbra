@@ -1,19 +1,20 @@
-.lookup { margin:14px 0 0; max-width:100%; text-align:left; }
-.lookup form { background:white; border:1px solid #d5d5cf; padding:7px 8px 7px 15px; display:flex; align-items:center; gap:12px; border-radius:18px; }
-.lookup form:focus-within { border-color:#575753; box-shadow:0 0 0 2px #1616150b; }
-.lookup form textarea {
-  background:none; border:0; outline:none; resize:vertical; flex:1; width:100%; min-width:0;
-  font:inherit; font-size:15px; padding:6px 0; min-height:34px; max-height:140px; color:#111; line-height:1.47;
+/* The same line to write on as the chat. */
+.lookup { max-width:100%; text-align:left; }
+.lookup .line { display:grid; grid-template-columns:minmax(0,1fr) 48px; gap:12px; align-items:end; margin:0; padding:7px 7px 7px 22px; border-radius:34px; background:#fff; box-shadow:inset 0 0 0 1.5px var(--stone); }
+.lookup .line:focus-within { box-shadow:inset 0 0 0 2px var(--umbra); }
+.line textarea { field-sizing:content; width:100%; min-width:0; min-height:48px; max-height:140px; padding:11px 0; border:0; outline:none; resize:none; background:none; color:var(--ink); font-size:17px; line-height:1.5; }
+.line textarea:focus-visible { outline:none; }
+.line textarea::placeholder { color:#6a6a62; }
+.line button { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:var(--umbra); color:#fff; }
+.line button:hover:enabled { background:#33332f; }
+.line button:disabled { background:var(--wash); color:#6a6a62; cursor:default; }
+.lookup > p { margin-top:8px; padding-left:22px; font-size:14.5px; line-height:1.42; color:var(--muted-ink); }
+.asked { display:flex; flex-direction:column; align-items:flex-end; gap:6px; font-size:14.5px; line-height:1.4; color:var(--muted-ink); text-align:right; }
+.asked p { max-width:min(86%,54ch); padding:13px 20px; border-radius:26px 26px 8px 26px; background:var(--umbra); color:#fff; font-size:17px; line-height:1.45; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; }
+@media (prefers-reduced-motion:no-preference) {
+  .line { transition:box-shadow .25s; }
+  .line button { transition:background .25s,transform .3s var(--quick); }
+  .line button:active:enabled { transform:scale(.92); }
+  .asked { animation:said .45s both var(--quick); transform-origin:100% 100%; }
 }
-.lookup form textarea:focus-visible { outline:none; }
-.lookup form textarea::placeholder { color:#63635f; }
-.lookup form button { display:grid; place-items:center; width:40px; height:40px; cursor:pointer; flex:none; border:0; border-radius:50%; color:white; background:#181817; }
-.lookup form button:disabled { color:#666660; background:#efefed; cursor:default; }
-.lookup > p,.lookup [role=status] span { color:#565652; font-size:12.5px; line-height:1.46; margin:6px 0 0; }
-.lookup [role=status] { margin-top:15px; display:flex; flex-direction:column; align-items:flex-end; }
-.lookup [role=status] p { background:#efefed; padding:10px 14px; line-height:1.45; max-width:88%; font-size:14px; border-radius:15px 15px 4px 15px; margin:0; overflow-wrap:anywhere; white-space:pre-wrap; }
-.lookup [role=alert] { border:1px solid #353533; border-radius:16px; padding:16px; margin-block:12px; font-size:14px; line-height:1.45; color:#181817; background:#fff; }
-.lookup [role=alert] h2 { font-size:20px; }
-.lookup [role=alert] p { margin-top:8px; }
-.lookup [role=alert] a { display:flex; align-items:center; gap:10px; font-size:14px; min-height:44px; padding-block:6px; text-decoration:underline; color:inherit; }
-@media (max-width:700px) { .lookup form textarea { font-size:16px; } }
+@keyframes said { from { opacity:0; transform:scale(.9) translateY(12px); } }

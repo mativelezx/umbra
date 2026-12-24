@@ -146,9 +146,9 @@ test.describe('Local account and data branches — no paid provider', () => {
     const exported = await (await alice.page.request.get('/api/account/export')).json();
     expect(exported.psychological_profiles[0].analysis_raw.selfReport.answers).toEqual(answers);
     await alice.page.goto('/assessment');
-    await expect(alice.page.getByText('Esto reemplazará tu autoinforme anterior.', { exact: false })).toBeVisible();
+    await expect(alice.page.getByText('Reemplazan a las anteriores', { exact: true })).toBeVisible();
     await alice.page.reload();
-    await expect(alice.page.getByText('Esto reemplazará tu autoinforme anterior.', { exact: false })).toBeVisible();
+    await expect(alice.page.getByText('Reemplazan a las anteriores', { exact: true })).toBeVisible();
   });
 
   test('A05 profile update and research opt-out persist without changing the other account', async () => {
@@ -202,7 +202,7 @@ test.describe('Local account and data branches — no paid provider', () => {
     expect(absent.status()).toBe(404);
     expect((await alice.page.request.get('/api/account/export')).ok()).toBe(true);
     await alice.page.goto('/settings/delete');
-    await expect(alice.page.getByRole('button', { name: 'Mandame el link de confirmación' })).toBeDisabled();
+    await expect(alice.page.getByRole('button', { name: 'Mandame el enlace de confirmación' })).toBeDisabled();
   });
 
   test('A09 logout removes authenticated access and leaves no cross-account browser draft', async () => {

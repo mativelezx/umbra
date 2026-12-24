@@ -59,7 +59,7 @@ La tarjeta permite leer el origen, abrir una prueba y decidir qué hacer con la 
 
 1. En la conversación elegí **¿Qué puedo probar?**. La propuesta de acordar quién va a avisar sale de la comparación y del interés por el reparto de tareas.
 2. Elegí **¿Y con el cuestionario?**. Solo para esa pregunta, el ejemplo añade los promedios de treinta respuestas ficticias. El chat ofrece anotar el acuerdo o resolverlo en el momento. El dato de Responsabilidad puede orientar la elección de un formato. Queda por averiguar por qué Juli volvió a abrir el archivo y cuál de las dos opciones le sirve.
-3. Abrí **¿En qué se basó?** para consultar el relato, las elecciones y los promedios. En **Cómo se calculó ese rasgo** se puede seguir la cuenta.
+3. Abrí **De dónde salió** para consultar el relato, las elecciones y los promedios. En **Cómo se calculó ese rasgo** se puede seguir la cuenta.
 4. Volvé al paso anterior y elegí **No me representa**. Abrí de nuevo el chat y seleccioná la pregunta con el cuestionario. Queda una fuente independiente. Desaparecen la presentación y la hipótesis sobre quién revisa. Al desactivar **Usar contexto**, tampoco se usa el cuestionario.
 
 En la [clave española del BFI-2-S, página 3](https://www.colby.edu/wp-content/uploads/2022/07/bfi2s-form-spanish.pdf#page=3), el dominio Responsabilidad se calcula con los ítems 4, 9, 11, 17, 23 y 25. Los tres últimos están redactados en sentido inverso. En el ejemplo, el ítem 17 aporta 6 − 2 = 4. Las seis contribuciones suman 24 y el promedio es 4,00 sobre 5. Es una descripción de cómo contestó el personaje. No es una nota de desempeño ni una probabilidad de que actúe de determinada manera.
@@ -83,7 +83,7 @@ Revisé recorridos de interfaz y documentación publicada. Son dos clases de evi
 
 ### Fundamento de diseño
 
-Para la organización visual se revisaron la [selección de temas](https://mobbin.com/screens/1c05b87a-341f-49f9-9e3a-0d08d35c40d6?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp) y la [definición de prioridades](https://mobbin.com/screens/51b36788-a89c-4df5-9319-251366acd803?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp) de Stoic en Mobbin. En Umbra se dejó una consigna por pantalla, se reúnen las respuestas por tema y se permite corregir el orden con botones. Las ocho ilustraciones en blanco y negro se generaron para Umbra con la herramienta de imágenes de OpenAI. Los íconos de las actividades se dibujaron en SVG. La versión autónoma incluye [Bricolage Grotesque y su licencia](../scripts/assets/portrait/OFL.txt).
+Para la organización visual se revisaron la [selección de temas](https://mobbin.com/screens/1c05b87a-341f-49f9-9e3a-0d08d35c40d6?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp) y la [definición de prioridades](https://mobbin.com/screens/51b36788-a89c-4df5-9319-251366acd803?utm_source=codex&utm_medium=ai-assistant&utm_source_platform=mcp) de Stoic en Mobbin. En Umbra se dejó una consigna por pantalla, se reúnen las respuestas por tema y se permite corregir el orden con botones. En esta rama las ilustraciones son propias, modeladas en Blender y three.js ([procedencia](../public/umbra/README.md)), y reemplazan a las ocho que se habían generado con la herramienta de imágenes de OpenAI. Los íconos de los temas son de Phosphor. La versión autónoma incluye [Bricolage Grotesque y su licencia](../scripts/assets/portrait/OFL.txt).
 
 El modelo de [Li, Dey y Forlizzi (2010)](https://www.cs.cmu.edu/~jhm/Readings/2010-ianli-chi-stage-based-model.pdf) distingue preparación, registro, integración, reflexión y acción. En Umbra, el paso importante para la persona es poder relacionar dos registros y decidir qué observar a continuación. El esquema organiza la experiencia. Por sí solo no demuestra utilidad.
 
@@ -152,7 +152,7 @@ La clasificación de cada intervención depende en parte de lo que declara el mo
 
 Con Node 24 y las dependencias del proyecto instaladas, se puede ejecutar `pnpm test`. El archivo `lib/profile/context.test.ts` recorre 290 combinaciones de las dos historias, posiciones y ramas. El conteo incluye casos sin hipótesis y no representa personas. `lib/profile/context-routes.test.ts` usa almacenamiento y respuestas de proveedor simulados. `e2e/portrait.spec.ts` recorre la entrevista nueva. `e2e/context-example.spec.ts` recorre el caso de Juli. `e2e/chat-layout-fixture.spec.ts` monta el componente real de chat con transporte y sesión simulados.
 
-Para generar el ejemplo autónomo se usa `node scripts/export-context-example.mjs /ruta/existente/Umbra.html`. En una instancia web local, el mismo ejemplo está en `/recorrido`. El archivo autónomo no requiere servicios externos.
+Para generar el ejemplo autónomo se usa `node scripts/export-context-example.mjs /ruta/existente/Umbra.html`. En una instancia web local, el mismo ejemplo está en `/recorrido`. El archivo autónomo no requiere servicios externos. Para llevar la aplicación entera en un solo archivo, con la portada, la guía, la entrevista, el cuestionario y la cuenta de Ana, se usa `node scripts/export-app.mjs /ruta/existente/Umbra.html`.
 
 ## Registro del ensayo local del 13 de diciembre de 2026
 
@@ -171,14 +171,14 @@ No se usaron relatos personales ni se realizaron llamadas de generación en vivo
 
 ## La plataforma por dentro
 
-La ruta `/interior` presenta a Ana, un personaje ficticio. Usa las mismas vistas de resultado, actividades e informe que el área con sesión. El chat guiado y la cuenta de ejemplo comparten componentes con sus equivalentes conectados. En la visita pública no hay un formulario de envío al modelo ni operaciones sobre cuentas reales. Se puede probar desde la portada con **Ver por dentro**.
+La ruta `/interior` presenta a Ana, un personaje ficticio. Usa las mismas vistas de resultado, actividades e informe que el área con sesión. El chat guiado y la cuenta de ejemplo comparten componentes con sus equivalentes conectados. En la visita pública no hay un formulario de envío al modelo ni operaciones sobre cuentas reales. Se puede probar desde la portada con **Recorrer el ejemplo de Ana**.
 
 ### Cómo se sigue una idea
 
-1. **Tu entrevista** abre el retrato si existe una propuesta revisable. Cada ilustración permite consultar una respuesta. El contorno oscuro identifica las respuestas citadas por la propuesta. En pantallas chicas están disponibles en **Explorar mis 8 respuestas**. Un perfil anterior que carece de propuesta abre directamente su cuestionario.
-2. **¿De dónde sale?** muestra las elecciones 1 y 5. Ana quiere crear algo y en las últimas dos semanas dedicó tiempo a aprender y a descansar. La pregunta sobre un primer intento surge de una regla. La persona puede comparar otra explicación o tomar la propuesta como punto de partida para una actividad.
-3. En **Chat**, la pregunta **¿Y lo que escribí?** recupera los dos relatos de Ana, identificados como R3 y R8. Hay una amiga y una cita acordada. La pregunta sobre qué haría si su amiga no pudiera ir permite distinguir dos condiciones posibles. Esta respuesta se redactó para el ejemplo. Al abrir **¿En qué se basó?** se consultan los fragmentos y se verifica la versión a la que pertenecen.
-4. **Tu cuestionario** presenta por separado las 30 elecciones ficticias, mediante los mismos cálculos del BFI-2-S. Las seis contribuciones de apertura suman 28. El promedio se muestra como 4,67 al pedir el detalle. Las imágenes, los avatares y los minutos dedicados a navegar no intervienen en el cálculo.
+1. **Tu entrevista** muestra las ocho respuestas por tema, cada una con su ícono, y la propuesta que las relaciona si hay una para revisar. Un perfil anterior que carece de propuesta abre directamente su cuestionario.
+2. La idea une dos respuestas, **Deseos** y **Tiempo**, y las muestra al lado. Ana quiere crear algo y en las últimas dos semanas dedicó tiempo a aprender y a descansar. La pregunta sobre un primer intento surge de una regla. La persona puede comparar otra explicación o tomar la propuesta como punto de partida para una actividad.
+3. En **Chat**, el atajo **Volver a lo que escribí** deja lista la pregunta «¿Y lo que escribí?» y recupera los dos relatos de Ana, identificados por su tema: Identidad y Cambios. Hay una amiga y una cita acordada. La pregunta sobre qué haría si su amiga no pudiera ir permite distinguir dos condiciones posibles. Esta respuesta se redactó para el ejemplo. Al abrir **De dónde salió** se consultan los fragmentos y se verifica la versión a la que pertenecen.
+4. **Tu cuestionario** presenta por separado las 30 elecciones ficticias, mediante los mismos cálculos del BFI-2-S. Las seis contribuciones de «Hábitos y tareas» (responsabilidad en la clave) suman 20 y el promedio es 3,33. La cuenta se ve al pedir el detalle. Las imágenes, los avatares y los minutos dedicados a navegar no intervienen en el cálculo.
 5. **Informe** descarga la lectura y las secciones disponibles. La propuesta de la entrevista y las respuestas citadas se agregan únicamente si se activa la casilla para esa versión. Los fragmentos pueden incluir aclaraciones personales. El informe excluye la transcripción del chat. La lectura y las actividades pueden contener información personal incluso sin el anexo.
 
 ### Qué cambia en una cuenta
@@ -205,7 +205,7 @@ node scripts/export-interior.mjs /tmp/Umbra-interior.html
 UMBRA_INTERIOR_FILE=/tmp/Umbra-interior.html PLAYWRIGHT_BASE_URL=http://localhost:3000 pnpm exec playwright test e2e/interior.spec.ts --workers=1
 ```
 
-En las pruebas de la web se aplican comprobaciones de accesibilidad automáticas con axe a las vistas principales. En el archivo local se ejercitan la navegación, el teclado, el contraste al cambiar de modo, la pausa de movimiento y las descargas sin inyectar el marco de axe.
+En las pruebas de la web se aplican comprobaciones de accesibilidad automáticas con axe a las vistas principales. En el archivo local se ejercitan la navegación, el teclado, el contraste al cambiar de modo y las descargas sin inyectar el marco de axe. Las tablas de esta página conservan los resultados del 13 de diciembre; `e2e/offline-app.spec.ts` recorre el archivo con la aplicación entera.
 
 ### Verificación del área personal del 13 de diciembre de 2026
 

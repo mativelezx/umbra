@@ -11,7 +11,11 @@ it('keeps official resource schedules separate instead of promising 24-hour serv
   const banner = readFileSync('components/chat/CrisisBanner.tsx', 'utf8');
   expect(banner).toContain('(CABA y GBA)');
   expect(banner).toContain('0800-999-0091');
-  for (const path of ['app/not-found.tsx', 'app/error.tsx', 'app/auth/auth-code-error/page.tsx', 'components/export/ReportContent.tsx']) {
+  // The pages outside the workspace share one footer with the lines.
+  for (const path of ['app/not-found.tsx', 'app/error.tsx', 'app/auth/auth-code-error/page.tsx']) {
+    expect(readFileSync(path, 'utf8')).toMatch(/<LonePage /);
+  }
+  for (const path of ['components/layout/LonePage.tsx', 'components/export/ReportContent.tsx']) {
     const source = readFileSync(path, 'utf8');
     expect(source).toContain('135 (CABA y GBA)');
     expect(source).toContain('0800-999-0091');

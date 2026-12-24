@@ -8,9 +8,9 @@ describe('A reader chooses the pace', () => {
     render(<SectionedNarrative content={content} />);
     expect(screen.getByText('Primer pasaje completo.')).toBeVisible();
     expect(screen.queryByText('Segundo pasaje completo.')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /siguiente sección/i }));
+    fireEvent.click(screen.getByRole('button', { name: /siguiente capítulo/i }));
     expect(screen.getByText('Segundo pasaje completo.')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: /sección anterior/i }));
+    fireEvent.click(screen.getByRole('button', { name: /capítulo anterior/i }));
     expect(screen.getByText('Primer pasaje completo.')).toBeVisible();
   });
   it('lets a reader view the full text without hiding any section', () => {
@@ -26,7 +26,7 @@ describe('A reader chooses the pace', () => {
   it('keeps a legacy unsectioned narrative readable without extra steps', () => {
     render(<SectionedNarrative content="Texto anterior sin títulos." />);
     expect(screen.getByText('Texto anterior sin títulos.')).toBeVisible();
-    expect(screen.queryByRole('button', { name: /siguiente sección/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /siguiente capítulo/i })).not.toBeInTheDocument();
   });
   it('exports every section as a document without reader controls', () => {
     render(<SectionedNarrative content={content} presentation="document" />);

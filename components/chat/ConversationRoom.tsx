@@ -4,37 +4,35 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { CaretDown, Check, NotePencil, SidebarSimple } from '@phosphor-icons/react';
 import { RailProvider } from '@/components/layout/DetailRail';
 import { useViewPreference } from '@/components/layout/WorkspaceViews';
-import { BrandMark } from '@/components/layout/BrandMark';
-import { DailyChatHeader } from '@/components/today/DailyChat';
 import { CrisisBanner } from './CrisisBanner';
 import { AUTONOMY_OPTIONS, type AutonomyMode } from './AutonomyDial';
 
-export function ConversationRoom({ daily, empty, history, onNew, example = false, children, actions }: {
-  daily: boolean;
+export function ConversationRoom({ empty, history, onNew, example = false, memory, children, actions }: {
   empty: boolean;
   history: (close: () => void) => ReactNode;
   onNew: () => void;
   example?: boolean;
+  /** What the assistant can read right now. It stands beside the thread. */
+  memory?: ReactNode;
   children: ReactNode;
   actions?: ReactNode;
 }) {
-  const [desktop, setDesktop] = useState(false);
-  const [folded, fold] = useViewPreference('historyFolded',false);
+  const [wide, setWide] = useState(false);
+  const [folded, fold] = useViewPreference('historyFolded',true);
   const [drawer, showDrawer] = useState(false);
   const [rail,setRail] = useState<HTMLDivElement | null>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const id = useId();
-  const wide = !daily && desktop;
   const visible = wide ? !folded : drawer;
   useEffect(() => {
     const update = () => {
-      setDesktop(window.innerWidth >= 1024);
-      if (!daily && window.innerWidth >= 1024) showDrawer(false);
+      setWide(window.innerWidth >= 1024);
+      if (window.innerWidth >= 1024) showDrawer(false);
     };
     update();
     window.addEventListener('resize',update);
     return () => window.removeEventListener('resize',update);
-  }, [daily]);
+  }, []);
   useEffect(() => {
     if (drawer && !wide) {
       document.getElementById(id)?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
@@ -48,50 +46,52 @@ export function ConversationRoom({ daily, empty, history, onNew, example = false
     onNew();
     requestAnimationFrame(() => document.getElementById('chat-input')?.focus({ preventScroll:true }));
   };
-  return <div className={daily ? 'daily-stream' : 'chat-experience'} data-history={visible}
-    data-empty={empty} data-example={example || undefined}
+  return <div className="chat-experience" data-history={visible} data-empty={empty} data-example={example || undefined}
     onKeyDown={event => {
       if (event.key === 'Escape' && drawer && !event.defaultPrevented && !(event.target as HTMLElement).closest('dialog')) {
         event.preventDefault();
         close();
       }
     }}>
-    {daily && <DailyChatHeader historyRef={toggle} historyId={id} onHistory={() => showDrawer(!drawer)} historyOpen={drawer} />}
-    <div className={daily ? 'daily-surface' : 'chat-layout'}>
+    <div className="chat-layout">
       <div id={id} hidden={!visible} className="chat-index">
         {visible && history(close)}
       </div>
       <div className="chat-main">
-        {!daily && <header className="chat-bar">
+        <header className="chat-bar">
           <button ref={toggle} type="button" aria-label="Tus conversaciones" aria-expanded={visible}
-            aria-controls={id} title={visible ? 'Ocultar historial' : 'Mostrar historial'}
+            aria-controls={id} title={visible ? 'Ocultar conversaciones' : 'Ver tus conversaciones'}
             onClick={() => wide ? fold(!folded) : showDrawer(!drawer)}>
-            <SidebarSimple size={21} weight={visible ? 'duotone' : 'regular'} aria-hidden="true" />
+            <SidebarSimple size={22} weight={visible ? 'fill' : 'regular'} aria-hidden="true" />
           </button>
           <h1>Chat</h1>
-          {example && <span className="chat-sample">Ejemplo de Ana · Sin IA en vivo</span>}
+          {example && <span className="chat-sample">Ejemplo de Ana. Sin IA en vivo</span>}
           <div className="chat-bar-actions">
             {actions}
-            {!visible && <button type="button" aria-label="Nuevo chat" title="Nuevo chat" onClick={start}><NotePencil size={20} /></button>}
+            {!empty && !drawer && <button type="button" aria-label="Nuevo chat" title="Nuevo chat" onClick={start}><NotePencil size={22} aria-hidden="true" /></button>}
           </div>
-        </header>}
+        </header>
         <div className="chat-reading-surface" hidden={drawer && !wide}>
-          <RailProvider target={daily ? null : rail} minimum={1100}>{children}</RailProvider>
+          {/* With the list open the column needs a wider window (conversation.css). */}
+          <RailProvider target={rail} minimum={visible ? 1301 : 1100}>{children}</RailProvider>
         </div>
-        {!daily && <CrisisBanner />}
+        <CrisisBanner />
       </div>
-      {!daily && <div className="chat-room-rail" ref={setRail} />}
+      <aside className="chat-room-rail" aria-label="Qué puede leer el chat">
+        <div ref={setRail} />
+        {memory}
+      </aside>
     </div>
   </div>;
 }
 
 export function ChatWelcome() {
-  return <div className="chat-opening"><BrandMark /><h2>¿Qué tenés en mente?</h2></div>;
+  return <div className="chat-opening"><h2>¿Qué tenés <b>en mente?</b></h2></div>;
 }
 
 /** The mode is a writing preference. It never selects a different model. */
-export function ModePicker({ value, onChange, example = false }: {
-  value: AutonomyMode; onChange: (value: AutonomyMode) => void; example?: boolean;
+export function ModePicker({ value, onChange }: {
+  value: AutonomyMode; onChange: (value: AutonomyMode) => void;
 }) {
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
@@ -111,7 +111,6 @@ export function ModePicker({ value, onChange, example = false }: {
     trigger.current?.focus({preventScroll:true});
   }
   const selected = AUTONOMY_OPTIONS.find(option => option.value === value)!;
-  const helpers = {mirror:'Muestra lo que contó Ana.', guide:'Relaciona respuestas y propone una pregunta.', challenge:'Sugiere otra explicación posible.'};
   return <div ref={container} className="chat-picker"
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
     onKeyDown={event => {
@@ -122,7 +121,7 @@ export function ModePicker({ value, onChange, example = false }: {
       {selected.label}<CaretDown size={15} aria-hidden="true" />
     </button>
     <div className="chat-mode-options" hidden={!open} id={id} role="radiogroup" aria-label="Modo de conversación">
-      <p>Cómo querés conversar</p>
+      <p>Cómo querés que te responda</p>
       {AUTONOMY_OPTIONS.map((option,index) => <button key={option.value} role="radio" aria-checked={option.value === value}
         type="button" tabIndex={option.value === value ? 0 : -1}
         onKeyDown={event => {
@@ -134,7 +133,7 @@ export function ModePicker({ value, onChange, example = false }: {
           event.currentTarget.parentElement?.querySelectorAll('button')[next].focus();
         }}
         onClick={() => { onChange(option.value); close(); }}>
-        <span>{option.label}<small>{example ? helpers[option.value] : option.helper}</small></span>
+        <span>{option.label}<small>{option.helper}</small></span>
         {option.value === value && <Check size={17} aria-hidden="true" />}
       </button>)}
     </div>

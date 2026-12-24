@@ -4,7 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WorkspaceTransition } from './WorkspaceTransition';
 import { MotionProvider } from '@/components/motion/MotionProvider';
 
-const renderWorkspace = (ui: React.ReactElement) => render(ui, { wrapper: MotionProvider });
+/** Someone who was on the home page and follows a link into the workspace. */
+function renderWorkspace(ui: React.ReactElement) {
+  const view = render(<p>Portada</p>, { wrapper: MotionProvider });
+  window.history.pushState(null, '', route.pathname);
+  view.rerender(ui);
+  return view;
+}
 
 const route = vi.hoisted(() => ({ pathname: '/settings/profile' }));
 vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
@@ -85,6 +91,32 @@ describe('workspace route continuity', () => {
     rerender(<WorkspaceTransition key="activities"><Draft /></WorkspaceTransition>);
     expect(animate).toHaveBeenCalledTimes(1);
     expect(document.querySelector('.workspace-brand-transition')).toHaveAttribute('data-transition-state', 'quiet');
+  });
+
+  it('shows an address that was opened or reloaded without covering it', () => {
+    window.history.replaceState(null, '', route.pathname);
+    render(<WorkspaceTransition><Draft /></WorkspaceTransition>, { wrapper: MotionProvider });
+    expect(animate).not.toHaveBeenCalled();
+    expect(document.querySelector('.workspace-brand-transition')).toHaveAttribute('data-transition-state', 'quiet');
+  });
+
+  it('goes straight to a section when the link names one', () => {
+    const view = render(<p>Guía</p>, { wrapper: MotionProvider });
+    window.history.pushState(null, '', '/interior#plan');
+    view.rerender(<WorkspaceTransition><Draft /></WorkspaceTransition>);
+    expect(animate).not.toHaveBeenCalled();
+  });
+
+  it('opens the light on the scene of the page that arrives', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return this.parentElement?.hasAttribute('data-lamp') ? new DOMRect(600, 100, 272, 272) : new DOMRect(0, 0, 1024, 768);
+    });
+    renderWorkspace(<div className="workspace"><WorkspaceTransition><div data-lamp="helping"><div /></div></WorkspaceTransition></div>);
+    const [frames] = animate.mock.calls[0];
+    expect(animate.mock.contexts[0]).toBe(document.querySelector('.workspace'));
+    expect(frames[0].clipPath).toBe('circle(100px at 740px 255px)');
+    expect(frames[1].clipPath).toBe(frames[0].clipPath);
+    expect(parseInt(frames[2].clipPath.slice(7))).toBeGreaterThanOrEqual(Math.hypot(740, 513));
   });
 
   it('leaves the route still for reduced motion and does not autoplay when the preference is lifted', () => {

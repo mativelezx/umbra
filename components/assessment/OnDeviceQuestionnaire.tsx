@@ -15,10 +15,8 @@ export function OnDeviceQuestionnaire() {
     window.addEventListener('pageshow', restore);
     return () => window.removeEventListener('pageshow', restore);
   }, []);
-  return <main className="questionnaire-page" data-local-questionnaire="">
-    <SelfReportForm key={attempt} localOnly onContinue={() => {
-      setAttempt(value => value + 1);
-      router.replace('/');
-    }} />
-  </main>;
+  return <SelfReportForm key={attempt} localOnly onContinue={() => {
+    setAttempt(value => value + 1);
+    router.replace('/');
+  }} />;
 }

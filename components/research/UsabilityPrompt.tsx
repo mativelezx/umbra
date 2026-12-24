@@ -152,7 +152,7 @@ export function UsabilityPrompt({ instrument, onDismiss }: UsabilityPromptProps)
             </p>
           </div>
 
-          <Button type="button" variant="ghost" size="sm" onClick={onDismiss}>
+          <Button type="button" variant="ghost" onClick={onDismiss}>
             Ahora no
           </Button>
         </div>

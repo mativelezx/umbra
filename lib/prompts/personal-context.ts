@@ -18,7 +18,7 @@ export function buildPersonalContext(profile: PsychologicalProfile, indexed: Per
   const focus = context.interview === 'unavailable'
     ? 'La entrevista ya no está disponible para personalizar. No reconstruyas conclusiones previas.' : idea ? [
     idea.kind === 'observation' ? 'Solo hay una ocasión. Trabajá sobre qué observar, sin inferir repetición ni inventar un segundo caso.'
-      : 'Propuesta tentativa del motor, no es una frase de la persona ni una conclusión. Si es relevante, explicá qué dos respuestas conectás, qué podría refutar esa idea y qué otra explicación cabe. No la repitas como resumen.',
+      : 'Propuesta tentativa de la entrevista, armada con reglas. No es una frase de la persona ni una conclusión. Nombrala «la propuesta de tu entrevista». Si es relevante, explicá qué dos respuestas conectás, qué podría refutar esa idea y qué otra explicación cabe. No la repitas como resumen.',
     idea.review === 'explore' ? 'La persona eligió explorarla. Eso no confirma su veracidad. Preguntá por un resultado observable o una excepción.'
       : 'Todavía no sabemos si le sirve. Antes de darla por válida, preguntá si encaja.',
     idea.kind === 'comparison' ? 'Esta idea proviene de una regla de la entrevista. Las respuestas pueden hablar de ámbitos distintos. Una preferencia no predice conductas. La opción que no se marcó puede estar presente en la vida de la persona.' : '',

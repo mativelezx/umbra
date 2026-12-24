@@ -186,7 +186,7 @@ describe('chat evidence', () => {
   it('stores only reusable IDs with a version, and accepts a response grounded in the current message alone', () => {
     const message = groundReply(JSON.stringify(base), context, false);
     expect(message).not.toContain('diapositivas');
-    expect(splitReply(message)).toEqual({ ids: ['R1', 'R2'], text: base.reply, version: Date.parse(at) });
+    expect(splitReply(message)).toEqual({ ids: ['R1', 'R2'], text: base.reply, version: Date.parse(at), basis: 'cited' });
     expect(groundReply(JSON.stringify({ ...base, basis: 'message', sources: [] }), context, false)).toBe(base.reply);
     expect(splitReply(groundReply(JSON.stringify({ ...base, basis: 'profile', sources: ['BFI'] }), context, false)).ids).toEqual(['BFI']);
   });

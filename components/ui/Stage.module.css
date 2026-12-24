@@ -1,0 +1,26 @@
+.frame { container:stage/inline-size; min-width:0; }
+/* The light always fits the height of its card, so nobody loses their feet. */
+.stage { --h:var(--stage-height,clamp(320px,44svh,500px)); --r:min(clamp(170px,17.5cqw,250px),calc(var(--h) * .45)); --cx:80%; --cy:50%; position:relative; isolation:isolate; overflow:hidden; display:grid; align-content:center; min-height:var(--h); padding:clamp(26px,3.4cqw,54px); border-radius:var(--radius); background:var(--umbra); color:#fff; }
+.stage[data-history=false] { color:var(--ink); box-shadow:0 0 0 1.5px var(--stone); background:#fff; }
+.stage[data-tall] { --cy:260px; }
+.words { max-width:57%; }
+.words :is(h1,h2) { font-size:clamp(34px,4.2cqw,62px); line-height:1; letter-spacing:-.045em; font-weight:330; font-variation-settings:"opsz" 96; text-wrap:balance; overflow-wrap:anywhere; }
+.words :is(h1,h2) b { display:block; font-weight:640; }
+.words :is(h1,h2):focus { outline:none; }
+.words :is(h1,h2) ~ p:not([role=alert]) { max-width:46ch; margin-top:clamp(14px,2.2svh,24px); font-size:clamp(17px,1.35cqw,20px); line-height:1.45; color:#dcdcd5; }
+.stage[data-history=false] .words :is(h1,h2) ~ p:not([role=alert]) { color:var(--soft-ink); }
+
+@container stage (max-width:760px) {
+  .stage,.stage[data-tall] { --r:min(33cqw,165px); --cx:50%; --cy:calc(var(--r) + 20px); padding:calc(var(--r) * 2 + 38px) 24px 26px; min-height:0; }
+  .words { max-width:none; }
+  .words :is(h1,h2) { font-size:clamp(32px,8.6cqw,46px); }
+  .words :is(h1,h2) ~ p:not([role=alert]) { font-size:17px; }
+}
+@container stage (max-width:460px) {
+  .stage,.stage[data-tall] { --r:29cqw; padding-inline:22px; }
+  .words :is(h1,h2) ~ p:not([role=alert]) { margin-top:12px; font-size:16.5px; line-height:1.4; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .stage { transition:background .2s .7s,color .3s .15s; }
+  .stage[data-history=true] { transition:background 0s,color .3s .15s; }
+}

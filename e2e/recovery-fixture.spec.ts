@@ -26,7 +26,7 @@ test.describe('Recovery and question types — isolated synthetic fixtures', () 
         const component = kind === 'guided' ? <DynamicFlow onComplete={finish}/> : kind === 'chat' ? <LayoutShell><ChatShell profile={null}/></LayoutShell> : kind === 'report' ? <SelfReportForm profileId="qa-profile" onContinue={()=>finish()}/> : kind === 'letter' ? <CartaForm profileId="qa-profile"/> : <QuestionCard question={DEMO_ONBOARDING_SCRIPT.find(x=>x.question.type===kind).question} onSubmit={finish} submitting={false}/>;
         createRoot(document.getElementById('fixture-root')).render(component);
       ` }, bundle: true, write: false, outfile: 'fixture.js', format: 'iife', platform: 'browser', jsx: 'automatic',
-      external: ['/retrato/*'],
+      external: ['/umbra/*'],
       // next/image checks optional framework flags in its standalone browser bundle.
       define: { 'process.env': '{}', 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_DEMO_MODE': '"false"' },
       plugins: [{ name: 'fixture-adapters', setup(builder) {
@@ -67,10 +67,12 @@ test.describe('Recovery and question types — isolated synthetic fixtures', () 
       } else if (kind === 'polarity') {
         await page.getByRole('slider').press('ArrowRight');
       } else if (kind === 'ranking') {
-        await page.locator('.grid button').first().click();
-        await page.getByRole('button', { name: 'reiniciar' }).click();
+        // Touching puts an option in order and touching it again takes it out.
+        const loose = page.locator('ol button[aria-pressed=false]');
+        await loose.first().click();
+        await page.getByRole('button', { name: 'Reordenar' }).click();
         await expect(next).toBeDisabled();
-        while (await page.locator('.grid button').count()) await page.locator('.grid button').last().click();
+        while (await loose.count()) await loose.last().click();
       } else {
         await page.locator('[aria-pressed]').first().click();
       }
@@ -151,7 +153,7 @@ test.describe('Recovery and question types — isolated synthetic fixtures', () 
       await page.route('**/api/chat', route => route.fulfill({ contentType: 'text/event-stream', body: ++calls === 1 ? body : frame({ type: 'start', conversationId: 'synthetic' }) + frame({ type: 'text', chunk: 'Respuesta de prueba completa.' }) + frame({ type: 'done' }) }));
       const input = page.getByRole('textbox', { name: 'Tu mensaje' });
       await input.fill(reflection); await page.getByRole('button', { name: 'Enviar mensaje' }).click();
-      await expect(page.getByRole('alert')).toContainText('Se cortó la conexión');
+      await expect(page.getByRole('alert')).toContainText('No llegó la respuesta. Tu pregunta sigue acá.');
       await expect(page.getByText('Texto incompleto.', { exact: true })).toHaveCount(0);
       await expect(input).toBeEnabled();
       await input.fill('Otra pregunta de prueba.'); await page.getByRole('button', { name: 'Enviar mensaje' }).click();
@@ -161,7 +163,7 @@ test.describe('Recovery and question types — isolated synthetic fixtures', () 
     });
   }
 
-  for (const [error, status, message] of [['rate_limited', 429, 'Alcanzaste tu cupo diario'], ['session_expired', 401, 'Tu sesión en esta conversación expiró']] as const) {
+  for (const [error, status, message] of [['rate_limited', 429, 'Llegaste al límite de uso de hoy.'], ['session_expired', 401, 'Tu sesión se cerró. Volvé a entrar para seguir.']] as const) {
     test(`chat explains ${error}`, async ({ page }) => {
       await mount(page, 'chat');
       await page.route('**/api/chat', route => route.fulfill({ status, json: { error } }));

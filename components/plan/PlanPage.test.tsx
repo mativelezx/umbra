@@ -34,7 +34,7 @@ vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({
 }) }));
 
 vi.mock('@/components/chat/ChatShell', () => ({ ChatShell: ({ activity }: { activity?: string }) => <div data-testid="chat">{activity}</div> }));
-import PlanPage from '@/app/(workspace)/plan/page';
+import { PlanWorkspace } from './PlanWorkspace';
 import { DailyWorkspace } from '@/components/today/DailyWorkspace';
 import { WorkspaceViews } from '@/components/layout/WorkspaceViews';
 import { sampleContext } from '@/lib/demo/interior';
@@ -48,7 +48,7 @@ beforeEach(() => {
 });
 
 async function openActivity() {
-  render(<PlanPage />);
+  render(<PlanWorkspace />);
   fireEvent.click(await screen.findByRole('button', { name: /abrir caminar/i }));
   return screen.getByRole('checkbox', { name: 'Anotar un detalle' });
 }
@@ -84,8 +84,8 @@ describe('plan persistence', () => {
 
   it('offers generation instead of displaying a plan from before reanalysis', async () => {
     db.planCreated = '2026-09-06T12:00:00Z';
-    render(<PlanPage />);
-    expect(await screen.findByRole('button', { name: 'Generar mi plan' })).toBeEnabled();
+    render(<PlanWorkspace />);
+    expect(await screen.findByRole('button', { name: 'Preparar mis actividades' })).toBeEnabled();
     expect(screen.queryByRole('button', { name: /abrir caminar/i })).not.toBeInTheDocument();
   });
 });

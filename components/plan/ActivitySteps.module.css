@@ -1,0 +1,4 @@
+.steps h3 { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; margin-bottom:8px; font-size:20px; font-weight:620; }
+.steps h3 span { font-size:15px; font-weight:450; letter-spacing:0; color:var(--muted-ink); }
+.steps ul { display:grid; gap:10px; }
+.steps > p { margin:12px 4px 0; font-size:14px; color:var(--muted-ink); }

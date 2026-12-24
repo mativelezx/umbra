@@ -25,6 +25,9 @@ import AxeBuilder from '@axe-core/playwright';
 
 const PUBLIC_ROUTES = ['/', '/login', '/register'] as const;
 
+// Text is measured once it has settled, not halfway through its entrance.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
 for (const route of PUBLIC_ROUTES) {
   test(`a11y — ${route} has no critical or serious violations`, async ({ page }) => {
     await page.goto(route);

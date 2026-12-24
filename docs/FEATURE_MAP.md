@@ -3,6 +3,8 @@
 > Every user-visible feature in Umbra with status, phase, dependencies,
 > success criteria, and link to its deep-dive spec.
 
+> **Plan inicial.** Los estados «PLANNED» son los del comienzo del proyecto. Lo que hoy hace cada pantalla está en [DESIGN.md](../DESIGN.md).
+
 ## Legend
 - **Status**: `SHIPPED` · `PLANNED` · `DEFERRED` · `SKIPPED`
 - **Phase**: which build phase it lands in (see [PLAN.md](PLAN.md))

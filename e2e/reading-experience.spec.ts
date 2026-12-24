@@ -11,18 +11,18 @@ test('reading chapters and glossary work with mouse, keyboard and touch', async 
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => { if (request.method() === 'POST' && request.url().includes('/api/')) writes.push(request.url()); });
   await page.goto('/dashboard/perfil');
-  await expect(page.locator('.reflection-scene')).toHaveAttribute('data-scene-motion', /running|paused/);
   await page.getByRole('tab', { name: 'Tu lectura', exact: true }).click();
-  await page.locator('.chapter-index summary').click();
   const chapters = page.getByRole('navigation', { name: 'Capítulos de tu lectura' });
+  // With room the index stays beside the page; on a phone it opens on request.
+  if (info.project.name === 'mobile') await page.locator('.chapter-index summary').click();
   await expect(chapters.getByRole('button')).toHaveCount(5);
   await chapters.getByRole('button', { name: 'Lo que te mueve' }).click();
-  await expect(page.getByText('Sección 4 de 5')).toBeVisible();
+  await expect(page.getByText('Capítulo 4 de 5')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Lo que te mueve', exact: true })).toBeVisible();
   await expect(page.locator('.reading-journey .reading-copy')).toContainText('Si ninguna de estas imágenes');
   await expect(page.locator('.reading-copy').getByRole('button', { name: 'Qué significa Si' })).toHaveCount(0);
   await page.getByRole('tab', { name: 'Otras miradas', exact: true }).click();
-  await page.getByText('Explorar funciones cognitivas y otros arquetipos', { exact: true }).click();
+  await page.getByText('Cuatro maneras de mirar lo mismo', { exact: true }).click();
   await page.locator('summary').filter({ hasText: '¿Qué viste o escuchaste?' }).click();
   const term = page.getByRole('button', { name: 'Qué significa Se', exact: true }).first();
   await term.scrollIntoViewIfNeeded();
@@ -39,7 +39,7 @@ test('reading chapters and glossary work with mouse, keyboard and touch', async 
   await expect(page.getByRole('tooltip')).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('tab', { name: 'Tu lectura', exact: true }).click();
-  await expect(page.getByText('Sección 4 de 5')).toBeVisible();
+  await expect(page.getByText('Capítulo 4 de 5')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   expect(writes).toEqual([]);
   expect(errors).toEqual([]);
@@ -50,7 +50,7 @@ test('long synthetic PDF keeps all prose at a stable A4 width', async ({ page },
   test.setTimeout(120_000);
   await page.setViewportSize({ width: info.project.name === 'mobile' ? 390 : 1440, height: 960 });
   await page.goto('/export');
-  await expect(page.locator('.pdf-root')).toContainText('Ana Demo');
+  await expect(page.locator('.pdf-root')).toContainText('Ana,');
   const preview = page.locator('.report-preview');
   await expect(preview).toBeInViewport();
   await expect.poll(() => preview.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
@@ -58,7 +58,7 @@ test('long synthetic PDF keeps all prose at a stable A4 width', async ({ page },
   const paper = await page.locator('.pdf-root').boundingBox();
   expect(paper?.width).toBeCloseTo(687.87, 0);
   await page.getByRole('button', { name: 'Ajustar al espacio disponible' }).click();
-  await page.getByLabel('Ver sección del informe').selectOption({ label: '3 / 8 · Tu lectura' });
+  await page.getByLabel('Ver sección del informe').selectOption({ label: '3 de 8 · Tu lectura' });
   await expect(page.locator('.pdf-reading')).toBeVisible();
   await expect(page.locator('.pdf-cover')).not.toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);

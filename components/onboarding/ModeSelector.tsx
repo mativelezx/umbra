@@ -4,37 +4,40 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
 import { GenerationNotice } from '@/components/ui/GenerationNotice';
+import { LampDisc } from '@/components/ui/Lamp';
 import { PortraitFrame } from '@/components/portrait/PortraitFrame';
-import { Plate } from '@/components/portrait/Plate';
-import styles from '@/components/portrait/Portrait.module.css';
+import type { FigureName } from '@/types';
 import { WritingSources } from './WritingSources';
+import styles from './Onboarding.module.css';
 
 export type OnboardingEntryMode = 'dynamic' | 'chatgpt-seed';
 interface ModeSelectorProps { onPick: (mode: OnboardingEntryMode) => void; }
 
 const paths = [
-  { mode: 'dynamic', title: 'Responder preguntas', body: 'Ocho temas, desde lo que te importa hasta cómo decidís. Podés elegir, ordenar y escribir.', art: 0 },
-  { mode: 'chatgpt-seed', title: 'Traer un texto de ChatGPT', body: 'Revisá el texto y completá tres preguntas con lo que falta o querés corregir.', art: 2 },
+  { mode: 'dynamic', title: 'Responder preguntas', body: 'Ocho temas, desde lo que te importa hasta cómo decidís. Elegís, ordenás o escribís.', figure: 'history' },
+  { mode: 'chatgpt-seed', title: 'Traer un texto de ChatGPT', body: 'Lo revisás y después respondés tres preguntas para corregirlo.', figure: 'reading' },
 ] as const;
 
 export function ModeSelector({ onPick }: ModeSelectorProps) {
   const demo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
-  const [art, setArt] = useState(0);
-  return <PortraitFrame index={-1} illustration={art} label="Entrevista" status={demo ? 'Ejemplo local' : 'Con cuenta'}
+  const [figure, setFigure] = useState<FigureName>('history');
+  return <PortraitFrame label="Entrevista" figure={figure} title={<>Todavía no sabemos <b>nada de vos.</b></>}
     info={<WritingSources demo={demo} portrait />}
-    extra={<span>{demo ? 'Los datos del perfil son ficticios. Tus respuestas no se envían.' : 'La IA puede equivocarse. Umbra no ofrece terapia ni diagnóstico.'}</span>}
-    support={<Link href="/recorrido" prefetch={false}>Probar sin cuenta <ArrowUpRight size={17} /></Link>}>
-    <h2 className={styles.heading}>¿Cómo querés empezar?</h2>
-    <p className={styles.guide}>Podés partir de cero o revisar algo que ya tenés escrito.</p>
-    <GenerationNotice offerQuestionnaire>La IA está en pausa. Los dos recorridos con cuenta necesitan ese servicio para revisar tus respuestas.</GenerationNotice>
-    <div className={styles.entry}>
-      {paths.map(({ mode, title, body, art: plate }) => <button key={mode} type="button" onClick={() => onPick(mode)}
-        onPointerEnter={() => setArt(plate)} onFocus={() => setArt(plate)}>
-        <Plate number={plate} />
+    foot={<>
+      <span>{demo ? 'Ejemplo local. Tus respuestas no se envían.' : 'La IA puede equivocarse. No es terapia ni diagnóstico.'}</span>
+      <Link href="/recorrido" prefetch={false}>Practicar sin guardar <ArrowUpRight size={16} aria-hidden="true" /></Link>
+    </>}>
+    <h2 className={`voice ${styles.title}`}>¿Cómo querés <b>empezar?</b></h2>
+    <p className={styles.lead}>Podés partir de cero o revisar algo que ya tenés escrito.</p>
+    <GenerationNotice offerQuestionnaire>La IA está en pausa. Los dos caminos la necesitan para revisar tus respuestas.</GenerationNotice>
+    <div className={`picks ${styles.paths}`}>
+      {paths.map(({ mode, title, body, figure: scene }) => <button key={mode} type="button" className="pick" onClick={() => onPick(mode)}
+        onPointerEnter={() => setFigure(scene)} onFocus={() => setFigure(scene)}>
+        <LampDisc figure={scene} />
         <span><strong>{title}</strong>{body}</span>
-        <ArrowRight size={20} aria-hidden="true" />
+        <ArrowRight size={22} aria-hidden="true" />
       </button>)}
     </div>
-    <p className={styles.hint}>Después podés sumar el cuestionario de 30 frases. En el chat elegís cuándo usar tu perfil y podés ver qué respuestas tomó en cuenta.</p>
+    <p className={styles.after}>Después podés sumar un cuestionario de 30 frases. En el chat elegís cuándo se usa lo que contaste.</p>
   </PortraitFrame>;
 }

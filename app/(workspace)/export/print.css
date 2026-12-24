@@ -1,4 +1,6 @@
-/* A4 uses one composition on every device. The enclosing preview may scale and browse it by section. */
+/* A4 uses one composition on every device. The enclosing preview may scale and
+   browse it by section. Black blocks hold the person's own answers; whatever
+   Umbra proposes is printed on white. */
 .report-preview { max-width: 100%; overflow: auto; background: #fff; padding: 0; border: 0; }
 .report-preview:focus-visible { outline: 2px solid #242424; outline-offset: 4px; }
 .report-preview-hint { font-size: 13px; color: #505050; }
@@ -6,102 +8,93 @@
 .pdf-root * { box-sizing: border-box; box-shadow: none !important; backdrop-filter: none !important; animation: none !important; transition: none !important; }
 .pdf-root h1, .pdf-root h2, .pdf-root h3, .pdf-root h4 { color: #292929; font-family: var(--font-bricolage), sans-serif; font-style: normal; letter-spacing: -.025em; }
 .pdf-root p { margin: 0 0 16px; }
-.pdf-root h2 { font-size: 34px; line-height: 1.15; margin: 0 0 20px; }
+.pdf-root h2 { font-size: 40px; line-height: 1.02; margin: 0 0 14px; font-weight: 330; letter-spacing: -.045em; }
+.pdf-root :is(h1,h2,h3) b { font-weight: 640; }
 .pdf-root h3 { font-size: 21px; line-height: 1.3; margin: 0 0 12px; }
 .pdf-root h4 { font-size: 17px; line-height: 1.3; font-weight: 650; margin: 0 0 8px; }
 .pdf-root .pdf-section { margin-bottom: 0; }
 /* No trailing spacing: html2pdf counts it as another page at the A4 boundary. */
-.pdf-root > .pdf-section:last-child { margin-bottom: 0; }
-.pdf-root .pdf-eyebrow { color: #595959; font-size: 12px; margin-bottom: 16px; }
+.pdf-root .pdf-section > :last-child, .pdf-root .pdf-area:last-child .pdf-action:last-child { margin-bottom: 0; }
+/* html2canvas finds the text baseline with a probe image. The base styles make
+   every image a block, and the whole text would print a few pixels too low. */
+body > div[style*="visibility: hidden"][style*="white-space: nowrap"] > img { display: inline; }
 .pdf-root .pdf-note { color: #535353; font-size: 12px; line-height: 1.6; }
-.pdf-root .pdf-cover { min-height: 245mm; padding: 30px 34px 22px; break-after: page; background: #000; color: #fff; }
-.pdf-brand { display: flex; align-items: center; gap: 10px; padding-bottom: 32px; }
+.pdf-root .pdf-dimensions + .pdf-note { margin-top: 18px; }
+.pdf-figure { position: relative; display: block; flex-shrink: 0; overflow: hidden; border-radius: 50%; background: #f1f1ec; }
+.pdf-root .pdf-figure img { position: absolute; left: -20%; top: -27.5%; width: 136%; max-width: none; height: 136%; }
+.pdf-root .pdf-figure[data-wide] img { left: -7%; top: -9%; width: 114%; height: 114%; }
+.pdf-root .pdf-cover { min-height: 258mm; padding: 34px 38px 26px; break-after: page; background: #0b0b0a; color: #fff; }
+.pdf-brand { display: flex; align-items: center; gap: 10px; }
 .pdf-brand .brand-mark { width: 34px; height: 34px; }
 .pdf-brand .brand-wordmark { width: 122px; height: 34px; }
-.pdf-root .pdf-cover h1 { font-size: 47px; line-height: 1.08; margin: 0 0 20px; font-weight: 500; letter-spacing: -.025em; color: #f1f1f1; overflow-wrap: anywhere; }
-.pdf-root .pdf-cover-deck { font-size: 15px; line-height: 1.6; margin-bottom: 0; color: #cfcfcf; }
-.pdf-root .pdf-cover .pdf-footer { margin-top: 12px; padding-top: 12px; font-size: 10px; color: #cfcfcf; border-color: #656565; }
+.pdf-cover .pdf-figure { margin: 34px 0 40px auto; }
+.pdf-root .pdf-cover h1 { font-size: 58px; line-height: 1; margin: 0 0 22px; font-weight: 330; letter-spacing: -.05em; color: #fff; overflow-wrap: anywhere; }
+.pdf-root .pdf-cover-deck { max-width: 430px; font-size: 16px; line-height: 1.5; margin-bottom: 0; color: #dcdcd5; }
+.pdf-root .pdf-cover .pdf-footer { margin-top: 12px; padding-top: 12px; font-size: 10px; color: #cfcfcf; border-color: #4a4a45; }
 .pdf-root .pdf-cover .pdf-note { color: #cfcfcf; font-size: 11px; }
-.pdf-cover-visual { position:relative; width: 452px; margin: 14px auto 20px; }
-.pdf-cover-visual img { display:block; width:452px; height:auto; }
-.pdf-cover-art { display: grid; grid-template-columns: 200px 1fr; align-items: center; gap: 20px; padding: 24px 0; border-top: 1px solid #c6c6c6; border-bottom: 1px solid #c6c6c6; margin-bottom: 18px; }
-.pdf-cover-art svg { width: 200px; height: 150px; }
-.pdf-cover-art span { font-size: 12px; color: #595959; }
-.pdf-cover-art h2 { margin: 6px 0 8px; }
-.pdf-cover-art p { font-size: 13px; margin: 0; }
-.pdf-cover-meta { display: flex; justify-content: space-between; gap: 20px; border-top: 1px solid #656565; padding: 16px 0 10px; margin-top: 12px; }
+.pdf-cover-meta { display: flex; justify-content: space-between; gap: 20px; border-top: 1px solid #4a4a45; padding: 16px 0 10px; margin-top: 30px; }
 .pdf-cover-meta strong { overflow-wrap: anywhere; max-width: 65%; }
 .pdf-cover-meta > span { flex-shrink: 0; font-size: 12px; }
-.pdf-contents { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 0; font-size: 10px; color: #cfcfcf; }
-.pdf-contents > span { display: flex; align-items: center; gap: 5px; }
-.pdf-contents svg { flex-shrink: 0; }
-.pdf-section-heading { margin-bottom: 30px; }
-.pdf-section-heading p:last-child { max-width: 600px; }
+.pdf-heading { display: grid; grid-template-columns: 1fr 132px; gap: 30px; align-items: center; margin-bottom: 26px; }
+.pdf-root .pdf-heading p { margin: 0; font-size: 14px; line-height: 1.55; color: #45453f; }
+.pdf-heading.is-yours { padding: 22px 26px 22px 30px; border-radius: 34px; background: #0b0b0a; }
+.pdf-root .pdf-heading.is-yours h2 { color: #fff; }
+.pdf-root .pdf-heading.is-yours p { color: #dcdcd5; }
 .pdf-reading-guide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 20px 0 24px; border-block: 1px solid #c6c6c6; margin-bottom: 28px; }
 .pdf-reading-guide svg { margin-bottom: 10px; }
 .pdf-reading-guide strong { display: block; font-size: 15px; margin-bottom: 6px; }
 .pdf-reading-guide p { font-size: 12px; margin: 0; }
-.pdf-archetype { display: grid; grid-template-columns: 130px 1fr; gap: 26px; align-items: center; margin: 0 0 36px; padding: 22px; background: #ececec; }
+.pdf-archetype { display: grid; grid-template-columns: 130px 1fr; gap: 26px; align-items: center; margin: 0 0 36px; padding: 20px 26px; border: 1.5px solid #d6d6cf; border-radius: 34px; }
 .pdf-archetype p { font-size: 13px; margin-bottom: 8px; }
 .pdf-root .pdf-archetype p:last-child { margin: 0; }
-.pdf-root .pdf-ink-heading { padding: 20px 26px; background: #1d1d1d; color: #f1f1f1; margin-bottom: 18px; }
-.pdf-ink-heading > svg { width: 32px; height: 32px; }
-.pdf-root .pdf-ink-heading h2 { color: #f1f1f1; margin: 10px 0; font-size: 32px; }
-.pdf-root .pdf-ink-heading > p { color: #cfcfcf; margin: 0; font-size: 13px; }
-.pdf-symbol-heading { display: grid; grid-template-columns: 1fr 150px; gap: 28px; align-items: center; }
-.pdf-root .pdf-symbol-heading .reading-art { width: 150px; height: 110px; }
 .pdf-new-page { break-before: page; }
-.pdf-root .chapter-opening { grid-template-columns: 1fr 115px; gap: 20px; margin: 0 0 12px; break-inside: avoid; break-after: avoid; }
-.pdf-root .reading-heading { font-size: 24px; line-height: 1.25; }
+.pdf-root .chapter-opening { grid-template-columns: 1fr 84px; gap: 20px; margin: 0 0 12px; break-inside: avoid; break-after: avoid; }
+.pdf-root .chapter-opening { display: grid; align-items: center; }
+.pdf-root .reading-heading { font-size: 30px; line-height: 1.05; font-weight: 330; letter-spacing: -.04em; }
 .pdf-root .chapter-invitation { font-size: 12px; margin: 12px 0 0; color: #595959; }
-.pdf-root .reading-art { width: 115px; height: 80px; }
-.pdf-root .chapter-artwork { padding: 0; border-radius: 0; background: transparent; }
 .pdf-root .reading-passage { min-height: 0; }
 .pdf-root .narrative-chapter { padding-top: 10px; margin: 0 0 8px; break-inside: auto; }
 .pdf-root .chapter-lead { break-inside: avoid; }
 .pdf-root .narrative-chapter:first-child { padding-top: 0; }
 .pdf-root .reading-copy { font-size: 14px; line-height: 1.7; }
 .pdf-root .reading-copy p { margin-bottom: 12px; }
-.pdf-root .reading-quote { margin: 24px 0; padding: 22px 26px; background: #1d1d1d; color: #f1f1f1; font-size: 20px; line-height: 1.5; border-radius: 0; }
+.pdf-root .reading-quote { margin: 22px 0; padding: 0; font-size: 25px; font-weight: 330; line-height: 1.2; letter-spacing: -.035em; color: #0b0b0a; }
 .pdf-root .reading-copy strong { color: inherit; text-decoration: none; font-weight: 700; }
 .pdf-dimension { display: grid; grid-template-columns: 32px 1fr 148px; align-items: start; gap: 16px; padding: 12px 0; border-bottom: 1px solid #d7d7d7; }
 .pdf-dimension > svg { margin-top: 2px; }
 .pdf-dimension > span { font-size: 11px; text-align: right; color: #575757; }
 .pdf-dimension p { font-size: 12px; margin: 0; }
 .pdf-root .pdf-reflection-question { font-size: 12px; margin-top: 6px; font-weight: 550; color: #2f2f2f; }
-.pdf-callout { margin: 18px 0 0; padding: 16px 20px; background: #ececec; break-inside: avoid; }
+.pdf-callout { margin: 18px 0 20px; padding: 18px 24px; border-radius: 26px; background: #f1f1ec; break-inside: avoid; }
 .pdf-callout p { margin: 8px 0 0; font-size: 13px; }
 .pdf-function-header { display: flex; justify-content: space-between; font-size: 11px; color: #575757; padding-bottom: 10px; border-bottom: 1px solid #aaaaaa; }
 .pdf-function { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: start; padding: 20px 0; border-bottom: 1px solid #d7d7d7; }
-.pdf-function-code { display: block; text-align: center; width: 44px; height: 44px; line-height: 24px; background: #1d1d1d; color: #f1f1f1; font-size: 22px; }
+.pdf-function-code { display: block; text-align: center; width: 46px; height: 46px; line-height: 43px; border: 1.5px solid #0b0b0a; border-radius: 50%; font-size: 19px; }
 .pdf-function h3 { font-size: 16px; margin-bottom: 4px; }
 .pdf-function p { margin: 0; font-size: 12px; }
 .pdf-root .pdf-function-example { display: flex; align-items: start; gap: 7px; margin-top: 10px; color: #575757; }
 .pdf-function-example svg { flex-shrink: 0; margin-top: 3px; }
-.pdf-prompt { display: flex; gap: 16px; align-items: start; padding: 22px 24px; margin: 28px 0 20px; background: #ececec; }
+.pdf-prompt { display: flex; gap: 16px; align-items: start; padding: 20px 24px; margin: 28px 0 20px; border-radius: 26px; background: #f1f1ec; }
 .pdf-prompt > svg { flex-shrink: 0; }
 .pdf-prompt p { font-size: 13px; margin: 8px 0 0; }
 .pdf-root .pdf-function + .pdf-note { margin-top: 18px; }
 .pdf-area { margin-bottom: 30px; }
-.pdf-area-heading { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 2px solid #575757; break-after: avoid; break-inside: avoid; }
-.pdf-area-heading > span { font-size: 26px; color: #575757; }
-.pdf-area-heading h3 { margin: 0; font-size: 24px; }
+.pdf-area-heading { padding: 14px 0; border-top: 1.5px solid #0b0b0a; break-after: avoid; break-inside: avoid; }
+.pdf-root .pdf-area-heading h3 { margin: 0; font-size: 27px; font-weight: 330; letter-spacing: -.04em; }
 .pdf-rationale { font-size: 13px; }
-.pdf-action { margin: 22px 0; }
+.pdf-action { margin: 18px 0; }
 .pdf-action > p { font-size: 13px; }
-.pdf-action-opening { display: grid; grid-template-columns: 116px 1fr; gap: 22px; align-items: center; }
-.pdf-action-opening svg { width: 116px; height: 80px; }
+.pdf-action-opening { display: grid; grid-template-columns: 72px 1fr; gap: 18px; align-items: center; }
 .pdf-action-opening p { font-size: 13px; margin: 0; }
-.pdf-root .activity-illustration > path:nth-last-child(2), .pdf-root .activity-progress-line { display: none; }
 .pdf-action ul { margin: 12px 0 0; padding: 0; list-style: none; }
-.pdf-action li { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; padding: 10px 0; border-bottom: 1px solid #e2e2e2; }
-.pdf-checkbox { display: inline-block; width: 13px; height: 13px; flex: 0 0 13px; border: 1px solid #6e6e6e; margin-top: 5px; }
+.pdf-action li { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; padding: 8px 0; border-bottom: 1px solid #e2e2e2; }
+.pdf-checkbox { display: inline-block; width: 14px; height: 14px; flex: 0 0 14px; border: 1.5px solid #0b0b0a; border-radius: 50%; margin-top: 4px; }
 .pdf-notes { margin-top: 32px; }
 .pdf-notes p { font-size: 13px; }
 .pdf-notes > div { height: 32px; border-bottom: 1px solid #c9c9c9; }
 .pdf-personal-notes .pdf-notes { margin-top: 28px; }
 .pdf-personal-notes .pdf-notes h3 { font-size: 18px; }
-.pdf-closing { display: flex; align-items: center; gap: 20px; padding: 24px; margin: 34px 0 18px; background: #1d1d1d; color: #f1f1f1; }
+.pdf-closing { display: flex; align-items: center; gap: 20px; padding: 24px 28px; margin: 34px 0 18px; border-radius: 34px; background: #0b0b0a; color: #fff; }
 .pdf-closing p { margin: 0; font-size: 17px; }
 .pdf-closing .brand-mark { width: 44px; height: 44px; }
 .pdf-footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid #c9c9c9; font-size: 11px; color: #535353; break-inside: avoid; }
@@ -118,7 +111,7 @@
 }
 
 .pdf-root svg { filter:grayscale(1); }
-.pdf-self-report .pdf-dimension { grid-template-columns:34px 1fr 134px; margin-top:7px; padding:12px 14px; background:#f5f5f2; border-radius:12px; border:0; align-items:center; }
+.pdf-self-report .pdf-dimension { grid-template-columns:64px 1fr 134px; margin-top:7px; padding:12px 14px; background:#f5f5f2; border-radius:12px; border:0; align-items:center; }
 .pdf-mean { font-size:11px; color:#494949; line-height:1.45; text-align:right; }
 .pdf-mean span { display:block; font-variant-numeric:tabular-nums; }
 .pdf-mean span + span { color:#111; font-weight:550; }
@@ -128,11 +121,12 @@
 .pdf-interview { overflow-wrap:anywhere; }
 /* html2pdf measures both breaks before inserting its first spacer. Put
    the next break on the following section to keep its text in bounds. */
-.pdf-interview + .pdf-reading { break-before:page; }
-.pdf-interview .pdf-section-heading { margin-bottom:21px; }
-.pdf-interview .pdf-eyebrow { margin:4px 0 8px; }
-.pdf-interview .pdf-source { padding:10px 0 0; border-top:1px solid #aaa; }
-.pdf-interview .pdf-source p:not(.pdf-eyebrow) { white-space:pre-line; }
-.pdf-interview h3 { margin:22px 0 6px; font-size:18px; }
-.pdf-interview h4 { font-size:15px; }
-.pdf-interview p { line-height:1.5; }
+.pdf-self-report + .pdf-reading, .pdf-interview + .pdf-reading { break-before:page; }
+.pdf-root .pdf-interview .pdf-heading h2 { font-size:33px; line-height:1.06; }
+.pdf-interview h3 { margin:20px 0 8px; font-size:18px; font-weight:450; }
+.pdf-interview > p,.pdf-interview .pdf-keep p { line-height:1.5; }
+.pdf-root .pdf-source { margin-bottom:10px; padding:16px 24px 18px; border-radius:26px; background:#0b0b0a; }
+.pdf-root .pdf-source p { margin:0; font-size:12px; color:#b9b9b2; }
+.pdf-root .pdf-source h4 { margin:6px 0 4px; font-size:13.5px; font-weight:400; color:#b9b9b2; }
+.pdf-root .pdf-source .pdf-answer { white-space:pre-line; font-size:19px; font-weight:620; line-height:1.25; letter-spacing:-.025em; color:#fff; }
+.pdf-root .pdf-source .pdf-answer + p { margin-top:8px; }

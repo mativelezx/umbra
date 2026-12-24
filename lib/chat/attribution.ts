@@ -4,7 +4,17 @@ import type { EvidenceRanges, PersonalContext } from '@/types';
 // and a version, never a second copy of a private answer. Old messages
 // cannot silently link to different answers after a reassessment.
 const marker = '\n\nBase de Umbra · ';
+// A reply without citations still records how it was produced, so the label
+// survives a reload. Older messages have no record and stay unlabelled.
+const plainBasis = { isolated: 'solo mensaje', uncited: 'sin citas' } as const;
+export type PlainBasis = keyof typeof plainBasis;
+export type ReplyBasis = PlainBasis | 'cited';
 const stamp = /^((?:R(?:[1-9]|1[0-6])|BFI)(?:, (?:R(?:[1-9]|1[0-6])|BFI)){0,3}) · (\d{4}-\d{2}-\d{2}T[\d:.]+Z)(?: · (\d{1,6}-\d{1,6}(?:,\d{1,6}-\d{1,6}){1,2}))?$/;
+
+/** Suffix for a turn that used only the message, or had the interview and cited nothing. */
+export function basisMark(basis: PlainBasis): string {
+  return marker + plainBasis[basis];
+}
 
 export function attributedReply(reply: string, ids: string[], context: PersonalContext, ranges?: EvidenceRanges): string {
   if (reply.includes(marker.trim())) throw new Error('invalid_attribution');
@@ -12,12 +22,15 @@ export function attributedReply(reply: string, ids: string[], context: PersonalC
   return ids.length ? reply + marker + ids.join(', ') + ' · ' + new Date(context.updatedAt).toISOString() + suffix : reply;
 }
 
-export function splitReply(content: string): { text: string; ids: string[]; version: number | null; ranges?: EvidenceRanges } {
+export function splitReply(content: string): { text: string; ids: string[]; version: number | null; ranges?: EvidenceRanges; basis?: ReplyBasis } {
   const index = content.lastIndexOf(marker);
-  const match = index >= 0 ? content.slice(index + marker.length).match(stamp) : null;
+  const tail = index >= 0 ? content.slice(index + marker.length) : '';
+  const plain = (Object.keys(plainBasis) as PlainBasis[]).find(key => plainBasis[key] === tail);
+  if (plain) return { text: content.slice(0, index), ids: [], version: null, basis: plain };
+  const match = tail ? tail.match(stamp) : null;
   if (!match) return { text: content, ids: [], version: null };
   const ids = match[1].split(', ');
-  const base = { text: content.slice(0, index), ids, version: Date.parse(match[2]) };
+  const base = { text: content.slice(0, index), ids, version: Date.parse(match[2]), basis: 'cited' as const };
   if (!match[3]) return base;
   const pairs = match[3].split(',');
   if (pairs.length !== ids.length) return base;

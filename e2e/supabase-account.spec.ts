@@ -17,7 +17,7 @@ test('real login, profile persistence, account export and anonymous boundary', a
   await page.getByLabel('Contraseña').fill('UmbraE2E-Test-1234!');
   await page.getByRole('button', { name: /^Entrar$/ }).click();
   await page.waitForURL('**/settings/profile');
-  const name = page.getByLabel('Nombre completo');
+  const name = page.getByLabel('Tu nombre');
   await expect(name).not.toHaveValue('');
   const originalName = await name.inputValue();
   try {
@@ -25,7 +25,7 @@ test('real login, profile persistence, account export and anonymous boundary', a
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(page.getByText('Listo, tu nombre quedó actualizado.')).toBeVisible();
     await page.reload();
-    await expect(page.getByLabel('Nombre completo')).toHaveValue('Umbra E2E verificación');
+    await expect(page.getByLabel('Tu nombre')).toHaveValue('Umbra E2E verificación');
 
     await page.goto('/settings/export');
     const downloadEvent = page.waitForEvent('download');
@@ -47,7 +47,7 @@ test('real login, profile persistence, account export and anonymous boundary', a
     expect(data).toHaveProperty('usability_responses');
     expect(data).not.toHaveProperty('access_token');
     await page.goto('/settings/research-opt-out');
-    await expect(page.getByText('No participando', { exact: true })).toBeVisible();
+    await expect(page.getByText('Hoy no participás.', { exact: true })).toBeVisible();
   } finally {
     const restored = await page.request.patch('/api/account/profile', { data: { full_name: originalName } });
     expect(restored.ok()).toBe(true);

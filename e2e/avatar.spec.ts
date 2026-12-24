@@ -5,9 +5,9 @@ test('personal decoration survives navigation without personal data', async ({ p
   await page.emulateMedia({ reducedMotion:'reduce' });
   await page.goto('/settings');
   await expect(page.getByRole('radio')).toHaveCount(8);
-  await page.getByText('Guanaco',{exact:true}).click();
-  await expect(page.locator('.fauna-portrait .fauna-seal')).toHaveAttribute('data-animal','5');
-  await page.getByText('Carpincho',{exact:true}).click();
+  await page.getByRole('radio',{name:'Guanaco'}).check();
+  await expect(page.getByRole('link', {name:'Mi cuenta'}).locator('.fauna-seal')).toHaveAttribute('data-animal','5');
+  await page.getByRole('radio',{name:'Carpincho'}).check();
   await expect(page.getByRole('radio',{name:'Carpincho'})).toBeChecked();
   await page.reload();
   await expect(page.getByRole('radio',{name:'Carpincho'})).toBeChecked();

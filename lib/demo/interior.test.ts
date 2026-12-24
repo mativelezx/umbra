@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { splitReply } from '@/lib/chat/attribution';
-import { activeReflection } from '@/lib/profile/context';
+import { activeReflection, readableAnswer } from '@/lib/profile/context';
 import { portraitLinks } from '@/lib/profile/portrait-links';
 import { interiorPrompts, sampleAreas, sampleContext, sampleProfile, sampleReading, sampleReply, sampleReport } from './interior';
 
@@ -14,6 +14,17 @@ describe('Inside Umbra, fictional case', () => {
     expect(sampleReport.answers).toHaveLength(30);
     expect(sampleReport.scores.openness).toBeCloseTo(3);
     expect(context.sources.at(-1)?.answer).toContain('3,33');
+  });
+
+  it('reads a stored answer as a sentence and each aspect by its everyday name', () => {
+    const read = Object.fromEntries(sampleContext('unreviewed').sources.map(source => [source.id, readableAnswer(source)]));
+    expect(read).toMatchObject({ R1: 'Crear algo', R5: 'Aprender, descansar', R7: 'Un brote: estoy empezando algo.' });
+    expect(read.R6).toMatch(/^Lo que voy a poder sostener, después cuánta libertad me deja/);
+    expect(read.R3).toBe(sampleContext('unreviewed').sources[2].answer);
+    expect(read.BFI.split('\n')).toEqual(['Ideas y curiosidad · 3,00 de 5', 'Hábitos y tareas · 3,33 de 5',
+      'Energía y vida social · 3,00 de 5', 'Trato y confianza · 2,83 de 5', 'Ánimo y preocupación · 2,50 de 5']);
+    // The prompt keeps the names of the published key.
+    expect(sampleContext('unreviewed').sources.at(-1)?.answer).toContain('Responsabilidad · 3,33 de 5');
   });
 
   it('rehearses the same calculation and activity state as the fictional account', () => {

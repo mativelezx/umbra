@@ -31,7 +31,7 @@ export const previewAsks = [
 ] as const;
 
 export function guidedReply(context: PersonalContext, ask: typeof previewAsks[number]['id'], enabled: boolean) {
-  if (!enabled) return splitReply('El contexto está apagado. Para explorar una idea por tu cuenta, pensá en una decisión reciente. ¿Qué opciones tenías?');
+  if (!enabled) return splitReply('Respondo solo con tu mensaje, sin mirar lo que elegiste antes. Pensá en una decisión reciente. ¿Qué opciones tenías?');
   if (context.interview === 'dismissed') return splitReply('Dejaste afuera la entrevista. Podemos partir de otra pregunta. ¿Qué te gustaría poder elegir con más libertad?');
   const current = activeReflection(context);
   const link = context.reflection;
@@ -40,6 +40,8 @@ export function guidedReply(context: PersonalContext, ask: typeof previewAsks[nu
   const deciding = sources[0]?.kind === 'ranking';
   const time = sources[0]?.question === wishes.prompt;
   const answer = (i: number) => sources[i]?.answer.replace(/"/g, '').replace(' (punto medio)', '').toLocaleLowerCase('es-AR');
+  // Two choices read as «crear algo y moverte», in the second person.
+  const choices = (i: number) => answer(i)?.replace(', ', ' y ').replace('moverme', 'moverte');
   const known = deciding ? {
     why: 'Pensá en la última elección que te sorprendió. ¿Qué pesó más de lo que habrías esperado?',
     other: '¿Hay alguna decisión que tomarías de otra forma si fuera solo por un mes?',
@@ -56,8 +58,8 @@ export function guidedReply(context: PersonalContext, ask: typeof previewAsks[nu
   const why = deciding
     ? `Al ordenar las opciones pusiste primero ${answer(0)?.split(' > ')[0]}. Para este momento elegiste la imagen con la frase ${sources[1]?.answer.split(' — ')[1]?.replace(/\.$/, '').toLocaleLowerCase('es-AR')}. Tomé esa frase. El dibujo no aporta información sobre tu personalidad. ¿En qué decisión concreta pensabas?`
     : time
-    ? `Elegiste ${answer(0)} al pensar en lo que querés. Al recordar las dos semanas anteriores, marcaste ${answer(1)}. Una elección habla de un deseo y la otra de un período concreto. ¿Esas semanas se parecieron al resto del año?`
-    : `Para recuperar energía elegiste ${answer(0)}. Al hablar de algo importante, tu respuesta fue ${answer(1)}. Son dos necesidades que pueden convivir. ¿Cómo cambian según la persona con la que estés?`;
+    ? `Al pensar en lo que querés elegiste ${choices(0)}. ${answer(1)?.startsWith('no tuve') ? 'Al recordar las dos semanas anteriores, contaste que no tuviste tiempo libre' : `Al recordar las dos semanas anteriores, marcaste ${choices(1)}`}. Una elección habla de un deseo y la otra de un período concreto. ¿Esas semanas se parecieron al resto del año?`
+    : `Para recuperar energía elegiste ${answer(0)}. Sobre lo que necesitás al hablar de algo importante, respondiste: ${answer(1)}. Son dos necesidades que pueden convivir. ¿Cómo cambian según la persona con la que estés?`;
   const reply = !current ? known[ask] : ask === 'why' ? why : ask === 'other'
     ? `${current.alternative}\n\n${current.question}`
     : `${current.trial}\n\n${deciding ? '¿Qué te gustaría observar antes de decidir?' : time ? '¿Qué te haría cambiar de idea después de probarlo?' : '¿Qué tendría que pasar para que elijas hacerlo de otra manera?'}`;

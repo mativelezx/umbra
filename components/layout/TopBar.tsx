@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { SignOut } from '@phosphor-icons/react';
 import { useAuth } from '@/lib/providers/auth-context';
 import { Brand } from './Brand';
+import { InsideLink } from './InsideLink';
 import { Sidebar } from './Sidebar';
 
 export function TopBar() {
@@ -39,11 +40,12 @@ export function TopBar() {
       </span>}
       <Sidebar />
       <div className="session-links">
+        {!example && <InsideLink />}
         <Link href="/settings" aria-label="Mi cuenta" className="workspace-account lg:hidden"><Companion /></Link>
         {user && !example && <button onClick={() => void leaveAccount()} disabled={signingOut} aria-label="Cerrar sesión" className="workspace-account" title="Cerrar sesión"><SignOut size={19} aria-hidden="true" /></button>}
       </div>
     </header>
-    {signOutError && <p role="alert" className="px-6 py-3 text-sm text-accent-rose">No pudimos cerrar la sesión. Comprobá la conexión y volvé a intentar.</p>}
+    {signOutError && <p role="alert" className="notice bar-notice">No pudimos cerrar la sesión. Comprobá la conexión y volvé a intentar.</p>}
     {!example && isDemo && <div role="status" className="workspace-demo">Ejemplo local · datos ficticios, sin análisis real ni guardado.</div>}
   </>;
 }

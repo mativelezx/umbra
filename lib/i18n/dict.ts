@@ -20,7 +20,8 @@ export function getDict(locale: Locale = DEFAULT_LOCALE): typeof esAR {
 }
 
 /**
- * Simple template substitution: `t('chat.rate_limited', { count: 5 })`
+ * Text by key: `t('auth.sign_in')`. A text with `{count}` takes it from
+ * `params`.
  */
 export function t(
   path: string,

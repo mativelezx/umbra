@@ -26,7 +26,7 @@ test('synthetic demo: eight questions, conservative results, activities, and act
   const syntheticAnswer = 'Esta es una respuesta ficticia para comprobar el recorrido de demostración. En este ejemplo inventado me gusta caminar, leer y compartir una charla tranquila. Cuando aparece una decisión prefiero detenerme y considerar las opciones. El contenido no describe a una persona real y no debe usarse como evidencia de personalidad, inferencia ni validación del modelo.';
   for (let step = 1; step <= 8; step += 1) {
     await expect(page.getByRole('progressbar', { name: 'Preguntas completadas' })).toHaveAttribute('aria-valuenow', String(step - 1));
-    const card = page.locator('.portrait-question');
+    const card = page.getByRole('main');
     await expect(card.getByRole('heading', { level: 2 })).toBeVisible();
     if (step === 1) {
       await capture('onboarding-question');
@@ -41,7 +41,7 @@ test('synthetic demo: eight questions, conservative results, activities, and act
     } else await card.locator('button[aria-pressed]').first().click();
     await card.getByRole('button', { name: 'Continuar', exact: true }).click();
   }
-  await expect(page.getByRole('heading', { name: 'Tu voz también tiene una medida.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cuestionario de 30 frases' })).toBeVisible();
   await page.getByRole('button', { name: 'Ahora no', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Escribile a tu vos de 6 meses' })).toBeVisible();
   await page.getByRole('button', { name: 'Saltear', exact: true }).click();
@@ -53,7 +53,7 @@ test('synthetic demo: eight questions, conservative results, activities, and act
   await page.getByRole('tab', { name: 'Tu lectura' }).click();
   await capture('dashboard-reading');
   await page.getByRole('tab', { name: 'Otras miradas' }).click();
-  await page.getByText('Ver el módulo experimental de ML', { exact: true }).click();
+  await page.getByText('El modelo que todavía no da cifras', { exact: true }).click();
   const modelExplanation = page.getByRole('region', { name: 'Sobre el análisis de texto' });
   await expect(modelExplanation).toHaveCount(1);
   await expect(modelExplanation).toContainText('Es un límite del modelo');

@@ -9,7 +9,7 @@ for (const width of [390, 768, 1292, 1440]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const errors: string[] = [];
     const writes: string[] = [];
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => errors.push(`${new URL(page.url()).pathname}: ${error.message}`));
     page.on('request', request => {
       if (request.method() === 'POST' && request.url().includes('/api/')) writes.push(request.url());
     });
@@ -20,22 +20,21 @@ for (const width of [390, 768, 1292, 1440]) {
       expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
     };
     await page.goto('/dashboard/perfil');
-    await expect(page.getByRole('button', { name: 'Ver mi cuestionario' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Tu cuestionario' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel', { name: 'Tu cuestionario' })).toBeVisible();
     await capture('dashboard');
-    await page.getByRole('button', { name: 'Ver mi cuestionario' }).click();
-    await expect(page.getByRole('tabpanel', { name: 'Tu cuestionario' })).toBeFocused();
     await page.getByRole('tab', { name: 'Tu lectura', exact: true }).click();
-    await page.getByRole('button', { name: 'Siguiente sección' }).click();
-    await expect(page.getByText('Sección 2 de 5')).toBeVisible();
+    await page.getByRole('button', { name: 'Siguiente capítulo' }).click();
+    await expect(page.getByText('Capítulo 2 de 5')).toBeVisible();
     await page.getByRole('tab', { name: 'Tu lectura', exact: true }).focus();
     await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('tab', { name: 'Otras miradas', exact: true })).toBeFocused();
-    await page.getByText('Ver el módulo experimental de ML', { exact: true }).click();
+    await page.getByText('El modelo que todavía no da cifras', { exact: true }).click();
     await expect(page.getByRole('region', { name: 'Sobre el análisis de texto' })).toContainText('Es un límite del modelo');
     await expect(page.locator('[data-testid^="bf-value-"]')).toHaveCount(0);
     await capture('model');
     await page.getByRole('tab', { name: 'Tu lectura', exact: true }).click();
-    await expect(page.getByText('Sección 2 de 5')).toBeVisible();
+    await expect(page.getByText('Capítulo 2 de 5')).toBeVisible();
     await page.getByRole('link', { name: /Ver actividades/ }).click();
     await page.waitForURL('**/plan');
     const firstActivity = page.getByRole('button', { name: 'Abrir Caminata sin destino' });

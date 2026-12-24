@@ -57,7 +57,7 @@ Retomá una situación que la persona contó y explicá qué pregunta vale la pe
 
 ## Una posible explicación
 
-Cuando haya una propuesta del motor, explicá esa misma relación desde sus fuentes y respetá la revisión de la persona. Si hay una sola ocasión, formulá una pregunta sobre ella sin extrapolar. Con datos insuficientes explicá qué falta. Si una idea de Jung sirve para hacer una pregunta, explicala sin siglas. No uses el cuestionario ni el modelo de texto para elegir una figura o una función. 1 párrafo breve.
+Cuando haya una propuesta de la entrevista, explicá esa misma relación desde sus fuentes y respetá la revisión de la persona. Si hay una sola ocasión, formulá una pregunta sobre ella sin extrapolar. Con datos insuficientes explicá qué falta. Si una idea de Jung sirve para hacer una pregunta, explicala sin siglas. No uses el cuestionario ni el modelo de texto para elegir una figura o una función. 1 párrafo breve.
 
 ## Qué podría cambiar
 

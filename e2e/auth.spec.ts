@@ -12,7 +12,7 @@ test.describe('Auth flow', () => {
 
   test('login page renders form fields', async ({ page }) => {
     await page.goto('/login');
-    await expect(page.getByRole('heading', { name: /Bienvenido de vuelta/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Entrar a tu cuenta/i })).toBeVisible();
     await expect(page.getByLabel('Email')).toBeVisible();
     await expect(page.getByLabel('Contraseña')).toBeVisible();
   });
@@ -31,7 +31,7 @@ test.describe('Auth flow', () => {
     await expect(password).toHaveValue('short');
 
     await page.getByRole('button', { name: /Crear cuenta/i }).click();
-    await expect(page.getByText(/8 caracteres o más/i)).toBeVisible();
+    await expect(page.locator('form').getByRole('alert')).toHaveText('Hace falta una contraseña de 8 caracteres o más.');
   });
 
   test('privacy page renders', async ({ page }) => {

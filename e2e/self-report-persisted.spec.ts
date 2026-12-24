@@ -22,15 +22,15 @@ test('saved synthetic questionnaire remains distinct through dashboard activitie
   expect(saved.profile.research_opt_in).toBe(false);
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
   await page.getByRole('tab', { name: 'Otras miradas' }).click();
-  await page.getByText('Ver el módulo experimental de ML', { exact: true }).click();
+  await page.getByText('El modelo que todavía no da cifras', { exact: true }).click();
   await expect(page.getByRole('region', { name: 'Sobre el análisis de texto' })).toContainText('Tu cuestionario ya tiene un resultado');
   await expect(page.locator('[data-testid^="bf-value-"]')).toHaveCount(0);
   await page.goto('/plan');
-  await expect(page.getByRole('main').getByRole('region')).toHaveCount(3);
+  await expect(page.getByRole('region', { name: 'Tus actividades' }).getByRole('region')).toHaveCount(3);
   await page.getByRole('button', { name: /^Abrir / }).first().click();
   await expect(page.getByRole('checkbox').first()).toBeVisible();
   await page.goto('/export');
-  await expect(page.locator('.pdf-root')).toContainText('Tu autoinforme BFI-2-S en español');
+  await expect(page.locator('.pdf-root')).toContainText('Cuestionario Big Five · BFI-2-S en español');
   await expect(page.locator('.pdf-root').getByText('Promedio · 3,00', { exact: true })).toHaveCount(5);
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Descargar PDF' }).click();

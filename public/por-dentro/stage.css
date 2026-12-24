@@ -1,0 +1,22 @@
+/* The app on the left, exactly as it is. Beside it, who does each job. */
+@font-face { font-family: Bricolage; src: url(/por-dentro/font/bricolage.woff2) format('woff2'); font-weight: 200 800; }
+:root { --night: #191918; --paper: #f7f7f4; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--paper); }
+body { --panel: clamp(330px, 26vw, 470px); display: grid; grid-template-columns: minmax(0, 1fr) var(--panel); grid-template-rows: minmax(0, 1fr); font-family: Bricolage, system-ui, sans-serif; }
+iframe { display: block; border: 0; }
+#slot { position: relative; overflow: hidden; }
+#app { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 0; background: var(--paper); }
+#panel { width: 100%; height: 100%; background: var(--night); }
+body[data-panel="closed"] { --panel: 0px; }
+body[data-panel="closed"] #panel { visibility: hidden; }
+#opener { position: fixed; z-index: 2; top: 50%; right: 0; display: flex; align-items: center; gap: 8px; padding: 14px 8px; writing-mode: vertical-rl; transform: translateY(-50%); border: 0; border-radius: 14px 0 0 14px; background: var(--night); color: var(--paper); font: 600 14px/1 Bricolage, system-ui, sans-serif; cursor: pointer; }
+#opener[hidden] { display: none; }
+#opener:hover { background: #000; }
+#opener:focus-visible { outline: 3px solid var(--night); outline-offset: 3px; }
+noscript p { padding: 40px; font-size: 18px; }
+/* In a narrow window the panel goes below. */
+@media (max-width: 899px) {
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) var(--height, 46%); }
+  body[data-panel="closed"] { --height: 0px; }
+}

@@ -34,7 +34,7 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
       },
       bundle: true, write: false, outfile: 'chat.js', format: 'iife', platform: 'browser', jsx: 'automatic',
       // Artwork is served by Next, including in the isolated layout.
-      external: ['/retrato/*'],
+      external: ['/umbra/*'],
       // next/image checks optional framework flags in its standalone browser bundle.
       define: { 'process.env': '{}', 'process.env.NODE_ENV': '"production"', 'process.env.NEXT_PUBLIC_DEMO_MODE': '"true"' },
       plugins: [{
@@ -87,10 +87,11 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
         await expect(page.getByRole('textbox', { name:'Tu mensaje' })).toBeHidden();
       } else {
-        await expect(toggle).toHaveAttribute('aria-expanded','true');
-        await toggle.click();
+        // Folded until somebody asks for it: the thread comes first.
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
         await expect(newChat).toBeHidden();
         await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
       }
       await expect(newChat).toBeVisible();
       await expect(page.getByRole('button', { name: /Conversación sintética/ })).toBeVisible();
@@ -101,7 +102,7 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
       const input = page.getByRole('textbox', { name: 'Tu mensaje' });
       const requests: string[] = [];
       page.on('request', request => { if (request.method() === 'POST') requests.push(request.url()); });
-      await page.getByRole('button', { name: 'Quiero entender una decisión' }).click();
+      await page.getByRole('button', { name: 'Una decisión pendiente' }).click();
       await expect(input).toHaveValue(/Quiero pensar una decisión/);
       await expect(input).toBeFocused();
       expect(requests).toEqual([]);
@@ -123,7 +124,7 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
         for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 390, height: 844 }]) {
           await page.setViewportSize(size);
           await page.evaluate(() => window.scrollTo(0, 0));
-          await expect(page.getByRole('complementary', { name: 'Aviso de seguridad permanente' })).toBeInViewport({ ratio: 1 });
+          await expect(page.getByRole('note', { name: 'Aviso de seguridad permanente' })).toBeInViewport({ ratio: 1 });
           const dock = await page.getByRole('navigation', { name: 'Navegación móvil' }).boundingBox();
           const field = await input.boundingBox();
           expect(field!.y + field!.height, String(size.width)).toBeLessThan(dock!.y);
@@ -132,6 +133,36 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
       }
     });
   }
+
+  test('in the width left by the panel, the list, the thread and the sources never cover each other', async ({ page }, info) => {
+    test.skip(info.project.name === 'mobile', 'The panel sits beside the app only on a computer');
+    await page.route('**/api/chat', route => route.fulfill({ contentType: 'text/event-stream',
+      body: [{ type: 'start', conversationId: 'a83952de-7d00-47eb-8ced-f6ca36fc0875' },
+        { type: 'text', chunk: 'Una respuesta de prueba.\n\nBase de Umbra · R2, R4 · 2026-12-13T00:00:00.000Z' },
+        { type: 'done' }].map(event => `data: ${JSON.stringify(event)}\n\n`).join('') }));
+    await renderFixture(page, 1104, true);
+    const rail = page.getByRole('complementary', { name: 'Qué puede leer el chat' });
+    const sources = page.getByRole('region', { name: 'Fuentes de esta respuesta' });
+    const list = page.getByRole('button', { name: 'Tus conversaciones' });
+    await expect(rail).toBeVisible();
+    await list.click();
+    await expect(rail).toBeHidden();
+    const box = async (name: RegExp) => (await page.getByRole('button', { name }).boundingBox())!;
+    const about = await box(/^Qué incluye mi historia/), mode = await box(/^Modo de conversación/), send = await box(/^Enviar mensaje/);
+    expect(about.x + about.width).toBeLessThanOrEqual(mode.x);
+    expect(mode.x + mode.width).toBeLessThanOrEqual(send.x);
+    expect(mode.height).toBeLessThan(60);
+    // With the column away the sources open inside the thread, and go back to it with the list closed.
+    await page.getByRole('textbox', { name: 'Tu mensaje' }).fill('Una pregunta de prueba.');
+    await page.getByRole('button', { name: 'Enviar mensaje' }).click();
+    await page.getByRole('button', { name: /^De dónde salió/ }).click();
+    await expect(sources).toBeVisible();
+    await expect(sources).toHaveAttribute('data-beside', 'false');
+    await list.click();
+    await expect(rail).toBeVisible();
+    await expect(sources).toBeVisible();
+    await expect(sources).toHaveAttribute('data-beside', 'true');
+  });
 
   test('the active interview, cited answer, per-turn switch and correction use the same version', async ({ page }, info) => {
     const mobile = info.project.name === 'mobile';
@@ -153,29 +184,30 @@ test.describe('Chat layout — isolated synthetic fixture', () => {
     });
     const errors = await renderFixture(page, mobile ? 390 : 1440, true);
     const button = (name: string) => page.getByRole('button', { name, exact: true });
-    await button('Qué usa el chat').click();
-    const dialog = page.getByRole('dialog', { name: 'Qué usa el chat' });
+    await expect(page.getByRole('radio', { name: 'Con mi historia' })).toHaveAttribute('aria-checked', 'true');
+    await button('Qué incluye mi historia').click();
+    const dialog = page.getByRole('dialog', { name: 'Qué incluye mi historia' });
     await expect(dialog).toBeVisible();
-    await dialog.getByText('¿De dónde sale?', { exact: true }).click();
+    await dialog.getByText('La idea de tu entrevista', { exact: true }).click();
     await expect(dialog.getByText('Respuesta 4 · Una opción que elegiste').first()).toBeVisible();
     await expect(dialog.getByText('Una opción que elegiste', { exact: false }).first()).toBeVisible();
     expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
     if (process.env.UMBRA_CAPTURE_DIR) await page.screenshot({ path: `${process.env.UMBRA_CAPTURE_DIR}/${info.project.name}-chat-dialog.png`, scale: 'css' });
     const audit = await new AxeBuilder({ page }).include('dialog[open]').analyze();
     expect(audit.violations.filter(v => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
-    await button('Cerrar contexto').click();
+    await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
     await button('Revisar mi entrevista').click();
     expect(received).toEqual([]);
     await button('Enviar mensaje').click();
-    await page.getByText('¿En qué se basó?', { exact: true }).click();
+    await page.getByRole('button', { name: /^De dónde salió/ }).click();
     await expect(page.getByRole('region', { name: 'Fuentes de esta respuesta' }).getByText(/Cómo se repartían las tareas/)).toBeVisible();
     expect(received[0]).toMatchObject({ useContext: true, profileVersion: '2026-12-13T00:00:00.000Z' });
-    await button('Qué usa el chat').click();
+    await button('Qué incluye mi historia').click();
     await button('No me representa').click();
     await expect(dialog.getByText('Dejamos esta idea afuera.')).toBeVisible();
     await expect(dialog.getByText(/diapositivas|Cómo se repartían/)).toHaveCount(0);
-    await page.getByLabel('Usar mi perfil y la conversación').uncheck();
-    await button('Cerrar contexto').click();
+    await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
+    await page.getByRole('radio', { name: 'Solo mi mensaje' }).click();
     await expect(page.getByText(/La versión del perfil usada/)).toBeVisible();
     await expect(page.getByRole('region', { name: 'Fuentes de esta respuesta' })).toHaveCount(0);
     await page.getByRole('textbox', { name: 'Tu mensaje' }).fill('Quiero pensar en otra cosa.');

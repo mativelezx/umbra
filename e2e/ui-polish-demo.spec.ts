@@ -18,7 +18,7 @@ test.describe('UI polish — local synthetic demo', () => {
       for (const route of ['/', '/login', '/dashboard', '/plan', '/export']) {
         await page.goto(route);
         await expect(page.getByRole('heading', route === '/export'
-          ? { level: 1, name: 'Tu informe en PDF' }
+          ? { level: 1, name: 'Un informe para llevarte.' }
           : { level: 1 })).toBeVisible();
         if (route === '/plan') {
           await expect(page.getByRole('button', { name: 'Abrir Caminata sin destino' })).toBeVisible();
@@ -36,13 +36,13 @@ test.describe('UI polish — local synthetic demo', () => {
       await page.getByRole('tab', { name: 'Tu lectura' }).press('ArrowRight');
       await expect(modelTab).toBeFocused();
       await expect(modelTab).toHaveAttribute('aria-selected', 'true');
-      await page.getByText('Ver el módulo experimental de ML', { exact: true }).click();
+      await page.getByText('El modelo que todavía no da cifras', { exact: true }).click();
       await page.screenshot({ path: `${output}-model.png`, fullPage: true });
       await page.getByRole('tab', { name: 'Tu lectura' }).click();
-      await page.getByRole('button', { name: 'Siguiente sección' }).click();
-      await expect(page.getByText('Sección 2 de 5')).toBeVisible();
+      await page.getByRole('button', { name: 'Siguiente capítulo' }).click();
+      await expect(page.getByText('Capítulo 2 de 5')).toBeVisible();
       await page.getByRole('button', { name: 'Ver lectura completa' }).click();
-      await expect(page.getByRole('button', { name: 'Leer por secciones' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Leer por capítulos' })).toBeVisible();
 
       await page.goto('/plan');
       await page.getByRole('button', { name: 'Abrir Caminata sin destino' }).click();
@@ -53,15 +53,9 @@ test.describe('UI polish — local synthetic demo', () => {
       await page.screenshot({ path: `${output}-activity.png`, fullPage: true });
 
       await page.goto('/');
-      await expect(page.getByRole('button', { name: 'Movimiento reducido', exact: true })).toBeDisabled();
-      await page.getByRole('tab', { name: 'Lectura', exact: true }).click();
-      await expect(page.getByRole('tabpanel', { name: 'Lectura', exact: true })).toBeVisible();
-      await page.emulateMedia({ reducedMotion: 'no-preference' });
-      const motion = page.getByRole('button', { name: 'Pausar movimiento' });
-      await motion.scrollIntoViewIfNeeded();
-      await expect(motion).toBeEnabled();
-      await motion.click();
-      await expect(page.getByRole('button', { name: 'Reanudar movimiento' })).toBeEnabled();
+      const example = page.getByRole('region', { name: 'Ejemplo con y sin tu historia' });
+      await page.getByRole('switch', { name: 'Usar tu historia' }).click();
+      await expect(example).toContainText('Usó solo tu mensaje');
       expect(errors).toEqual([]);
     });
   }

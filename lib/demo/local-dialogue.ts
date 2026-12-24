@@ -1,9 +1,9 @@
-import { answerHighlights } from '@/lib/assessment/answer-highlights';
+import { answerHighlights, aspectNames } from '@/lib/assessment/answer-highlights';
 import { BFI2S_DOMAINS, bfi2sContributions, bfi2sPoints } from '@/lib/assessment/bfi2s';
 import { localAngle, needsPause, plain, withoutProfile } from './local-intent';
 import { groundReply } from '@/lib/chat/grounding';
 import { citeableSources } from '@/lib/profile/context';
-import { sampleContext, sampleReply, sampleReport, interiorPrompts } from './interior';
+import { sampleAreas, sampleContext, sampleReply, sampleReport, interiorPrompts } from './interior';
 import type { AutonomyMode } from '@/components/chat/AutonomyDial';
 import type { BigFiveDimension, PersonalContext } from '@/types';
 
@@ -126,7 +126,7 @@ function questionAboutScale(context: PersonalContext, topic: BigFiveDimension, i
   const total = bfi2sPoints(sampleReport.answers,topic);
   const value = (total / entries.length).toLocaleString('es-AR',{ minimumFractionDigits:2, maximumFractionDigits:2 });
   const example = entries.find(entry => entry.inverted && entry.response !== 3) ?? entries.find(entry => entry.inverted)!;
-  const calculation = 'Para ' + domain.label.toLocaleLowerCase('es') + ' se toman seis respuestas. La frase ' + example.number +
+  const calculation = 'Para ' + aspectNames[topic] + ' (' + domain.label.toLocaleLowerCase('es') + ' en la clave) se toman seis respuestas. La frase ' + example.number +
     ' se lee al revés, por eso aporta 6 − ' + example.response + ' = ' + example.contribution + '.\n\n' +
     entries.map(entry => entry.contribution).join(' + ') + ' = ' + total + '. Al dividir por seis, el promedio es ' + value + ' en la escala de 1 a 5. No es una nota.';
   const follow = mode === 'mirror' ? '' : mode === 'challenge' ? '\n\n¿Qué ejemplo de esta semana matizaría esa descripción?' : '\n\n' + domain.question;
@@ -172,6 +172,13 @@ function findAnswer(message: string, context: PersonalContext, enabled: boolean,
     return { content, focus };
   }
   if (context.interview !== 'available') return { content:'La entrevista está fuera de esta conversación. Podemos mirar el cuestionario por separado o partir de una pregunta nueva.' };
+  // Hoy opens with an offer to start. The answer is the first authored step.
+  const area = input.startsWith('ayudame a empezar') ? sampleAreas().find(item => item.actions.some(action => input.endsWith(plain(action.title)))) : undefined;
+  const step = area?.actions.find(action => input.endsWith(plain(action.title)))?.microGoals[0].text;
+  if (area?.sources && step && area.sources.every(id => references.some(source => source.id === id))) {
+    return { content:groundReply(JSON.stringify({ basis:'profile', sources:area.sources,
+      reply:'Con un paso alcanza para arrancar. ' + step + '\n\n¿Qué necesitás tener a mano para hacerlo?' }),context,false), focus };
+  }
   const entry = cases[topic as keyof typeof cases];
   if (!entry || !entry.ids.every(id => references.some(source => source.id === id))) {
     return { content:'No tengo las respuestas necesarias para sostener esa relación.' };

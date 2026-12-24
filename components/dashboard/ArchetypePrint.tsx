@@ -1,11 +1,9 @@
+import { LampDisc } from '@/components/ui/Lamp';
 import type { Archetype } from '@/types';
-import styles from './DashboardExperience.module.css';
+import styles from './Profile.module.css';
 
-const figures = {
-  hero: '0% 0%', sage: '50% 0%', explorer: '100% 0%',
-  creator: '0% 100%', caregiver: '50% 100%', rebel: '100% 100%',
-};
-
+/** The person is always the same. The character is only the shadow, and it
+ * stays blurred until somebody looks closer. */
 export function ArchetypePrint({ archetype }: { archetype: Archetype }) {
-  return <span className={styles.figure} aria-hidden="true" style={{ backgroundPosition: figures[archetype] }} />;
+  return <LampDisc figure={archetype} wide soft className={styles.figure} />;
 }

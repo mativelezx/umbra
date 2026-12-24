@@ -1,7 +1,7 @@
 import { Eye, Lightbulb, Scales, Heart } from '@phosphor-icons/react/dist/ssr';
 import { ExplainedText } from '@/components/ui/ExplainedText';
 import { GLOSSARY } from '@/lib/knowledge/glossary';
-import styles from './DashboardExperience.module.css';
+import styles from './Profile.module.css';
 
 const viewpoints = [
   { title: 'Sensación', question: '¿Qué viste o escuchaste?', icon: Eye, codes: ['Se','Si'] },
@@ -14,14 +14,14 @@ const viewpoints = [
  * or percentages that add to a whole. */
 export function JungAxisView() {
   return <div className={styles.viewpoints}>
-    <p>Para Jung, una misma situación se puede pensar desde distintas funciones. Elegí una pregunta para ver dos maneras de explorarla. Los ejemplos son generales.</p>
-    {viewpoints.map(({ title, question, codes, icon: Icon }) => <details name="viewpoints" key={title}>
-      <summary><Icon size={23} aria-hidden="true" /><span><strong>{title}</strong>{question}</span></summary>
+    <p>Para Jung, una misma situación se puede pensar de varias maneras. Abrí una pregunta y mirá dos formas de responderla. Los ejemplos son generales.</p>
+    <div>{viewpoints.map(({ title, question, codes, icon: Icon }) => <details name="viewpoints" key={title}>
+      <summary><Icon size={26} aria-hidden="true" /><span><b>{question}</b>{title}</span></summary>
       <dl>{codes.map(code => <div key={code}>
         <dt>{GLOSSARY[code].name} · <ExplainedText text={code} /></dt>
         <dd>{GLOSSARY[code].meaning} <span>Un ejemplo sería {GLOSSARY[code].example.charAt(0).toLowerCase() + GLOSSARY[code].example.slice(1)}</span></dd>
       </div>)}</dl>
-    </details>)}
-    <p>Las letras e / i distinguen la atención al entorno y a la experiencia interna. Estas preguntas no miden capacidades ni salen de tu promedio.</p>
+    </details>)}</div>
+    <p>Al abrir cada una vas a ver dos letras. La que termina en e mira hacia afuera; la que termina en i, hacia adentro. No miden capacidades ni salen de tu promedio.</p>
   </div>;
 }

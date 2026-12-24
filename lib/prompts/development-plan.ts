@@ -7,7 +7,7 @@ import {
   BIG_FIVE_KEYS,
 } from '@/lib/profile/dimension-display';
 
-export const _promptVersion = 'development-plan-2026-12-13-v6';
+export const _promptVersion = 'development-plan-2026-12-22-v7';
 const SYSTEM =
   'Sos un guía de reflexión basado en Jung y Big Five. El perfil es experimental y Jung aporta un lenguaje simbólico, no una medición de identidad. No diagnosticás ni indicás tratamientos. Proponés actividades opcionales en español latinoamericano, concretas y practicables, sin prometer resultados. Tu output es JSON estricto.';
 
@@ -48,6 +48,7 @@ Generá un plan de desarrollo personalizado con EXACTAMENTE 3 áreas de crecimie
 Entregá tres áreas diferentes, con dos actividades por área y dos pasos por actividad. La primera actividad se tiene que poder empezar hoy. Si implica mostrar algo personal o contactar a alguien, dejá la elección en manos de la persona y ofrecé una manera de hacerlo en privado. Respetá estos límites de escritura para la pantalla:
 - name. Un tema reconocible de dos a cinco palabras, hasta 44 caracteres.
 - rationale. Una frase de hasta 220 caracteres que justifique la propuesta con sus circunstancias concretas. No repitas la descripción de las actividades.
+- sources. De uno a tres id de los registros que sostienen el fundamento, escritos igual que en la base personal, por ejemplo "R3". Usá "BFI" solo si te apoyaste en el autoinforme. No cites textos de otra IA ni registros anteriores. Si ningún registro lo sostiene, dejá la lista vacía.
 - actions. Dos objetos distintos. En title usá un verbo y un objeto concreto, hasta 44 caracteres. En description escribí una oración de hasta 120 caracteres sobre qué probar o comparar.
 - microGoals. Dos objetos, cada uno con su campo text de hasta 120 caracteres. El primero indica una acción y cuándo hacerla. El segundo, qué observar o anotar y en qué momento. Se debe poder reconocer si el paso se cumplió.
 
@@ -58,6 +59,7 @@ Entregá tres áreas diferentes, con dos actividades por área y dos pasos por a
     {
       "name": "<nombre del área>",
       "rationale": "<por qué esta área>",
+      "sources": ["<id>"],
       "actions": [
         {
           "title": "<título>",

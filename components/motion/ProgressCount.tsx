@@ -1,7 +1,6 @@
 'use client';
 
 import NumberFlow, { useIsSupported } from '@number-flow/react';
-import { useMotionPaused } from './AmbientMotion';
 
 const timing = { duration: 385, easing: 'cubic-bezier(.2,.7,.22,1)' };
 
@@ -10,9 +9,8 @@ const timing = { duration: 385, easing: 'cubic-bezier(.2,.7,.22,1)' };
 export function ProgressCount({ value, before = '', after }: {
   value: number; before?: string; after: string;
 }) {
-  const paused = useMotionPaused();
   const supported = useIsSupported();
-  if (!supported || paused) return <>{before + value + after}</>;
+  if (!supported) return <>{before + value + after}</>;
   return <>
     <span className="sr-only">{before + value + after}</span>
     <span aria-hidden="true" className="progress-count">

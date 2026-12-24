@@ -13,7 +13,7 @@ test('a comparison, review and versioned references reach a guided conversation 
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(location);
-  await page.getByRole('button', { name: /Caso de Juli/ }).click();
+  await page.getByRole('button', { name: /caso de Juli/ }).click();
   const capture = async (name: string) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     if (process.env.UMBRA_CAPTURE_DIR) {
@@ -35,26 +35,27 @@ test('a comparison, review and versioned references reach a guided conversation 
   await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', 'Mucho más margen');
   await button('Continuar').click();
   await button('Cómo se repartían las tareas').click();
-  await expect(page.getByRole('heading', { name: /repartir el trabajo/ })).toBeVisible();
+  await expect(page.getByText(/repartir el trabajo/)).toBeVisible();
+  const said = page.getByRole('list', { name: 'Respuestas usadas en esta idea' }).getByRole('listitem');
+  await expect(said).toHaveCount(2);
+  await expect(said.first()).toContainText('Actué distinto y el resultado fue parecido');
+  await expect(said.last()).toContainText(/cómo se repartían las tareas/i);
   await capture('comparison');
-  await page.getByText('¿De dónde sale?', { exact: true }).click();
-  await expect(page.getByText('Respuesta 2 · Una opción que elegiste')).toBeVisible();
-  await expect(page.getByText('Respuesta 4 · Una opción que elegiste')).toBeVisible();
   await button('Me sirve').click();
   await expect(page.getByText(/Al repartir una tarea/)).toBeVisible();
   await button('Ver cómo sigue el chat').click();
   await expect(page.getByText(/Esa otra vez marcaste más margen/)).toBeVisible();
   await capture('conversation');
-  await page.getByText('¿En qué se basó?', { exact: true }).click();
+  await page.getByText('Leer lo que contestó', { exact: true }).click();
   await expect(page.locator('details[open]').getByText('Respuesta 1 · Lo que escribiste')).toBeVisible();
   await button('¿Qué puedo probar?').click();
   await expect(page.getByText(/Al repartir una tarea/)).toBeVisible();
   await expect(page.getByText('Cómo se calculó ese rasgo')).toHaveCount(0);
   await button('¿Y con el cuestionario?').click();
   await expect(page.getByText(/Eso no explica por qué volviste a abrir el archivo/)).toBeVisible();
-  await page.getByText('¿En qué se basó?', { exact: true }).click();
-  await expect(page.locator('details[open]').getByText(/Responsabilidad · 4,00 de 5/)).toBeVisible();
-  await page.getByText('¿En qué se basó?', { exact: true }).click();
+  await page.getByText('Leer lo que contestó', { exact: true }).click();
+  await expect(page.locator('details[open]').getByText(/Hábitos y tareas · 4,00 de 5/)).toBeVisible();
+  await page.getByText('Leer lo que contestó', { exact: true }).click();
   await page.getByText('Cómo se calculó ese rasgo').click();
   await expect(page.getByText('(4 + 4 + 5 + 4 + 3 + 4) ÷ 6 = 4,00')).toBeVisible();
   await capture('report');
@@ -67,11 +68,11 @@ test('a comparison, review and versioned references reach a guided conversation 
   await button('Hacer pregunta').click();
   await expect(page.getByText(/Pregunta relacionada · ¿Y con el cuestionario/)).toBeVisible();
   await expect(page.getByText('Cómo se calculó ese rasgo')).toBeVisible();
-  await page.getByLabel('Usar contexto').uncheck();
+  await page.getByRole('radio', { name: 'Solo su mensaje' }).click();
   await expect(query).toHaveCount(0);
   await expect(page.getByText(/Para responder solo con tu mensaje/)).toBeVisible();
   await expect(page.getByText('Cómo se calculó ese rasgo')).toHaveCount(0);
-  await expect(page.getByText('¿En qué se basó?', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Leer lo que contestó', { exact: true })).toHaveCount(0);
   await button('Volver al paso anterior').click();
   await button('No me representa').click();
   await button('Ver cómo sigue el chat').click();
@@ -79,16 +80,16 @@ test('a comparison, review and versioned references reach a guided conversation 
   await expect(page.getByText(/diapositivas/)).toHaveCount(0);
   await button('¿Y con el cuestionario?').click();
   await expect(page.getByText(/pensando en voz alta/)).toBeVisible();
-  await page.getByText('¿En qué se basó?', { exact: true }).click();
+  await page.getByText('Leer lo que contestó', { exact: true }).click();
   await expect(page.locator('details[open] li')).toHaveCount(1);
-  await expect(page.locator('details[open]').getByText(/Responsabilidad · 4,00 de 5/)).toBeVisible();
+  await expect(page.locator('details[open]').getByText(/Hábitos y tareas · 4,00 de 5/)).toBeVisible();
   await expect(page.getByText(/archivo|diapositivas/)).toHaveCount(0);
   await button('Volver al paso anterior').click();
   await button('Volver a incluir la entrevista').click();
   await button('Ya lo sabía').click();
   await button('Ver cómo sigue el chat').click();
   await expect(page.getByText(/Probemos con una excepción/)).toBeVisible();
-  await button('Reiniciar').click();
+  await button('Probar otro recorrido').click();
   await expect(button(/Organizar una salida/)).toBeVisible();
   expect(errors).toEqual([]);
   expect(remote).toEqual([]);
@@ -96,15 +97,15 @@ test('a comparison, review and versioned references reach a guided conversation 
 
 test('one case supports observation only, and an uncertain comparison abstains', async ({ page }) => {
   await page.goto(location);
-  await page.getByRole('button', { name: /Caso de Juli/ }).click();
+  await page.getByRole('button', { name: /caso de Juli/ }).click();
   const button = (name: string | RegExp) => page.getByRole('button', { name });
   await button(/Organizar una salida/).click();
   await button(/No tengo otra ocasión/).click();
   await button('Continuar').click();
-  await button('Elegir el punto medio').click();
+  await button('Punto medio').click();
   await button('Continuar').click();
   await button('Cuándo tomo la primera decisión').click();
-  await expect(page.getByRole('heading', { name: /todavía podías elegir otro camino/ })).toBeVisible();
+  await expect(page.getByText(/todavía podías elegir otro camino/)).toBeVisible();
   await expect(page.getByText('Otra posibilidad')).toHaveCount(0);
   await button('Ver cómo sigue el chat').click();
   await expect(page.getByText(/una sola experiencia/)).toBeVisible();
@@ -122,8 +123,10 @@ test('one case supports observation only, and an uncertain comparison abstains',
 
 test('the public example has no serious accessibility findings', async ({ page }) => {
   test.skip(location.startsWith('file:'), 'axe injects a frame, which is disabled in the self-contained document');
+  // Colours are measured once settled, not halfway from paper to black.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(location);
-  await page.getByRole('button', { name: /Caso de Juli/ }).click();
+  await page.getByRole('button', { name: /caso de Juli/ }).click();
   await expect(page.getByRole('button', { name: /Organizar una salida/ })).toBeVisible();
   const scan = async () => {
     const results = await new AxeBuilder({ page }).include('main').analyze();
@@ -135,7 +138,7 @@ test('the public example has no serious accessibility findings', async ({ page }
   await page.getByText('Parecido', { exact: true }).click();
   await scan();
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: 'Elegir el punto medio' }).click();
+  await page.getByRole('button', { name: 'Punto medio' }).click();
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'Cómo se repartían las tareas' }).click();
   await scan();

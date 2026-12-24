@@ -19,7 +19,7 @@ export function ChatInput({ onSend, onDraft, disabled, initialDraft = '', draftS
   const ref = useRef<HTMLTextAreaElement>(null);
   const [value, setValue] = useState(initialDraft);
 
-  // Reset the draft on an owner, context or thread change without unmounting
+  // Reset the draft on an owner, interview or thread change without unmounting
   // the controls. A person may still have the context dialog open.
   const previous = useRef(draftScope);
   useEffect(() => {

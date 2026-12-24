@@ -18,7 +18,7 @@ for (const width of [390, 1440]) {
       const original = Element.prototype.animate;
       Element.prototype.animate = function (frames, options) {
         const animation = original.call(this, frames, options);
-        if (this.classList.contains('workspace-brand-transition')) {
+        if (this.classList.contains('workspace')) {
           (window as MotionWindow).workspaceEntrances.push(Number(typeof options === 'number' ? options : options?.duration));
         }
         return animation;
@@ -31,7 +31,7 @@ for (const width of [390, 1440]) {
     await page.getByLabel('Contraseña').fill('UmbraE2E-Test-1234!');
     await page.getByRole('button', { name: /^Entrar$/ }).click();
     await page.waitForURL(url => url.pathname === '/settings/profile');
-    const name = page.getByLabel('Nombre completo');
+    const name = page.getByLabel('Tu nombre');
     await expect(name).toBeVisible();
     await expect.poll(() => page.evaluate(() => (window as MotionWindow).workspaceEntrances.length)).toBeGreaterThan(0);
     const count = await page.evaluate(() => (window as MotionWindow).workspaceEntrances.length);
@@ -41,10 +41,10 @@ for (const width of [390, 1440]) {
     await name.fill('Borrador local, no guardar');
     await expect(name).toBeFocused();
     expect(await page.evaluate(() => (window as MotionWindow).workspaceEntrances.length)).toBe(count);
-    await expect(page.locator('.workspace-transition')).toHaveAttribute('data-workspace-motion', 'quiet');
+    await expect(page.locator('.workspace-brand-transition')).toHaveAttribute('data-transition-state', 'quiet');
     await expect(name).toHaveValue('Borrador local, no guardar');
 
-    await page.getByRole('link', { name: 'Exportar datos', exact: true }).click();
+    await page.getByRole('link', { name: 'Descargar mis datos', exact: true }).click();
     await page.waitForURL('**/settings/export');
     await expect(page.getByRole('button', { name: 'Descargar mis datos' })).toBeVisible();
     expect(await page.evaluate(() => (window as MotionWindow).workspaceEntrances.length)).toBe(count);
@@ -66,10 +66,10 @@ for (const width of [390, 1440]) {
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/settings/profile');
-    await expect(page.getByLabel('Nombre completo')).toBeVisible();
+    await expect(page.getByLabel('Tu nombre')).toBeVisible();
     expect(await page.evaluate(() => (window as MotionWindow).workspaceEntrances)).toEqual([]);
-    await page.getByLabel('Nombre completo').fill('Sigue editable, sin guardar');
-    await expect(page.getByLabel('Nombre completo')).toHaveValue('Sigue editable, sin guardar');
+    await page.getByLabel('Tu nombre').fill('Sigue editable, sin guardar');
+    await expect(page.getByLabel('Tu nombre')).toHaveValue('Sigue editable, sin guardar');
     expect(await page.evaluate(() => document.querySelector('.workspace-brand-transition')?.getAnimations({ subtree: true }).length)).toBe(0);
     expect(errors).toEqual([]);
   });

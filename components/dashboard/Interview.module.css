@@ -1,0 +1,45 @@
+/* The question is quiet, the answer is loud: the words here are the person's. */
+.answers { margin-top:clamp(40px,7svh,76px); }
+.answers > header,.brought > header { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 24px; margin-bottom:clamp(16px,2.4svh,26px); }
+.answers h2 { font-size:clamp(28px,2.7vw,42px); font-weight:330; font-variation-settings:"opsz" 96; letter-spacing:-.045em; line-height:1.05; }
+.answers h2 b { font-weight:640; }
+.answers > header p,.brought > header p { font-size:16px; color:var(--muted-ink); }
+.answers > :global(.quiet-act) { margin-top:18px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr)); gap:12px; }
+.card { display:flex; flex-direction:column; min-height:236px; padding:18px 22px 24px; border-radius:30px; background:var(--umbra); color:#fff; text-align:left; overflow-wrap:anywhere; }
+.topic { display:flex; align-items:center; gap:11px; font-size:15.5px; font-weight:560; }
+.topic > svg { flex:none; box-sizing:content-box; margin-left:-5px; padding:9px; border-radius:50%; background:#fff; color:var(--umbra); }
+.topic em { margin-left:auto; padding:3px 11px; border-radius:14px; background:#fff; color:var(--umbra); font-size:13.5px; font-style:normal; font-weight:560; white-space:nowrap; }
+.question { margin-top:auto; padding-top:26px; font-size:15.5px; line-height:1.35; color:#b9b9b2; }
+.answer { margin-top:5px; font-size:22px; font-weight:620; line-height:1.14; letter-spacing:-.03em; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; }
+.answer[data-long] { font-size:16px; font-weight:460; line-height:1.38; letter-spacing:-.012em; }
+/* Another assistant wrote this one: on paper, apart from the person's words. */
+.brought { margin-top:clamp(26px,4.4svh,48px); }
+.brought .card { min-height:0; background:#fff; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--stone); }
+.brought .topic > svg { background:var(--umbra); color:#fff; }
+.brought .question { padding-top:18px; color:var(--muted-ink); }
+
+.reader .entry { margin:8px 0 26px; overflow-wrap:anywhere; }
+.entry h3 { margin:18px 0 14px; font-size:19px; font-weight:400; line-height:1.3; letter-spacing:-.015em; color:var(--muted-ink); }
+.entry .topic { color:var(--ink); }
+.entry .topic > svg { margin-left:0; background:var(--umbra); color:#fff; }
+.entry p.answer { display:block; margin-bottom:20px; font-size:clamp(28px,3vw,38px); line-height:1.08; letter-spacing:-.04em; white-space:pre-line; }
+.entry p.answer[data-long] { font-size:19px; line-height:1.5; letter-spacing:-.012em; }
+.entry p:not(.answer,.topic) { font-size:15px; line-height:1.45; color:var(--muted-ink); }
+.reader footer { display:flex; justify-content:space-between; gap:12px; }
+.hint { margin-top:20px; font-size:14px; line-height:1.45; color:var(--muted-ink); }
+
+@media (max-width:600px) {
+  .card { min-height:0; padding:14px 20px 20px; border-radius:26px; }
+  .question { padding-top:12px; }
+  .answer { font-size:21px; }
+  .answer[data-long] { -webkit-line-clamp:5; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .card { transition:transform .45s var(--quick); }
+  .card:hover { transform:translateY(-4px); }
+  .card > .topic > svg { transition:transform .5s var(--quick); }
+  .card:hover > .topic > svg { transform:scale(1.12); }
+  .entry > div { animation:sharpen .45s both var(--quick); }
+}
+@keyframes sharpen { from { opacity:0; filter:blur(14px); } to { opacity:1; filter:blur(0); } }

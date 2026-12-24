@@ -4,9 +4,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// The presentation that went with the thesis when it was submitted. The one in use lives in
+// public/defensa and is built outside this repository. This file is kept so the submitted one
+// can be rebuilt.
 const root = fileURLToPath(new URL('../', import.meta.url));
 const folder = join(root, 'scripts/defense');
-const destination = resolve(process.argv[2] ?? join(root, 'public/defensa.html'));
+const destination = resolve(process.argv[2] ?? join(root, 'artifacts/defensa-anterior.html'));
 if (!destination.endsWith('.html')) throw new Error('Expected an HTML destination');
 const read = name => readFile(join(folder, name), 'utf8');
 const encode = async path => (await readFile(join(folder, path))).toString('base64');

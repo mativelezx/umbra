@@ -48,8 +48,13 @@ export function ExportWorkspace({ data }: { data: ReportExportData }) {
           ? html2pdfModule
           : html2pdfModule.default;
       await document.fonts.ready;
+      // decode() waits for the load, and a lazy image in a hidden section never
+      // starts one. A drawing that fails must not cost the person the report.
       const images = Array.from(pdfRef.current.querySelectorAll('img'));
-      await Promise.all(images.map(image => image.decode()));
+      await Promise.all(images.map(image => {
+        image.loading = 'eager';
+        return image.decode().catch(() => undefined);
+      }));
       const worker = html2pdf()
         .set({
           margin: [16, 14, 18, 14],

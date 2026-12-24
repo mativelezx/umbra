@@ -80,7 +80,8 @@ async function answerRefinementTurn(page: Page): Promise<boolean> {
 
   const textarea = page.locator('textarea').first();
   const slider = page.locator('input[type="range"]').first();
-  const optionButtons = page.locator('[aria-pressed]');
+  const optionButtons = page.locator('main .pick[aria-pressed]');
+  const ranking = page.locator('main ol button[aria-pressed=false]');
 
   if (await textarea.isVisible()) {
     await textarea.fill(
@@ -91,15 +92,10 @@ async function answerRefinementTurn(page: Page): Promise<boolean> {
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
-  } else if ((await optionButtons.count()) >= 2) {
-    await optionButtons.first().click();
+  } else if (await ranking.count()) {
+    while (await ranking.count()) await ranking.first().click();
   } else {
-    const ranking = page.locator('.onboarding-card-enter .grid button');
-    const count = await ranking.count();
-    expect(count).toBeGreaterThan(0);
-    for (let i = 0; i < count; i++) {
-      await ranking.first().click();
-    }
+    await optionButtons.first().click();
   }
 
   await expect(continueLoc).toBeEnabled({ timeout: 10_000 });
@@ -151,7 +147,7 @@ test.describe('New dashboard + chat via ChatGPT seed flow', () => {
 
     // Seed copy step
     await expect(
-      page.getByRole('heading', { name: /Copiá este prompt/i }),
+      page.getByRole('heading', { name: 'Copiá esta consigna' }),
     ).toBeVisible({ timeout: 15_000 });
     await shot(page, '02-seed-copy');
     await page.getByRole('button', { name: /Ya lo pegué/i }).click();
@@ -186,7 +182,7 @@ test.describe('New dashboard + chat via ChatGPT seed flow', () => {
     await shot(page, '05-seed-synthesis');
 
     // Optional self-report skipped: the alternative path remains usable.
-    await expect(page.getByRole('heading', { name: 'Tu voz también tiene una medida.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Cuestionario de 30 frases' })).toBeVisible();
     await page.getByRole('button', { name: 'Ahora no' }).click();
     // Carta form → skip
     await expect(
@@ -200,7 +196,7 @@ test.describe('New dashboard + chat via ChatGPT seed flow', () => {
     await expect(page.locator('[data-daily]')).toBeVisible();
     await page.getByRole('link', { name: 'Perfil', exact: true }).click();
     await expect(
-      page.getByRole('heading', { name: /Mi perfil/i }),
+      page.getByRole('heading', { name: /^Tu perfil, de lo que dijiste/ }),
     ).toBeVisible({ timeout: 15_000 });
     // Wait for narrative to land
     await page.getByRole('tab', { name: 'Tu lectura', exact: true }).click();
@@ -213,14 +209,14 @@ test.describe('New dashboard + chat via ChatGPT seed flow', () => {
     await shot(page, '06-dashboard-new');
 
     await page.getByRole('tab', { name: 'Otras miradas' }).click();
-    await page.getByText('Ver el módulo experimental de ML', { exact: true }).click();
+    await page.getByText('El modelo que todavía no da cifras', { exact: true }).click();
     await expect(page.getByRole('region', { name: 'Sobre el análisis de texto' })).toContainText('Es un límite del modelo');
     await expect(page.locator('[data-testid^="bf-value-"]')).toHaveCount(0);
 
-    // Chat NEW layout (with context pill + quick prompts)
+    // Chat NEW layout (what it can read stays beside the thread)
     await page.goto('/chat');
     await page.waitForLoadState('networkidle');
-    await expect(page.getByText(/Contexto de tu lectura/i)).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole('radio', { name: 'Con mi historia' })).toBeVisible({ timeout: 10_000 });
     await shot(page, '07-chat-new');
   });
 });

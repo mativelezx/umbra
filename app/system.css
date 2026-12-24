@@ -1,0 +1,129 @@
+/* One rule orders every screen. Black is where the person's history is: their
+   words, their decisions. Paper and white are blank, or something Umbra
+   proposes. What was said is sharp; what somebody supposes is soft; what has
+   no support gets no number. */
+:root {
+  --umbra:#0b0b0a; --luz:#f4f4ef; --paper:#f7f7f4; --ink:#0b0b0a; --soft-ink:#45453f; --muted-ink:#5a5a53; --stone:#d6d6cf; --wash:#ecece6;
+  --quick:cubic-bezier(.2,.8,.2,1);
+  --lift:0 0 0 1px rgba(11,11,10,.04),0 18px 60px rgba(11,11,10,.1);
+  --radius:clamp(26px,2.6vw,40px);
+}
+/* Light type is the voice of Umbra; bold marks what belongs to the person. */
+.voice { font-weight:330; font-variation-settings:"opsz" 96; letter-spacing:-.045em; line-height:1.03; text-wrap:balance; }
+.voice b { font-weight:640; }
+
+/* ── pieces every screen shares ── */
+body :is(.act,.quiet-act) { display:inline-flex; align-items:center; justify-content:center; gap:12px; min-height:52px; padding:10px 24px; border-radius:60px; font-size:16.5px; font-weight:560; text-align:center; }
+body .act { background:var(--umbra); color:#fff; }
+body .act:hover { background:#33332f; }
+body .quiet-act { box-shadow:inset 0 0 0 1.5px currentColor; }
+body .quiet-act:hover { background:color-mix(in srgb,currentColor 9%,transparent); }
+body [data-tone=black] .act { background:var(--luz); color:var(--umbra); }
+body [data-tone=black] .act:hover { background:#fff; }
+body .text-act { display:inline-flex; align-items:center; gap:10px; min-height:48px; padding:8px 0; font-size:16.5px; font-weight:540; text-align:left; text-decoration:underline; text-decoration-color:color-mix(in srgb,currentColor 35%,transparent); text-underline-offset:6px; }
+body .text-act:hover { text-decoration-color:currentColor; }
+body :is(.act,.quiet-act,.text-act):disabled { opacity:.45; cursor:not-allowed; }
+body :is(.act,.quiet-act,.text-act)[aria-busy] { cursor:progress; }
+.spinner { flex:none; width:16px; height:16px; border:2px solid currentColor; border-top-color:transparent; border-radius:50%; }
+/* What the person can do next, always under the words. */
+.acts { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:clamp(18px,2.8svh,30px); }
+@media (max-width:460px) { .acts > :is(.act,.quiet-act) { width:100%; } }
+/* A field is paper; its edge turns black while the person writes. */
+body .field { display:grid; gap:8px; min-width:0; text-align:left; }
+body .field > label { justify-self:start; font-size:16px; font-weight:560; letter-spacing:-.012em; }
+body .field > :is(input,textarea) { display:block; width:100%; min-width:0; min-height:58px; padding:14px 20px; border:1.5px solid var(--stone); border-radius:22px; background:#fff; color:var(--ink); font-size:17px; line-height:1.5; }
+body .field > textarea { min-height:clamp(150px,26svh,300px); padding-block:16px; resize:vertical; }
+body .field > :is(input,textarea):enabled:hover { border-color:var(--muted-ink); }
+body .field > :is(input,textarea):is(:focus,[aria-invalid=true]) { border-color:var(--ink); outline:1.5px solid var(--ink); outline-offset:0; }
+body .field > :is(input,textarea):disabled { border-color:transparent; background:var(--wash); }
+body .field > p { font-size:15px; line-height:1.42; color:var(--muted-ink); }
+body .field > p[data-error] { display:flex; gap:8px; color:inherit; font-weight:540; }
+body .field > p[data-error] svg { flex:none; margin-top:1px; }
+/* The real control lies over the one that is drawn, so a finger, a screen
+   reader and a keyboard all find it in the same place. */
+body .hit { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:inherit; }
+body :is(.tick,.pick):has(.hit) { position:relative; }
+/* A yes that only the person gives: paper until then, black after. */
+body .tick { display:flex; align-items:center; gap:16px; width:100%; min-height:72px; padding:14px 22px; border-radius:28px; background:#fff; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--stone); font-size:16.5px; line-height:1.38; text-align:left; cursor:pointer; }
+body .tick > span:nth-of-type(1) { flex:none; display:grid; place-items:center; width:28px; height:28px; border:1.5px solid currentColor; border-radius:50%; }
+body .tick > span:nth-of-type(1) svg { scale:0; }
+body .tick:hover { box-shadow:inset 0 0 0 1.5px var(--ink); }
+body .tick:has(:focus-visible) { outline:2px solid var(--ink); outline-offset:4px; }
+body .tick:has(:disabled) { cursor:progress; }
+body .tick:has(:checked) { background:var(--umbra); color:#fff; box-shadow:none; }
+body .tick:has(:checked) > span:nth-of-type(1) { border-color:#fff; background:#fff; color:var(--umbra); }
+body .tick:has(:checked) > span:nth-of-type(1) svg { scale:1; }
+body .tick small { display:block; margin-top:3px; font-size:15px; line-height:1.4; color:var(--muted-ink); }
+body .tick:has(:checked) small { color:#c9c9c2; }
+body [data-tone=black] .tick:has(:checked) { background:var(--luz); color:var(--umbra); }
+body [data-tone=black] .tick:has(:checked) small { color:var(--muted-ink); }
+body [data-tone=black] .tick:has(:checked) > span:nth-of-type(1) { border-color:var(--umbra); background:var(--umbra); color:#fff; }
+body [data-tone=black] :is(.tick,.field):has(:focus-visible) { outline-color:#fff; }
+body [data-tone=black] .field > p { color:#c9c9c2; }
+/* An option is paper until somebody takes it. Then it is theirs, and black. */
+body .picks { display:grid; gap:10px; }
+body :is(.pick,.chip) { background:#fff; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--stone); text-align:left; cursor:pointer; }
+body .pick { display:flex; align-items:center; gap:14px; width:100%; min-height:64px; padding:11px 20px; border-radius:26px; font-size:17px; font-weight:540; line-height:1.24; letter-spacing:-.018em; }
+body .chip { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 18px; border-radius:40px; font-size:15.5px; font-weight:540; line-height:1.25; }
+body :is(.pick,.chip):hover { box-shadow:inset 0 0 0 1.5px var(--ink); }
+body :is(.pick,.chip):is([aria-pressed=true],[aria-checked=true],:has(:checked)) { background:var(--umbra); color:#fff; box-shadow:none; }
+body :is(.pick,.chip):has(:focus-visible) { outline:2px solid var(--ink); outline-offset:4px; }
+body :is(.pick,.chip):disabled { opacity:.6; cursor:progress; }
+body :is(.pick,.chip) > svg { flex:none; }
+/* A short window: the options leave room for the button that continues. */
+@media (min-width:901px) and (max-height:760px) {
+  body .picks { gap:7px; }
+  body .pick { min-height:52px; padding-block:6px; }
+}
+/* What just happened. */
+body .notice { display:flex; align-items:flex-start; gap:12px; padding:15px 20px; border-radius:24px; background:var(--wash); color:var(--ink); font-size:16px; line-height:1.42; text-align:left; }
+body .notice > svg { flex:none; }
+body .notice a { text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
+/* The AI is paused: said before somebody asks for something it cannot do. */
+.generation-notice { max-width:70ch; margin:12px 0 18px; padding-inline-start:14px; border-inline-start:2px solid #777; font-size:14px; line-height:1.5; color:#404040; }
+.generation-notice a { font-weight:520; text-decoration:underline; text-underline-offset:3px; }
+.generation-notice:has(+ form) { margin-bottom:12px; }
+@media (max-height:650px) { .generation-notice { margin-block:6px; font-size:13px; line-height:1.4; } }
+/* Other ways out of a form, one under the other. */
+.crossroads { display:grid; justify-items:start; gap:4px; margin-top:18px; font-size:16.5px; }
+.crossroads > :is(.notice,.act) { width:100%; margin-bottom:10px; }
+.crossroads .text-act { display:inline-flex; }
+/* A window is a sheet of paper over the dark. On a phone it rises from below. */
+body .window { width:min(640px,94vw); max-height:min(88dvh,820px); margin:auto; padding:0 clamp(22px,3vw,36px) 28px; border:0; border-radius:34px; background:var(--paper); color:var(--ink); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; text-align:left; }
+body .window::backdrop { background:rgba(11,11,10,.58); backdrop-filter:blur(8px); }
+body .window > header { position:sticky; top:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px 0 14px; background:inherit; }
+body .window > header h2 { font-size:clamp(23px,1.9vw,28px); font-weight:620; line-height:1.12; }
+body .window > header button { flex:none; display:grid; place-items:center; width:46px; height:46px; margin-right:-8px; border-radius:50%; background:var(--wash); }
+body .window > header button:hover { background:var(--umbra); color:#fff; }
+@media (max-width:600px) { body .window { width:100%; max-width:100%; max-height:92dvh; margin-bottom:0; border-radius:30px 30px 0 0; padding-bottom:max(24px,env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion:no-preference) {
+  body .window[open] { animation:window-in .45s both var(--quick); }
+  body .window[open]::backdrop { animation:sharpen .3s both; }
+}
+@keyframes window-in { from { opacity:0; transform:translateY(28px); } }
+
+@media (prefers-reduced-motion:no-preference) {
+  body :is(.act,.quiet-act) { transition:background .2s,color .2s,transform .3s var(--quick); }
+  body :is(.act,.quiet-act):active:not(:disabled) { transform:scale(.97); }
+  .spinner { animation:spin .8s linear infinite; }
+  body .field > :is(input,textarea) { transition:border-color .2s; }
+  body .tick { transition:background .45s var(--quick),color .3s,box-shadow .2s; }
+  body .tick > span:nth-of-type(1) svg { transition:scale .35s var(--quick); }
+  body :is(.pick,.chip) { transition:background .3s var(--quick),color .2s,box-shadow .2s,transform .3s var(--quick); }
+  body :is(.pick,.chip):active:not(:disabled) { transform:scale(.975); }
+  body .notice { animation:sharpen .4s both var(--quick); }
+  body .act svg { transition:transform .35s var(--quick); }
+  body .act:hover svg { transform:translateX(4px); }
+}
+@keyframes spin { to { rotate:1turn; } }
+@keyframes sharpen { from { opacity:0; filter:blur(14px); } to { opacity:1; filter:blur(0); } }
+
+/* A closed row shows a plus that opens into a minus. */
+:is(main,.workspace) details:not(.chapter-index) > summary:not([title]) { list-style:none; display:flex; align-items:center; gap:12px; cursor:pointer; }
+:is(main,.workspace) summary::-webkit-details-marker { display:none; }
+:is(main,.workspace) details:not(.chapter-index,[data-scale-explanation]) > summary:not([title])::after { content:""; flex:none; width:16px; height:16px; margin-left:auto; background:linear-gradient(currentColor,currentColor) center/100% 1.75px no-repeat,linear-gradient(currentColor,currentColor) center/1.75px 100% no-repeat; }
+:is(main,.workspace) details[open]:not(.chapter-index,[data-scale-explanation]) > summary:not([title])::after { background-size:100% 1.75px,1.75px 0; }
+@media (prefers-reduced-motion:no-preference) {
+  :is(main,.workspace) summary::after { transition:background-size .3s var(--quick); }
+  :is(main,.workspace) details[open] > :not(summary) { animation:sharpen .4s both var(--quick); }
+}

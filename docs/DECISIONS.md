@@ -416,3 +416,68 @@ del corpus es responsabilidad de DVC (ADR-026).
   dimensión sobre el split test del corpus), Pennebaker & King (1999)
   como anclaje de "linguistic styles + personality" para justificar el
   enfoque text → Big Five.
+
+## ADR-029 — Qué usa el asistente es una decisión visible en cada mensaje
+**Status**: Accepted (2026-12-23). Propuesta el 2026-12-22 en la rama `umbra-despues-de-la-defensa`; el autor decidió publicarla antes de la defensa. La versión que acompañó la entrega de la tesis es el commit `8b02d22`.
+**Context**: El control «con o sin tu historia» existía, pero estaba dentro de un diálogo. Las actividades no decían de qué respuestas salían y Hoy abría con un chat vacío. Las pruebas de la tesis no midieron una ventaja de usar el perfil (p. 67), así que la aplicación no puede dar por hecho que conviene usarlo.
+**Decision**:
+- El chat muestra las dos opciones junto al mensaje. Debajo de cada respuesta se lee qué usó: «De dónde salió:» con los temas de la entrevista y su ícono («Identidad», «Cambios»), o «Usó solo tu mensaje». Las entrevistas anteriores, sin temas, conservan «Respuesta N». Se puede pedir la misma pregunta de la otra manera y leer las dos juntas.
+- `DevelopmentArea.sources` guarda los identificadores de las respuestas que motivaron cada tema. El prompt v7 los pide y `verifiedSources` descarta los que no existen en el contexto de esa persona. No hace falta migrar la base: es un campo opcional dentro del plan.
+- Hoy empieza por la actividad elegida y ofrece tres salidas. Solo «Ayudame a empezar» envía un mensaje, después de que la persona lo toca.
+- El cupo diario se avisa cuando quedan pocos mensajes y dice a qué hora se renueva.
+**Consequences**:
+- Los planes creados antes de este cambio no tienen etiquetas. La pantalla no muestra nada en su lugar.
+- Comparar dos respuestas consume dos mensajes del cupo. La pantalla lo avisa.
+- Que un identificador exista prueba que la respuesta existe, no que la actividad se deduzca bien de ella.
+- No cambian el control de crisis, el consentimiento, las políticas de la base ni los modos Espejo, Guía y Reto.
+
+## ADR-030 — Ilustración 3D propia y sin movimiento continuo
+**Status**: Accepted (2026-12-23), junto con ADR-029.
+**Context**: Los grabados mezclaban paisajes, animales y agua sin relación con cada pantalla, y el movimiento continuo obligaba a mantener un botón de pausa, un video y dos lienzos.
+**Decision**: Un conjunto único de 92 imágenes modeladas para el proyecto: 42 figuras en dos capas (la figura y su sombra) y ocho animales para el avatar. Una escena por idea y un ícono fijo por concepto. La sombra va aparte para poder prenderla, apagarla o desenfocarla. Se retiran el video, los lienzos, las estrellas y el botón de pausa. Todas las direcciones pasan por `lib/artwork.ts`, que los exportadores sin conexión reemplazan por imágenes incrustadas.
+**Consequences**:
+- Menos código y ninguna animación infinita. Se respeta la preferencia de movimiento reducido.
+- `public/sierras` y `public/retrato` ya no se usan en la aplicación. Se conservan en esta rama hasta que el autor confirme el cambio.
+
+## ADR-031 — Un nombre por concepto y fallas que se entienden
+**Status**: Accepted (2026-12-23), junto con ADR-029.
+**Context**: Los cinco aspectos, el modelo propio y la propuesta de la entrevista tenían dos o tres nombres según la pantalla. El registro y la eliminación de cuenta mostraban códigos o mensajes en inglés, y una falla de red en el ingreso se leía como contraseña equivocada. El diccionario conservaba 175 textos que ninguna pantalla usaba, algunos con datos que ya no eran ciertos.
+**Decision**:
+- `lib/dimensions/labels.ts` es la única fuente de los cinco nombres. El modelo se llama «modelo experimental», como en la tesis.
+- `lib/auth/auth-error-key.ts` traduce cada motivo de falla a un texto del diccionario. Ninguna pantalla muestra el mensaje original del proveedor.
+- `messages/` guarda solo textos en uso, con las mismas claves en los dos idiomas. Una prueba lo verifica.
+- Las pantallas que no pudieron cargar un dato guardado no permiten guardar encima.
+**Consequences**:
+- El texto legal del consentimiento no cambió, así que su huella sigue siendo la misma.
+- Los planes y lecturas ya generados conservan las palabras con que se escribieron.
+- `PageSlot` separa el marco de la pantalla que llega después. Sin eso, React 19.2 contaba dos veces una caja al reusar el HTML del servidor (error 418) en cerca de 8 de cada 100 aperturas de Perfil con la máquina exigida. Después del cambio hubo 0 en 640 aperturas. Quedaba una aparición en 1 a 4 de cada 100 recargas de Actividades con datos reales: el marco raíz, `app/layout.tsx`, también recibía la pantalla directo dentro de una caja. Next envía aparte la pantalla de error y, si ese archivo llega un instante después, React vuelve a empezar la caja. Medido con React instrumentado: antes, 2 reinicios de esa caja y 1 error en 66 recargas; después, 0 y 0 en 279. `PageSlot` lleva `'use client'` porque tiene que existir en el navegador. React se recuperaba solo y la persona no veía el cambio.
+
+## ADR-032 — Una regla visual para toda la aplicación: negro lo tuyo, borroso lo supuesto
+**Status**: Accepted (2026-12-23), junto con ADR-029.
+**Context**: Cambiar las ilustraciones dejaba igual la estructura. Cada pantalla ordenaba la información a su manera, la portada describía el producto en lugar de mostrarlo, y lo que dijo la persona, lo que da una cuenta y lo que supone la IA tenían el mismo aspecto. El problema de la tesis es justamente distinguir esas tres cosas.
+**Decision**:
+- Negro donde está la historia de la persona o una decisión suya; blanco donde no hay nada suyo o lo propone Umbra. Nítido lo dicho o calculado; borroso lo supuesto. Sin respaldo, sin cifra. La regla vale para la portada, la guía, la entrevista, el cuestionario, las seis secciones de la cuenta y el archivo sin conexión. Siempre hay una palabra al lado: nadie necesita ver el color para entenderla.
+- La portada demuestra la idea con un interruptor dentro del titular. Los patrones consultados y lo que se tomó de cada uno están en `docs/patrones-escritorio.md`.
+- El movimiento se reduce a tres gestos (prender y apagar, enfocar, conectar). Al llegar al área personal, la luz nace en la escena de la página que llega.
+- `BFI2S_DOMAINS` conserva los nombres publicados, que son los que recibe la IA. `readableAnswer` los traduce para la pantalla con `lib/dimensions/labels.ts`. El nombre técnico aparece donde se explica la clave.
+- `scripts/offline-page.mjs` arma todos los archivos sin conexión y `scripts/export-app.mjs` reúne la aplicación entera en uno, con los mismos componentes. No hay una segunda versión de las pantallas que mantener.
+**Consequences**:
+- `PageRoot` envuelve a las páginas que muestran un solo componente de cliente. Sin eso, si el código llegaba tarde, React 19.2 reiniciaba el componente y sus `useId` no coincidían con el HTML del servidor: 2 avisos en 20 cargas. Después, 0 en 80.
+- Con movimiento reducido las transiciones se quitan (`none`) en lugar de durar una fracción de milisegundo. Con una duración mínima, un color heredado llegaba de a un nivel por cuadro y el texto quedaba sin contraste (1,02 a 1,1) durante ese lapso.
+- La crisis, el consentimiento, los permisos de la base, los modos y los textos legales no cambiaron.
+- Quedan 17 módulos que ninguna pantalla importa. Ya estaban así en el original; se conservan para que esta rama se pueda comparar con él.
+- Es una hipótesis de diseño. Que la regla se entienda sin explicarla requiere observar a personas usándola.
+
+## ADR-033 — «Por dentro»: quién hace cada trabajo, al lado de la app y sin tocarla
+**Status**: Accepted (2026-12-23). No forma parte de la entrega de la tesis: es una ayuda para mostrarla.
+**Context**: En la defensa hay que poder ver qué hizo el código, qué trajo la base, qué redactó Claude y qué estimó el modelo propio, mientras ocurre. Una extensión del navegador no sirve: la presentación se hace en una computadora de la universidad, donde no se puede instalar nada. Meter esa explicación en cada pantalla ensuciaría la aplicación para quien la usa.
+**Decision**:
+- `/por-dentro?ver=/chat` abre la aplicación real en un marco y, al lado, un panel. Son archivos sueltos en `public/por-dentro`, sin dependencias, separados del paquete de la aplicación.
+- La página mira qué pedido sale y cómo termina, y la pantalla abierta. No cambia pedidos ni respuestas, no guarda nada y no lee lo que se escribió: solo señales (con o sin historia, resultado, qué respuestas se citaron). `lib/inside/*.test.ts` lo comprueba.
+- El orden de los pasos está escrito a partir de las rutas de `app/api`. El panel mide lo que puede ver: cuándo empieza y termina cada pedido, y los tres momentos que informa el chat. `POST /api/analyze` agrega `Server-Timing` con lo que tardaron el modelo y Claude, sin textos ni resultados.
+- `X-Frame-Options` pasa de `DENY` a `SAMEORIGIN` para que la aplicación se pueda mostrar en su propio marco. Otro sitio sigue sin poder enmarcarla.
+- El acceso está en la barra de la cuenta, en ventanas de 1024 px o más. Dentro del marco se oculta.
+**Consequences**:
+- Si cambia el orden de los pasos en una ruta, hay que cambiarlo también en `public/por-dentro/steps.js`. El panel no lo descubre solo.
+- El panel explica cómo trabaja el sistema. No prueba que una interpretación sea cierta.
+- Si el panel falla o se cierra, la aplicación sigue igual.

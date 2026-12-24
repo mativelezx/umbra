@@ -6,10 +6,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { GlassCard } from '@/components/ui/Card';
+import { Notice } from '@/components/ui/Notice';
 import { t } from '@/lib/i18n/dict';
-import { Brand } from '@/components/layout/Brand';
-import { AccessPrelude } from '@/components/layout/AccessPrelude';
+import { authErrorKey } from '@/lib/auth/auth-error-key';
+import { BOUNDARY, Room } from '@/components/layout/Room';
 
 // Reject protocol-relative `//evil.com` and anything that's not a plain
 // same-origin path. Middleware only writes safe values here, but the param
@@ -35,15 +35,11 @@ function LoginContent() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const supabase = createClient();
-    const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+    const { error: err } = await createClient().auth.signInWithPassword({ email, password })
+      .catch((cause: Error) => ({ error: cause }));
     if (err) {
-      // Prefer the stable AuthError.code from @supabase/auth-js, fall back to
-      // message regex only if the runtime is older and code isn't populated.
-      const code = (err as { code?: string }).code;
-      const isEmailNotConfirmed =
-        code === 'email_not_confirmed' || /email not confirmed/i.test(err.message ?? '');
-      setError(isEmailNotConfirmed ? t('auth.email_not_confirmed') : t('auth.invalid_credentials'));
+      // A dropped connection is not a wrong password: say which one it was.
+      setError(t(authErrorKey(err, 'auth.login_failed')));
       setLoading(false);
       return;
     }
@@ -51,71 +47,23 @@ function LoginContent() {
     router.refresh();
   }
 
-  return (
-    <GlassCard className="w-full">
-      <div className="mb-8">
-        <Brand />
-        <h1 className="mt-8 text-balance text-3xl font-bold text-text-1">
-          {t('auth.login_title')}
-        </h1>
-        <p className="mt-2 text-pretty font-body text-sm text-text-3">
-          {t('auth.login_subtitle')}
-        </p>
-      </div>
-
-      <form onSubmit={onSubmit} className="flex flex-col gap-5">
-        <Input
-          type="email"
-          label={t('auth.field_email')}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          autoComplete="email"
-        />
-        <Input
-          type="password"
-          label={t('auth.field_password')}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          autoComplete="current-password"
-        />
-        <Link href="/forgot-password" className="inline-flex min-h-11 items-center self-end text-sm text-text-3 underline underline-offset-4">Olvidé mi contraseña</Link>
-
-        {error && (
-          <div
-            role="alert"
-            className="rounded-md border border-accent-rose/30 bg-accent-rose/10 px-4 py-3 font-body text-sm text-accent-rose"
-          >
-            {error}
-          </div>
-        )}
-
-        <Button type="submit" loading={loading} size="lg" className="mt-2">
-          {t('auth.login_cta')}
-        </Button>
-      </form>
-
-      <p className="mt-6 text-center font-body text-sm text-text-3">
-        {t('auth.switch_to_register')}{' '}
-        <Link
-          href="/register"
-          prefetch={false}
-          className="text-violet-300 underline underline-offset-4 transition-colors hover:text-violet-200"
-        >
-          {t('auth.sign_up')}
-        </Link>
-      </p>
-    </GlassCard>
-  );
+  return <>
+    <h1>Entrar a <b>tu cuenta</b></h1>
+    <form onSubmit={onSubmit}>
+      <Input type="email" label={t('auth.field_email')} value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
+      <Input type="password" label={t('auth.field_password')} value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" />
+      {error && <Notice error>{error}</Notice>}
+      <Button type="submit" loading={loading}>{t('auth.login_cta')}</Button>
+    </form>
+    <div className="crossroads">
+      <Link href="/forgot-password" className="text-act">Olvidé mi contraseña</Link>
+      <p>{t('auth.switch_to_register')} <Link href="/register" prefetch={false} className="text-act">{t('auth.sign_up')}</Link></p>
+    </div>
+  </>;
 }
 
 export default function LoginPage() {
-  return (
-    <div className="focus-backdrop access-layout"><AccessPrelude /><main className="auth-entry relative mx-auto flex min-h-screen max-w-lg items-center justify-center px-5 py-12">
-      <Suspense fallback={<div className="font-body text-text-3">Cargando...</div>}>
-        <LoginContent />
-      </Suspense>
-    </main></div>
-  );
+  return <Room figure="entering" title={<>Lo que contaste <b>sigue acá.</b></>} text="Tu lectura, tus actividades y tus conversaciones, como las dejaste." note={BOUNDARY}>
+    <Suspense fallback={<p role="status">Cargando…</p>}><LoginContent /></Suspense>
+  </Room>;
 }

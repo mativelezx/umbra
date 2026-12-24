@@ -1,17 +1,17 @@
-import type { MultiChoiceQuestion, OnboardingQuestion, OnboardingTurn, OpenTextQuestion, OnboardingAnswer } from '@/types';
+import type { FigureName, MultiChoiceQuestion, OnboardingQuestion, OnboardingTurn, OpenTextQuestion, OnboardingAnswer, PortraitView } from '@/types';
 
 // Versioned question IDs keep in-progress interviews readable. Questions and
 // allowed responses originate here, never in a client-supplied transcript.
 const prefix = 'umbra-portrait-v1-';
 export const portraitTopics = [
-  { title: 'Deseos', plate: 0, guide: 'Elegí una o dos cosas que hoy te importen.' },
-  { title: 'Energía', plate: 5, guide: 'Deslizá el punto o tocá una palabra. Pensá en una semana habitual.' },
-  { title: 'Identidad', plate: 2, guide: 'Escribí sobre lo que quieras o tocá un tema para empezar con una pregunta.' },
-  { title: 'Vínculos', plate: 1, guide: 'Elegí lo primero que te ayuda. Podés aclarar si cambia según la persona.' },
-  { title: 'Tiempo', plate: 7, guide: 'Elegí una o dos cosas que ocuparon más lugar, aunque hubieras preferido otra cosa.' },
-  { title: 'Decisiones', plate: 6, guide: 'Tocá las cuatro opciones en orden, empezando por la que suele pesar más. Podés cambiar el orden.' },
-  { title: 'Presente', plate: 3, guide: 'Elegí la frase que mejor te describe hoy. El dibujo no se interpreta.' },
-  { title: 'Cambios', plate: 4, guide: 'Pensá en algo que elegiste hacer, dejar o mantener. Si no hubo un cambio, también vale contarlo.' },
+  { title: 'Deseos', figure: 'wishing', guide: 'Elegí una o dos cosas que hoy te importen.' },
+  { title: 'Energía', figure: 'charging', guide: 'Deslizá el punto o tocá una palabra. Pensá en una semana habitual.' },
+  { title: 'Identidad', figure: 'knowing', guide: 'Escribí sobre lo que quieras o tocá un tema para empezar con una pregunta.' },
+  { title: 'Vínculos', figure: 'helping', guide: 'Elegí lo primero que te ayuda. Podés aclarar si cambia según la persona.' },
+  { title: 'Tiempo', figure: 'timing', guide: 'Elegí una o dos cosas que ocuparon más lugar, aunque hubieras preferido otra cosa.' },
+  { title: 'Decisiones', figure: 'walking', guide: 'Tocá las cuatro opciones en orden, empezando por la que suele pesar más. Podés cambiar el orden.' },
+  { title: 'Presente', figure: 'placing', guide: 'Elegí la frase que mejor te describe hoy. El dibujo no se interpreta.' },
+  { title: 'Cambios', figure: 'changing', guide: 'Pensá en algo que elegiste hacer, dejar o mantener. Si no hubo un cambio, también vale contarlo.' },
 ] as const;
 
 export const interests = [
@@ -73,7 +73,18 @@ export const images = {
     { id: 'flight', title: 'Una puerta abierta', description: 'Estoy dejando algo atrás.', iconHint: 'Bird' },
   ],
 } satisfies OnboardingQuestion;
-export const imagePlates = [7, 6, 1, 4] as const;
+/** Each option keeps its scene on every question where it appears. */
+export const optionFigures: Record<string, FigureName> = {
+  make: 'writing', learn: 'studying', people: 'helping', rest: 'pausing', move: 'moving', alone: 'sitting', none: 'timing',
+  listen: 'talking', perspective: 'imagining', act: 'walking', presence: 'helping', depends: 'changing',
+  bloom: 'budding', fork: 'forking', bridge: 'bridging', flight: 'entering',
+};
+const energyFigures: FigureName[] = ['sitting', 'sitting', 'charging', 'talking', 'helping'];
+// The scene has room for a few words. The complete option stays in the list.
+const inShort: Record<string, string> = {
+  listen: 'Que me escuche', perspective: 'Otro punto de vista', act: 'Pensar qué hacer', presence: 'Que me acompañe', depends: 'Depende de con quién',
+  none: 'Sin tiempo libre',
+};
 
 // The final turn in a connected interview asks the conductor for an open
 // question. The offline version and the server fallback branch without an LLM.
@@ -87,6 +98,8 @@ export const endings = {
   company: '¿Con quién te sale mostrar una parte de vos que en otros lugares guardás?',
   rhythm: '¿Cómo te das cuenta de que necesitás cambiar el ritmo? Contá qué hacés en ese momento.',
 };
+// Asked when the person explained their image, so no ending fits it better.
+const usualEnding = '¿Qué decisión tomás hoy de otra forma que hace un año?';
 const sequence: OnboardingQuestion[] = [wishes, energy, identity, bonds, timeSpent, decisions, images];
 export const portraitLength = portraitTopics.length;
 export const seedOpening = writing(0, 'seed', '¿Qué parte tuya quedó fuera del texto que trajiste?');
@@ -105,9 +118,26 @@ export function portraitHint(question: OnboardingQuestion) {
   }
 }
 
-export function portraitIllustration(answer?: OnboardingAnswer | null) {
-  if (answer?.type !== 'metaphor' || answer.questionId !== images.id) return undefined;
-  return imagePlates[images.cards.findIndex(card => card.id === answer.selectedId)];
+/** The light falls on the topic until there is an answer. Then it falls on
+ * what the person chose, in their own words. Nothing here interprets them. */
+export function portraitView(q: OnboardingQuestion, answer?: OnboardingAnswer | null): PortraitView {
+  const topic: PortraitView = { question: q.id, figure: portraitTopics[portraitIndex(q)].figure };
+  if (!answer || answer.questionId !== q.id) return topic;
+  if (answer.type === 'open_text') {
+    return answer.text.trim() ? { ...topic, figure: q.type === 'open_text' ? topic.figure : 'writing', said: 'Con tus palabras' } : topic;
+  }
+  if (answer.type === 'polarity') return { ...topic, figure: energyFigures[answer.value / 25] ?? topic.figure, said: energyLabels[answer.value / 25] };
+  if (answer.type === 'ranking' && q.type === 'ranking') {
+    return { ...topic, said: q.items.find(item => item.id === answer.orderedIds[0])?.label };
+  }
+  if (answer.type === 'metaphor' && q.type === 'metaphor') {
+    return { ...topic, figure: optionFigures[answer.selectedId] ?? topic.figure, said: q.cards.find(card => card.id === answer.selectedId)?.title };
+  }
+  if (answer.type !== 'multi_choice' || q.type !== 'multi_choice') return topic;
+  const labels = answer.selectedIds.flatMap(id => inShort[id] ?? q.options.find(option => option.id === id)?.label ?? []);
+  const last = answer.selectedIds.at(-1);
+  return last ? { ...topic, figure: optionFigures[last] ?? topic.figure,
+    said: labels.join(' y ').replace(/ y (.)/, (_, first: string) => ' y ' + first.toLocaleLowerCase('es')) } : topic;
 }
 
 export function isPortraitQuestion(q: OnboardingQuestion | null | undefined) {
@@ -119,11 +149,18 @@ export function portraitIndex(q: OnboardingQuestion) {
   if (q.id === prefix + 'seed-end') return 7;
   return q.turnIndex;
 }
+/** The topic behind a question of this interview, or -1 when the text comes
+ * from an older interview, an import or a comparison. */
+export function portraitTopicOf(prompt: string) {
+  const fixed = sequence.findIndex(question => question.prompt === prompt);
+  if (fixed >= 0) return fixed;
+  if (prompt === seedOpening.prompt) return 2;
+  return prompt === usualEnding || Object.values(endings).includes(prompt) ? 7 : -1;
+}
 export function portraitClosing(last: OnboardingAnswer | null | undefined, seeded = false, custom?: string) {
   const base = last?.type === 'metaphor' && !last.context && Object.hasOwn(endings, last.selectedId)
     ? endings[last.selectedId as keyof typeof endings] : undefined;
-  return writing(seeded ? 2 : 7, seeded ? 'seed-end' : 'change', custom || base ||
-    '¿Qué decisión tomás hoy de otra forma que hace un año?');
+  return writing(seeded ? 2 : 7, seeded ? 'seed-end' : 'change', custom || base || usualEnding);
 }
 export function portraitStep(index: number, last?: OnboardingAnswer | null, seeded = false) {
   return (seeded ? [seedOpening, seedBond] : sequence)[index] ?? portraitClosing(last, seeded);

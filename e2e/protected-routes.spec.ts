@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Protected routes redirect unauthenticated users', () => {
+  test.skip(process.env.E2E_DEMO_MODE === 'true', 'The local demo opens these routes without an account');
   const protectedPaths = [
     '/dashboard',
     '/dashboard/perfil',

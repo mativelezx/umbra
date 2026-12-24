@@ -4,64 +4,68 @@ test.describe('Exploring a personal experience in layers', () => {
   test.skip(process.env.E2E_DEMO_MODE !== 'true', 'Local synthetic sessions only');
 
   test('try an inverted item, read competing explanations and decline the exercise', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('link', { name:'Ver cómo funciona' }).first().click();
-    const guide = page.getByRole('group', { name:'Cómo funciona Umbra paso a paso' });
-    const chapters = guide.getByRole('group', { name:'Partes del ejemplo' });
-    await expect(guide.getByLabel('Tema del ejemplo').locator('option')).toHaveCount(5);
-    await guide.getByLabel('Tema del ejemplo').selectOption('1');
-    await chapters.getByRole('button', { name:'Describirme' }).click();
-    await expect(guide.locator('[data-item]')).toHaveCount(6);
-    const item = guide.getByLabel('Respuesta de ejemplo a la frase 17');
-    await expect(item).toBeHidden();
-    await guide.getByText('Probá cambiar una respuesta').click();
-    await expect(item).toHaveValue('4');
-    await expect(guide).toContainText('3,17');
-    await expect(guide.locator('[data-item="17"]')).toHaveAttribute('data-value','2');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/guia');
+    const guide = page.getByRole('main');
+    const chapters = guide.getByRole('list', { name: 'Partes del ejemplo' });
+    const chapter = async (name: string, heading: string) => {
+      await chapters.getByRole('button', { name, exact: true }).click();
+      await expect(chapters.locator('[aria-current="step"]')).toHaveText(name);
+      await expect(guide.getByRole('heading', { level: 2, name: heading })).toBeFocused();
+    };
+
+    // The story chosen here is the one the next parts discuss.
+    const story = guide.getByRole('group', { name: 'Situación del ejemplo' });
+    await expect(story.getByRole('button')).toHaveCount(5);
+    const told = guide.locator('blockquote');
+    const first = await told.innerText();
+    await story.getByRole('button').nth(1).click();
+    await expect(told).not.toHaveText(first);
+    await expect(guide).toContainText('Umbra pregunta antes de concluir');
+
+    await chapter('Una cuenta', 'Marcás cómo solés ser');
+    const choice = (name: string) => guide.getByRole('radio', { name, exact: true });
+    await expect(choice('Algo de acuerdo')).toBeChecked();
+    await expect(guide).toContainText('19 ÷ 6 ≈ 3,17');
+    await expect(guide).toContainText('6 − 4 = 2');
+    await guide.getByText('Ver las seis frases').click();
+    await expect(guide.locator('tr[data-item]')).toHaveCount(6);
+    const item = guide.locator('tr[data-item="17"]');
+    await expect(item).toHaveAttribute('data-value', '2');
+    await expect(item).toHaveAttribute('data-selected', 'true');
     const explanation = guide.locator('[data-scale-explanation]');
     await expect(explanation.locator('line')).toBeHidden();
     await explanation.locator('summary').click();
-    await expect(explanation.locator('line')).toHaveAttribute('x1', '70%');
-    await expect(explanation.locator('line')).toHaveAttribute('x2', '30%');
-    await expect(guide.locator('[data-item="17"]')).toHaveAttribute('data-selected','true');
-    await item.selectOption('3');
-    await expect(explanation.locator('line')).toHaveAttribute('x1', '50%');
-    await expect(explanation.locator('line')).toHaveAttribute('x2', '50%');
-    await item.selectOption('2');
-    await expect(explanation.locator('line')).toHaveAttribute('x1', '30%');
-    await expect(explanation.locator('line')).toHaveAttribute('x2', '70%');
+    const line = async (from: string, to: string) => {
+      await expect(explanation.locator('line')).toHaveAttribute('x1', from);
+      await expect(explanation.locator('line')).toHaveAttribute('x2', to);
+    };
+    await line('70%', '30%');
+    await choice('Neutral, sin opinión').check();
+    await line('50%', '50%');
+    await choice('Algo en desacuerdo').check();
+    await line('30%', '70%');
     await expect(explanation).toContainText('La frase aporta 4');
-    await expect(guide).toContainText('3,50');
-    await expect(guide.locator('[data-item="17"]')).toHaveAttribute('data-value','4');
-    await chapters.getByRole('button', { name:'Explorar' }).click();
-    await guide.getByText('Valores', { exact:true }).click();
-    await guide.getByText('De dónde vienen estas ideas').click();
-    await expect(guide).toContainText('Jung');
-    await expect(guide).toContainText('Pearson');
-    await chapters.getByRole('button', { name:'Elegir' }).click();
-    await guide.getByRole('button', { name:'Dejarla pasar' }).click();
-    await expect(guide.getByText(/Está bien terminar acá/)).toBeVisible();
+    await expect(guide).toContainText('21 ÷ 6 = 3,50');
+    await expect(item).toHaveAttribute('data-value', '4');
+
+    await chapter('Una suposición', 'La IA no sabe. Supone.');
+    await expect(guide.getByRole('listitem').filter({ hasText: /\S/ })).not.toHaveCount(0);
+    const lenses = guide.getByRole('group', { name: 'Maneras de mirar la situación' });
+    await lenses.getByRole('button', { name: 'Valores' }).click();
+    await expect(lenses.getByRole('button', { name: 'Hechos' })).toHaveAttribute('aria-pressed', 'false');
+    await guide.getByText('De dónde vienen estas miradas').click();
+    await expect(guide).toContainText('cuatro ideas de Jung. A la que elegiste la llamó «sentimiento»');
+
+    await chapter('Tu decisión', 'Decidís qué hacer');
+    const activity = await told.innerText();
+    await guide.getByRole('button', { name: 'Ver otra' }).click();
+    await expect(told).not.toHaveText(activity);
+    await guide.getByRole('button', { name: 'La dejo pasar' }).click();
+    await expect(guide.getByRole('status')).toContainText('Está bien terminar acá');
     await guide.getByText('Por qué la decisión es tuya').click();
     await expect(guide).toContainText('Calvo y Peters');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1)).toBe(true);
-  });
-
-  test('illustration moves, freezes on request and respects reduced motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion:'no-preference' });
-    await page.goto('/');
-    const layer = page.locator('canvas.living-ink:visible').first();
-    const pixels = () => layer.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL().length);
-    await expect(layer).toBeVisible();
-    await expect.poll(() => layer.evaluate((canvas: HTMLCanvasElement) => canvas.width)).toBeGreaterThan(300);
-    const start = await pixels();
-    await expect.poll(pixels).not.toBe(start);
-    await page.getByRole('button',{ name:'Pausar movimiento' }).first().click();
-    await expect(page.getByRole('button',{ name:'Reanudar movimiento' }).first()).toBeVisible();
-    const frozen = await pixels();
-    await page.waitForTimeout(320);
-    expect(await pixels()).toBe(frozen);
-    await page.emulateMedia({ reducedMotion:'reduce' });
-    await expect(layer).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   });
 
   test('the guide preserves the person’s wording and revisiting a midpoint recovers the note', async ({ page }) => {

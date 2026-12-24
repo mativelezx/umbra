@@ -1,188 +1,219 @@
 ---
 name: umbra
-description: "Reflexión sobre situaciones cotidianas: tinta, papel y una lectura a tu ritmo."
+description: "Negro donde está tu historia, blanco donde no. Nítido lo que dijiste, borroso lo que se supone. Sin respaldo, sin cifra."
 colors:
-  text-1: "#242424"
-  text-2: "#53534F"
-  text-3: "#62625C"
-  text-4: "#696962"
-  muted-paper: "#c4c4bc"
-  reading-ink: "#45453f"
-  personal-ink: "#1c201b"
-  personal-paper: "#f4f3ec"
-  umbra-void: "#F7F7F4"
-  umbra-abyss: "#FFFFFF"
-  umbra-fog: "#F0F0EB"
-  umbra-shadow: "#E6E6E0"
-  umbra-mist: "#DEDED8"
-  control-stroke: "#4B4B47"
-  landing-ink: "#0a0a0a"
-  landing-paper: "#faf9f6"
-  landing-muted: "#c9c9c9"
-  landing-line: "#d4d3d0"
-  landing-body: "#505050"
-  accent-emerald: "#34624D"
-  accent-amber: "#805720"
-  accent-rose: "#A13D3D"
+  umbra: "#0b0b0a"
+  luz: "#f4f4ef"
+  paper: "#f7f7f4"
+  sheet: "#ffffff"
+  ink: "#0b0b0a"
+  soft-ink: "#45453f"
+  muted-ink: "#5a5a53"
+  stone: "#d6d6cf"
+  wash: "#ecece6"
+  soft-on-umbra: "#c9c9c2"
 typography:
-  display:
+  voice:
     fontFamily: "Bricolage Grotesque, sans-serif"
-    fontSize: "clamp(48px, min(5.2vw, 8.2svh), 88px)"
-    fontWeight: 510
-    lineHeight: 1.06
-    letterSpacing: "-0.035em"
-  headline:
+    fontWeight: 330
+    fontVariation: "'opsz' 96"
+    lineHeight: 1.03
+    letterSpacing: "-0.045em"
+  yours:
     fontFamily: "Bricolage Grotesque, sans-serif"
-    fontSize: "clamp(2rem, 3.5vw, 3.5rem)"
-    fontWeight: 600
-    lineHeight: 1.08
-    letterSpacing: "-0.025em"
-  reading-title:
+    fontWeight: 640
+    fontVariation: "'opsz' 96"
+    letterSpacing: "-0.045em"
+  hero:
     fontFamily: "Bricolage Grotesque, sans-serif"
-    fontSize: "clamp(1.8rem, 3vw, 2.6rem)"
-    fontWeight: 600
-    lineHeight: 1.12
-    letterSpacing: "-0.025em"
-  title:
+    fontSize: "clamp(50px, min(6.6vw, 12.6svh), 126px)"
+    fontWeight: 330
+    lineHeight: 1.02
+    letterSpacing: "-0.05em"
+  screen-title:
     fontFamily: "Bricolage Grotesque, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 600
-    lineHeight: "2rem"
-    letterSpacing: "-0.025em"
-  body:
-    fontFamily: "Bricolage Grotesque, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.6
+    fontSize: "clamp(34px, 3.7vw, 58px)"
+    fontWeight: 330
+    lineHeight: 1.02
+    letterSpacing: "-0.045em"
   reading:
+    fontFamily: "Bricolage Grotesque, sans-serif"
+    fontSize: "clamp(18px, 1.4vw, 20.5px)"
+    fontWeight: 400
+    lineHeight: 1.62
+  body:
     fontFamily: "Bricolage Grotesque, sans-serif"
     fontSize: "17px"
     fontWeight: 400
-    lineHeight: 1.85
-  label:
+    lineHeight: 1.48
+  action:
     fontFamily: "Bricolage Grotesque, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 500
-    lineHeight: "1.25rem"
+    fontSize: "16.5px"
+    fontWeight: 560
 rounded:
-  sm: "8px"
-  focus: "12px"
-  md: "14px"
-  lg: "16px"
-  full: "9999px"
-spacing:
-  "2": "0.5rem"
-  "3": "0.75rem"
-  "4": "1rem"
-  "5": "1.25rem"
-  "6": "1.5rem"
-  "8": "2rem"
-  "10": "2.5rem"
+  field: "22px"
+  notice: "24px"
+  pick: "26px"
+  tick: "28px"
+  window: "34px"
+  card: "clamp(26px, 2.6vw, 40px)"
+  action: "60px"
 components:
-  button-primary:
-    backgroundColor: "{colors.text-1}"
-    textColor: "{colors.umbra-abyss}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: "0 1.25rem"
-  button-secondary:
-    backgroundColor: "{colors.umbra-abyss}"
-    textColor: "{colors.text-1}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: "0 1.25rem"
-  button-ghost:
-    textColor: "{colors.text-2}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: "0 1.25rem"
-  button-danger:
-    backgroundColor: "rgba(161, 61, 61, 0.9)"
-    textColor: "{colors.umbra-abyss}"
-    typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: "0 1.25rem"
-  input:
-    backgroundColor: "rgba(230, 230, 224, 0.5)"
-    textColor: "{colors.text-1}"
-    typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: "0.75rem 1rem"
-  card:
-    backgroundColor: "{colors.umbra-abyss}"
-    textColor: "{colors.text-1}"
-    rounded: "{rounded.lg}"
-    padding: "{spacing.6}"
-  badge-default:
-    backgroundColor: "rgba(230, 230, 224, 0.5)"
-    textColor: "{colors.text-2}"
-    rounded: "{rounded.full}"
-    padding: "0.25rem 0.75rem"
-  navigation-item:
-    textColor: "{colors.text-2}"
-    typography: "{typography.label}"
-    rounded: "{rounded.focus}"
-    padding: "14px 12px"
-  navigation-item-active:
-    backgroundColor: "{colors.umbra-void}"
-    textColor: "{colors.text-1}"
-    rounded: "{rounded.focus}"
-    padding: "14px 12px"
-  focus-button:
-    backgroundColor: "{colors.text-1}"
-    textColor: "{colors.umbra-void}"
-    rounded: "{rounded.focus}"
-    padding: "12px 20px"
-  reading-panel:
-    backgroundColor: "{colors.umbra-abyss}"
-    textColor: "{colors.text-1}"
-    padding: "24px 20px"
-  activity-tile:
-    backgroundColor: "{colors.umbra-abyss}"
-    textColor: "{colors.text-1}"
-    rounded: "{rounded.md}"
-  example-tabs:
-    backgroundColor: "#e4e5de"
-    rounded: "{rounded.sm}"
-    padding: "4px"
+  act:
+    backgroundColor: "{colors.umbra}"
+    textColor: "{colors.sheet}"
+    typography: "{typography.action}"
+    rounded: "{rounded.action}"
+    padding: "10px 24px"
+  act-on-umbra:
+    backgroundColor: "{colors.luz}"
+    textColor: "{colors.umbra}"
+    typography: "{typography.action}"
+    rounded: "{rounded.action}"
+    padding: "10px 24px"
+  quiet-act:
+    textColor: "{colors.ink}"
+    typography: "{typography.action}"
+    rounded: "{rounded.action}"
+    padding: "10px 24px"
+  field:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.field}"
+    padding: "14px 20px"
+  pick:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pick}"
+    padding: "11px 20px"
+  pick-taken:
+    backgroundColor: "{colors.umbra}"
+    textColor: "{colors.sheet}"
+    rounded: "{rounded.pick}"
+    padding: "11px 20px"
+  notice:
+    backgroundColor: "{colors.wash}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.notice}"
+    padding: "15px 20px"
+  window:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.window}"
 ---
 
 # Umbra · diseño de la experiencia
 
-Revisión del 12 de diciembre de 2026. El código, los recursos y las pruebas de esta rama describen el prototipo de demostración. El diseño anterior se conserva en el historial.
+Revisión del 23 de diciembre de 2026. Es el diseño de la aplicación publicada desde esa fecha. La versión que acompañó la entrega del escrito corresponde a la revisión `8b02d22`. Los motivos del cambio están en las [decisiones 029 a 033](docs/DECISIONS.md) y las referencias, en [Patrones y referencias](docs/patrones-escritorio.md).
 
-## Qué entiende una persona en cada paso
+## La regla que ordena todo
 
-| Paso | Pregunta | Interacción y límite |
+La misma pregunta, con o sin tu historia. La persona decide qué sabe el asistente y puede ver de dónde salió lo que le dice. Una sola regla visual lo muestra en cualquier pantalla:
+
+| Se ve | Significa | Por ejemplo |
 | --- | --- | --- |
-| Contar | ¿Qué me pasa? | La persona escribe una situación o agrega contexto a una elección. El ejemplo no se incorpora a su respuesta. |
-| Describirme | ¿Qué suelo hacer? | El cuestionario opcional resume 30 respuestas según una clave publicada. Quien quiera puede recorrer los seis aportes de cada grupo. |
-| Explorar | ¿Qué otras explicaciones hay? | La lectura propone posibilidades. Los conceptos de Jung y las figuras de Pearson sirven como preguntas y metáforas. |
-| Elegir | ¿Qué quiero probar? | La persona puede tomar una actividad, adaptarla o dejarla pasar. Marcar un paso documenta una acción. |
+| **Negro** | Acá está tu historia: tus palabras o una decisión tuya. | Tu mensaje, «Porque contaste», una opción elegida |
+| **Blanco o papel** | Todavía no hay nada tuyo, o lo propone Umbra. | «Solo mi mensaje», una opción sin tomar, la respuesta del asistente |
+| **Nítido** | Lo dijiste vos o lo da una cuenta que podés rehacer. | Entrevista, cuestionario |
+| **Borroso** | Lo supone alguien más. | La sombra del arquetipo, «lo que se supone» |
+| **Sin cifra** | Nada lo respalda. | El modelo experimental |
 
-La portada presenta una situación ficticia con cinco temas intercambiables. En la aplicación se distingue la guía pública de lo que se guarda en la cuenta. Los cuatro verbos son una manera de aprender el recorrido. La navegación habitual conserva los nombres de los destinos.
+La regla se lee también en la tipografía: la voz de Umbra es fina y lo que es de la persona va en negrita. «Buenas noches, **Ana**.» «Actividades que salen de **lo que contaste**.»
+
+El color nunca es la única señal. Cada estado tiene su palabra al lado («Con mi historia», «Lo propone la IA»), así que la regla se entiende sin verla.
+
+## Un gesto en la portada
+
+El titular es el producto: «La misma pregunta, **con** tu historia». «Con» es un interruptor. Al tocarlo, la luz deja de caer en un punto y llena todo; la sombra desaparece, porque sin historia no hay nada que proyectar, y la respuesta cambia. La persona entiende la idea antes de leer una explicación.
+
+Debajo van cuatro partes cortas: qué se ve nítido y qué borroso, cómo se usa en tres pasos («Contás. Umbra propone. Decidís.»), la cuenta de Ana para tocar todo, y lo que Umbra no hace. Hay tres maneras de probar sin cuenta: el ejemplo de Ana, el cuestionario y la entrevista. «Tu cabeza, en palabras.» queda en el título de la pestaña y en el cierre.
+
+## Qué resuelve cada pantalla
+
+| Pantalla | La pregunta que contesta | Qué se hace primero | Qué se abre si se pide |
+| --- | --- | --- | --- |
+| Guía | ¿Cómo pasa de lo que cuento a una propuesta? | Seguir una situación en cuatro pasos: tus palabras, una cuenta, una suposición, tu decisión | Las teorías y sus fuentes |
+| Entrevista | ¿Qué me importa? | Responder un tema por vez, con su ícono | Volver a una respuesta y corregirla |
+| Hoy | ¿Qué hago con esto hoy? | Aceptar la actividad, contar cómo fue o elegir otra cosa | De qué respuestas salió |
+| Actividades | ¿Por qué me proponen esto? | Leer a la izquierda lo que contaste y a la derecha lo que sale de ahí | Los pasos de cada una |
+| Chat | ¿Qué sabe de mí el que me contesta? | Escribir, con o sin historia | Las respuestas que usó, o la misma pregunta sin historia |
+| Perfil | ¿Esto lo dije yo o lo supone alguien? | Recorrer cuatro capas, de la más nítida a la más borrosa | La cuenta, la otra explicación, las figuras |
+| Informe | ¿Qué me llevo? | Elegir si entra la entrevista y descargar | Cada sección, página por página |
+| Mi cuenta | ¿Qué hay de mí acá? | Mirarlo, llevárselo o borrarlo | Investigación |
+
+Al abrir Hoy, el asistente empieza por la actividad que la persona ya eligió. Ofrece tres salidas y no manda avisos ni insiste. Solo «Ayudame a empezar» envía un mensaje. Con «Solo mi mensaje» no menciona la actividad, porque en ese modo no usa la historia.
+
+El servidor guarda solamente identificadores de respuestas que existen en el contexto de esa persona. Si la IA no indica ninguno válido, no se muestra ninguno: una etiqueta nunca sugiere un respaldo que nadie comprobó.
+
+## Cómo habla
+
+- Frases cortas, en español rioplatense, con palabras de todos los días. Primero lo que la persona puede hacer; después, por qué.
+- Los botones llevan un verbo y su objeto: «Descargar PDF», «Ver el cálculo», «Pensarlo en el chat».
+- Toda afirmación dice de dónde sale: «Lo dijiste vos», «Lo da una cuenta», «Lo propone la IA».
+- La metáfora de la luz vive en las imágenes. En ingreso, cuenta, privacidad y errores se habla de forma directa. Las metáforas nunca son el único nombre de un destino.
+- No promete bienestar, no diagnostica, no felicita por usarla y no cuenta rachas.
+- Las comillas «» dentro de una respuesta del asistente se reservan para citar palabras textuales de la persona. El servidor rechaza una cita que no coincida.
+
+## Un nombre por concepto
+
+La misma cosa se llama igual en todas las pantallas, en el informe y en el PDF.
+
+| Se dice | No se dice |
+| --- | --- |
+| Ideas y curiosidad · Hábitos y tareas · Energía y vida social · Trato y confianza · Ánimo y preocupación | Apertura de mente, responsabilidad, extraversión, cordialidad, emocionalidad negativa. El nombre técnico aparece solo donde se explica la clave: «En el cuestionario se llama…». |
+| Identidad, Cambios, Tiempo… con su ícono | Resp. 3, R3. Las entrevistas anteriores, sin temas, conservan «Respuesta N». |
+| Modelo experimental | ML, módulo, modelo en prueba |
+| La entrevista propuso | El motor sugiere |
+| Consigna | Prompt |
+| Email · enlace | Mail, correo, link |
+
+Los nombres de los cinco aspectos salen de `lib/dimensions/labels.ts` y los de los ocho temas, de `lib/onboarding/portrait.ts`. Lo que recibe la IA conserva los nombres publicados del cuestionario; `readableAnswer` los traduce para la pantalla. Los textos de acceso y consentimiento salen de `messages/`, que guarda solo lo que alguna pantalla usa: `lib/i18n/dict.test.ts` avisa si sobra o falta uno.
 
 ## Lenguaje visual
 
-La portada muestra un río que sale de un libro abierto. Los capítulos cambian de escena al cambiar de tarea. El contraste entre una plancha de tinta y la hoja clara organiza la atención. La superficie de escritura y el área de lectura dejan el protagonismo al texto. En el interior, una franja horizontal reúne la navegación y el acceso a la cuenta. A menos de 1024 px las cuatro rutas pasan al pie.
+**Una persona y su sombra.** La persona es siempre la misma y siempre está nítida. La sombra es lo que contó. En «Otras miradas» la sombra toma la forma de un personaje y se desenfoca: es una figura que imaginó alguien más. Cada escena responde a una sola idea y ninguna se repite con otro significado. Hay un ícono fijo por concepto.
 
-El símbolo incluye una luna sobre dos páginas. Las cinco letras minúsculas se dibujaron con trazos SVG en la misma geometría. Ver [procedencia de marca](public/brand/README.md). Bricolage Grotesque variable en redonda para títulos, texto y controles. Se diferencian con tamaño, peso, espacio y contraste. En la hoja, texto de lectura de 17 px y columnas de hasta 70 caracteres aproximados. Los nombres de las acciones permanecen cerca de los iconos. Las acciones principales redondeadas y los filetes finos separan acciones y contenido.
+**La luna** se llena con cantidades que no son un resultado: cuántas frases van respondidas o cuánto acuerdo marcó la persona. El tamaño, el brillo y la posición de un dibujo nunca representan un puntaje.
 
-Los grabados digitales originales de paisaje y fauna argentina se prepararon con generación de imágenes y posproducción. El movimiento continuo se dibuja en una capa independiente. Los archivos de procedencia junto a cada WebP indican el origen. Las referencias de composición [Today](https://mobbin.com/screens/29d39126-9151-4e4b-9da7-dc0e1c9aad37), [Library](https://mobbin.com/screens/3edc30b5-7ef5-437f-b44c-821e908d9413) y [Writing](https://mobbin.com/screens/2bdb24e8-9df8-4d1d-80e5-9bebc7fc2172) de Stoic se consultaron en Mobbin. La portada y las escenas usan obra propia. La referencia orientó la jerarquía, el espacio para escribir y la elección de una acción por vez.
+**Blanco, negro y papel.** No hay colores de acento ni de aprobación. Los errores se distinguen por la palabra, el ícono y el lugar.
+
+**Bricolage Grotesque** para todo, en redonda. La diferencia la dan el peso, el tamaño y el espacio. La lectura va de 18 a 20,5 px, en columnas de hasta 62 caracteres, y se puede agrandar. La interfaz no baja de 13 px, salvo la barra inferior y el aviso permanente en el celular y las pestañas del perfil en pantallas muy angostas, que usan 12 a 12,5 px.
+
+Las imágenes se modelaron para este proyecto con Blender y three.js, sin generación de imágenes ni bancos. Son decorativas para el lector de pantalla: el texto de al lado dice lo mismo. Ver [procedencia](public/umbra/README.md) y [procedencia de marca](public/brand/README.md).
+
+Los colores, las piezas y la voz viven en `app/system.css`. Cada pantalla agrega solo su composición.
+
+## Movimiento
+
+Tres gestos, y ninguno se repite solo:
+
+- **Prender y apagar.** Un círculo de luz se abre o se cierra. Se usa en el interruptor de la portada, al llegar al área personal desde otra página (la luz nace en la escena que llega) y al cambiar entre las dos opciones del chat.
+- **Enfocar.** Lo que llega entra borroso y se define. Sirve para capítulos, respuestas y paneles.
+- **Conectar.** Una línea o una flecha une lo que la persona contó con lo que sale de ahí.
+
+Nada se mueve de forma continua, así que no hace falta un botón de pausa. Cualquier toque o tecla termina la animación de entrada. La preferencia de movimiento reducido del sistema quita los tres gestos y deja el resultado final.
 
 ## Del dibujo al cálculo
 
-Cada grupo del BFI-2-S aparece como seis puntos del mismo tamaño. Después de orientar los enunciados con la clave, el eje horizontal va de menor a mayor presencia declarada. Los empates se apilan sin expresar un segundo valor. Un rombo hueco ubica el promedio. Hay una alternativa textual y se pueden consultar los enunciados con teclado. Las ilustraciones identifican áreas del cuestionario. Su tamaño y brillo son independientes de los resultados.
+Cada aspecto del BFI-2-S reúne seis respuestas. En la portada y en la guía se ven como seis puntos del mismo tamaño sobre la escala de 1 a 5, ya orientados con la clave. Los empates se apilan sin expresar un segundo valor. El promedio se escribe con su cuenta: «4 + 3 + 5 + 3 + 2 + 3 = 20; 20 ÷ 6 ≈ 3,33».
 
-Al abrir un grupo aparece su significado cotidiano, una pregunta para pensar y las seis frases con la respuesta tal como fue marcada. Tocar una frase rodea el punto correspondiente. «Ver el cálculo» muestra la clave directa o invertida, operación por operación, el redondeo y la fuente. En el informe exportado se preservan la distribución y la explicación. Se evitan calificaciones de desempeño, comparaciones con terceros, barras de progreso para rasgos, colores de aprobación y porcentajes de personalidad.
+En Perfil, cada tarjeta empieza por dos respuestas en palabras sencillas. Al abrirla aparecen las seis frases tal como fueron marcadas y una pregunta para pensar. «Ver el cálculo» muestra la clave directa o invertida, operación por operación, el redondeo y la fuente. En el informe se conservan los promedios y la explicación. Se evitan calificaciones, comparaciones con terceros, barras de progreso para rasgos y porcentajes de personalidad.
 
 El análisis del texto se explica por separado. Se parte de la ambigüedad de una frase. El detalle técnico introduce DistilBERT y Ridge y los límites de la evaluación en español. La lectura de IA requiere una acción expresa para generarla. La persona puede revisar o discutir lo que le dice y distinguir sus palabras de una hipótesis.
 
-## Movimiento, controles y espacio disponible
+## Cuando algo falla
 
-- Las escenas combinan WebP, SVG, un lienzo de hasta 24 cuadros por segundo y la animación tridimensional de páginas del interludio. Un botón permite inmovilizar la escena. Al perder visibilidad se suspende el dibujo. La preferencia de movimiento reducido del sistema tiene prioridad.
-- React y Framer Motion acompañan los cambios de hoja. La numeración animada se reserva para pasos y recuentos. Se mantienen botones para quien no usa gestos y enlaces para volver al inicio.
-- La altura se calcula con el espacio visible. El contenido largo se desplaza. Se conservan márgenes para la barra de navegación, el encabezado y las áreas seguras del dispositivo. Al revisar frases, el dibujo sigue visible mientras haya altura disponible.
-- En el lector, la navegación cambia de capítulo, admite teclas y conserva el modo de lectura continua. La vista previa del informe se puede ajustar al ancho o consultar a tamaño real. Su descarga usa páginas A4 rasterizadas. El HTML de la aplicación sigue siendo la alternativa para leer texto seleccionable.
-- El avatar se elige entre ocho animales en ajustes y se guarda en la pestaña. No entra en el cálculo, la lectura ni el modelo. Las primeras selecciones no producen etiquetas psicológicas en pantalla.
-- Comprobaciones reproducibles en e2e/guided-experience.spec.ts, e2e/self-report.spec.ts, e2e/reading-experience.spec.ts y e2e/viewport.spec.ts. Las pruebas automatizadas con WebKit móvil son una simulación de navegador. Se requiere evaluación aparte para conocer la comprensión y la facilidad de uso en personas reales.
+El mensaje dice qué pasó y qué se puede hacer, en español y sin códigos. Una falla de conexión no se confunde con una contraseña equivocada. Si no se pudo cargar un dato guardado, la pantalla lo avisa y no permite guardar encima. Las páginas de error, de enlace vencido y de eliminación de cuenta comparten la misma hoja (`LonePage`) y siempre tienen una salida.
+
+Si alguien escribe algo que preocupa, la conversación se detiene. La pantalla deja a la vista los teléfonos de ayuda y nada compite con ellos.
+
+## Celular, teclado y espacio
+
+- En el celular la navegación baja al pulgar y las ventanas suben desde abajo. La respuesta y sus fuentes entran juntas en la primera vista.
+- De 320 px en adelante no hay desplazamiento horizontal. En pantallas bajas o apaisadas las hojas de la portada dejan de superponerse, para que ninguna tape su final.
+- Todo se recorre con teclado. Las pestañas y los modos admiten flechas y Escape cierra los paneles. Hay botones para quien no usa gestos.
+- El avatar se elige entre ocho animales en Mi cuenta y se guarda en la pestaña. No entra en el cálculo, la lectura ni el modelo.
+
+## Cómo se comprueba
+
+Las pruebas de `e2e/` recorren la portada, la guía, el ejemplo de Ana, la entrevista, el cuestionario, la lectura y las descargas en Chromium y en WebKit de teléfono, con control de accesibilidad. `node scripts/export-app.mjs <archivo.html>` arma la aplicación entera en un solo archivo que abre sin conexión, y `e2e/offline-app.spec.ts` lo recorre. WebKit móvil es una simulación de navegador. Saber si las personas la entienden y les sirve requiere observarlas usarla.

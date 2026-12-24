@@ -1,31 +1,22 @@
 'use client';
 
 import Link from 'next/link';
-import { ProgressCount } from '@/components/motion/ProgressCount';
-
-import { AnalysisFilm } from './AnalysisFilm';
-
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { DisclaimerCard } from '@/components/onboarding/DisclaimerCard';
-import { WritingSources } from './WritingSources';
-import { QuestionCard } from './QuestionCard';
-import { comparison } from '@/lib/onboarding/contrast';
-import { ThinkingIndicator } from './ThinkingIndicator';
-import { useOnboardingStore } from '@/lib/store/onboarding-store';
-import { PortraitFrame } from '@/components/portrait/PortraitFrame';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { WarningCircle } from '@phosphor-icons/react';
+import { SupportLines } from '@/components/chat/SupportLines';
 import { PortraitCard } from '@/components/portrait/PortraitCard';
-import { isPortraitQuestion, portraitIllustration, portraitIndex, portraitLength, portraitStep } from '@/lib/onboarding/portrait';
-import { WritingRoom } from './WritingRoom';
-import type {
-  OnboardingAnswer,
-  OnboardingNextResponse,
-  OnboardingTurn,
-} from '@/types';
+import { PortraitFrame } from '@/components/portrait/PortraitFrame';
+import { quotaResetPhrase } from '@/lib/chat/quota';
+import { comparison } from '@/lib/onboarding/contrast';
+import { isPortraitQuestion, portraitIndex, portraitLength, portraitStep, portraitView } from '@/lib/onboarding/portrait';
+import { useOnboardingStore } from '@/lib/store/onboarding-store';
+import type { FigureName, InteractionType, OnboardingAnswer, OnboardingNextResponse, OnboardingTurn, PortraitView } from '@/types';
+import { QuestionCard } from './QuestionCard';
+import { SupportHelp } from './SupportHelp';
+import { WritingSources } from './WritingSources';
+import styles from './Onboarding.module.css';
 
 const DEFAULT_MAX_TURNS = portraitLength;
-const plates = ['laguna', 'lechuza', 'salto', 'libro', 'lechuza', 'laguna', 'salto', 'libro'] as const;
 
 interface DynamicFlowProps {
   onComplete: (profileId: string) => void;
@@ -50,8 +41,7 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
   const [revision, setRevision] = useState<OnboardingAnswer | null>(null);
   // An optional reminder while comparing. Never persist this on-device.
   const [episode, setEpisode] = useState('');
-  const [visual, setVisual] = useState<{ id: string; count: number; art?: number } | null>(null);
-  useEffect(() => setVisual(null), [currentQuestion?.id]);
+  const [view, setView] = useState<PortraitView | null>(null);
   const [thinking, setThinking] = useState(false);
   const [turnNumber, setTurnNumber] = useState(1);
   const [maxTurns, setMaxTurns] = useState(seededSessionId ? 3 : DEFAULT_MAX_TURNS);
@@ -223,157 +213,94 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
   // Hide the previous account's input while the keyed page remounts.
   if (!isDemo && owner !== ownerAtMount.current) return <p role="status">Cambiando de cuenta…</p>;
 
+  const portrait = isPortraitQuestion(currentQuestion);
+  const frame = {
+    total: maxTurns, busy: thinking,
+    info: <WritingSources demo={isDemo} portrait={portrait || !currentQuestion} />,
+    foot: <>
+      <span>{isDemo ? 'Ejemplo local: el resultado es ficticio.' : 'Podés volver a la pregunta anterior antes de terminar.'}</span>
+      <SupportHelp />
+    </>,
+  };
+
+  if (error?.kind === 'crisis') return <PortraitFrame {...frame} label="Pausa" figure="pausing" title={<>Hagamos <b>una pausa.</b></>}>
+    <div role="alert">
+      <h2 className={`voice ${styles.title}`}>Hagamos una pausa</h2>
+      <p className={styles.lead}>La revisión automática encontró algo que podría necesitar atención y detuvo el recorrido. Puede equivocarse. Si necesitás ayuda, llamá a uno de estos servicios.</p>
+    </div>
+    <div className={styles.after}><SupportLines /></div>
+    <div className="acts"><button type="button" className="quiet-act" onClick={() => void fetchNext(null)}>Empezar de nuevo</button></div>
+  </PortraitFrame>;
+
   const notice = error && <ErrorBanner error={error} onRetry={() => {
-        if (error.kind === 'generic' && error.retry === 'analysis') void synthesizeAndComplete();
-        else if (error.kind === 'generic' && error.retry === 'undo') void undoLastTurn();
-        else void fetchNext(null);
-      }} />;
+    if (error.kind === 'generic' && error.retry === 'analysis') void synthesizeAndComplete();
+    else if (error.kind === 'generic' && error.retry === 'undo') void undoLastTurn();
+    else void fetchNext(null);
+  }} />;
 
-  if (currentQuestion && isPortraitQuestion(currentQuestion)) {
-    const art = visual?.id === currentQuestion.id ? visual : null;
-    return <PortraitFrame index={portraitIndex(currentQuestion)} number={turnNumber} total={maxTurns}
-      status={isDemo ? 'Ejemplo local' : 'Entrevista'} selection={art?.count} illustration={art ? art.art : portraitIllustration(revision)}
-      info={<WritingSources demo={isDemo} portrait />}
-      extra={isDemo ? <span role="status">Preguntas de prueba. Al terminar vas a ver un perfil ficticio.</span>
-        : <span>Podés volver a la pregunta anterior antes de terminar.</span>}
-      support={<DisclaimerCard compact />}
-      onBack={turnNumber > 1 ? undoLastTurn : undefined} busy={thinking}>
-      {notice}
-      <PortraitCard key={currentQuestion.id} question={currentQuestion} revision={revision}
-        onInteract={(count, illustration) => setVisual({ id: currentQuestion.id, count, art: illustration })}
-        submitting={thinking} onSubmit={handleAnswer} />
-    </PortraitFrame>;
-  }
+  if (!currentQuestion) return <PortraitFrame {...frame} {...(synthesizing
+    ? { label: 'Tu lectura', figure: 'reading', history: true, title: <>Estamos leyendo lo que <b>contaste.</b></>, completed: maxTurns }
+    : { label: 'Entrevista', title: seededSessionId ? <>Tres preguntas para <b>corregirlo.</b></> : <>Contame <b>de vos.</b></> })}>
+    {notice ?? (synthesizing
+      ? <Wait title="Estamos uniendo todo lo que contaste…">Cuando termine el análisis, vas a poder elegir si sumás el cuestionario.</Wait>
+      : <Wait title="Preparando tu pregunta…" />)}
+  </PortraitFrame>;
 
-  if (!currentQuestion && error?.kind !== 'crisis') {
-    return <PortraitFrame index={-1} total={0} illustration={synthesizing ? 1 : 0}
-      label={synthesizing ? 'Tu lectura' : 'Entrevista'} status={isDemo ? 'Ejemplo local' : 'Con cuenta'}
-      info={<WritingSources demo={isDemo} portrait />} support={<DisclaimerCard compact />}>
-      {notice ?? (synthesizing ? <SynthesisReveal /> : <ThinkingIndicator />)}
-    </PortraitFrame>;
-  }
+  const undo = turnNumber > 1 ? undoLastTurn : undefined;
+  if (portrait) return <PortraitFrame {...frame} index={portraitIndex(currentQuestion)} number={turnNumber} onBack={undo}
+    view={view?.question === currentQuestion.id ? view : portraitView(currentQuestion, revision)}>
+    {notice}
+    <PortraitCard key={currentQuestion.id} question={currentQuestion} revision={revision} onView={setView} submitting={thinking} onSubmit={handleAnswer} />
+  </PortraitFrame>;
 
-  return (
-    <WritingRoom art={plates[(turnNumber - 1) % plates.length] ?? 'laguna'} name="Escritura" className="writing-desk">
-      <h1 className="sr-only">Un momento para responder</h1>
-      <div className="writing-help">
-        <DisclaimerCard compact />
-        {isDemo && <p role="status" className="pb-2 text-sm leading-relaxed text-text-2">Ejemplo local: preguntas preparadas. Tus respuestas no se envían ni generan un perfil real.</p>}
-      </div>
-
-      {notice}
-
-      {error?.kind !== 'crisis' && <div className="grid grid-cols-1 gap-3">
-        <div className="flex flex-col gap-1">
-          <div className="question-progress" aria-label="Tu recorrido">
-            <p className="text-sm text-text-2" aria-live="polite"><ProgressCount value={turnNumber} before="Pregunta " after={isDemo ? ` de ${maxTurns}` : ` · hasta ${maxTurns}`} /></p>
-            <div role="progressbar" aria-label="Preguntas completadas" aria-valuenow={Math.max(0, turnNumber - 1)} aria-valuemin={0} aria-valuemax={maxTurns} className="flex gap-1">
-              {Array.from({ length: maxTurns }, (_, index) => <span key={index} aria-hidden="true" className={`h-1.5 min-w-0 flex-1 rounded-full ${index < turnNumber - 1 ? 'bg-text-1' : index === turnNumber - 1 ? 'bg-text-3' : 'bg-umbra-shadow'}`} />)}
-            </div>
-          </div>
-          {synthesizing ? (
-            <SynthesisReveal />
-          ) : !currentQuestion ? (
-            error ? null : <ThinkingIndicator />
-          ) : (
-            <>
-              {episode && currentQuestion.id.startsWith('umbra-') && (
-                <details key={currentQuestion.id} className="mt-2 text-sm">
-                  <summary className="min-h-11 cursor-pointer">Volver a leer la primera situación</summary>
-                  <p className="whitespace-pre-line break-words border-l border-current pl-4 leading-relaxed">{episode}</p>
-                </details>
-              )}
-              <QuestionCard
-                question={currentQuestion}
-                revision={revision}
-                onSubmit={handleAnswer}
-                submitting={thinking}
-              />
-              {turnNumber > 1 && (
-                <button
-                  type="button"
-                  onClick={undoLastTurn}
-                  disabled={thinking}
-                  className="min-h-11 self-start text-sm text-text-2 underline underline-offset-4 hover:text-text-1 disabled:opacity-50"
-                  aria-label="Revisar la respuesta anterior"
-                >
-                  Revisar la respuesta anterior
-                </button>
-              )}
-            </>
-          )}
-        </div>
-
-        <WritingSources demo={isDemo} />
-      </div>}
-    </WritingRoom>
-  );
+  return <PortraitFrame {...frame} number={turnNumber} atMost={!isDemo} onBack={undo} figure={olderFigures[currentQuestion.type]}
+    title={<>Contalo <b>a tu manera.</b></>}>
+    {notice}
+    {episode && currentQuestion.id.startsWith('umbra-') && <details key={currentQuestion.id} className={styles.episode}>
+      <summary>Volver a leer la primera situación</summary>
+      <p>{episode}</p>
+    </details>}
+    <QuestionCard question={currentQuestion} revision={revision} onSubmit={handleAnswer} submitting={thinking} />
+  </PortraitFrame>;
 }
 
-function ErrorBanner({
-  error,
-  onRetry,
-}: {
-  error: FlowError;
-  onRetry: () => void;
-}) {
+/** Interviews that began before the eight topics show what there is to do. */
+const olderFigures: Record<InteractionType, FigureName> = {
+  open_text: 'writing', multi_choice: 'deciding', scenario: 'imagining', ranking: 'walking', polarity: 'changing', metaphor: 'placing',
+};
+
+function Wait({ title, children }: { title: string; children?: ReactNode }) {
+  return <div role="status" className={styles.wait}>
+    <span className="spinner" aria-hidden="true" />
+    <h2 className="voice">{title}</h2>
+    {children && <p>{children}</p>}
+  </div>;
+}
+
+function ErrorBanner({ error, onRetry }: { error: Exclude<FlowError, { kind: 'crisis' }>; onRetry: () => void }) {
   const alert = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    alert.current?.scrollIntoView?.({ block:'nearest' });
+    alert.current?.scrollIntoView?.({ block: 'nearest' });
   }, [error]);
-  if (error.kind === 'review_unavailable') {
-    return <div role="alert" ref={alert} className="writing-interruption">
+  const expired = error.kind === 'generic' && error.message === 'session_expired';
+  const message = expired ? 'Tu sesión venció. Volvé a entrar para seguir. Si escribiste algo recién, copialo antes de salir.'
+    : error.kind === 'rate_limited' ? `Llegaste al límite de uso de hoy. Se renueva ${quotaResetPhrase()}.`
+    : error.kind === 'consent' ? 'Necesitamos que aceptes los términos antes de empezar.'
+    : error.kind === 'generic' && error.message === 'question_changed'
+      ? 'Esta pregunta ya cambió. Copiá tu texto si lo necesitás y retomá el recorrido para ver la pregunta vigente.'
+    : error.kind === 'generic' && error.message === 'session_closed' ? 'Este recorrido ya se cerró. Podés empezar uno nuevo.'
+    : 'No pudimos completar este paso. Tus respuestas siguen acá. Comprobá la conexión y reintentá.';
+  return <div role="alert" ref={alert} className={`notice ${styles.trouble}`}>
+    <WarningCircle size={23} weight="fill" aria-hidden="true" />
+    {error.kind === 'review_unavailable' ? <div>
       <h3>No pudimos revisar tu respuesta</h3>
       <p>El servicio de revisión falló. Tu respuesta sigue en esta pantalla y el recorrido quedó en pausa. Cuando quieras volver a intentarlo, tocá «Continuar».</p>
-      <p><Link href="/cuestionario" target="_blank" rel="noreferrer" className="underline underline-offset-4">Abrir el cuestionario sin IA en otra pestaña</Link></p>
-      <p>Si necesitás ayuda ahora, podés consultar «Recursos de apoyo».</p>
-    </div>;
-  }
-  if (error.kind === 'crisis') {
-    return (
-      <div role="alert" ref={alert} className="writing-interruption">
-        <h3>Hagamos una pausa</h3>
-        <p className="mt-2 font-body text-sm text-text-2">
-          La revisión automática encontró algo que podría necesitar atención y detuvo el recorrido. Puede equivocarse. Si necesitás ayuda, abrí «Recursos de apoyo» o buscá asistencia profesional.
-        </p>
-        <div className="mt-4">
-          <Button variant="secondary" size="sm" onClick={onRetry}>
-            Empezar de nuevo
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  const message =
-    error.kind === 'generic' && error.message === 'question_changed'
-      ? 'Esta pregunta ya cambió. Copiá tu texto si lo necesitás y retomá el recorrido para ver la pregunta vigente.'
-      : error.kind === 'generic' && error.message === 'session_closed'
-      ? 'Este recorrido ya se cerró. Podés empezar uno nuevo.'
-      : error.kind === 'rate_limited'
-      ? 'Ya usamos lo del día. Probá mañana para continuar.'
-      : error.kind === 'consent'
-        ? 'Necesitamos que aceptes los términos antes de empezar.'
-        : 'No pudimos completar este paso. Tus respuestas siguen acá. Comprobá la conexión y reintentá.';
-
-  return (
-    <Card className="border-accent-rose/30 bg-accent-rose/10">
-      <div className="flex items-center justify-between gap-4">
-        <p className="font-body text-sm text-accent-rose">{message}</p>
-        {error.kind !== 'rate_limited' && error.kind !== 'consent' && (
-          <Button variant="secondary" size="sm" onClick={onRetry}>
-            Reintentar
-          </Button>
-        )}
-      </div>
-    </Card>
-  );
-}
-
-function SynthesisReveal() {
-  return <div role="status" className="paper-wait">
-    <AnalysisFilm />
-    <h2>Estamos uniendo todo lo que contaste...</h2>
-    <p>Cuando termine el análisis, vas a poder elegir si sumás el cuestionario.</p>
+      <p><Link href="/cuestionario" target="_blank" rel="noreferrer">Abrir el cuestionario sin IA en otra pestaña</Link></p>
+      <p>Si necesitás ayuda ahora, abrí «Recursos de apoyo», al pie.</p>
+    </div> : <div>
+      <p>{message}</p>
+      {expired ? <Link className="quiet-act" href="/login?redirectedFrom=/onboarding">Volver a entrar</Link>
+        : error.kind === 'generic' && <button type="button" className="quiet-act" onClick={onRetry}>Reintentar</button>}
+    </div>}
   </div>;
 }

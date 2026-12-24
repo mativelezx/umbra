@@ -11,7 +11,7 @@ it('clears the local draft immediately after confirmed deletion, before sign-out
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ok: true })));
   render(<DeleteConfirmPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Eliminar ahora' }));
-  await waitFor(() => expect(screen.getByRole('heading', { name: 'Cuenta eliminada' })).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Tu cuenta ya no está.' })).toBeInTheDocument());
   expect(useOnboardingStore.getState().sessionId).toBeNull();
   expect(localStorage.getItem('umbra-onboarding')).toBeNull();
 });

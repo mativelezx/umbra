@@ -17,12 +17,14 @@ async function capture(page: Page, info: TestInfo, label: string) {
   await expect(page.locator('main').first()).toBeVisible();
   if (label === 'plan') await expect(page.getByRole('button', { name: /^Abrir / }).first()).toBeVisible();
   if (label === 'export') await expect(page.getByRole('button', { name: 'Descargar PDF' })).toBeEnabled();
-  if (label === 'settings-profile') await expect(page.getByLabel('Nombre completo')).toHaveValue('Umbra E2E');
-  if (label === 'settings-research-opt-out') await expect(page.getByRole('button', { name: 'Entrar en investigación', exact: true })).toBeEnabled();
+  if (label === 'settings-profile') await expect(page.getByLabel('Tu nombre')).toHaveValue('Umbra E2E');
+  if (label === 'settings-research-opt-out') await expect(page.getByRole('button', { name: 'Participar', exact: true })).toBeEnabled();
   if (label === 'chat') {
     const history = page.locator('aside[aria-label="Historial de conversaciones"]');
     // The saved synthetic account has a real, persisted conversation. Wait for
     // positive data evidence, including when the mobile disclosure is closed.
+    const toggle = page.getByRole('button', { name: 'Tus conversaciones' });
+    if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
     await expect(history.locator('li button').first()).toBeAttached();
     await expect(history.locator('[role="status"]')).toHaveCount(0);
     await expect(history.locator('[role="alert"]')).toHaveCount(0);
@@ -61,22 +63,23 @@ test('saved synthetic account screens and PDF', async ({ page }, info) => {
     if (path === '/chat') await expect(page.getByRole('textbox', { name: 'Tu mensaje' })).toBeVisible();
     await capture(page, info, path.slice(1).replaceAll('/', '-'));
     if (path === '/dashboard/perfil') {
-      const stamp = await page.getByText(/^Autoinforme ·/).innerText();
-      questionnaireDate = stamp.split('·')[1]!.trim();
+      await page.getByRole('tab', { name: 'Tu cuestionario', exact: true }).click();
+      const stamp = await page.getByText(/^Big Five · 30 respuestas ·/).innerText();
+      questionnaireDate = stamp.split('·')[2]!.trim();
       expect(questionnaireDate).toMatch(/^\d{1,2} de \w+ de \d{4}$/);
       for (const [label, file] of [['Tu lectura', 'dashboard-lectura'], ['Otras miradas', 'dashboard-jung']]) {
         await page.getByRole('tab', { name: label, exact: true }).click();
         await capture(page, info, file!);
       }
-      await page.getByText('Explorar funciones cognitivas y otros arquetipos', { exact: true }).click();
+      await page.getByText('Cuatro maneras de mirar lo mismo', { exact: true }).click();
       await capture(page, info, 'dashboard-jung-detalle');
-      await page.getByText('Explorar funciones cognitivas y otros arquetipos', { exact: true }).click();
-      await page.getByText('Ver el módulo experimental de ML', { exact: true }).click();
+      await page.getByText('Cuatro maneras de mirar lo mismo', { exact: true }).click();
+      await page.getByText('El modelo que todavía no da cifras', { exact: true }).click();
       await capture(page, info, 'dashboard-modelo');
     }
     if (path === '/export') {
       expect(questionnaireDate).not.toBe('');
-      await expect(page.locator('.pdf-self-report')).toContainText(`Completado el ${questionnaireDate}.`);
+      await expect(page.locator('.pdf-self-report')).toContainText(`BFI-2-S en español · ${questionnaireDate}`);
       const downloading = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Descargar PDF' }).click();
       const download = await downloading;

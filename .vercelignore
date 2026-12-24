@@ -15,3 +15,5 @@ playwright-report
 eval-results
 .next
 node_modules
+public/sierras
+public/retrato

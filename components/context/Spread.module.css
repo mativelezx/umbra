@@ -1,0 +1,37 @@
+/* The arrow on the seam is the whole explanation. */
+.spread { position:relative; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); border-radius:var(--radius); background:#fff; box-shadow:var(--lift); overflow-wrap:anywhere; }
+.spread[data-alone] { grid-template-columns:minmax(0,1fr); }
+.said { position:relative; display:flex; flex-direction:column; padding:clamp(24px,2.9vw,42px); border-radius:var(--radius) 0 0 var(--radius); background:var(--umbra); color:#fff; }
+.said::after { content:""; position:absolute; top:50%; right:-28px; width:56px; height:56px; margin-top:-28px; border-radius:50%; background:#fff var(--arrow) center/24px no-repeat; box-shadow:0 0 0 1.5px var(--umbra); --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b0b0a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M13 5l7 7-7 7'/%3E%3C/svg%3E"); }
+.said h3 { font-size:20px; font-weight:400; }
+.said h3 b { font-weight:640; }
+.said ol { flex:1; display:flex; flex-direction:column; justify-content:center; gap:clamp(18px,3svh,30px); padding-block:clamp(20px,3.6svh,38px); }
+.said ol:last-child { padding-bottom:0; }
+.said li + li { padding-top:clamp(18px,3svh,30px); border-top:1px solid #3a3a36; }
+.said li > span { display:inline-flex; align-items:center; gap:6px; padding:3px 11px; border-radius:14px; background:#fff; color:var(--umbra); font-size:14px; font-weight:560; }
+.said li p { margin-top:10px; font-size:16px; line-height:1.4; color:#b9b9b2; }
+.said li div { margin-top:4px; font-size:clamp(25px,2.35vw,36px); font-weight:620; line-height:1.08; letter-spacing:-.04em; }
+.said li div[data-long] { font-size:clamp(17px,1.35vw,20px); font-weight:480; line-height:1.36; letter-spacing:-.015em; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:7; overflow:hidden; }
+.said ol[data-brief] { gap:16px; padding-block:22px 0; }
+.said ol[data-brief] li { display:grid; grid-template-columns:auto minmax(0,1fr); gap:16px; align-items:start; }
+.said ol[data-brief] li + li { padding-top:16px; }
+.said ol[data-brief] li > span { margin-top:1px; white-space:nowrap; }
+.said ol[data-brief] li div { margin:0; font-size:clamp(21px,1.75vw,27px); line-height:1.14; }
+.said ol[data-brief] li div[data-long] { font-size:clamp(16.5px,1.28vw,19px); line-height:1.38; -webkit-line-clamp:4; }
+.note { display:grid; grid-template-columns:20px 1fr; gap:12px; font-size:14.5px; line-height:1.45; color:#b9b9b2; }
+.note svg { margin-top:1px; }
+.paper { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-width:0; padding:clamp(24px,2.9vw,42px) clamp(24px,3.4vw,54px); }
+
+@media (max-width:900px) {
+  .spread { grid-template-columns:minmax(0,1fr); }
+  .said { border-radius:var(--radius) var(--radius) 0 0; padding-bottom:44px; }
+  .said::after { top:auto; bottom:-26px; right:auto; left:50%; margin:0 0 0 -26px; width:52px; height:52px; rotate:90deg; }
+  .said + .paper { padding-top:46px; }
+}
+@media (max-width:600px) { .said ol[data-brief] li div[data-long] { -webkit-line-clamp:2; } }
+@media (prefers-reduced-motion:no-preference) {
+  .paper > * { animation:sharpen .7s .25s both var(--quick); }
+  .said::after { animation:point .7s .1s both var(--quick); }
+}
+@keyframes sharpen { from { opacity:0; filter:blur(14px); } to { opacity:1; filter:blur(0); } }
+@keyframes point { from { opacity:0; scale:.4; } }

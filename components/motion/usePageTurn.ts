@@ -2,24 +2,22 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, type TouchEvent } from 'react';
 import { useSpring } from 'framer-motion';
-import { useMotionPaused } from './AmbientMotion';
 
 /** Horizontal page gestures are shortcuts. Leave the screen edges, vertical
  * scroll, multi-touch, form controls and text selection to the browser. */
 export function usePageTurn(index: number, enabled: boolean, step: (by: -1 | 1) => void) {
   const origin = useRef<{ x: number; y: number } | null>(null);
   const previous = useRef(index);
-  const paused = useMotionPaused();
   const x = useSpring(0, { stiffness: 340, damping: 28, mass: .74, restDelta: .15 });
-  const canMove = useCallback(() => !paused && window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches, [paused]);
+  const canMove = useCallback(() => window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches, []);
 
   useEffect(() => {
     const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    const stop = () => { if (media?.matches || paused) x.jump(0); };
+    const stop = () => { if (media?.matches) x.jump(0); };
     stop();
     media?.addEventListener?.('change', stop);
     return () => media?.removeEventListener?.('change', stop);
-  }, [paused, x]);
+  }, [x]);
 
   useLayoutEffect(() => {
     if (enabled && index !== previous.current && canMove()) {

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { ExportWorkspace } from '@/components/export/ExportWorkspace';
-import { Skeleton } from '@/components/ui/LoadingDimension';
+import { WorkspaceLink } from '@/components/layout/WorkspaceLink';
+import { Stage } from '@/components/ui/Stage';
 import { createClient } from '@/lib/supabase/client';
 import type { ReportExportData as ExportData } from '@/types';
 import './print.css';
@@ -35,7 +36,7 @@ export default function ExportPage() {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) {
-        setError('No autenticado');
+        setError('Tu sesión venció. Volvé a entrar para ver tu informe.');
         setLoading(false);
         return;
       }
@@ -114,25 +115,19 @@ export default function ExportPage() {
     });
   }, [retry]);
 
-  if (loading) {
-    return (
-      <>
-        <div className="flex flex-col gap-6">
-          <Skeleton className="h-12 w-1/2" />
-          <Skeleton className="h-64" />
-        </div>
-      </>
-    );
-  }
+  if (loading) return <Stage figure="printing">
+    <h1>Juntando las partes <b>de tu informe…</b></h1>
+    <p role="status">Un momento.</p>
+  </Stage>;
 
-  if (!data) {
-    return <div className="mx-auto flex max-w-lg flex-col items-start gap-4 py-12">
-      <h1>Tu informe</h1>
-      <p role="alert">{error ?? 'No pudimos cargar tu perfil.'}</p>
-      <button className="min-h-11 rounded-full bg-black px-5 text-sm text-white" type="button"
-        onClick={() => setRetry(value => value + 1)}>Volver a cargar</button>
-    </div>;
-  }
+  if (!data) return <Stage figure="lost" history={false}>
+    <h1>Todavía no hay <b>un informe para mostrar.</b></h1>
+    <p role="alert">{error ?? 'No pudimos cargar tu perfil.'}</p>
+    <div className="acts">
+      <button type="button" className="act" onClick={() => setRetry(value => value + 1)}>Volver a cargar</button>
+      <WorkspaceLink href="/dashboard" className="quiet-act">Ir a Hoy</WorkspaceLink>
+    </div>
+  </Stage>;
 
   return <ExportWorkspace data={data} />;
 }

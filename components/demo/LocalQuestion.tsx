@@ -19,16 +19,23 @@ export function useLocalQuestion() {
   return { query, submit, clear: () => setQuery(null) };
 }
 
-/** In the two small offline studies, explicitly show which prepared question
- * matched. The input is never used as a source or sent to a model. */
-export function LocalQuestion({ query, submit, match, hint }: {
-  query: Lookup | null; submit: (text: string) => void; match?: string; hint: string;
-}) {
+/** What the person typed, in their colour, with the prepared question it
+ * matched. The text is never used as a source or sent to a model. */
+export function AskedQuestion({ query, match }: { query: Lookup | null; match?: string }) {
+  if (query?.topic === 'pause') return <CrisisCard resources={crisisResources()} severity="high" local />;
+  return <div role="status">{query && <div className={styles.asked}>
+    <p>{query.text}</p>
+    <span>{match ? `Pregunta relacionada · ${match}` : 'Este ejemplo no tiene una respuesta para eso. Podés elegir uno de los temas de arriba.'}</span>
+  </div>}</div>;
+}
+
+/** The line to write on, as in the chat with an account. */
+export function LocalQuestion({ submit, hint }: { submit: (text: string) => void; hint: string }) {
   const [draft, setDraft] = useState('');
   const input = useRef<HTMLTextAreaElement>(null);
   const id = useId();
   return <div className={styles.lookup}>
-    <form onSubmit={event => {
+    <form className={styles.line} onSubmit={event => {
       event.preventDefault();
       if (!draft.trim()) return;
       submit(draft.trim());
@@ -43,12 +50,8 @@ export function LocalQuestion({ query, submit, match, hint }: {
             event.currentTarget.form?.requestSubmit();
           }
         }} />
-      <button type="submit" aria-label="Hacer pregunta" disabled={!draft.trim()}><ArrowUp size={17} aria-hidden="true" /></button>
+      <button type="submit" aria-label="Hacer pregunta" disabled={!draft.trim()}><ArrowUp size={20} aria-hidden="true" /></button>
     </form>
     <p id={id}>{hint}</p>
-    {query?.topic === 'pause' ? <CrisisCard resources={crisisResources()} severity="high" local />
-      : query && <div role="status"><p>{query.text}</p>
-        {match ? <span>Pregunta relacionada · {match}</span> : <span>Este ejemplo no tiene una respuesta para eso. Podés elegir uno de los temas de arriba.</span>}
-      </div>}
   </div>;
 }

@@ -21,7 +21,7 @@ import { RIDGE_V1_STATUS } from '@/lib/profile/dimension-display';
 export const DEMO_USER = {
   id: 'demo-user-0000-0000-000000000001',
   email: 'demo@umbra.local',
-  full_name: 'Ana Demo',
+  full_name: 'Ana',
   created_at: '2026-03-15T10:00:00Z',
 } as const;
 
@@ -179,7 +179,7 @@ export const DEMO_PLAN: { areas: DemoPlanArea[] } = {
       actions: [
         {
           id: 'area-2-action-0',
-          title: 'Journal de 10 minutos',
+          title: 'Escribir diez minutos',
           description:
             'Podés reservar unos minutos para escribir sobre algo que te interesó. El texto es tuyo: elegí cuánto escribir y si querés volver a leerlo.',
           microGoals: [

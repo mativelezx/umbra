@@ -4,6 +4,12 @@
 > context. Crisis detection, rate limiting, session timeouts, permanent
 > "no es terapia" banner.
 
+> **Estado al 23 de diciembre de 2026.** El dibujo de «Layout» y la lista de
+> «Components» son del plan inicial. La pantalla vigente está descripta en
+> [DESIGN.md](../../DESIGN.md) y, acá, en «Ideas para empezar», «Qué usó cada
+> respuesta» y «Cuando la conversación se detiene». El flujo de seguridad sigue
+> en [tech/CHAT_SAFETY.md](../tech/CHAT_SAFETY.md).
+
 ## Phase
 5 (CRITICAL safety path)
 
@@ -297,26 +303,34 @@ Implementación:
 El dial respeta el principio de autonomía del usuario sin alterar
 los guardrails de seguridad ni el banner permanente "no es terapia".
 
-### QuickPromptChips siempre visibles (Fase 1 T1.7)
+### Ideas para empezar
 
-Originalmente los 4 prompts solo aparecían en empty state. Ahora
-`QuickPromptChips.tsx` acepta `compact?: boolean`. ChatShell los
-renderiza siempre con `compact={!isEmpty}`:
+`QuickPromptChips.tsx` aparece solo cuando el chat está vacío. Son dos o tres
+botones cortos, cada uno con su ícono: «Una decisión pendiente», «Una actividad
+para hoy», «Revisar mi entrevista». Dejan un borrador que se puede editar y no
+envían nada. Cambian según lo que la persona haya decidido sobre la propuesta
+de su entrevista. Nunca escriben un puntaje en el mensaje.
 
-- **isEmpty=true**: hero layout 2x2 con cards grandes
-- **isEmpty=false**: strip horizontal scroll con pills chicas
-  arriba del `ChatInput`
+### Qué usó cada respuesta
 
-PAIR cap. 1 User Needs + cap. 5 Feedback + Control.
+- `HistoryChoice.tsx`: «Con mi historia» o «Solo mi mensaje», al lado del
+  mensaje. Es la decisión central del chat (ADR-029).
+- Debajo de cada respuesta, sin abrir nada, se lee «De dónde salió:» con los
+  temas de la entrevista que usó y su ícono. Si no usó ninguno dice «Usó solo
+  tu mensaje» o «No citó tu historia».
+- Al tocarlo se abren las respuestas originales al costado, sin perder la
+  conversación, con el pasaje subrayado. En el celular se abren debajo.
+- En pantallas anchas, el panel «Tu historia» muestra todo lo que el asistente
+  puede leer y se prende lo que usó. Con «Solo mi mensaje» queda en blanco.
+- «Probar sin mi historia» hace la misma pregunta de la otra manera y muestra
+  las dos respuestas juntas. Consume un mensaje del cupo y lo avisa.
+- `ProfileContextPill.tsx`: si hay una figura simbólica, aclara que es una
+  metáfora que propuso la IA y que se puede cuestionar.
 
-### ContextualGreeting + ProfileContextPill
+### Cuando la conversación se detiene
 
-- **ContextualGreeting**: aparece solo cuando el chat está vacío.
-  Saluda con nombre + arquetipo + función Jung dominante + Big Five
-  top en lenguaje plano (sin jerga Ni/Ti).
-- **ProfileContextPill**: pill persistente en el top con arquetipo
-  + top Jung + top Big Five. Señala "esta conversación sabe quién
-  sos".
+Ante una señal de crisis se muestra la pausa: «Hagamos una pausa», los
+teléfonos y nada que compita con ellos. El pipeline no cambió; ver más abajo.
 
 ### Evaluación del clasificador de crisis
 

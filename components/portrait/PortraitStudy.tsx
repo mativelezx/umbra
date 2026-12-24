@@ -1,71 +1,76 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, ArrowUpRight, CaretDown, ChatCircle, List, LockSimple, X } from '@phosphor-icons/react';
-import { LocalQuestion, useLocalQuestion } from '@/components/demo/LocalQuestion';
+import { useCallback, useRef, useState } from 'react';
+import { ArrowCounterClockwise, ArrowRight, ArrowUpRight, ArrowsSplit, ChatCircle, ListBullets, LockSimple, X } from '@phosphor-icons/react';
+import { AskedQuestion, LocalQuestion, useLocalQuestion } from '@/components/demo/LocalQuestion';
 import { CaseStudy } from '@/components/context/CaseStudy';
-import { ReflectionCard } from '@/components/context/ReflectionCard';
+import { HistoryChoice } from '@/components/context/HistoryChoice';
+import { Idea, IdeaOutside, ideaOrigin } from '@/components/context/Idea';
 import { SourceList } from '@/components/context/SourceList';
+import { SourceTags } from '@/components/context/SourceTags';
 import { BrandMark } from '@/components/layout/BrandMark';
 import { guidedReply, previewAsks, previewContext, previewRecords } from '@/lib/demo/portrait';
-import { portraitIllustration, portraitLength, portraitStep, portraitTopics } from '@/lib/onboarding/portrait';
+import { portraitLength, portraitStep, portraitTopics, portraitView } from '@/lib/onboarding/portrait';
+import { readableAnswer } from '@/lib/profile/context';
 import { portraitLinks, portraitLinkTitle } from '@/lib/profile/portrait-links';
-import type { OnboardingAnswer, PersonalContext, ReflectionReview } from '@/types';
+import type { OnboardingAnswer, PersonalContext, PortraitView, ReflectionReview } from '@/types';
 import { PortraitFrame } from './PortraitFrame';
 import { PortraitCard } from './PortraitCard';
-import { Plate } from './Plate';
+import { TopicIcon } from './TopicIcon';
 import styles from './Portrait.module.css';
 
-function PreviewChat({ context }: { context: PersonalContext }) {
-  const [enabled, setEnabled] = useState(true);
+function PreviewChat({ context, enabled, onEnable }: { context: PersonalContext; enabled: boolean; onEnable: (value: boolean) => void }) {
   const [choice, setChoice] = useState<typeof previewAsks[number]['id']>('why');
   const { query, clear, submit } = useLocalQuestion();
   const ask = !query ? choice : query.topic === 'practice' ? 'try'
     : query.topic === 'why' || query.topic === 'other' ? query.topic : null;
   const response = ask ? guidedReply(context, ask, enabled) : null;
   const sources = context.sources.filter(record => response?.ids.includes(record.id));
-  return <div className={styles.previewChat}>
-    <h2 className={styles.heading}>Seguir la conversación</h2>
-    <p className={styles.guide}>Este ejemplo busca entre respuestas preparadas según tus elecciones. El chat con IA requiere una cuenta.</p>
-    <label className={styles.use}><input type="checkbox" checked={enabled} onChange={event => { clear(); setEnabled(event.currentTarget.checked); }} /> Usar contexto</label>
-    {enabled && context.interview !== 'dismissed' && <div className={styles.prompts} role="group" aria-label="Preguntas del ejemplo">
-      {previewAsks.map(item => <button key={item.id} type="button" aria-pressed={ask === item.id} onClick={() => { clear(); setChoice(item.id); }}>{item.text}</button>)}
+  const open = enabled && context.interview !== 'dismissed';
+  return <div className={styles.talk}>
+    <h2 className="voice">Preguntale <b>por esa idea</b></h2>
+    <p className={styles.guide}>Son respuestas preparadas a partir de lo que elegiste. El chat con IA funciona con una cuenta.</p>
+    <HistoryChoice enabled={enabled} onChange={value => { clear(); onEnable(value); }} />
+    {open && <div className={styles.chips} role="group" aria-label="Preguntas del ejemplo">
+      {previewAsks.map(item => <button key={item.id} type="button" className="chip" aria-pressed={ask === item.id} onClick={() => { clear(); setChoice(item.id); }}>{item.text}</button>)}
     </div>}
-    {enabled && context.interview !== 'dismissed' && <LocalQuestion query={query} submit={submit}
-      match={previewAsks.find(item => item.id === ask)?.text}
+    {open && <AskedQuestion query={query} match={previewAsks.find(item => item.id === ask)?.text} />}
+    {response && <div className={styles.reply} aria-live="polite"><BrandMark />
+      <div key={response.text}><p>{response.text}</p><SourceTags ids={sources.map(source => source.id)} sources={sources} /></div></div>}
+    {sources.length > 0 && <details key={ask}><summary>Leer lo que contestaste</summary><SourceList sources={sources} /></details>}
+    {open && <LocalQuestion submit={submit}
       hint="Preguntá por el origen de la idea, otra explicación o una forma de probarla." />}
-    {response && <div className={styles.reply} aria-live="polite"><BrandMark /><p key={response.text}>{response.text}</p></div>}
-    {sources.length > 0 && <details className={styles.proof} key={ask}><summary>¿En qué se basó? <CaretDown size={17} /></summary>
-      <SourceList sources={sources} /></details>}
   </div>;
 }
 
-const topics = portraitTopics.map(item => item.title);
 function summary(answer: OnboardingAnswer | null, index: number) {
   if (!answer) return 'Sin escribir';
   if (answer.type === 'open_text') return answer.text;
   const source = previewRecords([...Array<null>(index).fill(null), { ...answer, context: undefined }])[0];
-  return [source?.answer.replace(/"/g, '').replaceAll(' > ', ' → '), answer.context].filter(Boolean).join(' · ');
+  return [source && readableAnswer(source), answer.context].filter(Boolean).join('. ');
 }
 
 const info = <>
   <p>Son ocho preguntas sobre distintas partes de tu vida. Podés volver, cambiar una elección o usar tus propias palabras.</p>
-  <p>Esta versión funciona en tu dispositivo. Ninguna respuesta se envía ni se guarda al cerrar o recargar. Podés borrar todo con «Reiniciar recorrido».</p>
+  <p>Esta versión funciona en tu dispositivo. Ninguna respuesta se envía ni se guarda: al cerrar o recargar se pierden. También podés borrarlas desde «Mis respuestas».</p>
   <p>La devolución usa tres reglas. Relaciona deseos y tiempo, energía y vínculos, y tu primera prioridad con la frase que elegiste para tu presente. Cuando hay una aclaración, dejamos ese cruce afuera. Lo que escribís solo se ve al revisar tus respuestas.</p>
-  <p>Con una cuenta, el análisis de IA también puede relacionar dos textos tuyos y dar una explicación alternativa. El cuestionario de 30 frases se calcula aparte. Umbra no ofrece terapia ni diagnóstico.</p>
+  <p>Con una cuenta, la IA también puede relacionar dos textos tuyos y dar otra explicación posible. El cuestionario de 30 frases se calcula aparte. Umbra no ofrece terapia ni diagnóstico.</p>
 </>;
 
-export function PortraitStudy({ home }: { home?: ReactNode }) {
+/** The interview without an account. Rules put two answers together; no
+ * answer leaves this tab. */
+export function PortraitStudy() {
   const [mode, setMode] = useState<'personal' | 'case'>('personal');
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<(OnboardingAnswer | null)[]>([]);
-  const [choice, setChoice] = useState<number>();
-  const [plate, setPlate] = useState<number>();
+  const [live, setLive] = useState<PortraitView>();
   const [current, setCurrent] = useState(0);
   const [excluded, setExcluded] = useState(false);
   const [reviews, setReviews] = useState<ReflectionReview[]>([]);
   const [editing, setEditing] = useState(false);
+  const [enabled, setEnabled] = useState(true);
   const [revision, setRevision] = useState(0);
+  const [clearing, setClearing] = useState(false);
   const book = useRef<HTMLDialogElement>(null);
   const records = previewRecords(answers);
   const links = portraitLinks(records);
@@ -74,24 +79,20 @@ export function PortraitStudy({ home }: { home?: ReactNode }) {
   const question = portraitStep(index, answers[index - 1]);
   const result = index >= portraitLength;
   const chat = index > portraitLength;
-  const picture = choice === undefined ? portraitIllustration(answers[index]) : plate;
   const retired = review === 'dismissed';
-  const linked = result && !chat && !retired ? context.reflection?.sources.map(id => Number(id.slice(1)) - 1) : undefined;
-  const cover = linked ? portraitTopics[linked[0]].plate : 0;
-  const companion = linked ? portraitTopics[linked[1]].plate : undefined;
+  const { how, sources } = ideaOrigin(context);
+  const watch = useCallback((view: PortraitView) => setLive(view), []);
 
-  function go(to: number) {
-    setIndex(to); setChoice(undefined); setPlate(undefined);
-  }
   function restart() {
-    setAnswers([]); setReviews([]); setExcluded(false); setCurrent(0); setEditing(false);
+    book.current?.close();
+    setAnswers([]); setReviews([]); setExcluded(false); setCurrent(0); setEditing(false); setEnabled(true);
     setRevision(value => value + 1);
-    go(0);
+    setIndex(0);
   }
   function revise(i: number) {
     book.current?.close();
     setEditing(answers.length === portraitLength && i !== portraitLength);
-    go(i);
+    setIndex(i);
   }
   function submit(answer: OnboardingAnswer | null) {
     const updated = answers.slice();
@@ -108,70 +109,72 @@ export function PortraitStudy({ home }: { home?: ReactNode }) {
       return changed ? 'unreviewed' : (reviews[old] ?? 'unreviewed');
     }));
     setAnswers(updated); setCurrent(0);
-    go(editing && !replaced ? portraitLength : index + 1);
+    setIndex(editing && !replaced ? portraitLength : index + 1);
     setEditing(false);
+  }
+  function decide(next: ReflectionReview) {
+    if (next === 'dismissed' || excluded) { setExcluded(next === 'dismissed'); return; }
+    setReviews(previous => { const updated = previous.slice(); updated[current] = next; return updated; });
   }
 
   if (mode === 'case') return <CaseStudy returnLink={<button type="button" onClick={() => setMode('personal')}>Volver a mi recorrido</button>} />;
-  return <PortraitFrame index={index} completed={answers.length}
-    illustration={chat ? 1 : result ? (retired ? 4 : cover) : picture}
-    paired={companion} referenceIndexes={linked} selection={choice} onPick={revise} status="Sin cuenta" home={home}
-    onReset={restart}
-    label={chat ? 'Chat de prueba' : result ? 'Tu recorrido' : undefined}
-    onBack={index || editing ? () => {
-      if (editing) { setEditing(false); go(portraitLength); }
-      else if (index === portraitLength) revise(portraitLength - 1);
-      else go(index - 1);
-    } : undefined}
-    info={info}
-    extra={<>
-      <span><LockSimple size={15} /> Solo en este dispositivo</span>
-      {answers.length > 0 && <button type="button" onClick={() => book.current?.showModal()} aria-haspopup="dialog"><List size={17} /> Mis respuestas</button>}
-    </>}
-    support={(index === 0 || result) && <button type="button" className={styles.caseLink} onClick={() => setMode('case')}>Caso de Juli con cuestionario <ArrowUpRight size={15} /></button>}>
-    {!result ? <PortraitCard key={revision + '-' + question.id} question={question} revision={answers[index]} local
-      onInteract={(count, art) => { setChoice(count); setPlate(art); }} last={index === portraitLength - 1} updating={editing}
-      onSubmit={submit} onSkip={() => submit(null)} />
-      : chat ? <PreviewChat context={context} /> : <>
-        {links.length > 1 && !retired && <div className={styles.tabs} role="group" aria-label="Relaciones para explorar">
-          {links.map((link, i) => <button key={link.sources[0]} type="button" aria-pressed={current === i}
-            onClick={() => setCurrent(i)}>{portraitLinkTitle(link, records)}</button>)}
-        </div>}
-        {context.reflection ? <>
-          <div key={current} className={styles.readout}>
-            <ReflectionCard context={context} onReview={next => {
-              if (next === 'dismissed' || excluded) {
-                setExcluded(next === 'dismissed');
-                return;
-              }
-              setReviews(previous => {
-                const updated = previous.slice(); updated[current] = next; return updated;
-              });
-            }} example compact={links.length > 1 && !retired} />
-          </div>
-          <button type="button" className={styles.primary} onClick={() => go(portraitLength + 1)}>
-            Seguir en el chat <ChatCircle size={19} />
-          </button>
-        </> : <>
-          {excluded && <button type="button" className={styles.quiet} onClick={() => setExcluded(false)}>Volver a incluir la entrevista</button>}
-          <h2 className={styles.heading}>Hay matices que necesitan tus palabras.</h2>
-          <p className={styles.guide}>En este recorrido, las reglas no interpretan tus textos ni completan lo que falta. Podés volver a leerlos sin cambiar nada.</p>
-          <p className={styles.guide}>Una pregunta para vos. ¿Qué hacés con facilidad cuando estás con alguien y te cuesta hacer a solas, o al revés?</p>
-          <div className={styles.actions}><button type="button" className={styles.primary} onClick={() => book.current?.showModal()}>Revisar lo que contesté <ArrowRight size={18} /></button></div>
-        </>}
-      </>}
+  // The same light as in the chat of the app: on with the history, off without.
+  const scene = !result ? { index, view: live?.question === question.id ? live : portraitView(question, answers[index]) }
+    : chat ? { label: 'Chat de prueba', figure: 'talking' as const, history: enabled && !retired,
+      title: enabled && !retired ? <>Te respondo <b>con tu historia.</b></> : <>Te respondo <b>solo a tu mensaje.</b></> }
+      : retired ? { label: 'Tu recorrido', figure: 'history' as const, title: <>Tu historia quedó <b>afuera.</b></> }
+        : context.reflection ? { label: 'Tu recorrido', figure: 'history' as const, history: true, title: <>Dos cosas que dijiste, <b>juntas.</b></>,
+          extra: <ol className={styles.joined} key={current} aria-label="Respuestas usadas en esta idea">{sources.map(source => <li key={source.id}>
+            <TopicIcon index={Number(source.id.slice(1)) - 1} /><span className="sr-only">{portraitTopics[Number(source.id.slice(1)) - 1]?.title}: </span>{readableAnswer(source)}</li>)}</ol> }
+          : { label: 'Tu recorrido', figure: 'knowing' as const, history: true, title: <>Lo tuyo tiene <b>matices.</b></> };
 
-    <dialog className={styles.modal} ref={book} aria-label="Mis respuestas">
-      <div className={styles.dialogHeader}>
-        <h2>Mis respuestas</h2><button type="button" aria-label="Cerrar respuestas" onClick={() => book.current?.close()}><X size={19} /></button>
-      </div>
-      <p>Elegí un tema para revisarlo. Si volvés sin guardar, conservás la respuesta anterior.</p>
+  return <PortraitFrame {...scene} completed={answers.length} blanks={answers.flatMap((answer, i) => answer ? [] : [i])} onPick={revise} info={info}
+    onBack={index || editing ? () => {
+      if (editing) { setEditing(false); setIndex(portraitLength); }
+      else if (index === portraitLength) revise(portraitLength - 1);
+      else setIndex(index - 1);
+    } : undefined}
+    foot={<>
+      <span><LockSimple size={17} aria-hidden="true" /> Solo en este dispositivo</span>
+      {answers.length > 0 && <button type="button" onClick={() => book.current?.showModal()} aria-haspopup="dialog"><ListBullets size={18} aria-hidden="true" /> Mis respuestas</button>}
+      {(index === 0 || result) && <button type="button" onClick={() => setMode('case')}>Ver el caso de Juli <ArrowUpRight size={16} aria-hidden="true" /></button>}
+    </>}>
+    {!result ? <PortraitCard key={revision + '-' + question.id} question={question} revision={answers[index]} local
+      onView={watch} last={index === portraitLength - 1} updating={editing} onSubmit={submit} onSkip={() => submit(null)} />
+      : chat ? <PreviewChat context={context} enabled={enabled} onEnable={setEnabled} />
+        : <div className={styles.idea}>
+          {links.length > 1 && !retired && <div className={styles.chips} role="group" aria-label="Relaciones para explorar">
+            {links.map((link, i) => <button key={link.sources[0]} type="button" className="chip" aria-pressed={current === i}
+              onClick={() => setCurrent(i)}>{portraitLinkTitle(link, records)}</button>)}
+          </div>}
+          {context.reflection ? <>
+            <div key={current + review.slice(0, 1)}>{retired ? <IdeaOutside onReview={decide} />
+              : <Idea context={context} onReview={decide} quiet={links.length > 1}><p className={styles.how}><ArrowsSplit size={19} aria-hidden="true" /> {how}</p></Idea>}</div>
+            <div className="acts"><button type="button" className={retired ? 'quiet-act' : 'act'} onClick={() => setIndex(portraitLength + 1)}>
+              Seguir en el chat <ChatCircle size={20} aria-hidden="true" /></button></div>
+          </> : <>
+            <h2 className="voice">Hay matices que necesitan <b>tus palabras.</b></h2>
+            <p className={styles.guide}>En este recorrido, las reglas no interpretan tus textos ni completan lo que falta. Podés volver a leerlos sin cambiar nada.</p>
+            <p className={styles.guide}>Una pregunta para vos: ¿qué hacés con facilidad cuando estás con alguien y te cuesta hacer a solas, o al revés?</p>
+            <div className="acts"><button type="button" className="act" onClick={() => book.current?.showModal()}>Revisar lo que contesté <ArrowRight size={20} aria-hidden="true" /></button></div>
+          </>}
+        </div>}
+
+    <dialog className="window" ref={book} aria-label="Mis respuestas" onClose={() => setClearing(false)}>
+      <header><h2>Mis respuestas</h2>
+        <button type="button" aria-label="Cerrar respuestas" onClick={() => book.current?.close()}><X size={20} /></button></header>
+      <p className={styles.guide}>Tocá un tema para cambiarlo. Si volvés sin guardar, queda como estaba.</p>
       <div className={styles.directory}>{answers.map((answer, i) =>
-        <button type="button" key={i} onClick={() => revise(i)}>
-          <Plate number={portraitTopics[i].plate} />
-          <span><strong>{topics[i]}</strong>{summary(answer, i)}</span>
-          <ArrowRight size={17} />
+        <button type="button" key={i} data-blank={!answer || undefined} onClick={() => revise(i)}>
+          <TopicIcon index={i} />
+          <span><strong>{portraitTopics[i].title}</strong>{summary(answer, i)}</span>
+          <ArrowRight size={19} aria-hidden="true" />
         </button>)}</div>
+      {clearing ? <div className={styles.clear} role="group" aria-label="Confirmar borrado">
+        <p role="status">Se borran {answers.length === 1 ? 'esta respuesta' : `estas ${answers.length} respuestas`}. No hay otra copia.</p>
+        <div className="acts"><button type="button" className="act" autoFocus onClick={restart}>Borrar y empezar</button>
+          <button type="button" className="quiet-act" onClick={() => setClearing(false)}>Volver</button></div>
+      </div> : <button type="button" className="text-act" onClick={() => setClearing(true)}><ArrowCounterClockwise size={18} aria-hidden="true" /> Empezar de nuevo</button>}
     </dialog>
   </PortraitFrame>;
 }

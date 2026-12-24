@@ -1,0 +1,10 @@
+.card { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:clamp(20px,3vw,48px); padding:clamp(22px,2.6vw,38px); border-radius:var(--radius); background:var(--umbra); color:#fff; }
+.card[data-tone=white] { background:#fff; color:var(--ink); box-shadow:0 0 0 1.5px var(--stone); }
+.figure { width:clamp(110px,13vw,190px); }
+.card h2 { max-width:20ch; font-size:clamp(28px,2.7vw,42px); font-weight:330; font-variation-settings:"opsz" 96; line-height:1.03; letter-spacing:-.045em; text-wrap:balance; }
+.card h2 b { font-weight:640; }
+.card h2 + p { max-width:52ch; margin-top:12px; font-size:16.5px; line-height:1.45; color:#c9c9c2; }
+.card[data-tone=white] h2 + p { color:var(--muted-ink); }
+.sheet { display:grid; gap:1em; padding:clamp(22px,3vw,34px); border-radius:28px; background:var(--umbra); color:#fff; font-size:18.5px; line-height:1.55; white-space:pre-line; overflow-wrap:anywhere; }
+.after { margin-top:18px; font-size:16.5px; line-height:1.45; color:var(--muted-ink); }
+@media (max-width:600px) { .card { grid-template-columns:minmax(0,1fr); justify-items:start; } .figure { width:120px; } }

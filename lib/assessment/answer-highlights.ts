@@ -1,4 +1,5 @@
 import type { BigFiveDimension } from '@/types';
+import { BIG_FIVE_LABELS } from '@/lib/dimensions/labels';
 import { bfi2sContributions } from './bfi2s';
 
 // Editorial labels for the summary only. The administration, lookup key and
@@ -37,12 +38,14 @@ const phrasing: Record<number, [agrees: string, disagrees: string]> = {
   30: ['A veces dudás de las intenciones de otros.', 'Desconfiar de las intenciones de otros te describe poco.'],
 };
 
+/** One plain name per aspect in the questionnaire, the report and the
+ * experimental model. */
 export const aspectNames: Record<BigFiveDimension, string> = {
-  openness: 'Ideas y curiosidad',
-  conscientiousness: 'Hábitos y tareas',
-  extraversion: 'Energía y vida social',
-  agreeableness: 'Trato y confianza',
-  neuroticism: 'Ánimo y preocupación',
+  openness: BIG_FIVE_LABELS.openness.label,
+  conscientiousness: BIG_FIVE_LABELS.conscientiousness.label,
+  extraversion: BIG_FIVE_LABELS.extraversion.label,
+  agreeableness: BIG_FIVE_LABELS.agreeableness.label,
+  neuroticism: BIG_FIVE_LABELS.neuroticism.label,
 };
 
 // Avoid repeating the same behaviour twice if a separate example exists.

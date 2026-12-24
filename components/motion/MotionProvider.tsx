@@ -3,12 +3,13 @@
 import { LazyMotion, domAnimation, MotionConfig } from 'framer-motion';
 import { createContext, useContext, useRef, type MutableRefObject, type ReactNode } from 'react';
 
-import { AmbientMotion } from './AmbientMotion';
+interface Arrival { opened: string; entered: boolean }
+const ArrivalContext = createContext<MutableRefObject<Arrival> | null>(null);
 
-const WorkspaceEntranceContext = createContext<MutableRefObject<boolean> | null>(null);
-
-export function useWorkspaceEntrance() {
-  return useContext(WorkspaceEntranceContext);
+/** The address this document was opened at, and whether someone already went
+ * into the workspace. */
+export function useWorkspaceArrival() {
+  return useContext(ArrivalContext);
 }
 
 /**
@@ -28,14 +29,14 @@ export function useWorkspaceEntrance() {
  */
 export function MotionProvider({ children }: { children: ReactNode }) {
   // Root layout persists across internal routes, unlike each page's shell.
-  const workspaceEntered = useRef(false);
+  const arrival = useRef<Arrival>({ opened: typeof window === 'undefined' ? '' : window.location.pathname, entered: false });
   return (
-    <WorkspaceEntranceContext.Provider value={workspaceEntered}>
+    <ArrivalContext.Provider value={arrival}>
       <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user" transition={{ type: 'spring', damping: 26, stiffness: 320 }}>
-        <AmbientMotion>{children}</AmbientMotion>
+        {children}
       </MotionConfig>
       </LazyMotion>
-    </WorkspaceEntranceContext.Provider>
+    </ArrivalContext.Provider>
   );
 }

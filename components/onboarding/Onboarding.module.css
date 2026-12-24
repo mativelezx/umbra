@@ -1,0 +1,43 @@
+.title { font-size:clamp(34px,min(3.6vw,6.4svh),56px); }
+.title:focus { outline:none; }
+.lead { margin-top:12px; font-size:17.5px; line-height:1.45; color:var(--soft-ink); text-wrap:pretty; }
+.title ~ :global(.generation-notice) { margin-top:18px; }
+
+/* two ways in: the scene follows the one under the pointer */
+.paths { margin-top:clamp(18px,3.4svh,34px); }
+.paths > button { gap:clamp(14px,1.5vw,24px); min-height:clamp(116px,18svh,156px); padding:14px clamp(18px,1.9vw,30px) 14px 16px; border-radius:38px; font-size:16.5px; font-weight:430; line-height:1.36; letter-spacing:-.008em; }
+.paths > button > span:first-child { flex:none; width:clamp(84px,14svh,124px); }
+.paths > button > span:last-of-type { flex:1; min-width:0; }
+.paths strong { display:block; margin-bottom:5px; font-size:clamp(21px,1.8vw,27px); font-weight:640; letter-spacing:-.04em; line-height:1.08; }
+.after { margin-top:clamp(14px,2.4svh,22px); font-size:15.5px; line-height:1.45; color:var(--muted-ink); }
+
+/* nothing to do but wait: a sentence and one small sign of life */
+.wait { display:grid; justify-items:start; gap:16px; }
+.wait :global(.spinner) { width:26px; height:26px; border-width:2.5px; }
+.wait h2 { font-size:clamp(30px,min(3.2vw,6svh),50px); }
+.wait p { max-width:44ch; font-size:17.5px; line-height:1.45; color:var(--soft-ink); }
+
+.trouble { margin-bottom:clamp(16px,3svh,28px); }
+.trouble h3 { margin-bottom:4px; font-size:18px; font-weight:640; letter-spacing:-.025em; }
+.trouble p + p { margin-top:8px; }
+.trouble button { min-height:44px; margin-top:12px; padding:6px 20px; font-size:16px; }
+.episode { margin-bottom:clamp(14px,2.4svh,24px); border-block:1px solid var(--stone); }
+.episode summary { min-height:52px; font-size:16px; font-weight:540; }
+.episode p { padding-bottom:16px; font-size:16.5px; line-height:1.5; white-space:pre-line; overflow-wrap:anywhere; }
+
+/* the message for another assistant, ready to take away */
+.message { margin-top:clamp(16px,2.8svh,26px); }
+.message.message > textarea { min-height:clamp(170px,31svh,330px); font-size:16px; line-height:1.5; color:var(--soft-ink); resize:none; }
+.message + p { margin-top:10px; font-size:15.5px; line-height:1.45; color:var(--muted-ink); }
+
+@media (max-width:480px) {
+  .paths > button { min-height:0; gap:14px; padding:12px 16px 12px 12px; border-radius:30px; font-size:15.5px; }
+  .paths > button > span:first-child { width:78px; }
+  .paths > button > svg { display:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .paths > button > span:first-child { transition:transform .5s var(--quick); }
+  .paths > button:hover > span:first-child { transform:scale(1.05); }
+  .paths > button > svg { transition:transform .35s var(--quick); }
+  .paths > button:hover > svg { transform:translateX(5px); }
+}

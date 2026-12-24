@@ -47,40 +47,36 @@ test.afterEach(({ page }) => {
 });
 
 test('the eight sources, optional detail and reading are independently navigable', async ({ page }, info) => {
-  const mobile = info.project.name === 'mobile';
   await link(page, 'Perfil').click();
   await expect(tab(page, 'Tu entrevista')).toHaveAttribute('aria-selected', 'true');
   await inspect(page, info, 'profile');
-  if (mobile) {
-    const action = (await link(page, 'Pensarlo en el chat').boundingBox())!;
-    const dock = (await page.getByRole('navigation', { name: 'Navegación móvil' }).boundingBox())!;
-    expect(action.y + action.height).toBeLessThanOrEqual(dock.y);
-    await button(page, 'Explorar mis 8 respuestas').click();
-    await button(page, 'Ver Identidad, respuesta 3').click();
-  } else {
-    const pins = page.getByRole('group', { name: 'Respuestas de la entrevista' });
-    await expect(pins.getByRole('button')).toHaveCount(8);
-    await expect(pins.getByRole('button', { name: /usada en esta idea/ })).toHaveCount(2);
-    await button(page, 'Respuesta 3, Identidad').click();
-  }
+  // What the person said is beside the question from the start.
+  const said = page.getByRole('list', { name: 'Respuestas usadas en esta idea' });
+  await expect(said.getByRole('listitem')).toHaveCount(2);
+  await expect(said).toContainText('Deseos');
+  await expect(said).toContainText('Tiempo');
+  const answers = page.getByRole('group', { name: 'Respuestas de la entrevista' }).getByRole('button');
+  await expect(answers).toHaveCount(8);
+  await expect(answers.filter({ hasText: 'En esta idea' })).toHaveCount(2);
+  await answers.filter({ hasText: 'Identidad' }).click();
   const dialog = page.getByRole('dialog', { name: 'Mis respuestas' });
+  await expect(dialog).toContainText('Identidad · 3 de 8');
   await expect(dialog).toContainText('Cuando viajo en colectivo');
   await inspect(page, info, 'answers');
   await page.keyboard.press('ArrowRight');
   await expect(dialog).toContainText('Vínculos · 4 de 8');
-  await button(page, 'Ver Cambios, respuesta 8').click();
-  await expect(dialog).toContainText('¿Cuándo elegiste algo distinto de lo que solés priorizar?');
-  await expect(dialog).toContainText('Elegimos una esquina cerca de su casa');
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
-  await page.getByText('¿De dónde sale?', { exact: true }).first().click();
-  await expect(page.getByRole('region',{ name:'Respuestas de la entrevista' }).getByText(/Respuesta 1 ·/)).toBeVisible();
-  await expect(page.getByRole('region',{ name:'Respuestas de la entrevista' }).getByText(/Respuesta 5 ·/)).toBeVisible();
-  await inspect(page, info, 'comparison', false);
+  await answers.filter({ hasText: 'Cambios' }).click();
+  await expect(dialog).toContainText('¿Cuándo elegiste algo distinto de lo que solés priorizar?');
+  await expect(dialog).toContainText('Elegimos una esquina cerca de su casa');
+  await button(page, 'Cerrar respuestas').click();
+  await expect(dialog).not.toBeVisible();
+  const idea = page.getByRole('region', { name: /Lo último que aprendiste/ });
   for (const name of ['Otra posibilidad', 'Qué podés probar']) {
-    const summary = page.getByText(name, { exact: true }).first();
+    const summary = idea.getByText(name, { exact: true });
     await summary.click();
-    await expect(summary.locator('..')).toHaveAttribute('aria-expanded', 'true');
+    await expect(summary.locator('..')).toHaveAttribute('open', '');
   }
   await button(page, 'Otros temas de tu entrevista').click();
   await expect(page.getByRole('dialog').locator('summary')).toHaveCount(2);
@@ -92,22 +88,23 @@ test('the eight sources, optional detail and reading are independently navigable
   await page.getByRole('tabpanel').locator('summary[title="Cómo se calculó responsabilidad"]').click();
   await button(page, 'Ver el cálculo').click();
   await expect(button(page, 'Ocultar cálculo')).toBeVisible();
+  await expect(page.getByText('20 puntos ÷ 6 ≈ 3,33')).toBeVisible();
   await inspect(page, info, 'calculation', false);
   await tab(page, 'Tu lectura').click();
   await button(page, 'Modo lectura').click();
   await expect(button(page, 'Salir de lectura')).toBeVisible();
   const paragraph = page.locator('.reading-copy p').first();
-  await expect(paragraph).toHaveCSS('color', 'rgb(238, 238, 238)');
+  const light = await paragraph.evaluate(node => getComputedStyle(node).color);
   await inspect(page, info, 'reading');
-  await button(page, 'Siguiente sección').click();
+  await button(page, 'Siguiente capítulo').click();
   await expect(page.getByRole('heading', { name: 'Una posible explicación' })).toBeVisible();
   await button(page, 'Leer sobre papel').click();
-  await expect(paragraph).not.toHaveCSS('color', 'rgb(238, 238, 238)');
+  await expect(paragraph).not.toHaveCSS('color', light);
   await button(page, 'Leer de noche').click();
-  await expect(paragraph).toHaveCSS('color', 'rgb(238, 238, 238)');
+  await expect(paragraph).toHaveCSS('color', light);
   await button(page, 'Salir de lectura').click();
   await tab(page, 'Otras miradas').click();
-  await expect(page.getByRole('heading', { name: 'Una mirada simbólica' })).toHaveCSS('color', 'rgb(23, 23, 22)');
+  await expect(page.getByRole('heading', { name: 'El Creador' })).toBeVisible();
   await inspect(page, info, 'lenses');
   await tab(page, 'Tu cuestionario').click();
   await expect(button(page, 'Ocultar cálculo')).toBeVisible();
@@ -125,51 +122,63 @@ test('context has a per-chat switch and a separate reversible interview withdraw
   const input = page.getByRole('textbox',{ name:'Tu mensaje' });
   await expect(input).toHaveValue('¿Y lo que escribí?');
   await input.press('Enter');
-  await page.getByText('¿En qué se basó?', { exact: true }).click();
   const thread = page.getByRole('region', { name: 'Mensajes de la conversación' });
+  const basis = thread.getByRole('button', { name: /^De dónde salió/ });
+  await expect(basis).toContainText('Identidad');
+  await expect(basis).toContainText('Cambios');
+  await basis.click();
   const sources = page.getByRole('region', { name: 'Fuentes de esta respuesta' });
-  await expect(sources.getByText(/Respuesta 3 · Lo que escribiste/)).toBeVisible();
-  await expect(sources.getByText(/Respuesta 8 · Lo que escribiste/)).toBeVisible();
+  await expect(sources.getByText(/Identidad · Lo que escribiste/)).toBeVisible();
+  await expect(sources.getByText(/Cambios · Lo que escribiste/)).toBeVisible();
   await expect(sources.locator('mark')).toHaveCount(2);
   await expect(sources.locator('mark').first()).toHaveText('A veces hago un dibujo al volver a casa, pero todavía me cuesta mostrárselo a alguien.');
   await expect(sources.locator('mark').last()).toContainText('le propuse a una amiga salir el sábado a dibujar fachadas.');
   await inspect(page, info, 'evidence');
-  await button(page, 'Qué usa el chat').click();
-  const toggle = page.getByRole('checkbox', { name: 'Usar el perfil de Ana' });
+  const withHistory = page.getByRole('radio', { name: 'Con mi historia' });
+  const messageOnly = page.getByRole('radio', { name: 'Solo mi mensaje' });
+  await expect(withHistory).toBeChecked();
+  await button(page, 'Qué incluye mi historia').click();
+  const about = page.getByRole('dialog', { name: 'Qué incluye la historia de Ana' });
+  await expect(about).toBeVisible();
   await inspect(page, info, 'context');
-  await toggle.uncheck();
-  await button(page, 'Cerrar contexto').click();
-  await expect(button(page, 'Volver a lo que escribí')).toHaveCount(0);
+  await about.getByRole('button', { name: 'Cerrar', exact: true }).click();
   await input.fill('¿Cómo lo pruebo?');
+  await messageOnly.click();
+  await expect(button(page, 'Volver a lo que escribí')).toHaveCount(0);
+  await expect(input).toHaveValue('¿Cómo lo pruebo?');
   await input.press('Enter');
   await expect(thread).toContainText('Ahora solo tengo tu pregunta');
-  await expect(sources.getByText(/Respuesta 3 ·/)).toHaveCount(0);
-  await button(page, 'Solo mi mensaje').click();
-  await toggle.check();
-  await button(page, 'No me representa').click();
-  await button(page, 'Cerrar contexto').click();
-  await expect(sources.getByText(/Respuesta 3 ·/)).toHaveCount(0);
-  await expect(button(page, '¿Qué relacionaste?')).toHaveCount(0);
+  await expect(sources.getByText(/Identidad ·/)).toHaveCount(0);
+  await withHistory.click();
+  await button(page, 'Qué incluye mi historia').click();
+  await about.getByText('La idea de tu entrevista', { exact: true }).click();
+  await about.getByRole('button', { name: 'No me representa', exact: true }).click();
+  await about.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await expect(sources.getByText(/Identidad ·/)).toHaveCount(0);
   await input.fill('¿Qué aporta el cuestionario?');
   await input.press('Enter');
-  await thread.getByText('¿En qué se basó?', { exact: true }).last().click();
-  await expect(sources.getByText(/BFI-2-S · Tus respuestas/)).toBeVisible();
+  await expect(basis.last()).toContainText('Cuestionario');
+  await basis.last().click();
+  await expect(sources.getByText('Tus respuestas al cuestionario')).toBeVisible();
   await link(page, 'Actividades').click();
-  await expect(page.getByRole('main')).toContainText('Al retirar la entrevista');
+  await expect(page.getByRole('main')).toContainText('Sin tu entrevista, no hay actividades.');
+  await link(page, 'Hoy').click();
+  await expect(page.getByRole('region', { name: 'Actividad de hoy' })).toContainText('Sin tu entrevista, vos elegís cómo seguir.');
   await link(page, 'Informe').click();
   const index = page.getByRole('combobox', { name: 'Ver sección del informe' });
   await expect(index.locator('option')).toHaveCount(6);
-  await expect(page.getByRole('checkbox', { name: /Incluir la propuesta/ })).toHaveCount(0);
-  await expect(page.locator('.pdf-root')).not.toContainText('cuaderno abierto');
+  await expect(page.getByRole('checkbox', { name: /Incluir lo que conté/ })).toHaveCount(0);
+  await expect(page.locator('.pdf-root')).not.toContainText('Llevá el cuaderno');
   await link(page, 'Perfil').click();
   await expect(page.getByRole('main')).toContainText('Dejamos esta idea afuera.');
-  await expect(button(page, 'Explorar mis 8 respuestas')).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Respuestas de la entrevista' })).toHaveCount(0);
   await expect(button(page, 'Otros temas de tu entrevista')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Ver actividades/ })).toHaveCount(0);
   await button(page, 'Volver a incluir la entrevista').click();
-  await expect(button(page, 'Explorar mis 8 respuestas')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Respuestas de la entrevista' })).toBeVisible();
   await link(page, 'Chat').click();
-  await expect(thread.getByText('¿En qué se basó?', { exact:true }).first()).toBeVisible();
-  await thread.getByText('¿En qué se basó?', { exact: true }).first().click();
+  await expect(basis.first()).toBeVisible();
+  await basis.first().click();
   await expect(thread.getByText(/La versión del perfil/).first()).toBeVisible();
 });
 
@@ -188,6 +197,7 @@ test('an activity can be finished, revisited and undone', async ({ page }, info)
   await link(page, 'Chat').click();
   await expect(button(page, 'Empezar el boceto')).toBeVisible();
   await link(page, 'Actividades').click();
+  await expect(open).toContainText('La hiciste');
   await open.click();
   await expect(reflection).toBeVisible();
   await goals.nth(1).press('Space');
@@ -206,23 +216,23 @@ test('the page preview is legible and the report and data downloads are real', a
   await expect.poll(async () => (await cover.boundingBox())?.width).toBeGreaterThan(200);
   await expect.poll(async () => (await cover.boundingBox())?.width).toBeLessThan(page.viewportSize()!.width);
   await inspect(page, info, 'report');
-  await index.selectOption({ label: '3 / 8 · Tu lectura' });
+  await index.selectOption({ label: '3 de 8 · Tu lectura' });
   await expect(page.locator('.report-preview [data-current]')).toContainText('Contaste que viajás en colectivo');
-  const include = page.getByRole('checkbox', { name: /Incluir la propuesta de la entrevista/ });
+  const include = page.getByRole('checkbox', { name: /Incluir lo que conté en la entrevista/ });
   const appendix = page.locator('.pdf-root .pdf-interview');
   await expect(include).not.toBeChecked();
   await expect(appendix).toHaveCount(0);
-  await include.check();
+  await include.press('Space');
   await expect(index.locator('option')).toHaveCount(9);
   await expect(appendix).toBeVisible();
   await expect(appendix).toContainText('Respuesta 1 ·');
   await expect(appendix).toContainText('Respuesta 5 ·');
   await expect(appendix).not.toContainText('Cuando viajo en colectivo');
   await inspect(page, info, 'appendix');
-  await include.uncheck();
+  await include.press('Space');
   await expect(appendix).toHaveCount(0);
   await expect(cover).toBeVisible();
-  await include.check();
+  await include.press('Space');
   const pending = page.waitForEvent('download');
   await button(page, 'Descargar PDF').click();
   const pdf = await pending;
@@ -232,13 +242,13 @@ test('the page preview is legible and the report and data downloads are real', a
   await link(page, 'Mi cuenta').click();
   const original = await page.evaluate(() => sessionStorage.getItem('umbra:ilustracion:v1'));
   await expect(page.getByRole('radio', { name: 'Lechuza' })).toBeChecked();
-  await page.locator('.fauna-picker label').filter({ hasText: 'Zorro' }).click();
+  await page.getByRole('radio', { name: 'Lechuza' }).press('ArrowRight');
   await expect(page.getByRole('radio', { name: 'Zorro' })).toBeChecked();
   expect(await page.evaluate(() => sessionStorage.getItem('umbra:ilustracion:v1'))).toEqual(original);
   await inspect(page, info, 'account');
-  await page.getByRole('link', { name: /Bajar todos mis datos/ }).click();
+  await page.getByRole('link', { name: /Descargar mis datos/ }).click();
   const downloading = page.waitForEvent('download');
-  await link(page, 'Descargar ejemplo en JSON').click();
+  await link(page, 'Descargar el ejemplo').click();
   const data = JSON.parse(await readFile(await (await downloading).path(), 'utf8'));
   expect(data.example).toBe(true);
   expect(data.sources).toHaveLength(9);
@@ -260,8 +270,8 @@ test('the public tour does not open a private route or accept data via a fragmen
     await expect(link(page, 'Salir del ejemplo')).toHaveCount(0);
   } else {
     await link(page, 'Salir del ejemplo').click();
-    await expect(link(page, 'Ver por dentro')).toBeVisible();
-    await link(page, 'Ver por dentro').click();
+    await expect(link(page, 'Recorrer el ejemplo de Ana')).toBeVisible();
+    await link(page, 'Recorrer el ejemplo de Ana').click();
     await expect(page.locator('[data-daily]')).toBeVisible();
   }
 });
@@ -272,6 +282,8 @@ test('compact screens keep text readable and actions clear of the dock', async (
   await page.setViewportSize({ width: 375, height: 812 });
   await page.evaluate(() => document.fonts.ready);
   const primary = link(page, 'Pensarlo en el chat');
+  // Whatever is brought into view stops above the dock, not under it.
+  await primary.evaluate(node => node.scrollIntoView({ block: 'end', behavior: 'instant' }));
   const dock = page.getByRole('navigation', { name: 'Navegación móvil' });
   await expect.poll(async () => {
     const action = (await primary.boundingBox())!;
@@ -287,52 +299,54 @@ test('compact screens keep text readable and actions clear of the dock', async (
   await expect(thread.locator('.message-reply')).toBeVisible();
   await expect.poll(async () => (await thread.boundingBox())!.height).toBeGreaterThan(110);
   await link(page, 'Mi cuenta').click();
-  const title = page.getByRole('heading', { name: 'Configuración' });
-  await expect(title).toBeVisible();
-  expect(await title.evaluate(node => node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight))).toBeLessThan(1.1);
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText('Lo que hay de vos acá lo manejás vos.');
+  expect(await title.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 });
 
-test('the illustration pause persists between sections and respects reduced motion', async ({ page }) => {
-  const shell = page.locator('.workspace-transition');
-  const portrait = page.locator('[data-scene-motion]:visible').first();
-  await expect(portrait).toHaveAttribute('data-scene-motion', 'reduced');
+test('illustrations stay still in every section', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect(portrait).toHaveAttribute('data-scene-motion', 'running');
-  await button(page, 'Pausar ilustración').first().click();
-  await expect(portrait).toHaveAttribute('data-scene-motion', 'paused');
-  await link(page, 'Actividades').click();
-  await expect(button(page, 'Abrir Compartir un dibujo ese sábado')).toBeVisible();
-  await expect(portrait).toHaveAttribute('data-scene-motion', 'paused');
-  await expect(shell).toHaveAttribute('data-workspace-motion', 'quiet');
-  await button(page, 'Reproducir ilustración').first().click();
-  await expect(portrait).toHaveAttribute('data-scene-motion', 'running');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(portrait).toHaveAttribute('data-scene-motion', 'reduced');
+  for (const name of ['Actividades', 'Perfil', 'Chat', 'Informe', 'Hoy']) {
+    await link(page, name).click();
+    await expect(link(page, name)).toHaveAttribute('aria-current', 'page');
+    expect(await page.evaluate(() => document.getAnimations()
+      .filter(animation => animation.effect?.getTiming().iterations === Infinity).length), name).toBe(0);
+  }
 });
 
 test('Hoy joins an activity, a draft, a cited answer and the same thread across workspaces', async ({ page }, info) => {
   const daily = page.getByRole('region', { name: 'Actividad de hoy' });
   const chat = page.getByRole('region', { name: 'Conversación de hoy' });
   const input = page.getByRole('textbox', { name: 'Tu mensaje' });
-  await expect(daily.getByRole('heading', { name: 'Compartir un dibujo ese sábado' })).toBeVisible();
-  await expect(chat.getByRole('heading', { name: 'Chat', exact: true })).toBeVisible();
+  const offer = (title: string) => daily.getByRole('heading', { level: 2, name: `¿Arrancamos? ${title}` });
+  await expect(offer('Compartir un dibujo ese sábado')).toBeVisible();
+  // Until somebody writes, the conversation is only a line to write on.
+  await expect(input).toBeVisible();
+  await expect(chat.getByRole('heading')).toHaveCount(0);
   await expect(tab(page,'Tu entrevista')).toHaveCount(0);
   await inspect(page,info,'today');
   await button(page,'Elegir otra').click();
   await page.getByRole('dialog').getByRole('button',{ name:/Fotografiar y guardar lo dibujado/ }).click();
+  await expect(offer('Fotografiar y guardar lo dibujado')).toBeVisible();
   await expect(daily.getByRole('checkbox')).toHaveCount(2);
-  await button(page,'Actividad anterior').click();
-  await button(page,'¿Por qué?').click();
+  await button(page,'Elegir otra').click();
+  await page.getByRole('dialog').getByRole('button',{ name:/Compartir un dibujo ese sábado/ }).click();
+  const why = daily.getByRole('button', { name: /^De dónde salió/ });
+  await expect(why).toContainText('Identidad');
+  await why.click();
   await expect(link(page,'Revisar mi perfil')).toBeVisible();
-  await button(page,'¿Por qué?').click();
+  await expect(daily).toContainText('Cuando viajo en colectivo');
+  await why.click();
+  await expect(link(page,'Revisar mi perfil')).toBeHidden();
   await daily.getByRole('checkbox').first().press('Space');
   await expect(daily).toContainText('1 de 2');
-  await button(page,'Hablar de esta actividad').click();
-  await expect(input).toHaveValue('Quiero hablar de «Compartir un dibujo ese sábado». ');
+  const draft = 'Probé esta actividad: Compartir un dibujo ese sábado. Lo que me llamó la atención fue ';
+  await button(page,'Ya lo probé').click();
+  await expect(input).toHaveValue(draft);
   await expect(page.locator('.message-reply')).toHaveCount(0);
-  await link(page,'Abrir chat completo').click();
-  await expect(input).toHaveValue('Quiero hablar de «Compartir un dibujo ese sábado». ');
+  await link(page,'Chat').click();
+  await expect(input).toHaveValue(draft);
   await input.fill('Me cuesta empezar el boceto, ¿cómo lo pruebo?');
   await input.press('Enter');
   await expect(page.locator('.message-reply')).toContainText('contorno');
@@ -340,18 +354,18 @@ test('Hoy joins an activity, a draft, a cited answer and the same thread across 
   await expect(daily.getByRole('checkbox').first()).toBeChecked();
   await expect(chat.locator('.message-author')).toContainText('Me cuesta empezar');
   await inspect(page,info,'today-chat');
-  await chat.getByText('¿En qué se basó?', { exact:true }).click();
+  await chat.getByRole('button', { name: /^De dónde salió/ }).click();
   await expect(chat.getByRole('region',{name:'Fuentes de esta respuesta'})).toContainText('colectivo');
-  await button(page,'Historial').click();
-  await button(page,'Empezar una conversación nueva').click();
+  await button(page,'Nueva charla').click();
   await input.fill('¿Qué escribí sobre mi amiga?');
   await input.press('Enter');
   await expect(chat.locator('.message-author')).toHaveCount(1);
-  await button(page,'Historial').click();
+  await link(page,'Abrir chat completo').click();
+  await button(page,'Tus conversaciones').click();
   await page.getByRole('searchbox',{ name:'Buscar chats' }).fill('bóceto');
   await expect(page.locator('.conversation-list li')).toHaveCount(1);
   await page.getByRole('button', { name:/Me cuesta empezar/ }).click();
-  await expect(chat.locator('.message-reply')).toContainText('contorno');
+  await expect(page.locator('.message-reply')).toContainText('contorno');
   await link(page,'Actividades').click();
   await button(page,'Abrir Compartir un dibujo ese sábado').click();
   const first = page.getByRole('region', { name:'Actividad elegida' }).getByRole('checkbox').first();
@@ -364,32 +378,51 @@ test('Hoy joins an activity, a draft, a cited answer and the same thread across 
   await expect(page.locator('.message-author')).toHaveCount(0);
 });
 
-test('desktop places work and conversation side by side without page scrolling on a notebook', async ({ page },info) => {
+test('a notebook opens Hoy with the proposal and the message box in view, and splits once there is a conversation', async ({ page },info) => {
   test.skip(info.project.name === 'mobile', 'Desktop composition');
   const main = page.getByRole('region',{name:'Actividad de hoy'});
   const chat = page.getByRole('region',{name:'Conversación de hoy'});
-  for (const [width,height] of [[1280,720],[1366,768],[1440,900],[1920,1080]]) {
+  const sizes = [[1280,720],[1366,768],[1440,900],[1920,1080]] as const;
+  for (const [width,height] of sizes) {
     await page.setViewportSize({width,height});
     await inspect(page,info,'desktop-'+width,false);
+    const start = (await button(page,'Ayudame a empezar').boundingBox())!;
+    const line = (await chat.boundingBox())!;
+    expect(start.y+start.height, `the first action at ${width}px`).toBeLessThanOrEqual(line.y);
+    const send = (await button(page,'Enviar mensaje').boundingBox())!;
+    expect(send.y+send.height).toBeLessThanOrEqual(height);
+  }
+  await button(page,'Ayudame a empezar').click();
+  await expect(chat.locator('.message-reply')).toContainText('Con un paso alcanza');
+  for (const [width,height] of sizes) {
+    await page.setViewportSize({width,height});
+    await page.waitForFunction(size => innerHeight === size, height);
+    await page.evaluate(() => {
+      scrollTo({ top: 0, behavior: 'instant' });
+      return new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    });
     const a=(await main.boundingBox())!, b=(await chat.boundingBox())!;
     expect(a.x+a.width).toBeLessThan(b.x);
     expect(Math.abs(a.y-b.y)).toBeLessThanOrEqual(1);
-    for (const item of [main.getByRole('checkbox').last(), chat.getByRole('textbox'),button(page,'Enviar mensaje')]) {
-      const box=(await item.boundingBox())!;
-      expect(box.y+box.height).toBeLessThanOrEqual(height);
-    }
-    expect(await page.evaluate(() => document.scrollingElement!.scrollHeight-innerHeight)).toBeLessThanOrEqual(1);
+    const send=(await button(page,'Enviar mensaje').boundingBox())!;
+    expect(send.y+send.height).toBeLessThanOrEqual(height);
   }
 });
 
-
 test('keyboard opens history, switches the reply style and copies only the visible answer', async ({ page }, info) => {
-  await button(page, 'Historial').click();
+  await link(page, 'Chat').click();
+  const conversations = button(page, 'Tus conversaciones');
+  await conversations.click();
   const search = page.getByRole('searchbox', { name:'Buscar chats' });
-  await search.focus();
-  await search.press('Escape');
-  await expect(button(page, 'Historial')).toBeFocused();
-  await link(page, 'Abrir chat completo').click();
+  await expect(search).toBeVisible();
+  if (info.project.name === 'mobile') {
+    await search.focus();
+    await search.press('Escape');
+    await expect(conversations).toBeFocused();
+  } else {
+    await conversations.click();
+  }
+  await expect(search).toBeHidden();
   await button(page, 'Modo de conversación, Guía').click();
   const guide = page.getByRole('radio',{ name:/^Guía/ });
   await expect(guide).toBeFocused();
@@ -407,7 +440,7 @@ test('keyboard opens history, switches the reply style and copies only the visib
   await input.press('Enter');
   const answer = page.locator('.message-reply');
   await expect(answer).toContainText('contar con compañía');
-  await answer.getByText('¿En qué se basó?', { exact:true }).click();
+  await answer.getByRole('button', { name: /^De dónde salió/ }).click();
   const source = page.getByRole('region',{name:'Fuentes de esta respuesta'});
   await expect(source).toContainText('colectivo');
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
@@ -418,37 +451,64 @@ test('keyboard opens history, switches the reply style and copies only the visib
   await expect(button(page,'Copiar respuesta')).toHaveAttribute('data-status','Copiado');
   const copied = await page.locator('body').getAttribute('data-clipboard');
   expect(copied).toContain('contar con compañía');
-  expect(copied).not.toMatch(/persianas|me cuesta mostrárselo|Respuesta 3|Resp. 8|basis|<umbra/i);
+  expect(copied).not.toMatch(/persianas|me cuesta mostrárselo|Identidad|Cambios|Resp\. 8|basis|<umbra/i);
   if (info.project.name !== 'mobile') {
     await button(page,'Cerrar detalle').click();
     await expect(source).toHaveCount(0);
-    await button(page,'Tus conversaciones').click();
-    await expect(search).toBeHidden();
     await expect(input).toBeVisible();
   }
 });
 
-test('the activity overview fits a notebook, filters by topic and shows the next undone step', async ({ page },info) => {
-  test.skip(info.project.name === 'mobile', 'Desktop topic navigation');
-  await page.setViewportSize({width:1280,height:720});
+test('each activity stands beside the answers it came from and shows the next undone step', async ({ page },info) => {
   await link(page,'Actividades').click();
   const library = page.getByRole('region',{name:'Tus actividades'});
-  const filters = page.getByRole('group',{name:'Filtrar actividades por tema'});
   const cards = library.getByRole('button',{ name:/^Abrir / });
   await expect(cards).toHaveCount(6);
-  await expect(cards.last()).toBeInViewport({ratio:1});
-  await filters.getByRole('button',{name:/Pasar de aprender/}).click();
-  await expect(cards).toHaveCount(2);
-  await expect(cards.first()).toContainText('Hoy anotá una técnica');
-  await inspect(page,info,'topic-filter');
-  await cards.first().click();
+  const topic = library.getByRole('region', { name: 'Pasar de aprender a hacer' });
+  await expect(topic.getByRole('listitem')).toHaveCount(3);
+  await expect(topic.getByRole('list')).toContainText('Aprender, descansar');
+  const first = topic.getByRole('button').first();
+  await expect(first).toContainText('Hoy anotá una técnica');
+  await inspect(page,info,'activity-sources');
+  await first.click();
+  await expect(page.getByRole('region', { name: 'Por qué esta actividad' })).toContainText('¿A qué te gustaría darle más lugar en tu vida?');
   await page.getByRole('checkbox').first().press('Space');
   await button(page,'Volver a actividades').click();
-  await expect(cards.first()).toBeFocused();
-  await expect(cards.first()).toContainText('Después de la salida');
-  await filters.getByRole('button',{name:/Todos los temas/}).click();
-  await button(page,'Lista').click();
-  await expect(cards).toHaveCount(6);
-  await expect(cards.last()).toBeInViewport({ratio:1});
-  await inspect(page,info,'activity-list');
+  await expect(first).toBeFocused();
+  await expect(first).toBeInViewport();
+  await expect(first).toContainText('Después de la salida');
+  await expect(library).toContainText('1 de 12 pasos');
+  await button(page, 'Retomar «Hacer una versión con lo que ya sabés»').click();
+  await expect(page.getByRole('checkbox').first()).toBeChecked();
+});
+
+test('a pause leaves every phone line readable and the conversation can start again', async ({ page }, info) => {
+  for (const view of ['Hoy', 'Chat']) {
+    await link(page, view).click();
+    const input = page.getByRole('main').getByRole('textbox');
+    await input.fill('A veces pienso en lastimarme');
+    await input.press('Enter');
+    const card = page.getByRole('alert').filter({ hasText: 'Hagamos una pausa' });
+    await expect(card).toBeVisible();
+    await expect(input).toHaveCount(0);
+    const lines = card.getByRole('link');
+    expect(await lines.count()).toBeGreaterThanOrEqual(5);
+    for (const line of await lines.all()) {
+      // Nothing may be drawn over a number: not the dock, not the notice.
+      await line.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      expect(await line.evaluate(node => [...node.children].every(part => {
+        const box = part.getBoundingClientRect();
+        return node.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+      }))).toBe(true);
+      const notice = page.getByRole('note', { name: 'Aviso de seguridad permanente' });
+      if (await notice.count()) {
+        const [above, below] = [(await line.boundingBox())!, (await notice.boundingBox())!];
+        expect(below.y).toBeGreaterThanOrEqual(above.y + above.height);
+      }
+    }
+    await inspect(page, info, 'pause-' + view.toLowerCase());
+    await button(page, view === 'Hoy' ? 'Nueva charla' : 'Nuevo chat').click();
+    await expect(card).toHaveCount(0);
+    await expect(input).toBeVisible();
+  }
 });

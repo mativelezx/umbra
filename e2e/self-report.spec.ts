@@ -11,7 +11,7 @@ test('optional questionnaire works on desktop and mobile without ML or provider 
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => { const url = new URL(request.url()); if (request.method() === 'POST' && (url.pathname.startsWith('/api/') || url.hostname.endsWith('anthropic.com'))) posts.push(request.url()); });
   await page.goto('/assessment');
-  await expect(page.getByRole('heading', { name: 'Tu voz también tiene una medida.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cuestionario de 30 frases' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Empezar las 30 preguntas' })).toBeDisabled();
   await page.screenshot({ path: `.impeccable/review/self-report/${info.project.name}-intro.png`, fullPage: true });
   await page.getByRole('checkbox').check();

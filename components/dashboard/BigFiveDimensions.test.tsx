@@ -44,11 +44,11 @@ describe('BigFiveDimensions — el tablero no muestra lo que no puede sostener (
   it('las cinco dimensiones aparecen nombradas, con o sin cifra', () => {
     render(<BigFiveDimensions bigFive={BF} status={RIDGE_V1_STATUS} />);
     for (const label of [
-      'Apertura a lo nuevo',
-      'Responsabilidad',
-      'Cuánto salís al mundo',
-      'Calidez con los demás',
-      'Sensibilidad emocional',
+      'Ideas y curiosidad',
+      'Hábitos y tareas',
+      'Energía y vida social',
+      'Trato y confianza',
+      'Ánimo y preocupación',
     ]) {
       expect(screen.getAllByText(label, { exact: false }).length).toBeGreaterThan(0);
     }
@@ -67,7 +67,7 @@ describe('BigFiveDimensions — el tablero no muestra lo que no puede sostener (
     screen.getByText('Ver estimación').click();
     expect(screen.getByTestId('bf-value-conscientiousness')).toBeVisible();
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
-    expect(screen.getByRole('listitem', { name: 'Responsabilidad' })).toHaveAccessibleDescription(/organizar|compromisos/i);
+    expect(screen.getByRole('listitem', { name: 'Hábitos y tareas' })).toHaveAccessibleDescription(/organizar|compromisos/i);
     expect(screen.queryByTestId('bf-value-openness')).not.toBeInTheDocument();
   });
 

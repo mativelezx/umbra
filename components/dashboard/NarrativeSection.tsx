@@ -5,7 +5,8 @@ import { GenerationNotice } from '@/components/ui/GenerationNotice';
 import { useState, useCallback } from 'react';
 import type { describeSources } from '@/lib/onboarding/sources';
 import { ArrowClockwise, ArrowRight } from '@phosphor-icons/react';
-import { AnalysisFilm } from '@/components/onboarding/AnalysisFilm';
+import { LampDisc } from '@/components/ui/Lamp';
+import { quotaResetPhrase } from '@/lib/chat/quota';
 import { SectionedNarrative } from './SectionedNarrative';
 
 interface NarrativeSectionProps {
@@ -35,7 +36,7 @@ export function NarrativeSection({ profileId, initialContent, sources, hasReport
           body: JSON.stringify({ profileId, regenerate }),
         });
         if (!res.ok || !res.body) {
-          throw new Error('narrative_failed');
+          throw new Error(res.status === 429 ? 'rate_limited' : 'narrative_failed');
         }
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
@@ -74,10 +75,12 @@ export function NarrativeSection({ profileId, initialContent, sources, hasReport
 
   return (
     <section className="narrative-surface" aria-label="Tu lectura">
-      <h2 className="sr-only">Tu lectura</h2>
-      <p className="reading-source">{isDemo ? 'Ejemplo de lectura. No se genera ni se guarda al abrirlo.' : 'Lectura de IA. Puede equivocarse. Elegí qué te sirve.'}</p>
+      <header className="reading-head">
+        <h2 className="voice">Así te lee la IA</h2>
+        <p>{isDemo ? 'Ejemplo de lectura. No se genera ni se guarda al abrirlo.' : 'Es una propuesta y puede equivocarse. Quedate con lo que te sirva.'}</p>
+      </header>
       {!isDemo && <details className="reading-basis">
-        <summary>¿En qué se basa la lectura?</summary>
+        <summary>De dónde sale la lectura</summary>
         {sources && (sources.written + sources.selected > 0) && <dl>
           <div><dt>Respuestas libres</dt><dd>{sources.written}</dd></div>
           <div><dt>Preguntas con opciones elegidas</dt><dd>{sources.selected}</dd></div>
@@ -90,20 +93,17 @@ export function NarrativeSection({ profileId, initialContent, sources, hasReport
         <p>Estas son las fuentes disponibles. No podemos saber qué parte influyó en cada frase. Para contrastar una idea, pensá en una ocasión en la que actuaste distinto.</p>
       </details>}
       {!isDemo && !content && !streaming && !error && <div className="reading-start">
-        <h3>Tu historia, en cinco partes.</h3>
-        <p>La IA va a proponer una interpretación de lo que contaste. Podés leerla de a un capítulo o de corrido. Se guarda en tu cuenta.</p>
+        <h3 className="voice">Tu historia, <b>en cinco capítulos</b></h3>
+        <p>La IA propone una interpretación de lo que contaste. La podés leer de a un capítulo o de corrido, y queda guardada en tu cuenta.</p>
         <GenerationNotice>El servicio de IA está en pausa. Podés revisar tu cuestionario y volver más tarde para generar una lectura.</GenerationNotice>
-        <button type="button" onClick={() => generate(false)}>Generar mi lectura <ArrowRight size={18} aria-hidden="true" /></button>
+        <button type="button" className="act" onClick={() => generate(false)}>Generar mi lectura <ArrowRight size={19} aria-hidden="true" /></button>
       </div>}
-      {streaming && <p role="status" className="mb-4 text-sm text-text-2">Preparando una nueva lectura…</p>}
-
-      {streaming && !content && (
-        <div className="paper-wait"><AnalysisFilm /></div>
-      )}
+      {streaming && <p role="status" className="reading-wait">{!content && <LampDisc figure="reading" />}Preparando una nueva lectura…</p>}
 
       {error && (
-        <p role="alert" className="mb-6 text-sm text-accent-rose">
-          No pudimos completar la lectura. {content ? 'Conservamos tu texto anterior. ' : ''}Podés reintentar.
+        <p role="alert" className="reading-alert">
+          {error === 'rate_limited' ? `Llegaste al límite de uso de hoy. Se renueva ${quotaResetPhrase()}. ` : 'No pudimos completar la lectura. '}
+          {content ? 'Conservamos tu texto anterior. ' : ''}{error !== 'rate_limited' && 'Podés reintentar.'}
         </p>
       )}
 
@@ -112,9 +112,8 @@ export function NarrativeSection({ profileId, initialContent, sources, hasReport
         {!isDemo && !streaming && (content || error) && (
           <button
             onClick={() => generate(Boolean(content))}
-            className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm text-text-2 transition-colors hover:bg-umbra-shadow"
           >
-            <ArrowClockwise size={14} />
+            <ArrowClockwise size={17} aria-hidden="true" />
             {error ? 'Reintentar' : 'Volver a generar'}
           </button>
         )}

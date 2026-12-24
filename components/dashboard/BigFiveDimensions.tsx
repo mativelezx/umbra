@@ -3,13 +3,15 @@
 import { useId } from 'react';
 import { WorkspaceLink as Link } from '@/components/layout/WorkspaceLink';
 import { Compass, Handshake, ListChecks, UsersThree, Waves } from '@phosphor-icons/react';
+import { aspectFigures } from '@/components/assessment/aspect-figures';
+import { LampDisc } from '@/components/ui/Lamp';
 import type { BigFive } from '@/types';
 import { BIG_FIVE_LABELS } from '@/lib/dimensions/labels';
 import {
   BIG_FIVE_KEYS,
   type PerDimensionStatus,
 } from '@/lib/profile/dimension-display';
-import styles from './DashboardExperience.module.css';
+import styles from './Profile.module.css';
 
 interface BigFiveDimensionsProps {
   bigFive: BigFive;
@@ -38,22 +40,14 @@ export function BigFiveDimensions({ bigFive, status, hasSelfReport = false }: Bi
   const unavailable = BIG_FIVE_KEYS.filter(key => status[key] === 'not_applicable');
   return (
     <section className={styles.measurement} aria-label="Sobre el análisis de texto">
-      <div className={styles.measurementIntro}>
-        <h2 className="focus-title">{reportable.length ? 'El análisis de texto, por separado.' : '¿Por qué el análisis de texto no muestra puntajes?'}</h2>
-        <p className="reading-copy mt-5">Pensá en «esta semana preferí estar a solas». Quizás necesitabas descansar. Quizás solés elegir momentos de soledad. Una misma frase admite varias explicaciones.</p>
-        {uncertain.length > 0 && <p className="reading-copy mt-4">Un modelo busca patrones en lo que escribiste. Las pruebas todavía no muestran precisión suficiente para darte {reportable.length ? 'todas esas cifras' : 'esos números'}. Es un límite del modelo: no significa que hayas respondido mal ni que tengas un resultado bajo.</p>}
-        {reportable.length > 0 && <p className="reading-copy mt-4">Sólo se muestran las dimensiones que cumplen los criterios de evaluación del modelo. Son estimaciones experimentales de 0 a 100, no porcentajes de tu personalidad ni comparaciones con otras personas.</p>}
-      </div>
-      {(uncertain.length > 0 || unavailable.length > 0) && <div className={styles.evidenceDetail}>
-        {uncertain.length > 0 && <p><strong>Sin precisión suficiente:</strong> {uncertain.map(key => BIG_FIVE_LABELS[key].label).join(', ')}.</p>}
-        {unavailable.length > 0 && <p><strong>No pudieron evaluarse:</strong> {unavailable.map(key => BIG_FIVE_LABELS[key].label).join(', ')}. No hay un valor reportado para estas dimensiones.</p>}
-      </div>}
-      <details className={styles.modelDisclose}>
-        <summary>Cómo trabaja el modelo y qué falta comprobar</summary>
-        <p>Usamos aprendizaje automático (ML). Un programa llamado DistilBERT representa el texto con una lista de números. Otro, llamado Ridge, aprende de ejemplos a combinar esos números para estimar cinco tendencias.</p>
-        <p>Los ejemplos de entrenamiento son ensayos en inglés. Las pruebas con traducciones ayudan a comparar idiomas, pero una traducción puede conservar la forma de escribir del original. Todavía falta contrastar las estimaciones con cuestionarios de personas que escriban espontáneamente en español.</p>
-        <p>El cuestionario sigue otra vía. Cada respuesta aporta al promedio según una clave publicada. La IA que propone una lectura también tiene un trabajo distinto. Puede ofrecerte otra explicación y puede equivocarse.</p>
-      </details>
+      <div className={styles.unsaid} aria-hidden="true">{[...uncertain, ...unavailable].map(key =>
+        <span key={key}><LampDisc figure={aspectFigures[key]} />{BIG_FIVE_LABELS[key].label}</span>)}</div>
+      {!reportable.length && <p className={styles.unsaidWhy}>Están borrosos a propósito.</p>}
+      <h3>{reportable.length ? <>El análisis de texto, <b>por separado.</b></> : <>Lee lo que escribís. <b>Todavía no alcanza para darte un número.</b></>}</h3>
+      <p>Pensá en «esta semana preferí estar a solas». Quizás necesitabas descansar. Quizás solés elegir momentos de soledad. Una misma frase admite varias explicaciones.</p>
+      {uncertain.length > 0 && <p>En las pruebas, el modelo no mostró precisión suficiente en {uncertain.map(key => BIG_FIVE_LABELS[key].label).join(', ')}. Por eso no ves {reportable.length ? 'esas cifras' : 'cifras'}. Es un límite del modelo: no respondiste mal ni tenés un resultado bajo.</p>}
+      {unavailable.length > 0 && <p>No pudieron evaluarse: {unavailable.map(key => BIG_FIVE_LABELS[key].label).join(', ')}. No hay un valor para mostrar.</p>}
+      {reportable.length > 0 && <p>Solo aparecen los aspectos que cumplen los criterios de evaluación del modelo. Son estimaciones experimentales de 0 a 100, no porcentajes de tu personalidad ni comparaciones con otras personas.</p>}
       {reportable.length > 0 && <ul className={styles.dimensions} aria-label="Estimaciones Big Five que cumplen los criterios del modelo">
       {reportable.map((key) => {
         const label = BIG_FIVE_LABELS[key].label;
@@ -74,14 +68,16 @@ export function BigFiveDimensions({ bigFive, status, hasSelfReport = false }: Bi
         );
       })}
     </ul>}
-      <div className={styles.evidenceNext}>
-        <ListChecks size={26} aria-hidden="true" /><div>
-          <h3>¿Qué podés hacer con Umbra?</h3>
-          {hasSelfReport
-            ? <p>Tu cuestionario ya tiene un resultado calculado con tus respuestas. Podés usarlo para reflexionar, contrastar la lectura de IA y elegir una actividad. No depende de estas estimaciones.</p>
-            : <><p>Podés completar el cuestionario para ver cómo te describís en cinco aspectos, con una explicación de cada uno. También podés explorar la lectura y las actividades sin completarlo.</p><Link href="/assessment">Completar mi cuestionario</Link></>}
-          <p className={styles.dimensionDescription}>No mezclamos los puntajes del cuestionario con el ML ni usamos tus respuestas para entrenarlo. Las actividades son propuestas para explorar, no soluciones de eficacia comprobada para tu perfil.</p>
-        </div>
+      <details className={styles.modelDisclose}>
+        <summary>Cómo trabaja el modelo y qué falta comprobar</summary>
+        <p>Es aprendizaje automático (ML). Un programa llamado DistilBERT representa el texto con una lista de números. Otro, llamado Ridge, aprende de ejemplos a combinar esos números para estimar cinco tendencias.</p>
+        <p>Los ejemplos de entrenamiento son ensayos en inglés. Las pruebas con traducciones ayudan a comparar idiomas, pero una traducción puede conservar la forma de escribir del original. Todavía falta contrastar las estimaciones con cuestionarios de personas que escriban espontáneamente en español.</p>
+        <p>El cuestionario sigue otra vía: cada respuesta suma a un promedio según una clave publicada. No mezclamos esos promedios con los del modelo ni usamos tus respuestas para entrenarlo.</p>
+      </details>
+      <div className={styles.instead}>
+        {hasSelfReport
+          ? <p>Tu cuestionario ya tiene un resultado, calculado con tus respuestas. No depende de este modelo.</p>
+          : <><p>Si querés números que sí tengan respaldo, están en el cuestionario: 30 frases y una cuenta que podés revisar.</p><Link className="act" href="/assessment">Completar mi cuestionario</Link></>}
       </div>
     </section>
   );

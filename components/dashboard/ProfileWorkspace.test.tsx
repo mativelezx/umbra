@@ -40,7 +40,7 @@ describe('Explore a profile without losing context', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Tu lectura' }));
     fireEvent.click(screen.getByRole('button', { name: 'Pasaje 1' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Otras miradas' }));
-    fireEvent.click(screen.getByText('Ver el módulo experimental de ML'));
+    fireEvent.click(screen.getByText('El modelo que todavía no da cifras'));
     expect(screen.getByText('Estimación experimental.')).toBeVisible();
     expect(screen.getByText('Pasaje 2')).not.toBeVisible();
     fireEvent.click(screen.getByRole('tab', { name: 'Tu lectura' }));
@@ -55,17 +55,12 @@ describe('Explore a profile without losing context', () => {
     expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Símbolo');
   });
-  it('opens the questionnaire first and does not mount the AI reading until requested', async () => {
+  it('opens the questionnaire first and does not mount the AI reading until requested', () => {
     render(<ProfileWorkspace questionnaire={<p>Mis respuestas</p>} reading={<Reading />} measurement="Medición" interpretation="Símbolo" />);
     expect(screen.getByRole('tabpanel', { name: 'Tu cuestionario' })).toHaveTextContent('Mis respuestas');
     expect(screen.queryByText('Pasaje 1')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Tu lectura' }));
     expect(screen.getByRole('button', { name: 'Pasaje 1' })).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Ir a mi lectura' }));
-    expect(screen.getByRole('tabpanel', { name: 'Tu lectura' })).toHaveFocus();
-    fireEvent.click(screen.getByRole('tab', { name: 'Tu cuestionario' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Ver mi cuestionario' }));
-    await waitFor(() => expect(screen.getByRole('tabpanel', { name: 'Tu cuestionario' })).toHaveFocus());
-    expect(screen.getByRole('tab', { name: 'Tu cuestionario' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
   });
 });

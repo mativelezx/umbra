@@ -65,7 +65,7 @@ export function sampleReply(context: PersonalContext, ask: SamplePrompt, enabled
   if (!enabled) return 'Ahora solo tengo tu pregunta. ¿Qué te gustaría intentar y qué suele pasar justo antes de empezar?';
   if (ask === 'report' && context.sources.some(source => source.id === 'BFI')) {
     return groundReply(JSON.stringify({ basis: 'profile', sources: ['BFI'],
-      reply: 'En el cuestionario, el promedio de responsabilidad fue 3,33 sobre 5. Resume tus seis respuestas sobre hábitos y tareas. Podemos mirar si te reconocés en ellas al pensar en la salida del sábado. ¿Cuándo te resultó más fácil dar el primer paso?',
+      reply: 'En el cuestionario, tu promedio de Hábitos y tareas fue 3,33 sobre 5. Resume seis respuestas sobre cómo te organizás y sostenés lo que empezás. Podemos mirar si te reconocés en ellas al pensar en la salida del sábado. ¿Cuándo te resultó más fácil dar el primer paso?',
     }), context, false);
   }
   if (context.interview !== 'available') return 'La entrevista está fuera de esta conversación. Podemos explorar una pregunta nueva o mirar el cuestionario por separado.';
@@ -90,8 +90,8 @@ export const sampleReading = ana.narrative;
 
 // Fresh checkboxes on every visit. No account or session identifiers are bundled.
 export function sampleAreas(): DevelopmentArea[] {
-  return ana.areas.map(({ name, rationale, actions }, topic) => ({
-    id: `ana-${topic}`, name, rationale,
+  return ana.areas.map(({ name, rationale, sources, actions }, topic) => ({
+    id: `ana-${topic}`, name, rationale, sources,
     actions: actions.map(({ title, description, steps }, index) => ({
       id: `ana-${topic}-${index}`, title, description,
       microGoals: steps.map((text, step) => ({

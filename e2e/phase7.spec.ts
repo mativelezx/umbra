@@ -16,11 +16,22 @@ test.describe('Phase 7 — SEO + error boundaries + metadata', () => {
     expect(body).toContain('Sitemap:');
   });
 
+  test('every page says its own name in the browser tab', async ({ page }) => {
+    for (const [path, name] of [['/guia', 'Guía'], ['/recorrido', 'La entrevista, sin cuenta'], ['/cuestionario', 'Cuestionario sin cuenta'],
+      ['/interior', 'El ejemplo de Ana'], ['/login', 'Entrar a tu cuenta'], ['/register', 'Crear tu cuenta'], ['/forgot-password', 'Recuperar el acceso'],
+      ['/privacy', 'Política de privacidad'], ['/terms', 'Términos de uso'], ['/no-existe', 'Esta página no existe'],
+      ['/auth/auth-code-error', 'El enlace no funcionó']]) {
+      await page.goto(path);
+      await expect(page).toHaveTitle(`${name} · Umbra`);
+    }
+  });
+
   test('sitemap.xml advertises only public pages (no auth routes)', async ({ request }) => {
     const res = await request.get('/sitemap.xml');
     expect(res.status()).toBe(200);
     const body = await res.text();
     expect(body).toContain('<urlset');
+    expect(body).toMatch(/<loc>[^<]*\/guia<\/loc>/);
     expect(body).toMatch(/<loc>[^<]*\/privacy<\/loc>/);
     expect(body).toMatch(/<loc>[^<]*\/terms<\/loc>/);
     // Auth endpoints are Disallowed in robots; must not be advertised.
@@ -36,7 +47,7 @@ test.describe('Phase 7 — SEO + error boundaries + metadata', () => {
     );
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
       'content',
-      /Respondé preguntas sobre tus decisiones y hábitos\..*no es terapia\./,
+      /la misma pregunta a la IA con tu historia o sin ella.*No es terapia\./,
     );
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
       'content',
@@ -59,7 +70,7 @@ test.describe('Phase 7 — SEO + error boundaries + metadata', () => {
   test('404 page renders the custom not-found boundary', async ({ page }) => {
     await page.goto('/this-route-does-not-exist');
     await expect(
-      page.getByRole('heading', { name: /Te perdiste en la sombra/i }),
+      page.getByRole('heading', { name: /Esta página no existe/i }),
     ).toBeVisible();
     await expect(page.getByRole('link', { name: /Volver al inicio/i })).toBeVisible();
     // Crisis disclaimer still visible on 404
@@ -68,6 +79,7 @@ test.describe('Phase 7 — SEO + error boundaries + metadata', () => {
 });
 
 test.describe('Phase 7 — /settings root landing (unauth)', () => {
+  test.skip(process.env.E2E_DEMO_MODE === 'true', 'The local demo opens these routes without an account');
   test('/settings redirects to /login for unauthenticated users', async ({ page }) => {
     const res = await page.goto('/settings');
     await expect(page).toHaveURL(/\/login/);

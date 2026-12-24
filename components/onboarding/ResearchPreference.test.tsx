@@ -11,11 +11,11 @@ it('shows an incomplete purge and lets the user retry without restoring particip
     .mockResolvedValueOnce(Response.json({ ok: true, data: { research_opt_in: false, purged_records: 2 } }));
   vi.stubGlobal('fetch', fetchMock);
   render(<ResearchPage />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Salir de investigación' }));
-  expect(await screen.findByText('No participando')).toBeInTheDocument();
+  fireEvent.click(await screen.findByRole('button', { name: 'Dejar de participar' }));
+  expect(await screen.findByText('Hoy no participás.')).toBeInTheDocument();
   expect(screen.getByRole('status')).toHaveTextContent(/no pudimos borrar/i);
-  fireEvent.click(screen.getByRole('button', { name: /eliminar contribuciones anteriores/i }));
+  fireEvent.click(screen.getByRole('button', { name: /borrar lo que aporté antes/i }));
   await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
   expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ research_opt_in: false, purge_existing: true });
-  expect(await screen.findByText(/Borramos 2 registros previos/)).toBeInTheDocument();
+  expect(await screen.findByText(/Borramos lo que habías aportado \(2 registros\)/)).toBeInTheDocument();
 });

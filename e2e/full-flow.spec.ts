@@ -52,8 +52,8 @@ async function answerCurrentTurn(page: Page, turnIdx: number): Promise<boolean> 
   // Detect card type by structural markers.
   const textarea = page.locator('textarea').first();
   const slider = page.locator('input[type="range"]').first();
-  const optionButtons = page.locator('.portrait-question [aria-pressed], .onboarding-card-enter [aria-pressed]');
-  const ranking = page.locator('.portrait-question ol button[aria-pressed=false]');
+  const optionButtons = page.locator('main .pick[aria-pressed]');
+  const ranking = page.locator('main ol button[aria-pressed=false]');
 
   if (await textarea.isVisible()) {
     // Supply distinct synthetic open answers in both interview versions.
@@ -67,19 +67,9 @@ async function answerCurrentTurn(page: Page, turnIdx: number): Promise<boolean> 
   } else if (await ranking.count()) {
     const count = await ranking.count();
     for (let i = 0; i < count; i++) await ranking.first().click();
-  } else if ((await optionButtons.count()) >= 2) {
-    // multi_choice / scenario / metaphor / ranking — click the first option.
-    // For ranking (4 items, no aria-pressed) fall through to the plain-button branch.
-    await optionButtons.first().click();
   } else {
-    // Ranking has plain buttons inside a grid; click them in order.
-    const rankingButtons = page.locator('.onboarding-card-enter .grid button');
-    const count = await rankingButtons.count();
-    expect(count, 'unrecognized question card; no ranking options found').toBeGreaterThan(0);
-    for (let i = 0; i < count; i++) {
-      // After each click, the clicked button disappears from "remaining".
-      await rankingButtons.first().click();
-    }
+    // multi_choice / scenario / metaphor — take the first option.
+    await optionButtons.first().click();
   }
 
   const continueBtn = page.getByRole('button', { name: /^Continuar$/i });
@@ -234,7 +224,7 @@ test.describe('Umbra full-flow happy path (dynamic onboarding)', () => {
     await testInfo.attach('generated-profile', { body: JSON.stringify({ profileId: analysisPayload.data.profileId }), contentType: 'application/json' });
 
     // 4. Independent self-report is offered after ML, before the saved reading.
-    await expect(page.getByRole('heading', { name: 'Tu voz también tiene una medida.' })).toBeVisible({ timeout: 120_000 });
+    await expect(page.getByRole('heading', { name: 'Cuestionario de 30 frases' })).toBeVisible({ timeout: 120_000 });
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Empezar las 30 preguntas' }).click();
     for (let block=0; block<5; block++) {
@@ -263,7 +253,7 @@ test.describe('Umbra full-flow happy path (dynamic onboarding)', () => {
     await expect(page.locator('[data-daily]')).toBeVisible();
     await page.getByRole('link', { name: 'Perfil', exact: true }).click();
     await expect(
-      page.getByRole('heading', { name: /Mi perfil/i }),
+      page.getByRole('heading', { name: /^Tu perfil, de lo que dijiste/ }),
     ).toBeVisible({ timeout: 15_000 });
 
     // 6. Narrative streams in from /api/narrative.
@@ -276,9 +266,9 @@ test.describe('Umbra full-flow happy path (dynamic onboarding)', () => {
     expect(readingEvents).not.toContain('"type":"error"');
     await page.screenshot({ path: testInfo.outputPath('reading-real.png') });
     await page.getByRole('tab', { name: 'Otras miradas' }).click();
-    await page.getByText('Ver el módulo experimental de ML', { exact: true }).click();
+    await page.getByText('El modelo que todavía no da cifras', { exact: true }).click();
     const dimensions = page.getByRole('region', { name: 'Sobre el análisis de texto' });
-    await expect(dimensions).toContainText('Apertura a lo nuevo');
+    await expect(dimensions).toContainText('Ideas y curiosidad');
     await expect(dimensions).toContainText('Es un límite del modelo');
     await expect(dimensions.locator('[data-testid^="bf-value-"]')).toHaveCount(0);
     await expect(dimensions.getByRole('progressbar')).toHaveCount(0);
@@ -287,12 +277,12 @@ test.describe('Umbra full-flow happy path (dynamic onboarding)', () => {
     // 7. Plan page → generate activities (another paid AI operation).
     await page.goto('/plan');
     await expect(
-      page.getByRole('heading', { name: /^Actividades$/i }),
+      page.getByRole('heading', { name: 'Seis actividades, a partir de lo que contaste.' }),
     ).toBeVisible({ timeout: 15_000 });
     const planResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/api/plan', { timeout: 120_000 });
-    await page.getByRole('button', { name: /Generar mi plan/i }).click();
+    await page.getByRole('button', { name: 'Preparar mis actividades' }).click();
     expect((await planResponse).ok()).toBe(true);
-    await expect(page.getByRole('main').getByRole('region')).toHaveCount(3, { timeout: 120_000 });
+    await expect(page.getByRole('region', { name: 'Tus actividades' }).getByRole('region')).toHaveCount(3, { timeout: 120_000 });
     await expect(page.getByRole('button', { name: /^Abrir / }).first()).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('plan-real.png') });
   });

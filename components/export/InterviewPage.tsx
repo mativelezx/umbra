@@ -1,6 +1,6 @@
-import { ArrowsSplit } from '@phosphor-icons/react/dist/ssr';
-import { activeReflection, citeableSources, personalContext, sourceNames } from '@/lib/profile/context';
+import { activeReflection, citeableSources, personalContext, readableAnswer, sourceNames } from '@/lib/profile/context';
 import type { ReportExportData } from '@/types';
+import { PageHeading } from './PageHeading';
 
 // A report must not recover an expired interview from the stored transcript.
 // Use the same bounded, versioned projection that the owner sees in the chat.
@@ -22,17 +22,13 @@ export function InterviewPage({ interview, selected }: {
     : idea.kind === 'comparison' ? 'Una regla de la entrevista relacionó estas dos elecciones.'
     : 'Esta pregunta invita a observar una sola respuesta.';
   return <div data-current={selected || undefined} className="pdf-section pdf-new-page pdf-interview">
-    <div className="pdf-section-heading pdf-keep">
-      <ArrowsSplit size={38} weight="light" />
-      <p className="pdf-eyebrow">Tu entrevista</p>
-      <h2>{idea.question}</h2>
-      <p>{method} Podés revisar si la propuesta se ajusta a tu experiencia.</p>
-    </div>
+    <PageHeading figure="talking" title={idea.question}><p>{method} Podés revisar si se ajusta a tu experiencia.</p></PageHeading>
+    <h3>Lo que <b>dijiste</b></h3>
     {linked.map(source => <div key={source.id} className="pdf-source pdf-keep">
-      <p className="pdf-eyebrow">Respuesta {Number(source.id.slice(1))} · {sourceNames[source.kind]}</p>
+      <p>Respuesta {Number(source.id.slice(1))} · {sourceNames[source.kind]}</p>
       <h4>{source.question}</h4>
-      <p>{source.answer}</p>
-      {source.note && <p><strong>Tu aclaración</strong><br />{source.note}</p>}
+      <p className="pdf-answer">{readableAnswer(source)}</p>
+      {source.note && <p>Tu aclaración: {source.note}</p>}
     </div>)}
     {linked.some(s => s.answer.includes('[…]') || s.note?.includes('[…]')) &&
       <p className="pdf-note">Los puntos entre corchetes indican dónde se acortó un texto.</p>}

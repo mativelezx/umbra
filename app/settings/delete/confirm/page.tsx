@@ -1,17 +1,31 @@
 'use client';
 
 import { useState, Suspense } from 'react';
+import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Warning, CheckCircle } from '@phosphor-icons/react';
-import { GlassCard } from '@/components/ui/Card';
+import { LonePage } from '@/components/layout/LonePage';
 import { Button } from '@/components/ui/Button';
+import { buttonClass } from '@/components/ui/button-class';
+import { Notice } from '@/components/ui/Notice';
+import { Tick } from '@/components/ui/Tick';
 import { createClient } from '@/lib/supabase/client';
 import { useOnboardingStore } from '@/lib/store/onboarding-store';
 
+/** What each answer of the server means for the person. An unknown code never
+ * reaches the screen. */
+const PROBLEMS: Record<string, string> = {
+  token_expired: 'Este enlace ya venció. Pedí uno nuevo.',
+  token_already_used: 'Este enlace ya se usó.',
+  not_found: 'No reconocemos este enlace. Pedí uno nuevo.',
+  validation: 'El enlace está incompleto. Abrilo de nuevo desde el email o pedí otro.',
+  token_mismatch: 'Este enlace es de otra cuenta. Entrá con la que querés eliminar.',
+  session_expired: 'Tu sesión terminó. Entrá de nuevo y volvé a abrir el enlace.',
+  cascade_failed: 'La eliminación no llegó a completarse. Probá de nuevo antes de que venza el enlace.',
+};
+
 function ConfirmContent() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const token = searchParams.get('token') ?? '';
+  const token = useSearchParams().get('token') ?? '';
   const [loading, setLoading] = useState(false);
   const [purgeResearch, setPurgeResearch] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,13 +43,8 @@ function ConfirmContent() {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        if (data.error === 'token_expired') {
-          throw new Error('Tu link venció. Pedí uno nuevo desde la configuración.');
-        }
-        if (data.error === 'token_already_used') {
-          throw new Error('Este link ya fue usado.');
-        }
-        throw new Error(data.error ?? 'delete_failed');
+        setError(PROBLEMS[data.error] ?? 'No pudimos eliminar la cuenta. Sigue activa. Probá de nuevo.');
+        return;
       }
       useOnboardingStore.getState().bindUser(null);
       useOnboardingStore.persist.clearStorage();
@@ -44,81 +53,32 @@ function ConfirmContent() {
       const supabase = createClient();
       await supabase.auth.signOut();
       setTimeout(() => router.push('/'), 2000);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'unknown');
+    } catch {
+      setError('No pudimos conectarnos. Revisá tu conexión y probá de nuevo.');
     } finally {
       setLoading(false);
     }
   }
 
-  if (done) {
-    return (
-      <GlassCard className="max-w-lg w-full">
-        <div className="flex items-start gap-3">
-          <CheckCircle size={24} className="text-accent-emerald mt-1" />
-          <div>
-            <h1 className="font-heading font-semibold text-3xl not-italic text-text-1">Cuenta eliminada</h1>
-            <p className="mt-3 font-body text-sm text-text-2">
-              Se eliminó tu cuenta de Umbra. Volvemos al inicio.
-            </p>
-          </div>
-        </div>
-      </GlassCard>
-    );
-  }
+  if (done) return <LonePage figure="entering" history={false}><div role="status">
+    <h1>Tu cuenta <b>ya no está.</b></h1>
+    <p>Se eliminó de Umbra. Volvemos al inicio.</p>
+  </div></LonePage>;
 
-  return (
-    <GlassCard className="max-w-lg w-full">
-      <div className="flex items-start gap-3">
-        <Warning size={24} className="text-accent-rose mt-1" />
-        <div>
-          <h1 className="font-heading font-semibold text-3xl not-italic text-text-1">
-            Confirmá la eliminación
-          </h1>
-          <p className="mt-3 font-body text-sm text-text-2">
-            El enlace vence en cinco minutos. La eliminación de tu cuenta y sus registros asociados es irreversible. Si participaste en investigación, tu aporte seudonimizado se conserva salvo que marques la opción de abajo.
-          </p>
-        </div>
-      </div>
-
-      <label className="mt-6 flex items-start gap-3 cursor-pointer">
-        <input
-          type="checkbox"
-          checked={purgeResearch}
-          onChange={(e) => setPurgeResearch(e.target.checked)}
-          className="mt-1 h-5 w-5 accent-accent-rose cursor-pointer"
-        />
-        <span className="font-body text-sm text-text-2">
-          Retirar también mi aporte a investigación.
-        </span>
-      </label>
-
-      {error && (
-        <div className="mt-4 rounded-md border border-accent-rose/30 bg-accent-rose/10 px-4 py-3 font-body text-sm text-accent-rose">
-          {error}
-        </div>
-      )}
-
-      <div className="mt-6 flex items-center gap-3">
-        <Button variant="danger" onClick={handleConfirm} loading={loading} disabled={!token}>
-          Eliminar ahora
-        </Button>
-        <Button variant="ghost" onClick={() => router.push('/settings/profile')}>
-          Cancelar
-        </Button>
-      </div>
-    </GlassCard>
-  );
+  return <LonePage figure="deciding">
+    <h1>¿Eliminar <b>tu cuenta?</b></h1>
+    <p>Se van tus respuestas, tu lectura, tus conversaciones y tus actividades. No se puede deshacer. Si querés guardarlas, <Link href="/settings/export">descargá tus datos antes</Link>.</p>
+    <div className="acts">
+      <Tick checked={purgeResearch} onChange={e => setPurgeResearch(e.target.checked)}>Retirar también mi aporte a la investigación
+        <small>Si participaste y no marcás esto, se conserva la copia que no lleva tu nombre.</small></Tick>
+      {(error || !token) && <Notice error>{error ?? PROBLEMS.validation} <Link href="/settings/delete">Pedir otro enlace</Link></Notice>}
+      <Button onClick={handleConfirm} loading={loading} disabled={!token}>Eliminar ahora</Button>
+      <Link href="/settings" className={buttonClass({ variant: 'secondary' })}>Conservar mi cuenta</Link>
+    </div>
+    <p>El enlace sirve una sola vez y vence cinco minutos después de pedirlo.</p>
+  </LonePage>;
 }
 
 export default function DeleteConfirmPage() {
-  return (
-    <main className="relative mx-auto flex min-h-screen items-center justify-center px-6 py-16">
-      <Suspense
-        fallback={<div className="font-body text-text-3">Cargando...</div>}
-      >
-        <ConfirmContent />
-      </Suspense>
-    </main>
-  );
+  return <Suspense fallback={<p role="status">Cargando…</p>}><ConfirmContent /></Suspense>;
 }

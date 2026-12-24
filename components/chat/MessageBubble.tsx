@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Books, CaretDown, Check, Copy } from '@phosphor-icons/react';
+import { ArrowsClockwise, CaretDown, ChatText, Check, Copy, User } from '@phosphor-icons/react';
 import { BrandMark } from '@/components/layout/BrandMark';
 import { useExamplePath } from '@/components/layout/WorkspaceLink';
 import { DetailRail } from '@/components/layout/DetailRail';
@@ -11,9 +11,11 @@ import { splitReply } from '@/lib/chat/attribution';
 import { citeableSources } from '@/lib/profile/context';
 import { BFI2S_SOURCE } from '@/lib/assessment/bfi2s';
 import { SourceList } from '@/components/context/SourceList';
+import { SourceName } from '@/components/context/SourceName';
 import styles from '@/components/context/Context.module.css';
 import { cn } from '@/lib/utils';
 import { ExplainedText } from '@/components/ui/ExplainedText';
+import { ReplyProgress, type ReplyStep } from './ReplyProgress';
 
 interface MessageBubbleProps {
   role: MessageRole;
@@ -23,6 +25,12 @@ interface MessageBubbleProps {
   expanded?: boolean;
   reportDetail?: ReactNode;
   onExpand?: (value: boolean) => void;
+  step?: ReplyStep;
+  usesHistory?: boolean;
+  /** Inside a comparison the column heading already names the setting. */
+  compared?: boolean;
+  onRepeat?: () => void;
+  repeatWithHistory?: boolean;
 }
 
 function CopyReply({ text }: { text: string }) {
@@ -39,13 +47,16 @@ function CopyReply({ text }: { text: string }) {
     }}>{status === 'Copiado' ? <Check size={16} /> : <Copy size={16} />}<span role="status">{status}</span></button>;
 }
 
-export function MessageBubble({ role, content, streaming = false, context, expanded, onExpand, reportDetail }: MessageBubbleProps) {
+export function MessageBubble({ role, content, streaming = false, context, expanded, onExpand, reportDetail, step = 'reviewing', usesHistory = false, compared, onRepeat, repeatWithHistory }: MessageBubbleProps) {
   const example = useExamplePath();
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const isUser = role === 'user';
   // A reference supplied in a user message must stay plain text.
   const parsed = isUser ? null : splitReply(content);
+  // A model may draw a line of dashes between ideas; the paragraphs already separate them.
+  const paragraphs = isUser ? [content] : (parsed?.text ?? content).trim().split(/\n{2,}/)
+    .filter((text, index) => !index || !/^(?:-{3,}|\*{3,}|_{3,})$/.test(text.trim()));
   const sources = parsed && context && parsed.version === Date.parse(context.updatedAt)
     ? citeableSources(context).filter(source => parsed.ids.includes(source.id)) : [];
   const current = parsed && sources.length === parsed.ids.length;
@@ -70,7 +81,9 @@ export function MessageBubble({ role, content, streaming = false, context, expan
       }
       const box = panel.getBoundingClientRect();
       const frame = thread.getBoundingClientRect();
-      const distance = Math.min(box.top - frame.top - 50, box.bottom - frame.bottom + 12);
+      // Bring the sources up without losing the control that opened them.
+      const top = trigger.current?.getBoundingClientRect().top ?? box.top;
+      const distance = Math.min(top - frame.top - 6, box.bottom - frame.bottom + 12);
       if (distance > 0) thread.scrollBy?.({ top: distance, behavior: 'instant' });
     });
   }
@@ -78,20 +91,27 @@ export function MessageBubble({ role, content, streaming = false, context, expan
     {!isUser && <BrandMark />}
     <div className={cn('max-w-[85%] rounded-2xl px-5 py-3.5', isUser
       ? 'bg-text-1 text-white rounded-br-sm' : 'bg-umbra-fog text-text-1 rounded-bl-sm')}>
-      <p className="whitespace-pre-wrap font-body text-sm leading-relaxed md:text-base">
-        {isUser ? content : <ExplainedText text={parsed?.text ?? content} />}
-        {streaming && !content && <span role="status" className="chat-preparing">Preparando una respuesta…</span>}
-        {streaming && content && <span aria-hidden="true" className="chat-cursor" />}
-      </p>
+      {paragraphs.map((text, index) => <p key={index} className="whitespace-pre-wrap font-body text-sm leading-relaxed md:text-base">
+        {isUser ? text : <ExplainedText text={text} />}
+        {streaming && !content && <ReplyProgress step={step} citations={usesHistory} />}
+        {streaming && content && index === paragraphs.length - 1 && <span aria-hidden="true" className="chat-cursor" />}
+      </p>)}
       {!isUser && !streaming && <div className="chat-reply-actions">
-        <CopyReply text={parsed?.text ?? content} />
         {parsed && parsed.ids.length > 0 &&
         <button ref={trigger} type="button" className={styles.footnote} onClick={toggle}
           aria-expanded={Boolean(expanded)} aria-controls={expanded ? id : undefined}>
-          <Books size={17} aria-hidden="true" /><span>¿En qué se basó?</span>
-          {current && sources.map(source => <span key={source.id}>{source.kind === 'report' ? 'BFI-2-S' : 'Resp. ' + source.id.slice(1)}</span>)}
+          <span>De dónde salió:</span>
+          {current && sources.map(source => <span key={source.id}><SourceName source={source} /></span>)}
           <CaretDown size={15} aria-hidden="true" />
         </button>}
+        {parsed?.basis === 'uncited' && <span className={styles.origin} title="Tenía tu historia disponible y respondió de forma general.">
+          <User size={16} aria-hidden="true" />No citó tu historia</span>}
+        {parsed?.basis === 'isolated' && !compared && <span className={styles.origin} title="No recibió tu entrevista ni los mensajes anteriores.">
+          <ChatText size={16} aria-hidden="true" />Usó solo tu mensaje</span>}
+        {onRepeat && <button type="button" className={styles.repeat} onClick={onRepeat}>
+          <ArrowsClockwise size={16} aria-hidden="true" />{repeatWithHistory ? 'Probar con mi historia' : 'Probar sin mi historia'}
+        </button>}
+        <CopyReply text={parsed?.text ?? content} />
       </div>}
       {parsed && !streaming && parsed.ids.length > 0 && expanded && (current ?
           <DetailRail id={id} title="Fuentes de esta respuesta" close={() => {

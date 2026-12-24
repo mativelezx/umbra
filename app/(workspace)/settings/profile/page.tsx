@@ -3,13 +3,15 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { Notice } from '@/components/ui/Notice';
+import { AccountPage } from '@/components/account/AccountOptions';
 import { createClient } from '@/lib/supabase/client';
 
 export default function SettingsProfilePage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -21,19 +23,18 @@ export default function SettingsProfilePage() {
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
-        const { data } = await supabase
+        const { data, error: failure } = await supabase
           .from('profiles')
           .select('full_name, email')
           .eq('id', user.id)
           .single();
-        if (data) {
-          setFullName(data.full_name ?? '');
-          setEmail(data.email ?? user.email ?? '');
-        }
+        if (failure || !data) throw new Error('profile_unavailable');
+        setFullName(data.full_name ?? '');
+        setEmail(data.email ?? user.email ?? '');
       }
-      setLoading(false);
     }
-    load();
+    // Saving over a name that never loaded would erase it: ask to reload.
+    load().catch(() => setUnavailable(true)).finally(() => setLoading(false));
   }, []);
 
   async function onSave(e: FormEvent) {
@@ -61,47 +62,16 @@ export default function SettingsProfilePage() {
     }
   }
 
-  return (
-    <>
-      <div className="flex flex-col gap-8 max-w-2xl">
-        <div>
-          <h1 className="mt-2 font-heading font-semibold text-4xl not-italic text-text-1 md:text-5xl">
-            Tu perfil
-          </h1>
-        </div>
-
-        <Card>
-          {loading ? (
-            <p className="font-body text-text-3">Cargando...</p>
-          ) : (
-            <form onSubmit={onSave} className="flex flex-col gap-5">
-              <Input
-                type="text"
-                label="Nombre completo"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-              />
-              <Input type="email" label="Email" value={email} disabled />
-              <p className="font-body text-sm text-text-4">
-                Para cambiar tu email contactanos por email.
-              </p>
-              {error && (
-                <div className="rounded-md border border-accent-rose/30 bg-accent-rose/10 px-4 py-3 font-body text-sm text-accent-rose">
-                  {error}
-                </div>
-              )}
-              {message && (
-                <div className="rounded-md border border-accent-emerald/30 bg-accent-emerald/10 px-4 py-3 font-body text-sm text-accent-emerald">
-                  {message}
-                </div>
-              )}
-              <Button type="submit" loading={saving}>
-                Guardar cambios
-              </Button>
-            </form>
-          )}
-        </Card>
-      </div>
-    </>
-  );
+  return <AccountPage route="/settings/profile">
+    <p>Así te llama Umbra en la app y en tu informe.</p>
+    {loading ? <p role="status">Cargando…</p>
+      : unavailable ? <div className="acts"><Notice error>No pudimos leer tus datos. Siguen guardados. Recargá la página para verlos.</Notice></div>
+      : <form onSubmit={onSave}>
+        <Input type="text" label="Tu nombre" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" />
+        <Input type="email" label="Email" value={email} disabled hint="Con este entrás. No se puede cambiar desde acá." />
+        {error && <Notice error>{error}</Notice>}
+        {message && <Notice>{message}</Notice>}
+        <Button type="submit" loading={saving}>Guardar cambios</Button>
+      </form>}
+  </AccountPage>;
 }

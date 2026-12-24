@@ -8,10 +8,7 @@ interface Views {
   tab: number;
   large: boolean;
   continuous: boolean;
-  compact: boolean;
   night: boolean;
-  activityGroup: number;
-  activityTopic: string | null;
   currentActivity: string | null;
   visitSteps: { scope: string; done: string[] } | null;
   historyFolded: boolean;

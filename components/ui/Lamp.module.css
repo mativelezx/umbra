@@ -1,0 +1,25 @@
+/* The figure is drawn 2.72 radii wide so that, inside the circle, the person
+   stands at the left and their shadow has room to fall at the right. */
+.lamp { position:absolute; inset:0; z-index:-1; background:radial-gradient(circle at var(--cx) var(--cy),#fbfbf8 0,#f4f4ef 60%); clip-path:circle(var(--r) at var(--cx) var(--cy)); pointer-events:none; }
+[data-history=false] > .lamp { clip-path:circle(150vmax at var(--cx) var(--cy)); }
+.figure { position:absolute; left:var(--cx); top:var(--cy); width:calc(var(--r) * 2.72); aspect-ratio:1; transform:translate(-51.5%,-57%); }
+.figure img { position:absolute; inset:0; width:100%; height:100%; }
+.figure .shadow { transform-origin:33% 84%; translate:calc(var(--lean-x,0) * -26px) calc(var(--lean-y,0) * -12px); }
+[data-history=false] > .lamp .shadow { opacity:0; transform:scale(.5,.2) skewX(-24deg); filter:blur(26px); }
+.disc { position:relative; display:block; aspect-ratio:1; border-radius:50%; overflow:hidden; background:radial-gradient(circle at 45% 40%,#fff,#ecece6); }
+.disc img { position:absolute; width:136%; max-width:none; height:136%; left:-20%; top:-27.5%; }
+.disc[data-wide] img { width:114%; height:114%; left:-7%; top:-9%; }
+.disc[data-soft] { container-type:inline-size; }
+.disc[data-soft] img:first-child { filter:blur(3.2cqw); }
+:is(a,button,summary,label,.disc):is(:hover,:focus-visible) .disc[data-soft] img:first-child,.disc[data-soft]:hover img:first-child { filter:blur(0); }
+@media (prefers-reduced-motion:no-preference) {
+  .lamp { transition:clip-path .95s cubic-bezier(.72,0,.16,1); animation:lamp 1.1s cubic-bezier(.3,0,.1,1); }
+  .figure .shadow { transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .4s,filter .7s,translate .5s cubic-bezier(.2,.8,.2,1); animation:cast .9s .5s both cubic-bezier(.2,.8,.2,1); }
+  [data-history=true] > .lamp .shadow { transition-delay:.42s,.42s,.42s,0s; }
+  .disc img:first-child { transform-origin:33% 84%; transition:transform .6s cubic-bezier(.2,.8,.2,1),filter .7s cubic-bezier(.2,.8,.2,1); }
+  :is(a,button,summary,label):hover .disc img:first-child { transform:scale(1.07) skewX(-3deg); }
+  [data-moving] > .lamp .shadow,[data-history=false] > .lamp .shadow { animation:none; }
+}
+@keyframes lamp { from { clip-path:circle(0 at var(--cx) var(--cy)); } }
+@keyframes cast { from { opacity:0; transform:scale(.5,.2) skewX(-24deg); filter:blur(26px); } }
+@media print { .lamp { display:none; } }

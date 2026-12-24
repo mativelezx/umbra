@@ -54,10 +54,11 @@ describe('print report preserves and explains the result', () => {
     expect(container).toHaveTextContent('Por ejemplo: Notar el sonido, la temperatura');
     expect(container).toHaveTextContent('Algo con lo que no coincido o quiero revisar');
     expect(container.querySelectorAll('.pdf-notes')).toHaveLength(3);
-    expect(container.querySelector('.pdf-cover-visual img')).toHaveAttribute('src', '/sierras/libro.webp');
+    expect(Array.from(container.querySelectorAll('.pdf-cover .pdf-figure img'), image => image.getAttribute('src')))
+      .toEqual(['/umbra/layer-printing-shadow.webp', '/umbra/layer-printing.webp']);
     expect(container.querySelectorAll('.pdf-section[data-current]')).toHaveLength(1);
     expect(container.querySelectorAll('.pdf-section')).toHaveLength(8);
-    expect(container.querySelector('.pdf-action-opening svg')).toBeInTheDocument();
+    expect(container.querySelector('.pdf-action-opening img')).toHaveAttribute('loading', 'eager');
   });
   it('offers personal notes without inventing a missing narrative or plan', () => {
     const { container } = render(<ReportContent data={{ profile: DEMO_PROFILE, userName: null, narrative: null, plan: null }} />);
@@ -79,8 +80,8 @@ describe('print report preserves and explains the result', () => {
   it('prints only reportable ML numbers when a future model has mixed dimension statuses', () => {
     const { container } = render(<ReportContent data={{ profile: { ...DEMO_PROFILE, analysisRaw: { ml: { modelVersion: 'future-verified-model', perDimensionStatus: { openness: 'ok', conscientiousness: 'low_confidence', extraversion: 'low_confidence', agreeableness: 'not_applicable', neuroticism: 'low_confidence' } } } }, userName: 'Prueba', narrative: null, plan: null }} />);
     expect(container.querySelectorAll('.pdf-ml-appendix .pdf-dimension')).toHaveLength(1);
-    expect(container.querySelector('.pdf-ml-appendix .pdf-dimension')).toHaveTextContent('Apertura');
-    expect(container.querySelector('.pdf-ml-appendix')).toHaveTextContent(/no pudieron evaluarse: Amabilidad/i);
+    expect(container.querySelector('.pdf-ml-appendix .pdf-dimension')).toHaveTextContent('Ideas y curiosidad');
+    expect(container.querySelector('.pdf-ml-appendix')).toHaveTextContent(/no pudieron evaluarse: Trato y confianza/i);
     expect(container.querySelector('.pdf-ml-appendix')).not.toHaveTextContent(/tu cuestionario ya tiene/i);
   });
 });

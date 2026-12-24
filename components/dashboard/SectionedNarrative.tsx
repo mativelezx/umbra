@@ -5,13 +5,13 @@ import { usePageTurn } from '@/components/motion/usePageTurn';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CaretDown, CopySimple, TextAa, Article, ListNumbers, List } from '@phosphor-icons/react';
-import { InkSeal } from '@/components/ui/InkSeal';
-import { chapterSeals } from '@/components/ui/ChapterPlate';
+import { Figure } from '@/components/export/PageHeading';
+import { LampDisc } from '@/components/ui/Lamp';
+import { chapterFigures } from './chapter-figures';
 import { slugFromHeading } from '@/lib/dimensions/narrative-sections';
 import { ExplainedText } from '@/components/ui/ExplainedText';
 import { ReadingPosition } from './ReadingPosition';
 import { useViewPreference } from '@/components/layout/WorkspaceViews';
-import { ReadingArt } from './ReadingArt';
 
 interface SectionedNarrativeProps {
   content: string;
@@ -118,6 +118,22 @@ function parseSections(content: string): Section[] {
   return sections;
 }
 
+const invitations = ['Una primera mirada, no una etiqueta.', 'Observá qué te resulta cercano.', 'Una posibilidad para mirar con curiosidad.', 'Qué vale la pena para vos.', 'De la lectura a un paso posible.'];
+
+/** The index stays open beside the page when there is room for both. */
+function useRoom() {
+  const [room, setRoom] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia?.('(min-width:1024px)');
+    if (!query) return;
+    const sync = () => setRoom(query.matches);
+    sync();
+    query.addEventListener?.('change', sync);
+    return () => query.removeEventListener?.('change', sync);
+  }, []);
+  return room;
+}
+
 export function SectionedNarrative({
   content,
   streaming = false,
@@ -131,6 +147,7 @@ export function SectionedNarrative({
   const passageRef = useRef<HTMLDivElement>(null);
   const focusPending = useRef(false);
   const tocRef = useRef<HTMLDetailsElement>(null);
+  const room = useRoom();
   const current = Math.min(selected, Math.max(0, sections.length - 1));
   const guided = presentation === 'reader' && sections.length > 1 && !streaming && !showAll;
   const visibleSections = guided ? [sections[current]] : sections;
@@ -211,65 +228,69 @@ export function SectionedNarrative({
     ? <blockquote key={index} className="reading-quote"><span className="not-italic"><ExplainedText text={block.text} document={presentation === 'document'} /></span></blockquote>
     : <p key={index} className={index > 0 ? 'mt-4' : ''}><ExplainedText text={block.text} document={presentation === 'document'} /></p>;
 
+  const indexed = presentation === 'reader' && sections.length > 1 && !streaming;
+  const index = <nav aria-label="Capítulos de tu lectura" className="chapter-list">
+    {sections.map((section, i) => <button key={`${section.heading}-${i}`} type="button" aria-current={i === current && !showAll ? 'step' : undefined}
+      onClick={() => { setShowAll(false); goTo(i); }}>
+      <LampDisc figure={chapterFigures[i % 5]} className="chapter-token" /><span>{section.heading || 'Tu lectura'}</span>
+    </button>)}
+  </nav>;
+
   return (
-    <div className={presentation === 'document' ? 'reading-document' : 'reading-journey'} data-large-type={largeType || undefined}>
-      {presentation === 'reader' && sections.length > 1 && !streaming && <div className="chapter-tools">
-        <details className="chapter-index" ref={tocRef}>
-          <summary>
-            <List size={19} aria-hidden="true" />
-            <span aria-live="polite">{showAll ? 'Lectura completa' : `Sección ${current + 1} de ${sections.length}`}</span>
-            <CaretDown size={15} aria-hidden="true" />
-          </summary>
-          <nav aria-label="Capítulos de tu lectura">
-            {sections.map((section, index) => <button key={`${section.heading}-${index}`} type="button" aria-current={index === current && !showAll ? 'step' : undefined}
-              onClick={() => { setShowAll(false); goTo(index); }}>
-              <InkSeal motif={chapterSeals[index % 5]} size={26} /><span>{section.heading || 'Tu lectura'}</span><ArrowRight size={18} aria-hidden="true" />
-            </button>)}
-          </nav>
-        </details>
+    <div className={presentation === 'document' ? 'reading-document' : 'reading-journey'} data-large-type={largeType || undefined} data-index={indexed && room || undefined}>
+      {indexed && room && index}
+      <div className={presentation === 'reader' ? 'reading-page' : undefined}>
+      {indexed && <div className="chapter-tools">
+        {room ? <p aria-live="polite">{showAll ? 'Lectura completa' : `Capítulo ${current + 1} de ${sections.length}`}</p>
+          : <details className="chapter-index" ref={tocRef}>
+            <summary>
+              <List size={20} aria-hidden="true" />
+              <span aria-live="polite">{showAll ? 'Lectura completa' : `Capítulo ${current + 1} de ${sections.length}`}</span>
+              <CaretDown size={16} aria-hidden="true" />
+            </summary>
+            {index}
+          </details>}
         <div className="reading-controls">
-          <button type="button" className="quiet-button type-size" aria-label="Letra grande" title="Letra grande" aria-pressed={largeType} onClick={() => setLargeType(!largeType)}>
+          <button type="button" aria-label="Letra grande" title="Letra grande" aria-pressed={largeType} onClick={() => setLargeType(!largeType)}>
             <TextAa size={21} aria-hidden="true" /><span>Letra grande</span>
           </button>
-          <button type="button" className="quiet-button" title={showAll ? 'Leer por secciones' : 'Ver lectura completa'}
-            aria-label={showAll ? 'Leer por secciones' : 'Ver lectura completa'} onClick={() => { if (tocRef.current) tocRef.current.open = false; setShowAll(!showAll); setCopyState(''); }}>
-            {showAll ? <ListNumbers size={19} aria-hidden="true" /> : <Article size={19} aria-hidden="true" />}<span>{showAll ? 'Leer por secciones' : 'Ver lectura completa'}</span>
+          <button type="button" title={showAll ? 'Leer por capítulos' : 'Ver lectura completa'}
+            aria-label={showAll ? 'Leer por capítulos' : 'Ver lectura completa'} onClick={() => { if (tocRef.current) tocRef.current.open = false; setShowAll(!showAll); setCopyState(''); }}>
+            {showAll ? <ListNumbers size={20} aria-hidden="true" /> : <Article size={20} aria-hidden="true" />}<span>{showAll ? 'Leer por capítulos' : 'Ver lectura completa'}</span>
           </button>
         </div>
       </div>}
-      {presentation === 'reader' && !streaming && <ReadingPosition revision={`${guided ? current : 'all'}-${content.length}`} />}
+      {presentation === 'reader' && !streaming && (guided
+        ? <div className="reading-position" aria-hidden="true"><progress max={sections.length} value={current + 1} /></div>
+        : <ReadingPosition revision={`all-${content.length}`} />)}
       <m.div ref={passageRef} {...turn} tabIndex={-1} className="reading-passage" key={guided ? current : 'all'}>
       {visibleSections.map((section, i) => (
         <section
           key={`${i}-${section.heading}`}
           id={section.heading ? slugFromHeading(section.heading) : undefined}
-          className="narrative-chapter scroll-mt-24"
+          className="narrative-chapter"
         >
           <div className={presentation === 'document' ? 'chapter-lead' : undefined}>
-          <div className="chapter-opening">{presentation === 'reader' && <InkSeal size={46} motif={chapterSeals[(guided ? current : i) % 5]} />}<div>{section.heading && <h3 className="reading-heading">{section.heading}</h3>}<p className="chapter-invitation">{['Una primera mirada, no una etiqueta.', 'Observá qué te resulta cercano.', 'Una posibilidad para mirar con curiosidad.', 'Qué vale la pena para vos.', 'De la lectura a un paso posible.'][(guided ? current : i) % 5]}</p></div>{presentation === 'document' && <ReadingArt chapter={i} />}</div>
+          <div className="chapter-opening"><div>{section.heading && <h3 className="reading-heading">{section.heading}</h3>}<p className="chapter-invitation">{invitations[(guided ? current : i) % 5]}</p></div>
+            {presentation === 'document' ? <Figure name={chapterFigures[i % 5]} size={84} /> : <LampDisc figure={chapterFigures[(guided ? current : i) % 5]} className="chapter-token" />}</div>
           {presentation === 'document' && section.blocks[0] && <div className="reading-copy">{renderBlock(section.blocks[0], 0)}</div>}
           </div>
-          <div
-            className={`reading-copy ${
-              section.heading ? 'mt-3' : ''
-            }`}
-          >
+          <div className={`reading-copy ${presentation === 'document' && section.heading ? 'mt-3' : ''}`}>
             {(presentation === 'document' ? section.blocks.slice(1) : section.blocks).map(renderBlock)}
           </div>
         </section>
       ))}
       </m.div>
-      {presentation === 'reader' && !streaming && <div className="reading-takeaway"><p>¿Qué idea te gustaría seguir pensando?</p><button type="button" className="quiet-button" onClick={async () => {
+      {guided && <div className="reading-navigation">
+        <button type="button" className="quiet-act" disabled={current === 0} onClick={() => goTo(current - 1)} aria-label="Capítulo anterior"><ArrowLeft size={19} /> Anterior</button>
+        {current < sections.length - 1 ? <button type="button" className="act" onClick={() => goTo(current + 1)} aria-label="Siguiente capítulo">Seguir leyendo <ArrowRight size={19} /></button> : <p>La lectura termina acá. Podés volver cuando quieras.</p>}
+      </div>}
+      {presentation === 'reader' && !streaming && <div className="reading-takeaway"><p>¿Qué idea te gustaría seguir pensando?</p><button type="button" onClick={async () => {
         try { await navigator.clipboard.writeText(visibleSections.map(section => [section.heading, ...section.blocks.map(block => block.text)].join('\n\n')).join('\n\n')); setCopyState('Texto copiado. Podés pegarlo en tus notas.'); }
         catch { setCopyState('No se pudo copiar. Podés seleccionar el texto y copiarlo manualmente.'); }
-      }}><CopySimple size={17} aria-hidden="true" /> Copiar esta lectura</button><p role="status" className="text-sm">{copyState}</p></div>}
-      {guided && <div className="reading-navigation">
-        <button type="button" className="quiet-button" disabled={current === 0} onClick={() => goTo(current - 1)} aria-label="Sección anterior"><ArrowLeft size={20} /> Anterior</button>
-        {current < sections.length - 1 ? <button type="button" className="focus-button" onClick={() => goTo(current + 1)} aria-label="Siguiente sección">Seguir leyendo <ArrowRight size={20} /></button> : <p className="text-sm text-text-2">La lectura termina acá. Podés volver cuando quieras.</p>}
-      </div>}
-      {streaming && (
-        <span className="inline-block h-5 w-0.5 animate-pulse self-start bg-violet-400" />
-      )}
+      }}><CopySimple size={18} aria-hidden="true" /> Copiar esta lectura</button><p role="status">{copyState}</p></div>}
+      {streaming && <span className="reading-caret" />}
+      </div>
     </div>
   );
 }

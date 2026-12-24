@@ -20,6 +20,7 @@ import {
   isDemoMode,
 } from '@/lib/demo/seed';
 
+export const metadata = { title: 'Perfil' };
 export const dynamic = 'force-dynamic';
 
 export default async function ProfilePage() {

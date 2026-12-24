@@ -1,15 +1,16 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, DownloadSimple } from '@phosphor-icons/react';
+import { useEffect, useMemo, useState, type Ref } from 'react';
+import { ArrowRight, DownloadSimple } from '@phosphor-icons/react';
 import { DashboardView } from '@/components/dashboard/DashboardView';
 import { ActivityWorkspace } from '@/components/plan/ActivityWorkspace';
 import { ExportWorkspace } from '@/components/export/ExportWorkspace';
-import { AccountOptions } from '@/components/account/AccountOptions';
+import { AccountOptions, AccountPage, isAccountRoute } from '@/components/account/AccountOptions';
 import AccountLayout from '@/components/account/AccountLayout';
 import { LayoutShell } from '@/components/layout/LayoutShell';
 import { WorkspaceViews } from '@/components/layout/WorkspaceViews';
 import { ExampleAvatarProvider } from '@/components/ui/Companion';
+import { Stage } from '@/components/ui/Stage';
 import { ExamplePathProvider, WorkspaceLink } from '@/components/layout/WorkspaceLink';
 import { DEMO_USER } from '@/lib/demo/seed';
 import { sampleAreas, sampleProfile, sampleReading, sampleReport } from '@/lib/demo/interior';
@@ -17,27 +18,23 @@ import { personalContext } from '@/lib/profile/context';
 import { RIDGE_V1_STATUS } from '@/lib/profile/dimension-display';
 import { Today } from '@/components/today/Today';
 import { ExampleChat, type ExampleConversation } from './ExampleChat';
-import type { ReflectionReview } from '@/types';
-import styles from './Example.module.css';
+import type { DailyTalk, ReflectionReview } from '@/types';
 
 const options = {
-  '/settings/profile': ['Tu perfil', 'Ana Demo es un personaje ficticio. Con una cuenta podés modificar tu nombre visible y consultar el correo asociado.'],
-  '/settings/export': ['Bajar todos mis datos', 'Podés descargar un JSON con las respuestas ficticias del ejemplo, las decisiones y los mensajes que escribiste en esta visita. En una cuenta, la copia de datos es independiente del informe de lectura.'],
-  '/settings/research-opt-out': ['Modo investigación', 'En tu cuenta elegís si querés participar en la investigación y podés retirar tu autorización. Este ejemplo no recibe ni envía autorizaciones.'],
-  '/settings/delete': ['Eliminar cuenta', 'Con una cuenta, la eliminación requiere confirmación por correo. En esta visita no hay una cuenta para borrar.'],
+  '/settings/profile': 'Ana es un personaje de ejemplo. Con tu cuenta podés cambiar cómo te llama Umbra y ver con qué email entrás.',
+  '/settings/export': 'Descargá un archivo con las respuestas ficticias, las decisiones y los mensajes que escribiste en esta visita. En una cuenta, esta copia es aparte del informe.',
+  '/settings/research-opt-out': 'En tu cuenta elegís si querés participar y te podés bajar cuando quieras. Este ejemplo no recibe ni envía permisos.',
+  '/settings/delete': 'Con una cuenta, el borrado se confirma por email. En esta visita no hay ninguna cuenta para borrar.',
 };
 const routes = ['/dashboard', '/dashboard/perfil', '/chat', '/plan', '/export', '/settings', ...Object.keys(options)];
 
 function ExampleAccount({ path, data }: { path: string; data: string }) {
-  const option = options[path as keyof typeof options];
-  return <AccountLayout>{option ? <section className={styles.account}>
-    <h1>{option[0]}</h1><p>{option[1]}</p>
-    {path === '/settings/export' && <a className={styles.download} download="umbra-ejemplo-ficticio.json"
-      href={`data:application/json;charset=utf-8,${encodeURIComponent(data)}`}>
-      <DownloadSimple size={18} aria-hidden="true" /> Descargar ejemplo en JSON
-    </a>}
-    <WorkspaceLink href="/settings"><ArrowLeft size={18} aria-hidden="true" /> Volver a mi cuenta</WorkspaceLink>
-  </section> : <AccountOptions />}</AccountLayout>;
+  return <AccountLayout>{isAccountRoute(path) ? <AccountPage route={path} history={path !== '/settings/research-opt-out'}>
+    <p>{options[path]}</p>
+    {path === '/settings/export' && <div className="acts"><a className="act" download="umbra-ejemplo-ficticio.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(data)}`}>
+      <DownloadSimple size={21} aria-hidden="true" /> Descargar el ejemplo
+    </a></div>}
+  </AccountPage> : <AccountOptions />}</AccountLayout>;
 }
 
 /** Public, synthetic tour. State is local to the mounted example. A
@@ -82,13 +79,16 @@ export function ExampleWorkspace() {
       }),
     }));
   }
-  const chat = (daily: boolean, activity?: string, finished?: boolean) => <ExampleChat daily={daily} activity={activity} finished={finished} context={context}
-    conversation={conversation} onChange={setConversation} onReview={review} />;
+  const setHistory = (enabled: boolean) => setConversation(current => ({ ...current, enabled, focus: undefined,
+    previous: current.previous.map(thread => ({ ...thread, focus: undefined })) }));
+  const chat = (daily: boolean, talk?: Ref<DailyTalk>, activity?: string, finished?: boolean) => <ExampleChat daily={daily} talk={talk} activity={activity} finished={finished} context={context}
+    conversation={conversation} onChange={setConversation} onHistory={setHistory} onReview={review} />;
   return <ExamplePathProvider value={path}>
     <ExampleAvatarProvider><WorkspaceViews>
       <LayoutShell>
-        {path === '/dashboard' && <Today firstName={DEMO_USER.full_name.split(' ')[0]} areas={removed ? [] : areas}
-          onToggle={toggle} chat={(activity, finished) => chat(true, activity, finished)} example withdrawn={removed} />}
+        {path === '/dashboard' && <Today firstName={DEMO_USER.full_name.split(' ')[0]} areas={removed ? [] : areas} context={context}
+          history={conversation.enabled} onHistory={setHistory}
+          onToggle={toggle} chat={(talk, activity, finished) => chat(true, talk, activity, finished)} example withdrawn={removed} />}
         {path === '/dashboard/perfil' && <DashboardView example onExampleReview={review} data={{
           fullName: DEMO_USER.full_name, createdAt: profile.createdAt, context, selfReport: sampleReport,
           bigFive: profile.bigFive, perDimensionStatus: RIDGE_V1_STATUS,
@@ -97,11 +97,12 @@ export function ExampleWorkspace() {
         }} />}
         {path === '/chat' && chat(false)}
         {path === '/plan' && (removed
-          ? <section className={styles.withdrawn}><h1>Actividades</h1>
-            <p>Al retirar la entrevista, también se apartan las actividades preparadas a partir de ella. Podés volver a incluirla desde «Tu entrevista».</p>
-            <WorkspaceLink href="/dashboard/perfil">Volver a mi perfil</WorkspaceLink>
-          </section>
-          : <ActivityWorkspace example areas={areas} onToggle={toggle} />)}
+          ? <Stage figure="offering" history={false}>
+            <h1>Sin tu entrevista, <b>no hay actividades.</b></h1>
+            <p>Salían de lo que contaste. Cuando apartaste la entrevista, se fueron con ella. Podés volver a incluirla desde tu perfil.</p>
+            <div className="acts"><WorkspaceLink className="act" href="/dashboard/perfil">Revisar mi entrevista <ArrowRight size={18} aria-hidden="true" /></WorkspaceLink></div>
+          </Stage>
+          : <ActivityWorkspace example areas={areas} context={context} onToggle={toggle} />)}
         {path === '/export' && <ExportWorkspace data={{
           profile, narrative, plan: removed ? null : { areas }, userName: DEMO_USER.full_name,
         }} />}

@@ -8,10 +8,10 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { GlassCard } from '@/components/ui/Card';
+import { Notice } from '@/components/ui/Notice';
 import { t } from '@/lib/i18n/dict';
-import { Brand } from '@/components/layout/Brand';
-import { AccessPrelude } from '@/components/layout/AccessPrelude';
+import { authErrorKey } from '@/lib/auth/auth-error-key';
+import { BOUNDARY, Room } from '@/components/layout/Room';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -33,22 +33,17 @@ export default function RegisterPage() {
     }
 
     setLoading(true);
-    const supabase = createClient();
-    const { data, error: err } = await supabase.auth.signUp({
+    const { data, error: err } = await createClient().auth.signUp({
       email,
       password,
       options: {
         data: { full_name: name.trim() || null },
         emailRedirectTo: `${window.location.origin}/auth/callback?next=/consent`,
       },
-    });
+    }).catch((cause: Error) => ({ data: { session: null }, error: cause }));
 
     if (err) {
-      if (err.message.includes('already')) {
-        setError(t('auth.email_exists'));
-      } else {
-        setError(err.message);
-      }
+      setError(t(authErrorKey(err, 'auth.register_failed')));
       setLoading(false);
       return;
     }
@@ -70,96 +65,23 @@ export default function RegisterPage() {
     router.refresh();
   }
 
-  return (
-    <div className="focus-backdrop access-layout"><AccessPrelude /><main className="auth-entry relative mx-auto flex min-h-screen max-w-lg items-center justify-center px-5 py-12">
-      <GlassCard className="w-full">
-        <div className="mb-8">
-          <Brand />
-          <h1 className="mt-8 text-balance text-3xl font-bold text-text-1">
-            {t('auth.register_title')}
-          </h1>
-          <p className="mt-2 text-pretty font-body text-sm text-text-3">
-            {t('auth.register_subtitle')}
-          </p>
-        </div>
+  if (confirmSent) return <Room figure="sending" title={<>Falta <b>un paso.</b></>} text="La cuenta se activa cuando abrís el enlace." note={BOUNDARY}>
+    <h1>Revisá <b>tu email</b></h1>
+    <p>Lo mandamos a <b>{email}</b>.</p>
+    <div className="crossroads"><Notice>{t('auth.check_email')}</Notice>
+      <p>¿Ya lo abriste? <Link href="/login" prefetch={false} className="text-act">{t('auth.sign_in')}</Link></p></div>
+  </Room>;
 
-        <GenerationNotice offerQuestionnaire>El servicio de IA está en pausa. Crear una cuenta no habilita por ahora las preguntas guiadas ni una lectura nueva.</GenerationNotice>
-        {confirmSent ? (
-          <div className="flex flex-col gap-5">
-            <div
-              role="status"
-              className="rounded-md border border-violet-400/30 bg-violet-400/10 px-4 py-4 font-body text-sm text-text-1"
-            >
-              {t('auth.check_email')}
-            </div>
-            <p className="text-center font-body text-sm text-text-3">
-              {t('auth.switch_to_login')}{' '}
-              <Link
-                href="/login"
-                prefetch={false}
-                className="text-violet-300 underline underline-offset-4 transition-colors hover:text-violet-200"
-              >
-                {t('auth.sign_in')}
-              </Link>
-            </p>
-          </div>
-        ) : (
-        <form onSubmit={onSubmit} className="flex flex-col gap-5">
-          <Input
-            type="text"
-            label={t('auth.field_name')}
-            hint={t('auth.field_name_hint')}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            autoComplete="name"
-          />
-          <Input
-            type="email"
-            label={t('auth.field_email')}
-            hint={t('auth.field_email_hint')}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-          />
-          <Input
-            type="password"
-            label={t('auth.field_password')}
-            hint={t('auth.field_password_hint')}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="new-password"
-          />
-
-          {error && (
-            <div
-              role="alert"
-              className="rounded-md border border-accent-rose/30 bg-accent-rose/10 px-4 py-3 font-body text-sm text-accent-rose"
-            >
-              {error}
-            </div>
-          )}
-
-          <Button type="submit" loading={loading} size="lg" className="mt-2">
-            {t('auth.register_cta')}
-          </Button>
-        </form>
-        )}
-
-        {!confirmSent && (
-          <p className="mt-6 text-center font-body text-sm text-text-3">
-            {t('auth.switch_to_login')}{' '}
-            <Link
-              href="/login"
-              prefetch={false}
-              className="text-violet-300 underline underline-offset-4 transition-colors hover:text-violet-200"
-            >
-              {t('auth.sign_in')}
-            </Link>
-          </p>
-        )}
-      </GlassCard>
-    </main></div>
-  );
+  return <Room figure="entering" history={false} title={<>Empezás <b>en blanco.</b></>} text="Umbra sabe de vos solo lo que le cuentes. Y en el chat elegís si lo usa." note={BOUNDARY}>
+    <h1>Crear <b>tu cuenta</b></h1>
+    <GenerationNotice offerQuestionnaire>El servicio de IA está en pausa. Crear una cuenta no habilita por ahora las preguntas guiadas ni una lectura nueva.</GenerationNotice>
+    <form onSubmit={onSubmit}>
+      <Input type="text" label={t('auth.field_name')} hint={t('auth.field_name_hint')} value={name} onChange={e => setName(e.target.value)} autoComplete="name" />
+      <Input type="email" label={t('auth.field_email')} hint={t('auth.field_email_hint')} value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
+      <Input type="password" label={t('auth.field_password')} hint={t('auth.field_password_hint')} value={password} onChange={e => setPassword(e.target.value)} required autoComplete="new-password" />
+      {error && <Notice error>{error}</Notice>}
+      <Button type="submit" loading={loading}>{t('auth.register_cta')}</Button>
+    </form>
+    <div className="crossroads"><p>{t('auth.switch_to_login')} <Link href="/login" prefetch={false} className="text-act">{t('auth.sign_in')}</Link></p></div>
+  </Room>;
 }

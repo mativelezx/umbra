@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { aspectNames } from '@/lib/assessment/answer-highlights';
 import { BFI2S_DOMAINS } from '@/lib/assessment/bfi2s';
 import type { BigFiveDimension } from '@/types';
 import styles from './Scores.module.css';
@@ -22,7 +23,7 @@ export function LocalReflection() {
     <label>¿Qué querés explorar?
       <select value={selected} onChange={event => setSelected(event.target.value)}>
         <option value="">Elegir un aspecto</option>
-        {BFI2S_DOMAINS.map(domain => <option key={domain.key} value={domain.key}>{domain.label}</option>)}
+        {BFI2S_DOMAINS.map(domain => <option key={domain.key} value={domain.key}>{aspectNames[domain.key]}</option>)}
       </select>
     </label>
     <div aria-live="polite" aria-atomic="true">

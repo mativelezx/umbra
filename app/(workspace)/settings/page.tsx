@@ -1,9 +1,6 @@
 import { AccountOptions } from '@/components/account/AccountOptions';
-
-export const metadata = {
-  title: 'Configuración',
-};
+import { PageRoot } from '@/components/layout/PageRoot';
 
 export default function SettingsPage() {
-  return <AccountOptions />;
+  return <PageRoot><AccountOptions /></PageRoot>;
 }

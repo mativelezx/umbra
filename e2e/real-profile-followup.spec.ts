@@ -82,7 +82,7 @@ test.describe('Existing synthetic profile integration', () => {
     // discard Network.getResponseBody, so verify visible completion + persisted
     // history instead of relying on DevTools retaining the stream body.
     await expect(page.getByRole('textbox', { name: 'Tu mensaje' })).toBeEnabled({ timeout: 120_000 });
-    await expect(page.getByRole('alert').filter({ hasText: 'Se cortó la conexión' })).toHaveCount(0);
+    await expect(page.getByRole('alert').filter({ hasText: 'No llegó la respuesta' })).toHaveCount(0);
     const list = await page.request.get('/api/chat/conversations');
     expect(list.ok()).toBe(true);
     const conversations = (await list.json()).data.conversations as Array<{ id: string; title: string }>;
@@ -94,6 +94,7 @@ test.describe('Existing synthetic profile integration', () => {
     expect(payload.data.messages.some((item: { role: string; content: string }) => item.role === 'user' && item.content === message)).toBe(true);
     expect(payload.data.messages.some((item: { role: string; content: string }) => item.role === 'assistant' && item.content.length > 20)).toBe(true);
     await page.reload();
+    await page.getByRole('button', { name: 'Tus conversaciones' }).click();
     await page.getByRole('complementary', { name: 'Historial de conversaciones' }).getByRole('button').filter({ hasText: 'Caso sintético de prueba QA' }).first().click();
     await expect(page.getByRole('region', { name: 'Mensajes de la conversación' }).getByText(message, { exact: true })).toBeVisible();
   });

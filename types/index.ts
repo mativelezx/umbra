@@ -71,6 +71,12 @@ export interface PersonalSource {
   note?: string;
 }
 
+/** What the proposal of the day can ask of the conversation next to it. */
+export interface DailyTalk {
+  ask: (message: string) => void;
+  draft: (text: string) => void;
+}
+
 export type ReflectionReview = 'unreviewed' | 'explore' | 'known' | 'dismissed';
 export interface Reflection {
   kind: 'model' | 'comparison' | 'observation';
@@ -136,6 +142,8 @@ export interface DevelopmentArea {
   id: string;
   name: string;
   rationale: string;
+  /** Ids of the answers behind the rationale. Plans saved before December 2026 lack them. */
+  sources?: string[];
   actions: Action[];
 }
 
@@ -507,3 +515,16 @@ export interface UmbraEmailOptions {
   preview?: boolean;
 }
 export interface UmbraEmailContent { subject: string; html: string; text: string }
+
+/** Cut-out figures and, apart, the shadow each one casts from the same camera.
+ * `history` is the only one whose shadow holds more than the person. */
+export type FigureName = 'history' | 'standing' | 'offering' | 'sitting'
+  | 'writing' | 'talking' | 'helping' | 'walking' | 'eating' | 'pausing'
+  | 'answering' | 'reading' | 'imagining' | 'deciding' | 'wondering' | 'entering' | 'keeping' | 'printing' | 'lost'
+  | 'wishing' | 'charging' | 'knowing' | 'timing' | 'placing' | 'changing'
+  | 'studying' | 'moving' | 'budding' | 'forking' | 'bridging' | 'sending'
+  | 'exploring' | 'arranging' | 'gathering' | 'agreeing' | 'weathering' | Archetype;
+export type LayerName = `layer-${FigureName}` | `layer-${FigureName}-shadow`;
+/** What the light shows in the interview: the topic and, once there is an
+ * answer, what the person chose. It repeats the answer, it never reads it. */
+export interface PortraitView { question: string; figure: FigureName; said?: string }

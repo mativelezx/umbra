@@ -4,6 +4,7 @@ import { ClaudeError, RateLimitError, SessionExpiredError } from '@/lib/errors';
 import { claudeText, getModelId } from '@/lib/claude/client';
 import { costUsdCents } from '@/lib/claude/pricing';
 import { buildDevelopmentPlanPrompt } from '@/lib/prompts/development-plan';
+import { personalContext, verifiedSources } from '@/lib/profile/context';
 import { withErrorHandler } from '@/lib/api/with-error-handler';
 import type { PsychologicalProfile } from '@/types';
 
@@ -29,6 +30,8 @@ const ActionSchema = z.object({
 const AreaSchema = z.object({
   name: z.string().trim().min(1).max(80),
   rationale: z.string().trim().min(1).max(400),
+  // A malformed list only loses its tags. It never costs the person the plan.
+  sources: z.array(z.string().trim()).max(12).catch([]),
   actions: z.array(ActionSchema).min(1).max(5),
 });
 
@@ -191,12 +194,14 @@ export const POST = withErrorHandler(async (req) => {
       return Response.json({ ok: false, error: 'invalid_plan' }, { status: 502 });
     }
     const validated = output.data;
+    const context = personalContext(profile);
 
     // Add IDs to each area/action/microgoal so UI can track checkboxes
     const areasWithIds = validated.areas.map((area, i) => ({
       id: `area-${i}`,
       name: area.name,
       rationale: area.rationale,
+      sources: verifiedSources(area.sources, context),
       actions: area.actions.map((action, j) => ({
         id: `area-${i}-action-${j}`,
         title: action.title,

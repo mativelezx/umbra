@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { ChatCircle, MagnifyingGlass, NotePencil, X } from '@phosphor-icons/react';
-import { InteriorPrint } from '@/components/portrait/InteriorPrint';
-import { NightSky } from '@/components/motion/NightSky';
 
 export interface ConversationsSidebarEntry {
   id: string;
@@ -53,7 +51,7 @@ export function ConversationsSidebar({
           data.data?.conversations ?? data.conversations ?? [];
         if (!controller.signal.aborted) setConversations(list);
       } catch {
-        if (!controller.signal.aborted) setError('Error de red.');
+        if (!controller.signal.aborted) setError('No pudimos cargar tus conversaciones.');
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -79,8 +77,7 @@ export function ConversationIndex({ entries, activeConversationId, onSelect, onN
   const [query,setQuery] = useState('');
   const term = searchable(query);
   const results = term ? entries.filter(item => searchable(item.title + ' ' + item.preview).includes(term)) : entries;
-  return <aside aria-label="Historial de conversaciones" className="conversation-list ink-stage">
-    <NightSky />
+  return <aside aria-label="Historial de conversaciones" className="conversation-list">
     <button type="button" onClick={() => { setQuery(''); onNewChat(); }} className="chat-start"
       aria-label="Empezar una conversación nueva"><NotePencil size={19} aria-hidden="true" /> Nuevo chat</button>
     <div className="chat-search">
@@ -102,7 +99,6 @@ export function ConversationIndex({ entries, activeConversationId, onSelect, onN
           {item.messageCount} {item.messageCount === 1 ? 'mensaje' : 'mensajes'}</small></span>
       </button>
     </li>)}</ul>}
-    {entries.length < 3 && !term && <InteriorPrint subject="swallows" className="chat-print" />}
     {example && <p className="chat-temporary">El historial del ejemplo se borra al recargar o cerrar.</p>}
   </aside>;
 }
@@ -114,10 +110,10 @@ function formatRelative(iso: string): string {
   const diff = Math.max(0, now - then);
   const minutes = Math.floor(diff / 60000);
   if (minutes < 1) return 'ahora';
-  if (minutes < 60) return `hace ${minutes}m`;
+  if (minutes < 60) return `hace ${minutes} min`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `hace ${hours}h`;
+  if (hours < 24) return `hace ${hours} h`;
   const days = Math.floor(hours / 24);
-  if (days < 7) return `hace ${days}d`;
-  return new Date(iso).toISOString().slice(0, 10);
+  if (days < 7) return days === 1 ? 'ayer' : `hace ${days} días`;
+  return new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
 }

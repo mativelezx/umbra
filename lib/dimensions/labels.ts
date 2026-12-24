@@ -29,7 +29,7 @@ export interface BigFiveLabel {
 
 export const BIG_FIVE_LABELS: Record<keyof BigFive, BigFiveLabel> = {
   openness: {
-    label: 'Apertura a lo nuevo',
+    label: 'Ideas y curiosidad',
     short: 'qué tan curioso y abierto estás a ideas, arte, experiencias raras',
     long: 'Indica cuánto te atraen las ideas nuevas, el arte, las preguntas sin respuesta y los caminos que nadie todavía anduvo. No tiene que ver con ser inteligente, sino con preferir lo nuevo por sobre lo ya conocido.',
     highExample:
@@ -38,16 +38,16 @@ export const BIG_FIVE_LABELS: Record<keyof BigFive, BigFiveLabel> = {
       'Confías en lo que ya funciona, valorás las rutinas probadas, y no necesitás novedad para disfrutar.',
   },
   conscientiousness: {
-    label: 'Responsabilidad',
+    label: 'Hábitos y tareas',
     short: 'qué tan organizado, disciplinado y orientado a metas sos',
     long: 'Mide cuánto te importa cumplir lo que te proponés, planificar antes de actuar y mantener orden. Alta te hace confiable; muy alta puede rigidizarte. Baja te hace flexible; muy baja te dispersa.',
     highExample:
-      'Tenés listas, respetás deadlines, y cuando decís que vas a hacer algo lo hacés.',
+      'Tenés listas, cumplís con las fechas, y cuando decís que vas a hacer algo lo hacés.',
     lowExample:
       'Te movés por impulso y contexto, las listas te cargan más que te ordenan.',
   },
   extraversion: {
-    label: 'Cuánto salís al mundo',
+    label: 'Energía y vida social',
     short: 'si la energía social te recarga o te cansa',
     long: 'No es ser tímido o extrovertido: es dónde recargás batería. Alta: te cargás con gente y acción. Baja: necesitás silencio y tiempo a solas para volver a vos mismo.',
     highExample:
@@ -56,7 +56,7 @@ export const BIG_FIVE_LABELS: Record<keyof BigFive, BigFiveLabel> = {
       'Después de un día social necesitás un rato a solas, un libro o una caminata sin objetivo.',
   },
   agreeableness: {
-    label: 'Calidez con los demás',
+    label: 'Trato y confianza',
     short: 'qué tan cálido, cooperativo y empático sos con el otro',
     long: 'Medís cuánto priorizás la armonía y la conexión con otros por sobre imponer tu punto de vista. Alta: leés el clima emocional del grupo. Baja: decís lo que pensás aunque incomode.',
     highExample:
@@ -65,7 +65,7 @@ export const BIG_FIVE_LABELS: Record<keyof BigFive, BigFiveLabel> = {
       'Priorizás la verdad directa aunque sea incómoda por sobre la cordialidad.',
   },
   neuroticism: {
-    label: 'Sensibilidad emocional',
+    label: 'Ánimo y preocupación',
     short: 'qué tan intensa es tu experiencia emocional interna',
     long: 'No es debilidad: es el volumen con el que vivís las emociones. Alta: sentís todo fuerte, lo lindo y lo feo. Baja: tu centro es estable incluso cuando todo se mueve.',
     highExample:

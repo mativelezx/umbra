@@ -2,11 +2,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
-import { Brand } from '@/components/layout/Brand';
-import { AccessPrelude } from '@/components/layout/AccessPrelude';
-import { GlassCard } from '@/components/ui/Card';
+import { BOUNDARY, Room } from '@/components/layout/Room';
 import { Button } from '@/components/ui/Button';
+import { buttonClass } from '@/components/ui/button-class';
 import { Input } from '@/components/ui/Input';
+import { Notice } from '@/components/ui/Notice';
 
 export function PasswordRecoveryForm({ mode }: {mode:'request'|'reset'}) {
   const [email,setEmail]=useState('');
@@ -42,13 +42,26 @@ export function PasswordRecoveryForm({ mode }: {mode:'request'|'reset'}) {
     } catch {setError('No pudimos conectarnos. Revisá tu conexión y volvé a intentar.');}
     finally {setLoading(false);}
   }
-  return <div className="focus-backdrop access-layout"><AccessPrelude/><main className="auth-entry relative mx-auto flex min-h-screen max-w-lg items-center justify-center px-5 py-12"><GlassCard className="w-full"><Brand/>
-    <h1 className="mt-8 text-balance text-3xl font-bold text-text-1">{mode==='request'?'Volvé a entrar.':'Elegí tu nueva contraseña.'}</h1>
-    <p className="mt-3 mb-7 text-pretty text-text-3">{mode==='request'?'Te mandamos un enlace para recuperar el acceso a tu cuenta.':'Guardá una contraseña que no uses en otros servicios.'}</p>
-    {done ? <div role="status" className="space-y-4 text-text-1"><p>{mode==='request'?'Si existe una cuenta con ese email, vas a recibir un enlace. Revisá también la carpeta de correo no deseado.':'Tu contraseña quedó actualizada. Ya podés seguir usando umbra.'}</p><Link href={mode==='request'?'/login':'/dashboard'} className="inline-flex min-h-11 items-center underline underline-offset-4">{mode==='request'?'Volver a entrar':'Ir a Hoy'}</Link></div>
-    : <form onSubmit={submit} className="flex flex-col gap-5">{mode==='request'?<Input type="email" label="Email" required autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)}/>:<><Input type="password" label="Nueva contraseña" required autoComplete="new-password" minLength={8} value={password} onChange={event=>setPassword(event.target.value)}/><Input type="password" label="Repetir nueva contraseña" required autoComplete="new-password" minLength={8} value={confirmation} onChange={event=>setConfirmation(event.target.value)}/></>}
-    {error&&<p role="alert" className="text-sm text-accent-rose">{error}</p>}<Button type="submit" loading={loading} disabled={!ready} size="lg">{mode==='request'?'Mandarme el enlace':'Guardar nueva contraseña'}</Button>
-    {mode==='reset'&&!ready&&<Link href="/forgot-password" className="inline-flex min-h-11 items-center underline underline-offset-4">Pedir otro enlace</Link>}</form>}
-    <Link href="/login" className="mt-6 inline-flex min-h-11 items-center text-sm text-text-3 underline underline-offset-4">Volver a la pantalla de acceso</Link>
-  </GlassCard></main></div>;
+  const request = mode === 'request';
+  return <Room figure="keeping" title={<>Cambia la clave. <b>Lo tuyo, no.</b></>} text="Tus respuestas y tu lectura quedan como estaban." note={BOUNDARY}>
+    <h1>{request ? <>Recuperar <b>el acceso</b></> : <>Elegir una <b>contraseña nueva</b></>}</h1>
+    <p>{request ? 'Te mandamos un enlace para que elijas otra contraseña.' : 'Que tenga 8 caracteres o más y que no la uses en otro lado.'}</p>
+    {done ? <div className="crossroads">
+      <Notice>{request ? 'Si existe una cuenta con ese email, vas a recibir un enlace. Revisá también la carpeta de spam.' : 'Tu contraseña quedó actualizada. Ya podés seguir usando Umbra.'}</Notice>
+      <Link href={request ? '/login' : '/dashboard'} className={buttonClass()}>{request ? 'Volver a entrar' : 'Ir a Hoy'}</Link>
+    </div> : <form onSubmit={submit}>
+      {request
+        ? <Input type="email" label="Email" required autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} />
+        : <>
+          <Input type="password" label="Nueva contraseña" required autoComplete="new-password" minLength={8} value={password} onChange={event => setPassword(event.target.value)} />
+          <Input type="password" label="Repetir nueva contraseña" required autoComplete="new-password" minLength={8} value={confirmation} onChange={event => setConfirmation(event.target.value)} />
+        </>}
+      {error && <Notice error>{error}</Notice>}
+      <Button type="submit" loading={loading} disabled={!ready}>{request ? 'Mandarme el enlace' : 'Guardar nueva contraseña'}</Button>
+    </form>}
+    <div className="crossroads">
+      {!request && !ready && <Link href="/forgot-password" className="text-act">Pedir otro enlace</Link>}
+      {!done && <Link href="/login" className="text-act">Volver a la pantalla de acceso</Link>}
+    </div>
+  </Room>;
 }

@@ -38,7 +38,7 @@ it('reviews the current episode before comparing, then drops the reminder on an 
   fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
   expect(await screen.findByRole('slider')).toBeVisible();
   expect(JSON.parse(api.mock.calls[2][1].body).previousAnswer.selectedIds).toEqual(['action']);
-  fireEvent.click(screen.getByRole('button', { name: 'Elegir el punto medio' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Punto medio' }));
   expect(screen.getByRole('slider')).toHaveAttribute('aria-valuetext', 'Un margen parecido');
   expect(localStorage.getItem('umbra-onboarding')).not.toContain('diapositivas');
   act(() => useOnboardingStore.getState().bindUser('second-user'));

@@ -83,3 +83,14 @@ describe('free questions in the offline case', () => {
     expect(needsPause('Me gustaría probar otra actividad')).toBe(false);
   });
 });
+
+it('answers the offer of Hoy with the first step of that activity and its sources', () => {
+  const context = sampleContext('unreviewed');
+  for (const area of sampleAreas()) for (const action of area.actions) {
+    const message = `Ayudame a empezar con esta actividad: ${action.title}.`;
+    const reply = splitReply(answerSample(message, context, true, 'guide').content);
+    expect(reply.text).toContain(action.microGoals[0].text);
+    expect(reply.ids).toEqual(area.sources);
+    expect(splitReply(answerSample(message, context, false, 'guide').content).ids).toEqual([]);
+  }
+});

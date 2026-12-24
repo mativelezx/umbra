@@ -58,7 +58,7 @@ export class NotFoundError extends Error {
 }
 
 export class MlUnavailableError extends Error {
-  constructor(public userMessage: string = 'El módulo de análisis no está disponible.') {
+  constructor(public userMessage: string = 'El análisis no está disponible.') {
     super('ml_unavailable');
     this.name = 'MlUnavailableError';
   }

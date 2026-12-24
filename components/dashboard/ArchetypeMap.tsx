@@ -3,7 +3,7 @@
 import { useState, useEffect, useId, useRef } from 'react';
 import { X } from '@phosphor-icons/react';
 import { ArchetypePrint } from './ArchetypePrint';
-import styles from './DashboardExperience.module.css';
+import styles from './Profile.module.css';
 import { ARCHETYPE_INFO } from '@/types';
 import type { Archetype } from '@/types';
 import { ARCHETYPE_COMPARE } from '@/lib/dimensions/archetype-compare';
@@ -27,19 +27,9 @@ export function ArchetypeMap({ userArchetype }: ArchetypeMapProps) {
   const [selected, setSelected] = useState<Archetype | null>(null);
 
   return (
-    <section className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h2 className="mt-1 font-heading font-semibold text-2xl not-italic text-text-1 md:text-3xl">
-            Explorá otros arquetipos
-          </h2>
-        </div>
-        <p className="max-w-xs font-body text-sm text-text-3">
-          Son figuras simbólicas. Tocá una para leer sus diferencias, sin compararte con otras personas.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+    <section className={styles.figures}>
+      <p>Son personajes, no tipos de persona. Tocá uno para leer en qué se diferencia del tuyo.</p>
+      <div>
         {ARCHETYPE_ORDER.map((key) => (
           <ArchetypeTile
             key={key}
@@ -79,11 +69,7 @@ function ArchetypeTile({ archetype, isUser, onClick }: ArchetypeTileProps) {
       data-current={isUser || undefined}
     >
       <ArchetypePrint archetype={archetype} />
-      {isUser && <span>Tu lectura</span>}
-      <h3>{info.name}</h3>
-      <p className="font-body text-xs leading-relaxed text-text-3">
-        {compare.motto}
-      </p>
+      <span><b>{info.name}</b>{compare.motto}{isUser && <em>En tu lectura</em>}</span>
     </button>
   );
 }
@@ -125,63 +111,25 @@ function CompareDrawer({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-violet-400/30 bg-white p-0 text-text-1 backdrop:bg-text-1/30 md:inset-0 md:m-auto md:rounded-2xl"
+      className="window"
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative"
-      >
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onClose}
-          className="absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-full text-text-3 transition-colors hover:bg-violet-400/10 hover:text-violet-200"
-          aria-label="Cerrar comparación"
-        >
-          <X size={18} weight="bold" />
-        </button>
-
-        <div className="flex flex-col gap-6 p-7 md:p-10">
-          <header className="flex flex-col gap-2 pr-10">
-            <h2 id={titleId} className="font-heading font-semibold text-3xl not-italic text-text-1 md:text-4xl">
-              {otherInfo.name}
-            </h2>
-            <p className="font-body text-sm normal-case tracking-normal text-text-3">
-              {isSelf ? 'Arquetipo de tu lectura' : `${userInfo.name} y ${otherInfo.name}`}
-            </p>
-            <p className="font-body text-sm not-italic text-violet-200">
-              {otherCompare.motto}
-            </p>
-          </header>
-
-          <DrawerRow label="Qué lo mueve" body={otherCompare.drivenBy} />
-          <DrawerRow label="En el día a día" body={otherCompare.everyday} />
-          <DrawerRow label="Su mayor fuerza" body={otherCompare.strength} />
-          <DrawerRow label="Su sombra" body={otherCompare.shadow} />
-
-          <div className="rounded-lg border border-violet-400/30 bg-violet-400/5 p-5">
-            <p className="font-body text-sm normal-case tracking-normal text-violet-200">
-              {isSelf ? 'Vos mismo' : `Frente a ${userInfo.name}`}
-            </p>
-            <p className="mt-2 font-heading font-semibold text-lg not-italic leading-snug text-text-1 md:text-xl">
-              {vsYou}
-            </p>
-          </div>
-        </div>
+      <header>
+        <h2 id={titleId}>{otherInfo.name}</h2>
+        <button ref={closeRef} type="button" onClick={onClose} aria-label="Cerrar comparación"><X size={20} /></button>
+      </header>
+      <div className={styles.compare}>
+        <p>{isSelf ? 'La figura de tu lectura' : `${userInfo.name} y ${otherInfo.name}`}</p>
+        <blockquote>{otherCompare.motto}</blockquote>
+        <dl>
+          <div><dt>Qué lo mueve</dt><dd>{otherCompare.drivenBy}</dd></div>
+          <div><dt>En el día a día</dt><dd>{otherCompare.everyday}</dd></div>
+          <div><dt>Su mayor fuerza</dt><dd>{otherCompare.strength}</dd></div>
+          <div><dt>Su sombra</dt><dd>{otherCompare.shadow}</dd></div>
+          <div><dt>{isSelf ? 'En esta lectura' : `Frente a ${userInfo.name}`}</dt><dd>{vsYou}</dd></div>
+        </dl>
       </div>
     </dialog>
-  );
-}
-
-function DrawerRow({ label, body }: { label: string; body: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <p className="font-body text-sm normal-case tracking-normal text-text-3">
-        {label}
-      </p>
-      <p className="font-body text-sm leading-relaxed text-text-2">{body}</p>
-    </div>
   );
 }

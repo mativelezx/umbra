@@ -1,3 +1,4 @@
+import { aspectNames } from '@/lib/assessment/answer-highlights';
 import { BFI2S_DOMAINS, extractSelfReport } from '@/lib/assessment/bfi2s';
 import { personalSources } from '@/lib/onboarding/sources';
 import { readReflection } from './reflection';
@@ -9,6 +10,23 @@ export const sourceNames: Record<SourceKind, string> = {
   metaphor: 'Una imagen que elegiste', import: 'Texto de otra IA', legacy: 'Registro anterior',
   report: 'Tus respuestas al cuestionario',
 };
+
+/** The short name of an answer, as printed on every source tag. */
+export function sourceTag(id: string) {
+  return id === 'BFI' ? 'Cuestionario' : 'Resp. ' + Number(id.slice(1));
+}
+
+/** A choice is stored with quotation marks and separators for the prompt, and
+ * the questionnaire with the names of its published key. On screen a choice
+ * reads as a sentence and each aspect goes by the name it has everywhere
+ * else; what the person wrote stays untouched. */
+export function readableAnswer({ kind, answer }: PersonalSource) {
+  if (kind === 'report') return BFI2S_DOMAINS.reduce((text, { key, label }) => text.replace(label, aspectNames[key]), answer);
+  if (kind === 'writing' || kind === 'import' || kind === 'legacy') return answer;
+  const join = (mark: string) => (_: string, first: string) => mark + first.toLocaleLowerCase('es');
+  const text = answer.replaceAll('"', '').replace(/ > (.)/g, join(', después ')).replace(/ — (.)/g, join(': '));
+  return kind === 'choice' ? text.replace(/, (.)/g, join(', ')) : text;
+}
 
 /** The same projection feeds the owner's UI and every generative task.
  * Only bounded excerpts and validated fields cross the client boundary. */
@@ -47,6 +65,12 @@ export function contextForOwner(row: { id: string; updated_at: string; input_tex
 export function activeReflection(context: PersonalContext) {
   const r = context.reflection;
   return r && (r.review === 'explore' || r.review === 'unreviewed') ? r : null;
+}
+
+/** The model proposes references. Only answers this person can open survive. */
+export function verifiedSources(ids: readonly string[], context: PersonalContext): string[] {
+  const known = new Set(citeableSources(context).map(source => source.id));
+  return [...new Set(ids)].filter(id => known.has(id)).slice(0, 3);
 }
 
 export function citeableSources(context: PersonalContext): PersonalSource[] {

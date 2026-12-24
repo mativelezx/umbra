@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { quotaResetPhrase } from '@/lib/chat/quota';
 import type { DevelopmentArea as Area } from '@/types';
 
 /** Both views use the same current-plan constraint, optimistic update and
@@ -44,7 +45,7 @@ export function useActivePlan() {
       if (!active) return;
       if (!user) {
         setLoadFailed(true);
-        setError('Volvé a iniciar sesión para ver tus actividades.');
+        setError('Volvé a entrar para ver tus actividades.');
         setLoading(false);
         return;
       }
@@ -114,13 +115,13 @@ export function useActivePlan() {
       setAreas(data.data.areas);
     } catch (e) {
       const reason = e instanceof Error ? e.message : '';
-      setError(reason === 'session_expired' ? 'Tu sesión venció. Volvé a ingresar para pedir el plan.'
+      setError(reason === 'session_expired' ? 'Tu sesión venció. Volvé a entrar para pedir el plan.'
         : reason === 'consent_required' ? 'Revisá el consentimiento antes de pedir un plan.'
         : reason === 'invalid_plan'
         ? areas ? 'El nuevo plan llegó incompleto. Conservamos el anterior y tus marcas.'
           : 'La IA devolvió un plan que no pudimos verificar. Podés volver a pedirlo o empezar con la práctica de Hoy.'
         : reason === 'rate_limited' || reason === 'budget_exceeded'
-        ? 'Llegaste al límite de generación. Podés seguir con las actividades disponibles o volver a Hoy.'
+        ? `Llegaste al límite de uso de hoy. Se renueva ${quotaResetPhrase()}. Mientras tanto podés seguir con las actividades que ya tenés.`
         : areas ? 'No pudimos renovar el plan. Tus actividades anteriores siguen disponibles.'
         : 'No pudimos crear el plan. Podés volver a intentarlo o hacer una práctica libre en Hoy.');
     } finally {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { Check, Path, Target } from '@phosphor-icons/react';
+import { Path, Target } from '@phosphor-icons/react';
 import { comparison } from '@/lib/onboarding/contrast';
 import styles from './ComparisonPicker.module.css';
 
@@ -28,24 +28,20 @@ export function ComparisonPicker({ value, onChange, disabled = false }: {
   return <div className={styles.picker}>
     {groups.map(({ title, Icon, labels, selected }, i) =>
       <fieldset key={title} disabled={disabled}>
-        <legend><Icon size={17} aria-hidden="true" />{title}</legend>
-        <div>{labels.map((label, index) =>
-          <label key={label}>
-            <input type="radio" name={id + i} checked={!single && selected === Boolean(index)}
-              onChange={() => i === 0 ? choose(Boolean(index), result) : choose(act, Boolean(index))} />
-            <span>{label}<Check size={16} aria-hidden="true" /></span>
-          </label>)}</div>
+        <legend><Icon size={20} aria-hidden="true" />{title}</legend>
+        <div>{labels.map((label, index) => <label key={label} className="pick">
+          <input type="radio" className="hit" name={id + i} checked={!single && selected === Boolean(index)}
+            onChange={() => i === 0 ? choose(Boolean(index), result) : choose(act, Boolean(index))} />{label}
+        </label>)}</div>
       </fieldset>)}
-    <button className={styles.skip} type="button" aria-pressed={single} disabled={disabled}
+    <button className="chip" type="button" aria-pressed={single} disabled={disabled}
       onClick={() => {
         setAct(null); setResult(null);
         onChange(single ? null : 'single');
-      }}>
-      <span aria-hidden="true">{single && <Check size={15} />}</span>No tengo otra ocasión para comparar
-    </button>
-    <p aria-live="polite" className={styles.summary} data-ready={!!summary}>
+      }}>No tengo otra ocasión para comparar</button>
+    <p aria-live="polite" data-said={!!summary || undefined}>
       {single ? 'Seguimos con la situación que ya contaste.' : summary ??
-        (act !== null ? 'Falta elegir cómo fue el resultado.' : result !== null ? 'Falta elegir qué hiciste.' : 'Podés elegir una respuesta en cada fila.')}
+        (act !== null ? 'Falta elegir cómo fue el resultado.' : result !== null ? 'Falta elegir qué hiciste.' : 'Elegí una respuesta en cada fila.')}
     </p>
   </div>;
 }

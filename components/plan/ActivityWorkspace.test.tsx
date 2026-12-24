@@ -15,14 +15,14 @@ function Example() {
 describe('Focused activities', () => {
   it('reports the checked steps of each activity and updates the count after returning', async () => {
     render(<Example />);
-    expect(screen.getByRole('button', { name: /abrir caminar/i })).toHaveAccessibleDescription('0 de 1 pasos completados');
+    expect(screen.getByRole('button', { name: /abrir caminar/i })).toHaveAccessibleDescription('0 de 1 pasos');
     fireEvent.click(screen.getByRole('button', { name: /abrir caminar/i }));
     expect(screen.getByRole('heading', { name: 'Caminar' })).toHaveFocus();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Anotar un detalle' }));
     fireEvent.click(screen.getByRole('button', { name: /volver a actividades/i }));
     await waitFor(() => expect(screen.getByRole('button', { name: /abrir caminar/i })).toHaveFocus());
-    expect(screen.getByRole('button', { name: /abrir caminar/i })).toHaveAccessibleDescription('1 de 1 pasos completados');
-    expect(screen.getByRole('button', { name: /abrir escribir/i })).toHaveAccessibleDescription('0 de 1 pasos completados');
+    expect(screen.getByRole('button', { name: /abrir caminar/i })).toHaveAccessibleDescription('La hiciste');
+    expect(screen.getByRole('button', { name: /abrir escribir/i })).toHaveAccessibleDescription('0 de 1 pasos');
   });
   it('opens the chosen activity and retains checked steps when returning', async () => {
     render(<Example />);

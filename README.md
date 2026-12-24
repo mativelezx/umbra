@@ -6,16 +6,20 @@ Trabajo Final de Graduación de Ingeniería en Software, Universidad Siglo 21. E
 
 La [aplicación](https://umbra-sigma.vercel.app) y la [presentación](https://umbra-sigma.vercel.app/defensa) utilizan el caso ficticio de Ana. La cuenta preparada se entrega por separado. No ingreses información privada en la demostración.
 
-La presentación permite recorrer el [guion breve](https://umbra-sigma.vercel.app/defensa?ritmo=breve#1) o el completo. La tecla **H** abre los controles para cambiar de guion y acceder al [PDF de las diapositivas](https://umbra-sigma.vercel.app/defensa.pdf) y al [video del recorrido](https://umbra-sigma.vercel.app/defensa-recorrido.mp4). La tecla **M** abre el índice con los ocho anexos.
+La interfaz publicada es posterior a la entrega del escrito. La versión entregada corresponde a la revisión `8b02d22` y se conserva en [umbra-entrega.vercel.app](https://umbra-entrega.vercel.app). Los motivos del cambio están en las [decisiones 029 a 033](docs/DECISIONS.md).
 
-1. Ana dibuja al volver a casa y le cuesta mostrar el cuaderno. En la respuesta 8 cuenta que acordó salir a dibujar con una amiga. En **Perfil** se pueden leer las ocho respuestas, abrir otras explicaciones y revisar las fuentes.
-2. En **Tu cuestionario**, desplegá responsabilidad y elegí **Ver el cálculo**. Las seis respuestas, con las inversiones correspondientes, suman 20. Su promedio es 3,33 sobre 5.
-3. En **Chat**, buscá «retomar el dibujo». Abrí la conversación y el detalle de sus fuentes. La respuesta guardada diferencia salir a dibujar con alguien de decidir cuándo mostrar lo dibujado.
+[Umbra por dentro](https://umbra-sigma.vercel.app/por-dentro) muestra la misma aplicación con un panel al costado que indica qué hace cada componente: el código, la base, Claude o el modelo propio. El panel observa los pedidos; no cambia las respuestas ni guarda los textos. También se abre con el ícono de cuatro círculos de la barra superior.
+
+La presentación tiene una [versión sin 3D](https://umbra-sigma.vercel.app/defensa/liviana) para equipos sin aceleración gráfica. La tecla **L** alterna entre las dos, **F** abre la pantalla completa, **V** reproduce la grabación de la demostración y un número seguido de **Enter** lleva a esa pantalla. El [PDF](https://umbra-sigma.vercel.app/defensa/Umbra-presentacion.pdf) tiene una página por cada paso.
+
+1. Ana dibuja al volver a casa y le cuesta mostrar el cuaderno. En la respuesta 8 cuenta que acordó salir a dibujar con una amiga. En **Perfil**, la solapa **Tu entrevista** muestra las ocho respuestas, la idea que salió de ellas y otra explicación posible.
+2. En **Tu cuestionario**, abrí **Hábitos y tareas** («responsabilidad» en el cuestionario) y elegí **Ver el cálculo**. Las seis respuestas, con las inversiones correspondientes, suman 20. Su promedio es 3,33 sobre 5.
+3. En **Chat**, elegí **Solo mi mensaje** y pedí un paso para retomar el dibujo. Después tocá **Probar con mi historia**: la misma pregunta se responde con el contexto autorizado y las dos respuestas quedan lado a lado. **De dónde salió** abre las respuestas citadas.
 4. En **Actividades**, elegí **Compartir un dibujo ese sábado**, marcá un paso y volvé a cargar la página. Podés desmarcarlo al terminar. En **Informe** se descarga el PDF personal.
 
-La [vista de práctica](https://umbra-sigma.vercel.app/interior) permite recorrer el ejemplo preparado sin tener una cuenta. En la pantalla 15 de la presentación, **Ensayar sin conexión** abre ese caso sin solicitudes a servicios externos. Una conversación nueva con el servicio conectado puede dar otra respuesta.
+La [vista de práctica](https://umbra-sigma.vercel.app/interior) permite recorrer el ejemplo preparado sin tener una cuenta. Una conversación nueva con el servicio conectado puede dar otra respuesta.
 
-Para generar un ejemplo autónomo usá `node scripts/export-interior.mjs /ruta/existente/Umbra-interior.html`. Los comandos y las pruebas de la presentación se detallan en la [guía de la defensa](scripts/defense/README.md).
+Para llevar la aplicación entera en un solo archivo que abre sin conexión usá `node scripts/export-app.mjs /ruta/existente/Umbra.html`. Para llevar solo la cuenta de Ana, `node scripts/export-interior.mjs /ruta/existente/Umbra-interior.html`. La presentación que acompañó la entrega se genera con `pnpm defense:export`; sus comandos y pruebas están en [scripts/defense](scripts/defense/README.md).
 
 ## Componentes
 
@@ -98,7 +102,7 @@ No ejecutar entrenamiento, `make clean` o `dvc repro` para grabar la demo: puede
 
 | Componente | Evidencia del prototipo |
 |---|---|
-| Aplicación web | 608 pruebas en 86 archivos con Vitest. Control de tipos y lint aprobados. |
+| Aplicación web | 713 pruebas en 104 archivos con Vitest. Control de tipos y lint aprobados. La versión entregada con la tesis tenía 608 en 86. |
 | Servicio de análisis | 37 pruebas con Python 3.12, incluida la codificación de dos textos con los pesos de DistilBERT. |
 | Procedimientos experimentales | 10 pruebas de traducción y 15 de PersonText con datos de ensayo. El [registro agregado](artifacts/audits/persontext-retraining-2026-09-08/verification.json) documenta el recálculo de 110 métricas y 15 intervalos. |
 | Recorrido publicado | Consentimiento, ocho respuestas, análisis, cuestionario completo, lectura, chat, guardado de pasos y descarga de informe en el navegador con cuentas ficticias. |

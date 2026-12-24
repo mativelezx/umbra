@@ -150,6 +150,7 @@ it('carries a supported proposal from analysis through the independent questionn
   }), inputTokens: 100, outputTokens: 82 });
   const analyzed = await analyze(request('analyze', { mode: 'dynamic', sessionId }));
   expect(analyzed.status).toBe(200);
+  expect(analyzed.headers.get('server-timing')).toMatch(/^model;dur=\d+, claude;dur=\d+$/);
   expect((await analyzed.json()).data.profileId).toEqual(profileId);
   expect(current().analysis_raw).toMatchObject({ reflection: { kind: 'model', review: 'unreviewed', sources: ['R1', 'R2'] } });
   expect((await saveReport(request('self-report', {

@@ -2,15 +2,28 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { ChatCircle, DownloadSimple, Eye, FolderSimple } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/Button';
+import { Notice } from '@/components/ui/Notice';
+import { Tick } from '@/components/ui/Tick';
+import { Room } from '@/components/layout/Room';
 import { t } from '@/lib/i18n/dict';
-import { WritingRoom } from '@/components/onboarding/WritingRoom';
 import {
   CONSENT_VERSION_V2,
   CONSENT_LOCALE_V2,
   CONSENT_TEXT_V2_ES_AR,
 } from '@/lib/consent/text-v2-es-AR';
 import { computeConsentTextHash } from '@/lib/consent/text-v1-es-AR';
+import styles from './consent.module.css';
+
+// A reading aid. What the person accepts is the complete text below it.
+const BRIEF = [
+  [FolderSimple, 'Se guarda', 'lo que escribís: tus respuestas, tu lectura, tus conversaciones y tus actividades.'],
+  [ChatCircle, 'Lo lee una IA', 'de Anthropic para responderte. Puede equivocarse.'],
+  [Eye, 'Lo puede ver', 'el responsable del proyecto, para mantenimiento y soporte.'],
+  [DownloadSimple, 'Te lo podés llevar', 'o pedir que se borre tu cuenta, cuando quieras.'],
+] as const;
 
 export default function ConsentPage() {
   const router = useRouter();
@@ -57,57 +70,22 @@ export default function ConsentPage() {
     }
   }
 
-  return (
-    <WritingRoom name="Consentimiento" art="laguna" className="consent-page">
-      <div className="mb-6 mt-8">
-        <h1 className="text-balance text-3xl font-bold text-text-1 md:text-4xl">
-          {t('consent.title')}
-        </h1>
-        <p className="mt-4 max-w-2xl text-pretty font-body text-lg leading-relaxed text-text-2">
-          {t('consent.subtitle')}
-        </p>
-      </div>
-
-      <div role="region" aria-label="Información sobre el consentimiento" tabIndex={0} className="mb-8 max-h-[60vh] overflow-y-auto rounded-2xl bg-white p-6 md:p-8">
-        <article className="whitespace-pre-wrap font-body text-sm leading-relaxed text-text-2">{CONSENT_TEXT_V2_ES_AR}</article>
-      </div>
-
-      <form onSubmit={onSubmit} className="flex flex-col gap-5">
-        <label className="group flex cursor-pointer items-start gap-3 rounded-xl border border-violet-400/15 bg-umbra-fog/30 p-4 transition-[border-color,background-color] duration-150 hover:border-violet-400/30 hover:bg-umbra-fog/50">
-          <input
-            type="checkbox"
-            checked={accepted}
-            onChange={(e) => setAccepted(e.target.checked)}
-            required
-            className="mt-1 h-5 w-5 cursor-pointer accent-violet-400"
-          />
-          <span className="text-pretty font-body text-sm leading-relaxed text-text-1 transition-colors duration-150 group-hover:text-text-1">
-            {t('consent.accept_label')}
-          </span>
-        </label>
-
-        <label className="group flex cursor-pointer items-start gap-3 rounded-xl border border-violet-400/15 bg-umbra-fog/30 p-4 transition-[border-color,background-color] duration-150 hover:border-violet-400/30 hover:bg-umbra-fog/50">
-          <input
-            type="checkbox"
-            checked={researchOptIn}
-            onChange={(e) => setResearchOptIn(e.target.checked)}
-            className="mt-1 h-5 w-5 cursor-pointer accent-violet-400"
-          />
-          <span className="text-pretty font-body text-sm leading-relaxed text-text-2 transition-colors duration-150 group-hover:text-text-1">
-            {t('consent.research_label')}
-          </span>
-        </label>
-
-        {error && (
-          <div role="alert" className="rounded-md border border-accent-rose/30 bg-accent-rose/10 px-4 py-3 font-body text-sm text-accent-rose">
-            {error}
-          </div>
-        )}
-
-        <Button type="submit" loading={loading} disabled={!accepted} size="lg">
-          {t('consent.cta')}
-        </Button>
-      </form>
-    </WritingRoom>
-  );
+  return <Room figure="deciding" history={accepted} wide title={accepted ? <>Con tu sí, <b>empezamos.</b></> : <>Sin tu sí, <b>no empieza nada.</b></>}>
+    <h1>Tus datos, <b>tus reglas</b></h1>
+    <p>{t('consent.subtitle')}</p>
+    <ul className={styles.brief}>{BRIEF.map(([Icon, lead, rest]) => <li key={lead}>
+      <span aria-hidden="true"><Icon size={21} /></span><p><b>{lead}</b> {rest}</p>
+    </li>)}</ul>
+    <h2 className={styles.whole}>El texto completo</h2>
+    <div role="region" aria-label="Información sobre el consentimiento" tabIndex={0} className={styles.text}>
+      <article>{CONSENT_TEXT_V2_ES_AR}</article>
+    </div>
+    <form onSubmit={onSubmit}>
+      <Tick checked={accepted} onChange={e => setAccepted(e.target.checked)} required>{t('consent.accept_label')}</Tick>
+      <Tick checked={researchOptIn} onChange={e => setResearchOptIn(e.target.checked)}>{t('consent.research_label')}</Tick>
+      {error && <Notice error>{error}</Notice>}
+      <Button type="submit" loading={loading} disabled={!accepted}>{t('consent.cta')}</Button>
+    </form>
+    <div className="crossroads"><Link href="/recorrido" prefetch={false} className="text-act">Prefiero probar sin guardar nada</Link></div>
+  </Room>;
 }

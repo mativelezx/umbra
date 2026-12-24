@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { ChatShell } from './ChatShell';
 import { WorkspaceViews } from '@/components/layout/WorkspaceViews';
 import { sampleContext } from '@/lib/demo/interior';
+import { DEMO_BIG_FIVE, DEMO_JUNG_FUNCTIONS } from '@/lib/demo/seed';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({refresh:vi.fn()}), usePathname: () => '/chat' }));
 
@@ -76,7 +77,8 @@ it.each([
   ['empty completion', event({ type: 'done' })],
 ])('shows a recoverable failure for %s instead of an apparently completed answer', async (_name, body) => {
   setupChat(() => sse(body));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Se cortó la conexión');
+  expect(await screen.findByRole('alert')).toHaveTextContent('No llegó la respuesta. Tu pregunta sigue acá.');
+  expect(screen.getByRole('button', { name: 'Intentar de nuevo' })).toBeEnabled();
   expect(screen.queryByText('Respuesta parcial')).not.toBeInTheDocument();
   expect(screen.getByText('Texto ficticio para probar una conversación.')).toBeInTheDocument();
   expect(screen.getByRole('textbox', { name: 'Tu mensaje' })).toBeEnabled();
@@ -96,11 +98,13 @@ it('accepts completed text and sends its conversation id with the following mess
 });
 
 it.each([
-  ['rate_limited', 429, 'Alcanzaste tu cupo diario'],
-  ['session_expired', 401, 'Tu sesión en esta conversación expiró'],
+  ['rate_limited', 429, 'Llegaste al límite de uso de hoy. Se renueva'],
+  ['session_expired', 401, 'Tu sesión se cerró. Volvé a entrar'],
 ])('explains %s without leaving a streaming placeholder', async (error, status, message) => {
   setupChat(() => Response.json({ error }, { status }));
   expect(await screen.findByRole('alert')).toHaveTextContent(message);
+  // The question goes back to the composer, so nothing has to be typed twice.
+  expect(screen.getByRole('textbox', { name: 'Tu mensaje' })).toHaveValue('Texto ficticio para probar una conversación.');
   expect(screen.getByRole('textbox', { name: 'Tu mensaje' })).toBeEnabled();
 });
 
@@ -114,6 +118,20 @@ it('ignores a late response after the user starts a new conversation', async () 
   expect(screen.queryByText('Texto tardío que no pertenece a esta conversación.')).not.toBeInTheDocument();
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   expect(screen.getByRole('textbox', { name: 'Tu mensaje' })).toBeEnabled();
+});
+
+it('keeps what is written when the history is turned off or on', () => {
+  const fetchMock = vi.fn(async () => Response.json({ data:{conversations:[]} }));
+  vi.stubGlobal('fetch',fetchMock);
+  render(<WorkspaceViews><ChatShell profile={{ firstName:'Ana', archetype:'sage', context:sampleContext('unreviewed') }} /></WorkspaceViews>);
+  const input = screen.getByRole('textbox',{name:'Tu mensaje'});
+  fireEvent.change(input,{target:{value:'Una pregunta a medio escribir'}});
+  for (const name of ['Solo mi mensaje','Con mi historia']) {
+    fireEvent.click(screen.getByRole('radio',{name}));
+    expect(screen.getByRole('radio',{name})).toBeChecked();
+    expect(input).toHaveValue('Una pregunta a medio escribir');
+  }
+  expect(fetchMock).not.toHaveBeenCalled();
 });
 
 it('carries one unsent draft between Hoy and Chat only for the same profile version', async () => {
@@ -155,9 +173,59 @@ it('rechecks ownership when returning to a chat and forgets a rejected conversat
   expect(input()).toHaveValue('Segunda pregunta');
   allowed = false;
   shell.rerender(show(true));
-  await screen.findByText('No pudimos abrir esta conversación.');
+  await screen.findByText(/No pudimos abrir esta conversación\./);
   expect(input()).toHaveValue('');
   expect(screen.queryByText('Conversación recuperada.')).not.toBeInTheDocument();
   shell.rerender(show(false));
   expect(requests).toEqual(['/api/chat','/api/chat/conversations/owned','/api/chat/conversations/owned']);
+});
+
+it('retries an unanswered question once, without repeating it in the thread', async () => {
+  let attempt = 0;
+  const fetchMock = setupChat(() => attempt++
+    ? sse(event({ type: 'start', conversationId: 'qa' }) + event({ type: 'text', chunk: 'Ahora sí.' }) + event({ type: 'done' }))
+    : sse(event({ type: 'error', message: 'provider_failed' })));
+  fireEvent.click(await screen.findByRole('button', { name: 'Intentar de nuevo' }));
+  expect(await screen.findByText('Ahora sí.')).toBeInTheDocument();
+  expect(screen.getAllByText('Texto ficticio para probar una conversación.')).toHaveLength(1);
+  expect(fetchMock.mock.calls.filter(([url]) => url === '/api/chat')).toHaveLength(2);
+});
+
+it('keeps the earlier answer out when a failed comparison is tried again', async () => {
+  const context = sampleContext('unreviewed');
+  const reply = (chunk: string) => sse(event({ type: 'start', conversationId: 'qa' }) + event({ type: 'text', chunk }) + event({ type: 'done' }));
+  const replies = [() => reply('Una respuesta general.\n\nBase de Umbra · solo mensaje'), () => sse(event({ type: 'error', message: 'stream_error' })), () => reply('Con lo que contaste.')];
+  const bodies: Array<{ fresh?: boolean; useContext?: boolean }> = [];
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    if (url !== '/api/chat') return Response.json({ data: { conversations: [] } });
+    bodies.push(JSON.parse(String(init?.body)));
+    return replies[bodies.length - 1]();
+  }));
+  render(<ChatShell profile={{ firstName: 'Ana', archetype: 'creator', bigFive: DEMO_BIG_FIVE, jungFunctions: DEMO_JUNG_FUNCTIONS, context }} />);
+  fireEvent.click(screen.getByRole('radio', { name: /solo mi mensaje/i }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'Tu mensaje' }), { target: { value: 'Una pregunta ficticia.' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Enviar mensaje' }));
+  fireEvent.click(await screen.findByRole('button', { name: /probar con mi historia/i }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Intentar de nuevo' }));
+  expect(await screen.findByText('Con lo que contaste.')).toBeInTheDocument();
+  expect(bodies.map(({ fresh, useContext }) => ({ fresh, useContext }))).toEqual([
+    { fresh: undefined, useContext: false }, { fresh: true, useContext: true }, { fresh: true, useContext: true },
+  ]);
+});
+
+it('offers a new chat when the previous one closed after 45 minutes', async () => {
+  let attempt = 0;
+  const fetchMock = setupChat(() => attempt++
+    ? sse(event({ type: 'start', conversationId: 'nuevo' }) + event({ type: 'text', chunk: 'Seguimos acá.' }) + event({ type: 'done' }))
+    : Response.json({ error: 'conversation_closed' }, { status: 409 }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('se cerró después de 45 minutos sin mensajes');
+  fireEvent.click(screen.getByRole('button', { name: 'Seguir en un chat nuevo' }));
+  expect(await screen.findByText('Seguimos acá.')).toBeInTheDocument();
+  const last = (fetchMock.mock.calls as unknown as Array<[string, RequestInit]>).filter(([url]) => url === '/api/chat').at(-1)!;
+  expect(JSON.parse(String(last[1].body)).conversationId).toBeUndefined();
+});
+
+it('warns about a low allowance only when the server reports it', async () => {
+  setupChat(() => sse(event({ type: 'start', conversationId: 'qa', quota: .12 }) + event({ type: 'text', chunk: 'Respuesta.' }) + event({ type: 'done' })));
+  expect(await screen.findByText(/Te queda poco uso por hoy/)).toHaveTextContent('Se renueva');
 });

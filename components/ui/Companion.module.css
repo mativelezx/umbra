@@ -1,0 +1,16 @@
+.picker { min-width:0; border:0; padding:0; margin:0; }
+.picker legend { padding:0 0 6px; font-size:20px; font-weight:620; letter-spacing:-.03em; }
+.picker p { max-width:44ch; margin-bottom:22px; font-size:15.5px; line-height:1.42; color:var(--muted-ink); }
+.picker > div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px 10px; }
+.picker label { position:relative; display:grid; justify-items:center; gap:9px; font-size:15px; color:var(--muted-ink); cursor:pointer; }
+.picker label > :global(.fauna-seal) { width:min(100%,84px); height:auto; aspect-ratio:1; }
+.picker label:has(:checked) { color:var(--ink); font-weight:620; }
+.picker input:checked + :global(.fauna-seal) { outline:2.5px solid var(--ink); outline-offset:3px; }
+.picker input:focus-visible + :global(.fauna-seal) { outline:2.5px dashed var(--ink); outline-offset:4px; }
+.picker label > svg { position:absolute; top:-3px; right:calc(50% - min(50%,42px) - 3px); padding:5px; width:28px; height:28px; border-radius:50%; background:var(--umbra); color:#fff; box-shadow:0 0 0 3px var(--paper); }
+@media (prefers-reduced-motion:no-preference) {
+  .picker label > :global(.fauna-seal) { transition:transform .35s var(--quick); }
+  .picker label:hover > :global(.fauna-seal) { transform:scale(1.06); }
+  .picker label > svg { animation:pop .35s both var(--quick); }
+}
+@keyframes pop { from { transform:scale(0) rotate(-40deg); } }

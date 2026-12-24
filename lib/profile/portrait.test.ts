@@ -7,6 +7,7 @@ import { portraitSample, at, firstWriting, lastWriting } from '@/lib/onboarding/
 import { exampleTurns } from '@/lib/demo/context-case';
 import {
   interests, energyLabels, portraitStep, nextPortraitStep, endings, bonds, decisions, images, portraitClosing, timeSpent, energy, wishes,
+  optionFigures, portraitTopicOf, portraitTopics, portraitView, seedBond, seedOpening,
 } from '@/lib/onboarding/portrait';
 import { buildClosingPrompt } from '@/lib/prompts/portrait-closing';
 import { connectionSources, createReflection, readReflection } from './reflection';
@@ -81,6 +82,40 @@ describe('portrait interview', () => {
     expect(links.map(r => r.sources)).toEqual([['R2','R4'],['R6','R7']]);
     expect(createReflection(turns,newText,null)).toEqual(links[0]);
     expect(readReflection({reflection:links[0]}, personalSources(newText))).toEqual(links[0]);
+  });
+});
+
+describe('the topic and the light of each question', () => {
+  it('finds the topic of every question a person may have been asked, and of nothing else', () => {
+    for (let i = 0; i < portraitTopics.length; i++) expect(portraitTopicOf(portraitStep(i).prompt)).toBe(i);
+    for (const ending of Object.values(endings)) expect(portraitTopicOf(ending)).toBe(7);
+    // The image explained with a note leaves the default last question.
+    expect(portraitTopicOf(portraitClosing({ type: 'metaphor', questionId: images.id, selectedId: 'fork', answeredAt: at, context: 'solo algunos días' }).prompt)).toBe(7);
+    expect(portraitTopicOf(seedOpening.prompt)).toBe(2);
+    expect(portraitTopicOf(seedBond.prompt)).toBe(3);
+    for (const other of ['', '¿Qué hiciste?', wishes.prompt.toUpperCase(), 'constructor']) expect(portraitTopicOf(other)).toBe(-1);
+  });
+
+  it('repeats the answer in the words of the option and never adds a reading', () => {
+    const said = (index: number, answer: OnboardingAnswer | null) => portraitView(sample[index].question, answer);
+    expect(said(0, null)).toEqual({ question: wishes.id, figure: 'wishing' });
+    expect(said(0, closed(wishes, ['make'])).said).toBe('Crear algo');
+    expect(said(0, closed(wishes, ['make', 'rest'])).said).toBe('Crear algo y descansar');
+    expect(said(1, { type: 'polarity', questionId: energy.id, value: 25, answeredAt: at }).said).toBe('Más a solas');
+    expect(said(5, { type: 'ranking', questionId: decisions.id, orderedIds: ordered, answeredAt: at }).said).toBe('Lo que me entusiasma');
+    expect(said(6, { type: 'metaphor', questionId: images.id, selectedId: 'fork', answeredAt: at })).toEqual({ question: images.id, figure: 'forking', said: 'Dos caminos' });
+    // Free text is acknowledged, never quoted or summarised by the scene.
+    expect(said(2, typed(sample[2], firstWriting)).said).toBe('Con tus palabras');
+    expect(said(2, typed(sample[2], '   ')).said).toBeUndefined();
+  });
+
+  it('shows the topic again when the answer belongs to another question', () => {
+    expect(portraitView(sample[3].question, closed(wishes, ['make']))).toEqual({ question: bonds.id, figure: portraitTopics[3].figure });
+  });
+
+  it('has a scene for every option', () => {
+    const options = [...interests, ...bonds.options, ...timeSpent.options, ...images.cards];
+    for (const { id } of options) expect(optionFigures[id]).toBeTruthy();
   });
 });
 

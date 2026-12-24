@@ -1,10 +1,12 @@
-# Defensa de Umbra
+# Presentación que acompañó la entrega
 
-La ruta pública [defensa](https://umbra-sigma.vercel.app/defensa) abre un HTML autocontenido. La compilación local y Vercel lo generan con Node 24 y las dependencias bloqueadas del proyecto. Bricolage Grotesque, los iconos Phosphor, las ilustraciones y la copia de React del caso ficticio se incluyen en el archivo. La versión para el aula funciona desde el disco. Usá **F** para pantalla completa, **M** para el índice, **D** para el caso ficticio y **P** para pausar el movimiento.
+Esta carpeta genera la presentación que se publicó con el código el 14 de diciembre de 2026. La de la defensa oral es otra: sus archivos están en `public/defensa/` y se abren en [/defensa](https://umbra-sigma.vercel.app/defensa).
 
-Los enlaces a la cuenta, los materiales externos y las fuentes bibliográficas requieren conexión. «Ensayar sin conexión» abre el caso ficticio de Ana. Conserva las ocho preguntas y respuestas, las 30 elecciones del cuestionario, la lectura y las seis actividades del ensayo con cuenta. En el chat local, «¿Y lo que escribí?» recupera la respuesta guardada y permite abrir los dos fragmentos citados. Las demás consultas usan ejemplos y reglas locales. El ensayo funciona sin llamar al modelo ni guardar el progreso. La cuenta real requiere iniciar sesión. El sitio ofrece [el PDF](https://umbra-sigma.vercel.app/defensa.pdf) y [el recorrido grabado](https://umbra-sigma.vercel.app/defensa-recorrido.mp4). El PDF y el video son copias de la revisión de diciembre. Revisalos si cambia la aplicación o la exposición.
+El resultado es un HTML autocontenido que se genera con Node 24 y las dependencias bloqueadas del proyecto. Bricolage Grotesque, los iconos Phosphor, las ilustraciones y la copia de React del caso ficticio se incluyen en el archivo. La versión para el aula funciona desde el disco. Usá **F** para pantalla completa, **M** para el índice, **D** para el caso ficticio y **P** para pausar el movimiento.
 
-El [guion breve](https://umbra-sigma.vercel.app/defensa?ritmo=breve#1) recorre 21 pantallas en unos 26 minutos y medio. El completo organiza 30 pantallas en 35 minutos. Son tiempos de ensayo. **H** permite cambiar de guion y **M** abre el índice con las 38 pantallas, incluidos los ocho anexos. Los números de página remiten al escrito de 103 hojas, cuya portada va sin numerar.
+Los enlaces a la cuenta, los materiales externos y las fuentes bibliográficas requieren conexión. «Ensayar sin conexión» abre el caso ficticio de Ana. Conserva las ocho preguntas y respuestas, las 30 elecciones del cuestionario, la lectura y las seis actividades del ensayo con cuenta. En el chat local, «¿Y lo que escribí?» recupera la respuesta guardada y permite abrir los dos fragmentos citados. Las demás consultas usan ejemplos y reglas locales. El ensayo funciona sin llamar al modelo ni guardar el progreso. La cuenta real requiere iniciar sesión.
+
+El guion breve (`?ritmo=breve#1`) recorre 21 pantallas en unos 26 minutos y medio. El completo organiza 30 pantallas en 35 minutos. Son tiempos de ensayo. **H** permite cambiar de guion y **M** abre el índice con las 38 pantallas, incluidos los ocho anexos. Los números de página remiten al escrito de 103 hojas, cuya portada va sin numerar.
 
 ## Reproducir desde la raíz del repositorio
 
@@ -12,10 +14,10 @@ El [guion breve](https://umbra-sigma.vercel.app/defensa?ritmo=breve#1) recorre 2
 pnpm install --frozen-lockfile
 pnpm defense:export
 node scripts/defense/verify.mjs
-PLAYWRIGHT_BASE_URL=https://umbra-sigma.vercel.app UMBRA_OFFLINE_DEFENSE="$PWD/public/defensa.html" pnpm exec playwright test e2e/defense.spec.ts --workers=1
+PLAYWRIGHT_BASE_URL=https://umbra-sigma.vercel.app UMBRA_OFFLINE_DEFENSE="$PWD/artifacts/defensa-anterior.html" pnpm exec playwright test e2e/defense.spec.ts --workers=1
 ```
 
-El segundo comando genera `public/defensa.html`. En la prueba sin conexión, la URL base evita que se inicie un servidor de desarrollo. La prueba abre el archivo local y bloquea el tráfico web. Para probar la versión publicada, omití la variable `UMBRA_OFFLINE_DEFENSE`.
+El segundo comando genera `artifacts/defensa-anterior.html`. En la prueba sin conexión, la URL base evita que se inicie un servidor de desarrollo. La prueba abre el archivo local y bloquea el tráfico web. Sin la variable `UMBRA_OFFLINE_DEFENSE`, esa prueba se omite.
 
 ## Comprobaciones con el servicio conectado
 

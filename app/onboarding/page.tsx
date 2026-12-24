@@ -1,8 +1,7 @@
 'use client';
 
-import { WritingRoom } from '@/components/onboarding/WritingRoom';
-
 import { useState } from 'react';
+import { Room } from '@/components/layout/Room';
 import { DynamicFlow } from '@/components/onboarding/DynamicFlow';
 import { CartaForm } from '@/components/onboarding/CartaForm';
 import { ModeSelector, type OnboardingEntryMode } from '@/components/onboarding/ModeSelector';
@@ -15,8 +14,9 @@ type Stage = 'mode-select' | 'flow' | 'seed-copy' | 'seed-verify' | 'assessment'
 export default function OnboardingPage() {
   const { user, loading } = useAuth();
   const isDemo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
-  if (!isDemo && loading) return <p role="status" className="p-6 text-text-2">Verificando tu sesión...</p>;
-  if (!isDemo && !user) return <p role="status" className="p-6 text-text-2">Iniciá sesión para continuar con tu perfil.</p>;
+  if (!isDemo && (loading || !user)) return <Room figure="entering" history={false} title={<>Un momento, <b>ya entramos.</b></>}>
+    <p role="status">{loading ? 'Verificando tu sesión…' : 'Entrá a tu cuenta para empezar la entrevista.'}</p>
+  </Room>;
   return <OnboardingContent key={isDemo ? 'demo' : user?.id} />;
 }
 
@@ -48,12 +48,7 @@ function OnboardingContent() {
   }
 
   if (stage === 'seed-copy') {
-    return (
-      <WritingRoom art="lechuza" name="Tu texto" className="seed-page"><SeedFromChatgptFlow
-        onSeeded={handleSeeded}
-        onBack={handleBackToModeSelect}
-      /></WritingRoom>
-    );
+    return <SeedFromChatgptFlow onSeeded={handleSeeded} onBack={handleBackToModeSelect} />;
   }
 
   if (stage === 'seed-verify' && seededSessionId) {
@@ -66,15 +61,11 @@ function OnboardingContent() {
   }
 
   if (stage === 'assessment' && profileId) {
-    return <main className="questionnaire-page"><SelfReportForm profileId={profileId} onContinue={() => setStage('carta')} /></main>;
+    return <SelfReportForm profileId={profileId} onContinue={() => setStage('carta')} />;
   }
 
   if (stage === 'carta' && profileId) {
-    return (
-      <WritingRoom art="salto" name="Carta al futuro" className="letter-page">
-        <CartaForm profileId={profileId} />
-      </WritingRoom>
-    );
+    return <CartaForm profileId={profileId} />;
   }
 
   return <DynamicFlow onComplete={handleComplete} />;
