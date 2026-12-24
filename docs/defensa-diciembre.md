@@ -34,7 +34,7 @@ La entrada del cuestionario no entrena el modelo ni corrige sus predicciones. La
 
 - `/interior` reúne Hoy, Actividades, Chat, Perfil, Informe y Cuenta. Las marcas, el historial y la elección de avatar se mantienen en la memoria del ejemplo mientras se navega. Recargar reinicia el caso. Las referencias se limitan a los datos preparados de Ana. El chat de esta ruta elige respuestas con reglas locales.
 - `/recorrido` permite explorar ocho temas con formatos de respuesta distintos. Las asociaciones de la prueba local comparan elecciones estructuradas. La escritura libre de la entrevista se deja fuera de esas reglas.
-- `/ejemplo` usa el caso de Juli para observar cómo cambia una propuesta al contrastar dos situaciones. En los dos recorridos cortos se puede elegir o escribir una pregunta. Se indica la pregunta preparada que se pudo relacionar con el texto. Si ninguna coincide, se aclara el límite.
+- `/guia` reúne de dónde salen las ideas de Umbra, con sus fuentes: el cuestionario Big Five, las preguntas de Jung y las actividades.
 
 
 La ruta pública `/cuestionario` comparte el formulario, las frases, la clave y las tarjetas con `/assessment`. Exige confirmar la mayoría de edad y la participación voluntaria antes de responder. Calcula en el navegador. No guarda respuestas en una cuenta, en `localStorage` ni en `sessionStorage`. Tampoco las envía a la IA o al módulo ML. Al elegir un tema se abre una propuesta preescrita, independiente del promedio. Borrar y salir descarta el estado. No se traspasan respuestas a la versión guardada.
@@ -112,6 +112,7 @@ A pedido del autor, la interfaz de los ADR-029 a 033 reemplazó a la que acompa�
 | Qué cambia | Pantallas, textos, ilustraciones, comparación de dos respuestas, etiquetas de origen, `/por-dentro` y la presentación de `/defensa`. |
 | Qué no cambia | Base de datos, permisos por cuenta, consentimiento, revisión de riesgo, módulo de aprendizaje automático, modelos de Claude y límites diarios. |
 | Qué recibe Claude de otra forma | En el chat y la lectura, la «propuesta del motor» pasa a llamarse «propuesta de la entrevista». En las actividades, el pedido suma los identificadores de las respuestas que las sostienen. |
+| Política de privacidad | Se corrigió un dato: decía que no se había verificado la recuperación de una copia, y se probó con dos cuentas ficticias. No cambian los compromisos ni el texto de consentimiento. |
 | Modo de datos | Producción, con dos cuentas ficticias. Sin datos de otras personas y sin migraciones. |
 | Pruebas | Vitest, tipos, lint y Playwright en computadora y celular, con la demostración y sin ella. En una dirección previa, con las dos cuentas: 39 aperturas de pantalla sin errores, la demostración completa con dos mensajes y una entrevista de ocho respuestas con los dos modelos. |
 | Vuelta atrás | Promover en Vercel el despliegue de la versión entregada. No toca la base. La interfaz anterior mostraría como texto la marca «Base de Umbra · solo mensaje» de los mensajes nuevos que no citaron. |
