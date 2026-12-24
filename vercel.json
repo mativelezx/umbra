@@ -4,6 +4,7 @@
   "buildCommand": "pnpm build",
   "installCommand": "pnpm install --frozen-lockfile",
   "regions": ["iad1"],
+  "git": { "deploymentEnabled": { "interfaz-nueva": false } },
   "headers": [
     {
       "source": "/(.*)",
