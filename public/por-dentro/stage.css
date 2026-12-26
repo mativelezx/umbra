@@ -22,3 +22,5 @@ noscript p { padding: 40px; font-size: 18px; }
   body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) var(--height, 46%); }
   body[data-panel="closed"] { --height: 0px; }
 }
+/* When it is low as well, half a screen is not enough for either: they take turns. */
+@media (max-width: 899px) and (max-height: 520px) { body { --height: 100%; } }

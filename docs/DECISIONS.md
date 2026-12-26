@@ -473,7 +473,7 @@ del corpus es responsabilidad de DVC (ADR-026).
 **Context**: En la defensa hay que poder ver qué hizo el código, qué trajo la base, qué redactó Claude y qué estimó el modelo propio, mientras ocurre. Una extensión del navegador no sirve: la presentación se hace en una computadora de la universidad, donde no se puede instalar nada. Meter esa explicación en cada pantalla ensuciaría la aplicación para quien la usa.
 **Decision**:
 - `/por-dentro?ver=/chat` abre la aplicación real en un marco y, al lado, un panel. Son archivos sueltos en `public/por-dentro`, sin dependencias, separados del paquete de la aplicación.
-- La página mira qué pedido sale y cómo termina, y la pantalla abierta. No cambia pedidos ni respuestas, no guarda nada y no lee lo que se escribió: solo señales (con o sin historia, resultado, qué respuestas se citaron). `lib/inside/*.test.ts` lo comprueba.
+- La página mira qué pedido sale y cómo termina, y la pantalla abierta. No cambia pedidos ni respuestas y no guarda nada. Revisa la respuesta mientras pasa para saber qué se citó, y al panel le llegan solo señales (con o sin historia, resultado, qué respuestas se citaron), nunca un texto. `lib/inside/*.test.ts` lo comprueba.
 - El orden de los pasos está escrito a partir de las rutas de `app/api`. El panel mide lo que puede ver: cuándo empieza y termina cada pedido, y los tres momentos que informa el chat. `POST /api/analyze` agrega `Server-Timing` con lo que tardaron el modelo y Claude, sin textos ni resultados.
 - `X-Frame-Options` pasa de `DENY` a `SAMEORIGIN` para que la aplicación se pueda mostrar en su propio marco. Otro sitio sigue sin poder enmarcarla.
 - El acceso está en la barra de la cuenta, en ventanas de 1024 px o más. Dentro del marco se oculta.
@@ -493,3 +493,17 @@ del corpus es responsabilidad de DVC (ADR-026).
 **Consequences**:
 - Un mensaje con dos borradores tarda alrededor del doble y usa el doble de cupo.
 - Una cita comprobada sigue siendo eso: la respuesta existe en la entrevista. No prueba que la interpretación sea cierta.
+
+## ADR-035 — Que una falla de alrededor no parezca otra cosa ni deje sin aplicación
+**Status**: Accepted (2026-12-26). Sale de dos auditorías independientes hechas antes de la defensa. Posterior a la entrega de la tesis.
+**Decision**:
+- Si el clasificador de riesgo contesta que hay crisis pero gravedad «none», la revisión se considera fallida y el mensaje no sigue. Antes pasaba.
+- Si la base no contesta al reservar cupo, el chat responde 503 `storage_unavailable`. Antes decía que se había terminado el cupo. En los dos casos no se llama a Claude.
+- El control de consentimiento repite la lectura una vez antes de mandar a la página de aceptación. Si vuelve a fallar, no deja seguir.
+- `/por-dentro` abre la aplicación aunque no llegue el archivo que la observa. Con menos de 600 px de alto la dibuja más chica, para que la historia siga al lado del chat.
+- Recargar en la pantalla de ingreso conserva la página a la que la persona iba.
+- `/defensa` baja los dos videos enteros al abrir y avisa cuando ya no necesita internet. La tecla L comprueba la otra versión antes de cambiar.
+**Quedan para después**:
+- `lib/supabase/middleware.ts` usa `get/set/remove`: si la sesión ocupa más de una cookie, al renovarla se pierde una parte. Hay que pasar a `getAll/setAll`.
+- Dos pestañas con el mismo plan pueden pisarse. El plan se guarda entero.
+- El control de citas comprueba que la fuente exista y que lo entrecomillado sea textual, no que una cifra dicha en prosa coincida con el cuestionario.

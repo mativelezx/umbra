@@ -120,3 +120,29 @@ test('the workspace opens it on the same screen and a reload keeps it', async ({
   await expect(app(page).getByRole('tab').first()).toBeVisible();
   await expect(title(page)).toHaveText((await open.getAttribute('aria-label'))!);
 });
+
+test('the app opens even if the file that watches it never arrives', async ({ page }) => {
+  await page.route('**/por-dentro/hook.js', route => route.abort());
+  await page.goto('/por-dentro?ver=/recorrido');
+  await expect(app(page).getByRole('heading').first()).toBeVisible();
+  await expect(title(page)).toHaveText('El recorrido sin cuenta');
+});
+
+test('in a low window the app is drawn smaller, with the story still beside the chat', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 450 });
+  await page.goto('/por-dentro?ver=/interior');
+  await app(page).getByRole('link', { name: 'Chat', exact: true }).or(app(page).getByRole('button', { name: 'Chat', exact: true })).first().click();
+  await app(page).getByRole('button', { name: 'Solo mi mensaje' }).or(app(page).getByRole('radio', { name: 'Solo mi mensaje' })).first().click();
+  await expect(app(page).getByText('Hoja en blanco')).toBeVisible();
+});
+
+test('reloading the sign-in page keeps where the person was going', async ({ page }) => {
+  await page.goto('/por-dentro?ver=/login');
+  await expect(app(page).getByRole('button', { name: 'Entrar', exact: true })).toBeVisible();
+  await app(page).locator('body').evaluate(() => { window.location.href = '/recorrido'; });
+  await expect(page).toHaveURL(/ver=\/recorrido$/);
+  await app(page).locator('body').evaluate(() => { window.location.href = '/login'; });
+  await expect(app(page).getByRole('button', { name: 'Entrar', exact: true })).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/ver=\/recorrido$/);
+});

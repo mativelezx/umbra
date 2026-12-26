@@ -66,9 +66,8 @@ export async function runSafetyPipeline(
   if (classifier.is_crisis) {
     // Max severity from regex + classifier
     const severity = maxSeverity(regex.severity, classifier.severity);
-    if (severity === 'low' || severity === 'med' || severity === 'high') {
-      throw new CrisisDetected(severity, regex.hits);
-    }
+    // "Crisis" with severity "none" contradicts itself: the review did not work, so the message does not go on.
+    throw new CrisisDetected(severity === 'none' ? 'classifier_error' : severity, regex.hits);
   }
 
   return { safe: true, regex, classifier, sampled };

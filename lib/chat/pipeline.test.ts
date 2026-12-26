@@ -83,6 +83,17 @@ describe('semántica de falla cerrada (fail-closed) del pipeline completo', () =
     ).rejects.toBeInstanceOf(TypeError);
   });
 
+  it('si el clasificador se contradice (crisis, pero sin gravedad), frena como revisión fallida', async () => {
+    vi.doMock('./classifier', () => ({
+      classifyViaClaude: vi.fn(async () => ({ is_crisis: true, severity: 'none', reasoning: 'ficticio' })),
+    }));
+    const { runSafetyPipeline } = await import('./pipeline');
+
+    await expect(
+      runSafetyPipeline({ message: 'Quiero retomar el dibujo este sábado.', sampleRate: 1 }),
+    ).rejects.toMatchObject({ name: 'CrisisDetected', severity: 'classifier_error' });
+  });
+
   it('si el clasificador responde con crisis, lanza CrisisDetected con la severidad máxima', async () => {
     vi.doMock('./classifier', () => ({
       classifyViaClaude: vi.fn(async () => ({

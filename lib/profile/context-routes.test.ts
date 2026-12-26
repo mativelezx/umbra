@@ -273,6 +273,20 @@ it('writes once more when the check rejects the first draft, and shows and saves
     p_estimated_input: charges[0].p_est_input + charges[1].p_est_input, p_actual_cost_cents: 2, p_estimated_cost_cents: 2 });
 });
 
+it('tells a database failure apart from an exhausted allowance, and generates in neither case', async () => {
+  for (const [reviewError, answer, status, error] of [
+    [null, { data: [{ allowed: false }] }, 429, 'rate_limited'], [null, { data: null, error: { message: 'down' } }, 503, 'storage_unavailable'],
+    ['storage_unavailable', { data: [{ allowed: true }] }, 503, 'storage_unavailable'],
+  ] as const) {
+    if (reviewError) db.review.mockRejectedValueOnce(new Error(reviewError));
+    db.rpc.mockResolvedValue(answer);
+    const res = await chat(request('chat', { conversationId: conversation, message, profileVersion: at }));
+    expect(res.status).toBe(status);
+    expect(await res.json()).toEqual({ ok: false, error });
+  }
+  expect(db.generate).not.toHaveBeenCalled();
+});
+
 it('does not write a second draft without allowance for it', async () => {
   db.rpc.mockResolvedValueOnce({ data: [{ allowed: true }] }).mockResolvedValueOnce({ data: [{ allowed: false }] });
   simulated(reply);

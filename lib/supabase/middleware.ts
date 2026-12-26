@@ -69,12 +69,15 @@ export async function updateSession(req: NextRequest) {
     CONSENT_REQUIRED_PREFIXES.some((p) => pathname.startsWith(p)) &&
     pathname !== '/consent'
   ) {
-    const { data: consent } = await supabase
+    const read = () => supabase
       .from('consent_records')
       .select('id')
       .eq('user_id', user.id)
       .limit(1)
       .maybeSingle();
+    let { data: consent, error } = await read();
+    // One failed read must not send someone who already accepted back to the consent page.
+    if (error) ({ data: consent, error } = await read());
 
     if (!consent) {
       return NextResponse.redirect(new URL('/consent', req.url));

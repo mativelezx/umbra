@@ -210,6 +210,7 @@ export async function POST(req: Request) {
         { status: 451 },
       );
     }
+    if (e instanceof Error && e.message === 'storage_unavailable') return Response.json({ ok: false, error: 'storage_unavailable' }, { status: 503 });
     console.error('[chat] unexpected pipeline error', e);
     return Response.json({ ok: false, error: 'internal' }, { status: 500 });
   }
@@ -243,7 +244,7 @@ export async function POST(req: Request) {
   async function reserve(instructions: string) {
     const estInput = Math.ceil((instructions.length + fullPrompt.length) / 3) + 120;
     const estCostCents = costUsdCents(model, estInput, estOutput);
-    const { data: charge } = await service.rpc('charge_rate_limit', {
+    const { data: charge, error } = await service.rpc('charge_rate_limit', {
       p_user_id: userId,
       p_day: today,
       p_est_input: estInput,
@@ -252,12 +253,14 @@ export async function POST(req: Request) {
       p_daily_token_cap: DAILY_TOKEN_CAP,
       p_daily_cost_cap_cents: DAILY_COST_CAP_CENTS,
     });
+    if (error) return null;
     const row = Array.isArray(charge) ? charge[0] : charge;
     if (row?.allowed) drafts.push({ estInput, estCostCents, input: estInput, output: estOutput });
     return row;
   }
 
   const chargeRow = await reserve(system);
+  if (chargeRow === null) return Response.json({ ok: false, error: 'storage_unavailable' }, { status: 503 });
   if (!chargeRow?.allowed) {
     return Response.json({ ok: false, error: 'rate_limited' }, { status: 429 });
   }

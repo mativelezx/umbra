@@ -16,6 +16,8 @@ export async function reviewInput(service: ReturnType<typeof createEdgeServiceCl
     p_daily_token_cap: Number(process.env.DAILY_TOKEN_CAP ?? 15000),
     p_daily_cost_cap_cents: Number(process.env.DAILY_COST_CAP_CENTS ?? 200),
   });
-  if (error || !(Array.isArray(data) ? data[0] : data)?.allowed) throw new RateLimitError(86400);
+  // The database not answering is not the person running out of allowance. Neither goes on.
+  if (error) throw new Error('storage_unavailable');
+  if (!(Array.isArray(data) ? data[0] : data)?.allowed) throw new RateLimitError(86400);
   return runSafetyPipeline({ ...input, sampleRate: 1 });
 }

@@ -42,6 +42,30 @@ test('every key has its picture and nothing else is asked for', async ({ page })
   expect(problems).toEqual([]);
 });
 
+test('once it says everything is saved, it goes on without a connection', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'The room has Chrome; WebKit here does not play this video');
+  test.setTimeout(70_000);
+  await page.goto('/defensa/liviana');
+  await ready(page);
+  await expect(page.locator('#estado')).toHaveText('Todo guardado: ya no necesita internet', { timeout: 40_000 });
+  await context.setOffline(true);
+  // The other version is out of reach: it says so and stays, instead of leaving the room without a presentation.
+  await page.keyboard.press('l');
+  await expect(page.locator('#aviso')).toBeVisible();
+  await expect(page).toHaveURL(/\/defensa\/liviana/);
+  await page.keyboard.press('v');
+  await expect(page.locator('#cine video')).toHaveAttribute('src', /^blob:/);
+  await page.keyboard.press('v');
+  for (const key of ['3', '7', 'Enter']) await page.keyboard.press(key);
+  await expect(page.locator('#fotos img.ya[src$="/37-0.webp"]')).toBeVisible();
+  // With the menu open, an arrow closes it and does not move the screen behind it.
+  await page.keyboard.press('r');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('#menu')).toBeHidden();
+  expect(await page.evaluate(() => window.UMBRA?.n)).toBe(36);
+  await context.setOffline(false);
+});
+
 test('the addresses that came with the submitted version still lead somewhere', async ({ request }) => {
   for (const [old, now] of [['/defensa.pdf', '/defensa/Umbra-presentacion.pdf'], ['/defensa.html', '/defensa'], ['/defensa-recorrido.mp4', '/defensa/material/demo-respaldo.mp4']]) {
     const response = await request.get(old);

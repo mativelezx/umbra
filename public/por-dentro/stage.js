@@ -1,10 +1,12 @@
 // Puts the app and the panel side by side. The app runs in its own frame, the same as always:
 // this page only watches the requests it makes and which screen is open. It never writes to it.
-import { install } from './hook.js';
+// The observer is optional: if its file does not arrive, the panel stays still and the app opens the same.
+let install = () => false;
+const observer = import('./hook.js').then(m => { install = m.install; }, () => {});
 
 const $ = id => document.getElementById(id);
 const app = $('app'), panel = $('panel'), slot = $('slot'), opener = $('opener');
-const queue = [], LIMIT = 80, MIN_WIDTH = 1104, narrow = matchMedia('(max-width: 899px)');
+const queue = [], LIMIT = 80, MIN_WIDTH = 1104, MIN_HEIGHT = 600, narrow = matchMedia('(max-width: 899px)');
 let listener = null, load = 0, last = '', chat = null, returned = 0, chosen = false;
 
 function send(m) {
@@ -65,16 +67,17 @@ function watch() {
     const v = currentScreen(), key = [v.path, v.section, v.idea].join('|');
     if (key === last) return;
     last = key;
-    // Reloading brings back the same screen.
-    history.replaceState(null, '', '/por-dentro?ver=' + encodeURIComponent(v.path).replaceAll('%2F', '/'));
+    // Reloading brings back the same screen. From the sign-in page, the one the person was going to.
+    if (v.path !== '/login') history.replaceState(null, '', '/por-dentro?ver=' + encodeURIComponent(v.path).replaceAll('%2F', '/'));
     send({ kind: 'screen', ...v, load, t: Date.now() });
   } catch { /* the page is changing right now: the next look will find it */ }
 }
 
-// The app needs about 1100 px to look the way it does on a computer. If they do not fit, it is drawn a little smaller.
+// The app needs about 1100 × 600 px to look the way it does on a computer, with the story beside the chat.
+// If they do not fit, it is drawn a little smaller.
 function fit() {
-  const width = slot.clientWidth, height = slot.clientHeight, exact = width / MIN_WIDTH;
-  const scale = window.innerWidth >= 900 && exact < 1 && exact >= .78 ? exact : 1;
+  const width = slot.clientWidth, height = slot.clientHeight, exact = Math.min(width / MIN_WIDTH, height / MIN_HEIGHT);
+  const scale = window.innerWidth >= 900 && exact < 1 && exact >= .74 ? exact : 1;
   app.style.width = width / scale + 'px'; app.style.height = height / scale + 'px';
   app.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
 }
@@ -109,6 +112,6 @@ else {
   // In a narrow window the panel covers half of the app, the sign-in button included: it waits closed until someone opens it.
   narrow.addEventListener('change', () => { if (!chosen) place(!narrow.matches); });
   addEventListener('resize', fit); place(!narrow.matches);
-  app.src = destination();
-  setInterval(watch, 200);
+  // It has to be in place before the app makes its first request, but the app does not wait for it more than this.
+  Promise.race([observer, new Promise(done => setTimeout(done, 4000))]).then(() => { app.src = destination(); setInterval(watch, 200); });
 }

@@ -102,7 +102,7 @@ No ejecutar entrenamiento, `make clean` o `dvc repro` para grabar la demo: puede
 
 | Componente | Evidencia del prototipo |
 |---|---|
-| Aplicación web | 713 pruebas en 104 archivos con Vitest. Control de tipos y lint aprobados. La versión entregada con la tesis tenía 608 en 86. |
+| Aplicación web | 721 pruebas en 104 archivos con Vitest. Control de tipos y lint aprobados. La versión entregada con la tesis tenía 608 en 86. |
 | Servicio de análisis | 37 pruebas con Python 3.12, incluida la codificación de dos textos con los pesos de DistilBERT. |
 | Procedimientos experimentales | 10 pruebas de traducción y 15 de PersonText con datos de ensayo. El [registro agregado](artifacts/audits/persontext-retraining-2026-09-08/verification.json) documenta el recálculo de 110 métricas y 15 intervalos. |
 | Recorrido publicado | Consentimiento, ocho respuestas, análisis, cuestionario completo, lectura, chat, guardado de pasos y descarga de informe en el navegador con cuentas ficticias. |
