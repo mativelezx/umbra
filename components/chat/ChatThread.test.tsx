@@ -10,11 +10,12 @@ const reply = (id: string, content: string) => ({ id, role: 'assistant' as const
 const cited = reply('a1', attributedReply('Con lo que contaste.', ['R3', 'R8'], context));
 const alone = reply('a2', 'Solo con tu mensaje.' + basisMark('isolated'));
 
-it('leaves out a line of dashes the model draws between two paragraphs', () => {
-  render(<ChatThread messages={[user('q1'), reply('a1', 'Una idea.\n\n---\n\nY una pregunta.' + basisMark('isolated'))]} context={context} />);
+it('leaves out the marks a model draws around words and between paragraphs', () => {
+  render(<ChatThread messages={[user('q1'), reply('a1', 'Una idea.\n\n---\n\nAlguien *retoma* algo, **sin apuro**.\n\n***\n\nY 2 * 3 * 4.' + basisMark('isolated'))]} context={context} />);
   expect(screen.getByText('Una idea.')).toBeInTheDocument();
-  expect(screen.getByText('Y una pregunta.')).toBeInTheDocument();
-  expect(screen.queryByText('---')).not.toBeInTheDocument();
+  expect(screen.getByText('Alguien retoma algo, sin apuro.')).toBeInTheDocument();
+  expect(screen.getByText('Y 2 * 3 * 4.')).toBeInTheDocument();
+  expect(screen.queryByText(/^(?:---|\*+)$/)).not.toBeInTheDocument();
 });
 
 describe('the same question answered with both settings', () => {

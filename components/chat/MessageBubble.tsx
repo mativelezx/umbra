@@ -54,8 +54,10 @@ export function MessageBubble({ role, content, streaming = false, context, expan
   const isUser = role === 'user';
   // A reference supplied in a user message must stay plain text.
   const parsed = isUser ? null : splitReply(content);
-  // A model may draw a line of dashes between ideas; the paragraphs already separate them.
-  const paragraphs = isUser ? [content] : (parsed?.text ?? content).trim().split(/\n{2,}/)
+  // The prompt asks for plain prose, but a model may still mark a word with asterisks.
+  const prose = (parsed?.text ?? content).replace(/(\*{1,3})([^*\s](?:[^*\n]*[^*\s])?)\1/g, '$2');
+  // It may also draw a line of dashes between ideas; the paragraphs already separate them.
+  const paragraphs = isUser ? [content] : prose.trim().split(/\n{2,}/)
     .filter((text, index) => !index || !/^(?:-{3,}|\*{3,}|_{3,})$/.test(text.trim()));
   const sources = parsed && context && parsed.version === Date.parse(context.updatedAt)
     ? citeableSources(context).filter(source => parsed.ids.includes(source.id)) : [];
@@ -111,7 +113,7 @@ export function MessageBubble({ role, content, streaming = false, context, expan
         {onRepeat && <button type="button" className={styles.repeat} onClick={onRepeat}>
           <ArrowsClockwise size={16} aria-hidden="true" />{repeatWithHistory ? 'Probar con mi historia' : 'Probar sin mi historia'}
         </button>}
-        <CopyReply text={parsed?.text ?? content} />
+        <CopyReply text={prose} />
       </div>}
       {parsed && !streaming && parsed.ids.length > 0 && expanded && (current ?
           <DetailRail id={id} title="Fuentes de esta respuesta" close={() => {
