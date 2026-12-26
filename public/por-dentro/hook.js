@@ -85,6 +85,7 @@ export function install(w, notify) {
           let e; try { e = JSON.parse(part.slice(6)); } catch { continue; }
           if (e.type === 'start') report(id, type, 'stream');
           else if (e.type === 'status' && e.step === 'checking') report(id, type, 'control');
+          else if (e.type === 'status' && e.step === 'rewriting') report(id, type, 'again');
           else if (e.type === 'text' && typeof e.chunk === 'string') {
             text += e.chunk;
             if (!started && e.chunk.trim()) { started = true; report(id, type, 'text', { citations: citations(text) }); }

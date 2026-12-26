@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 import { Check } from '@phosphor-icons/react';
 
-export type ReplyStep = 'reviewing' | 'writing' | 'checking';
+export type ReplyStep = 'reviewing' | 'writing' | 'checking' | 'rewriting';
 
 const labels: Record<ReplyStep, string> = {
   reviewing: 'Revisando tu mensaje',
   writing: 'Escribiendo',
   checking: 'Comprobando las citas',
+  rewriting: 'Escribiendo de nuevo',
 };
 
 /** Every step reflects an event of the request. There is no simulated
@@ -19,7 +20,11 @@ export function ReplyProgress({ step, citations }: { step: ReplyStep; citations:
     const timer = setTimeout(() => setSlow(true), 20_000);
     return () => clearTimeout(timer);
   }, []);
-  const steps: ReplyStep[] = citations ? ['reviewing', 'writing', 'checking'] : ['reviewing', 'writing'];
+  // A draft that fails the check is written once more: the same place in the row, with its own name.
+  const [again, setAgain] = useState(false);
+  useEffect(() => { if (step === 'rewriting') setAgain(true); }, [step]);
+  const writing: ReplyStep = again || step === 'rewriting' ? 'rewriting' : 'writing';
+  const steps: ReplyStep[] = citations ? ['reviewing', writing, 'checking'] : ['reviewing', 'writing'];
   const current = steps.indexOf(step);
   return <span className="reply-progress">
     <span role="status" className="sr-only">{labels[step]}…</span>

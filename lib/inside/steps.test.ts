@@ -38,6 +38,19 @@ describe('who does each job in the chat', () => {
     expect(v.closing).toBe('Infirió Claude, dos veces: al revisar el riesgo y al redactar.');
   });
 
+  it('tells when the first draft failed the check and Claude wrote it again', () => {
+    const marks: Mark[] = [['stream', 2000], ['control', 11000], ['again', 11100]];
+    const during = play('chat', { usesHistory: true }, ...marks);
+    expect(step(during, '¿Qué contesto?')).toMatchObject({ status: 'active', detail: 'La primera no pasó el control. La escribe de nuevo' });
+    expect(step(during, '¿Existe la cita?')?.status).toBe('waiting');
+    const after = play('chat', { usesHistory: true }, ...marks, ['control', 21000], ['end', 21400, { citations: ['R3'] }]);
+    expect(after.groups.map(group => group.time)).toEqual(['2,0 s', '19,0 s', '0,4 s']);
+    expect(step(after, '¿Qué contesto?')).toMatchObject({ status: 'done', detail: 'La primera no pasó el control. Esta es la segunda' });
+    expect(after.closing).toBe('Infirió Claude, tres veces: al revisar el riesgo y al redactar dos veces.');
+    const stopped = play('chat', { usesHistory: true }, ...marks, ['control', 21000], ['stopped', 21100, { status: 200, reason: 'invalid_attribution' }]);
+    expect(steps(stopped).filter(row => row.status === 'stopped').map(row => row.title)).toEqual(['¿Existe la cita?']);
+  });
+
   it('says so when an answer cites nothing', () => {
     const v = play('chat', { usesHistory: true }, ['stream', 1], ['control', 2], ['end', 3, { citations: [] }]);
     expect(step(v, '¿Existe la cita?')?.detail).toBe('Esta vez no citó ninguna respuesta');

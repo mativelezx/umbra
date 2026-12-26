@@ -36,6 +36,14 @@ describe('the panel only watches', () => {
     expect(signals[0]).toMatchObject({ type: 'chat', what: 'begin', data: { usesHistory: true } });
   });
 
+  it('reports each check and that the answer was written again', async () => {
+    const { w, signals, last } = appWindow(stream({ type: 'start' }, { type: 'status', step: 'checking' }, { type: 'status', step: 'rewriting' },
+      { type: 'status', step: 'checking' }, { type: 'text', chunk: 'Hola.' }, { type: 'done' }));
+    await w.fetch('/api/chat', post({ message: SECRET, useContext: true }));
+    await last();
+    expect(signals.map(signal => signal.what)).toEqual(['begin', 'stream', 'control', 'again', 'control', 'text', 'end']);
+  });
+
   it('ignores every request it does not explain', async () => {
     const { w, signals } = appWindow(async () => new Response('{}'));
     await w.fetch('/api/privacy/data', { method: 'DELETE' });

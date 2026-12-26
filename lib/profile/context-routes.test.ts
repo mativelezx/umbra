@@ -11,7 +11,7 @@ import { contextForOwner } from './context';
 type Row = Record<string, unknown>;
 const db = vi.hoisted(() => ({
   user: 'owner' as string | null, rows: {} as Record<string, Row[]>, concurrent: false,
-  review: vi.fn(), generate: vi.fn(), infer: vi.fn(), compose: vi.fn(), onWrite: vi.fn(), onRead: vi.fn(),
+  review: vi.fn(), generate: vi.fn(), infer: vi.fn(), compose: vi.fn(), onWrite: vi.fn(), onRead: vi.fn(), rpc: vi.fn(),
 }));
 vi.mock('@/lib/claude/client', () => ({ getModelId: () => 'example-model', claudeStream: db.generate, claudeText: db.compose }));
 vi.mock('@/lib/ml-client', () => ({ inferBigFive: db.infer, MlApiError: class extends Error {}, MlApiUnavailableError: class extends Error {} }));
@@ -21,7 +21,7 @@ vi.mock('@/lib/supabase/edge', () => {
   function client(privileged: boolean) {
     return {
       auth: { getUser: async () => ({ data: { user: db.user ? { id: db.user } : null } }) },
-      rpc: async () => ({ data: [{ allowed: true }] }),
+      rpc: db.rpc,
       from(table: string) {
         let verb = 'read', value: Row = {}, first = false, take = Infinity;
         const filters: [string, unknown][] = [];
@@ -93,6 +93,9 @@ function simulated(text: string, lateUpdate = false) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  db.generate.mockReset();
+  db.rpc.mockReset();
+  db.rpc.mockResolvedValue({ data: [{ allowed: true }] });
   db.user = 'owner';
   db.concurrent = false;
   db.rows = {
@@ -230,13 +233,54 @@ it('validates versioned sources before showing or saving any generated tokens an
 });
 
 it.each(['bad_ref', 'late_edit', 'invalid_json'])('does not release partial or stale provider text on %s', async condition => {
-  simulated(condition === 'invalid_json' ? reply : JSON.stringify({ reply, basis: 'reflection',
-    sources: condition === 'bad_ref' ? ['R2','R7'] : ['R2','R4'] }), condition === 'late_edit');
+  const draft = condition === 'invalid_json' ? reply : JSON.stringify({ reply, basis: 'reflection',
+    sources: condition === 'bad_ref' ? ['R2','R7'] : ['R2','R4'] });
+  simulated(draft, condition === 'late_edit');
+  // A rejected draft gets one more try. A profile edited meanwhile does not.
+  if (condition !== 'late_edit') simulated(draft);
   const wire = await (await chat(request('chat', { conversationId: conversation, message, profileVersion: at }))).text();
   expect(wire).toContain('"type":"error"');
   expect(wire).toContain(condition === 'late_edit' ? 'profile_changed' : 'invalid_attribution');
   expect(wire).not.toContain('Podrías preguntar');
   expect(db.rows.messages.at(-1)?.role).toBe('user');
+  expect(db.generate).toHaveBeenCalledTimes(condition === 'late_edit' ? 1 : 2);
+});
+
+it('writes once more when the check rejects the first draft, and shows and saves only the second', async () => {
+  const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  simulated(JSON.stringify({ reply: 'Escribiste «una frase que nunca escribió».', basis: 'profile', sources: ['R2'] }));
+  simulated(JSON.stringify({ reply, basis: 'reflection', sources: ['R2', 'R4'] }));
+  const wire = await (await chat(request('chat', { conversationId: conversation, message, profileVersion: at }))).text();
+  const events = wire.split('\n\n').filter(Boolean).map(line => JSON.parse(line.slice(6)) as Row);
+  expect(events.map(event => event.step ?? event.type)).toEqual(['start', 'checking', 'rewriting', 'checking', 'text', 'done']);
+  expect(wire).not.toContain('nunca escribió');
+  expect(db.rows.messages.filter(row => row.role === 'assistant').map(row => row.content)).toEqual([
+    'Idea anterior que decidiste dejar afuera.', expect.stringContaining(reply)]);
+  // The second request keeps every instruction and adds which rule failed, without the rejected text.
+  const [first, second] = db.generate.mock.calls.map(([options]) => options);
+  expect(second.prompt).toBe(first.prompt);
+  expect(second.system.startsWith(first.system)).toBe(true);
+  expect(second.system).toContain('había entre comillas palabras que no figuran');
+  expect(second.system).not.toContain('nunca escribió');
+  // The log says which rule failed and nothing about the person.
+  expect(warned.mock.calls).toEqual([['[chat] draft rejected, writing it again', 'quote']]);
+  warned.mockRestore();
+  // Both drafts were reserved beforehand and both are charged.
+  const charges = db.rpc.mock.calls.filter(([name]) => name === 'charge_rate_limit').map(([, row]) => row);
+  const [settled] = db.rpc.mock.calls.filter(([name]) => name === 'reconcile_rate_limit').map(([, row]) => row);
+  expect(charges).toHaveLength(2);
+  expect(settled).toMatchObject({ p_actual_input: 24, p_actual_output: 42, p_estimated_output: 2048,
+    p_estimated_input: charges[0].p_est_input + charges[1].p_est_input, p_actual_cost_cents: 2, p_estimated_cost_cents: 2 });
+});
+
+it('does not write a second draft without allowance for it', async () => {
+  db.rpc.mockResolvedValueOnce({ data: [{ allowed: true }] }).mockResolvedValueOnce({ data: [{ allowed: false }] });
+  simulated(reply);
+  const wire = await (await chat(request('chat', { conversationId: conversation, message, profileVersion: at }))).text();
+  expect(wire).toContain('invalid_attribution');
+  expect(wire).not.toContain('rewriting');
+  expect(db.generate).toHaveBeenCalledOnce();
+  expect(db.rpc.mock.calls.at(-1)).toEqual(['reconcile_rate_limit', expect.objectContaining({ p_actual_input: 12, p_actual_output: 21, p_estimated_output: 1024 })]);
 });
 
 it('reads neither profile nor history in isolated mode, but keeps input review active', async () => {

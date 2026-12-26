@@ -481,3 +481,15 @@ del corpus es responsabilidad de DVC (ADR-026).
 - Si cambia el orden de los pasos en una ruta, hay que cambiarlo también en `public/por-dentro/steps.js`. El panel no lo descubre solo.
 - El panel explica cómo trabaja el sistema. No prueba que una interpretación sea cierta.
 - Si el panel falla o se cierra, la aplicación sigue igual.
+
+## ADR-034 — Si el control de citas rechaza un borrador, se escribe otro antes de mostrar un error
+**Status**: Accepted (2026-12-26). Posterior a la entrega de la tesis.
+**Context**: Con la historia prendida, el servidor retiene la respuesta de Claude hasta comprobar formato, fuentes y comillas. En unas 20 preguntas reales, 2 no pasaron: la persona veía un aviso y tenía que tocar «Intentar de nuevo». El control hacía lo correcto, pero trasladaba a la persona un error de redacción del modelo.
+**Decision**:
+- `POST /api/chat` pide un segundo borrador, una sola vez. Lleva las mismas instrucciones más la regla que falló, sin el texto rechazado (`buildRewriteNote`). Pasa por el mismo control, que no cambió. Si tampoco pasa, aparece el aviso de siempre.
+- Cada borrador reserva su cupo antes de escribirse y los dos se cobran. Sin cupo para el segundo, no se escribe.
+- La pantalla dice «Escribiendo de nuevo» y el panel «Por dentro», que la primera no pasó el control. No se oculta que hubo un rechazo.
+- `AttributionError` indica qué regla falló. Es lo único que se anota.
+**Consequences**:
+- Un mensaje con dos borradores tarda alrededor del doble y usa el doble de cupo.
+- Una cita comprobada sigue siendo eso: la respuesta existe en la entrevista. No prueba que la interpretación sea cierta.

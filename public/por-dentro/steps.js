@@ -32,7 +32,9 @@ const BUILD = {
     // again: the same question, repeated to compare. It does not carry the earlier conversation.
     const carriesTalk = d.continues && !d.again, heading = d.again ? 'La misma pregunta' : 'Chat';
     const receives = withHistory ? (carriesTalk ? 'el mensaje, su historia y la charla' : 'el mensaje y su historia') : noProfile && carriesTalk ? 'el mensaje y la charla' : 'solo el mensaje';
-    const answer = step('claude', '¿Qué contesto?', 'Recibe ' + receives, d.fromList ? 'Eligió de una lista y propuso una prueba' : 'Recibió ' + receives, 'writes');
+    // again: the same question, asked by the person. redone: the first draft failed the check and the server asked for another one.
+    const answer = d.redone ? step('claude', '¿Qué contesto?', 'La primera no pasó el control. La escribe de nuevo', 'La primera no pasó el control. Esta es la segunda', 'writes')
+      : step('claude', '¿Qué contesto?', 'Recibe ' + receives, d.fromList ? 'Eligió de una lista y propuso una prueba' : 'Recibió ' + receives, 'writes');
     const saves = step('database', 'guarda la respuesta', 'En la conversación de esta cuenta', 'Quedó en la conversación de esta cuenta', 'save');
     return {
       title: withHistory ? `${heading}, con su historia` : noProfile ? 'Chat, todavía sin perfil' : `${heading}, sin su historia`,
@@ -59,7 +61,7 @@ const BUILD = {
         ],
       ],
       outside: [idle('model', 'no participa en el chat', 'Sus números tampoco le llegan a Claude')],
-      closing: 'Infirió Claude, dos veces: al revisar el riesgo y al redactar.',
+      closing: d.redone ? 'Infirió Claude, tres veces: al revisar el riesgo y al redactar dos veces.' : 'Infirió Claude, dos veces: al revisar el riesgo y al redactar.',
     };
   },
 
@@ -241,6 +243,8 @@ export function applySignal(e, m) {
   const processes = e.processes.map(p => {
     if (p.key === key && m.what === 'names') return { ...p, data: { ...p.data, ...m.data } };
     if (p.key !== key || p.closed) return p;
+    // The draft was rejected and Claude is writing again: the answer is in progress once more, and its time keeps counting.
+    if (m.what === 'again') return { ...p, data: { ...p.data, redone: true }, marks: { ...p.marks, control: undefined } };
     const data = { ...p.data, ...m.data }, marks = { ...p.marks, [m.what]: m.t };
     if (m.what === 'stopped') return { ...p, data, marks, closed: m.t, stop: { ...m.data } };
     if (m.what === 'end') {

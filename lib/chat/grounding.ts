@@ -11,14 +11,17 @@ const envelope = z.union([z.object({
   sources: z.array(z.string().max(3)).max(4),
 }).strict(), z.object({ basis: z.literal('connection'), proposal: z.unknown() }).strict()]);
 
+/** Which rule failed. It never carries text from the answer or the profile, so it can be logged. */
+export type AttributionFault = 'format' | 'comparison' | 'source' | 'question' | 'quote' | 'basis' | 'questionnaire' | 'code';
+
 export class AttributionError extends Error {
-  constructor() { super('invalid_attribution'); }
+  constructor(readonly fault: AttributionFault) { super('invalid_attribution'); }
 }
 
 function renderAnswer(value: z.infer<typeof envelope>, context: PersonalContext) {
   if (value.basis !== 'connection') return { ...value, ranges: undefined };
   const idea = chatConnection(value.proposal, context);
-  if (!idea) throw new AttributionError();
+  if (!idea) throw new AttributionError('comparison');
   return { basis: value.basis, sources: idea.sources, ranges: idea.ranges,
     reply: [idea.comparison, idea.trial, idea.question].join('\n\n') };
 }
@@ -44,23 +47,23 @@ export function groundReply(text: string, context: PersonalContext, hasHistory: 
   let value: unknown;
   const wire = text.trim();
   const fenced = /^```(?:json)?[ \t]*\r?\n([\s\S]+)\r?\n```$/iu.exec(wire);
-  try { value = JSON.parse(fenced?.[1] ?? wire); } catch { throw new AttributionError(); }
+  try { value = JSON.parse(fenced?.[1] ?? wire); } catch { throw new AttributionError('format'); }
   const parsed = envelope.safeParse(value);
-  if (!parsed.success) throw new AttributionError();
+  if (!parsed.success) throw new AttributionError('format');
   const { reply, basis, sources, ranges } = renderAnswer(parsed.data, context);
   const allowed = citeableSources(context);
   const records = sources.map(id => allowed.find(record => record.id === id));
   const idea = activeReflection(context);
   const unsupportedQuestion = relatedQuestions(context).some(item =>
     reply.includes(item.question) && (basis !== 'profile' || !item.sources.every(id => sources.includes(id))));
-  if (records.some(source => !source) || sources.length !== new Set(sources).size ||
-    unsupportedQuestion ||
-    (sources.length > 0 && !supportsQuotes(reply, records)) ||
-    (basis === 'history' && !hasHistory) ||
+  if (records.some(source => !source) || sources.length !== new Set(sources).size) throw new AttributionError('source');
+  if (unsupportedQuestion) throw new AttributionError('question');
+  if (sources.length > 0 && !supportsQuotes(reply, records)) throw new AttributionError('quote');
+  if ((basis === 'history' && !hasHistory) ||
     ((basis === 'message' || basis === 'history') !== (sources.length === 0)) ||
-    (basis === 'reflection' && (!idea || !idea.sources.every(id => sources.includes(id)))) ||
-    (/\b(?:en tu cuestionario|tus respuestas al cuestionario|tu resultado en el (?:cuestionario|bfi)|tu promedio de)\b/iu.test(reply) && !sources.includes('BFI')) ||
-    /\bR(?:[1-9]|1[0-6])\b|Base de Umbra · /u.test(reply)
-  ) throw new AttributionError();
+    (basis === 'reflection' && (!idea || !idea.sources.every(id => sources.includes(id))))) throw new AttributionError('basis');
+  if (/\b(?:en tu cuestionario|tus respuestas al cuestionario|tu resultado en el (?:cuestionario|bfi)|tu promedio de)\b/iu.test(reply) &&
+    !sources.includes('BFI')) throw new AttributionError('questionnaire');
+  if (/\bR(?:[1-9]|1[0-6])\b|Base de Umbra · /u.test(reply)) throw new AttributionError('code');
   return attributedReply(reply, sources, context, ranges);
 }

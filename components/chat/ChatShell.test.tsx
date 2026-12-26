@@ -84,6 +84,24 @@ it.each([
   expect(screen.getByRole('textbox', { name: 'Tu mensaje' })).toBeEnabled();
 });
 
+it('says when an answer is being written again and shows only the one that passed the check', async () => {
+  const encoder = new TextEncoder();
+  let send: (body: Record<string, unknown>) => void = () => undefined, close = () => {};
+  const body = new ReadableStream<Uint8Array>({ start(controller) {
+    send = data => controller.enqueue(encoder.encode(event(data)));
+    close = () => controller.close();
+  } });
+  setupChat(() => new Response(body, { headers: { 'Content-Type': 'text/event-stream' } }));
+  await act(async () => { send({ type: 'start', conversationId: 'qa-conversation' }); send({ type: 'status', step: 'checking' }); });
+  expect(await screen.findByText('Comprobando las citas…')).toBeInTheDocument();
+  await act(async () => send({ type: 'status', step: 'rewriting' }));
+  expect(await screen.findByText('Escribiendo de nuevo…')).toBeInTheDocument();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  await act(async () => { send({ type: 'status', step: 'checking' }); send({ type: 'text', chunk: 'La segunda respuesta.' }); send({ type: 'done' }); close(); });
+  expect(await screen.findByText('La segunda respuesta.')).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole('textbox', { name: 'Tu mensaje' })).toBeEnabled());
+});
+
 it('accepts completed text and sends its conversation id with the following message', async () => {
   const fetchMock = setupChat(() => sse(event({ type: 'start', conversationId: 'qa-conversation' }) + event({ type: 'text', chunk: 'Respuesta completa.' }) + event({ type: 'done' })));
   expect(await screen.findByText('Respuesta completa.')).toBeInTheDocument();

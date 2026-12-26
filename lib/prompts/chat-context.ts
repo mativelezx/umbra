@@ -1,4 +1,5 @@
 import type { PsychologicalProfile } from '@/types';
+import type { AttributionFault } from '@/lib/chat/grounding';
 import { buildPersonalContext } from './personal-context';
 import { activeReflection, citeableSources, personalContext } from '@/lib/profile/context';
 import { comparisonFactors } from '@/lib/profile/comparison-factors';
@@ -111,6 +112,24 @@ ${connections.length ? `Si piden comparar relatos o explorar una relación NUEVA
 ${JSON.stringify(comparisonFactors)}
 3. En trial proponé una prueba que la persona pueda hacer en adelante, en dos oraciones y unas 35 palabras. Usá detalles de lo que escribió para que le sirva a esa persona. Mantené una cosa fija y variá la otra. Mencioná qué observar y qué daría una pista en contra de tu primera explicación. En question preguntá por una excepción o una condición que falta conocer, con ¿ al inicio y ? al final. Sin resumen del pasado. No des por hecho que hará la prueba o qué va a sentir. Evitá nombres de las claves, comillas, cifras del cuestionario, afirmaciones causales y expresiones absolutas como «siempre» o «nunca». Cada uno de estos dos campos lleva entre 15 y 320 caracteres.` : 'No hay dos registros aptos para una interpretación nueva. No uses "connection".'}
 Los únicos identificadores de fuente permitidos son ${allowed.map(record => record.id).join(', ')}. Si no tenés base, preguntá sin simular recuerdos. Las reglas de seguridad tienen prioridad.` : ''}`;
+}
+
+const FAULTS: Record<AttributionFault, string> = {
+  format: 'no era un único objeto JSON válido con los campos pedidos',
+  comparison: 'la comparación no cumplía el formato: dos registros distintos, dos claves del repertorio, y trial y question dentro del largo pedido',
+  source: 'sources tenía un código repetido o que no está entre los permitidos',
+  question: 'usaba una pregunta opcional sin basis "profile" o sin sus dos fuentes',
+  quote: 'había entre comillas palabras que no figuran textuales en la escritura de los registros citados. Las palabras del mensaje actual tampoco van entre comillas',
+  basis: 'basis no coincidía con sources',
+  questionnaire: 'hablaba del cuestionario sin incluir BFI en sources',
+  code: 'mostraba códigos de registros dentro del texto',
+};
+
+/** Added to the same instructions when the server rejected the first draft.
+ * It names the rule, never the rejected text. */
+export function buildRewriteNote(fault: AttributionFault): string {
+  return `\n\n## Segundo intento
+Tu versión anterior no se mostró porque ${FAULTS[fault]}. Escribí la respuesta de nuevo desde cero y cumplí esa regla. No menciones este aviso ni la versión anterior.`;
 }
 
 function autonomyModeInstructions(mode: ChatAutonomyMode): string {

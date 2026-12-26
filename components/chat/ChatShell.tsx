@@ -292,8 +292,8 @@ export function ChatShell({ profile, daily = false, talk, activity, finished }: 
               setConversationId(event.conversationId);
               setQuota(typeof event.quota === 'number' ? event.quota : null);
               advance('writing');
-            } else if (event.type === 'status' && event.step === 'checking') {
-              advance('checking');
+            } else if (event.type === 'status' && (event.step === 'checking' || event.step === 'rewriting')) {
+              advance(event.step);
             } else if (event.type === 'text' && typeof event.chunk === 'string') {
               const chunk = event.chunk;
               receivedText ||= chunk.trim().length > 0;

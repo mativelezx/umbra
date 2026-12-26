@@ -8,10 +8,10 @@ import { quotaLeft } from '@/lib/chat/quota';
 import { reviewInput } from '@/lib/chat/review';
 import { claudeStream, getModelId } from '@/lib/claude/client';
 import { costUsdCents } from '@/lib/claude/pricing';
-import { buildChatSystemPrompt } from '@/lib/prompts/chat-context';
+import { buildChatSystemPrompt, buildRewriteNote } from '@/lib/prompts/chat-context';
 import { computeHash, CURRENT_PEPPER_VERSION } from '@/lib/security/peppers';
 import { crisisResources } from '@/lib/chat/crisis-resources';
-import type { PsychologicalProfile } from '@/types';
+import type { PersonalContext, PsychologicalProfile } from '@/types';
 
 // Nontrivial provider calls can exceed Edge's 25-second first-response limit.
 export const runtime = 'nodejs';
@@ -235,20 +235,29 @@ export async function POST(req: Request) {
   // === STAGE 3: Rate limit check (atomic) ===
   const today = new Date().toISOString().slice(0, 10);
   const model = getModelId();
-  const estInput = Math.ceil((system.length + fullPrompt.length) / 3) + 120;
   const estOutput = 1024;
-  const estCostCents = costUsdCents(model, estInput, estOutput);
+  // Each draft reserves its own share of the daily allowance before it is written.
+  // Until the provider reports the usage, the reservation counts as spent.
+  const drafts: { estInput: number; estCostCents: number; input: number; output: number }[] = [];
+  const userId = user.id;
+  async function reserve(instructions: string) {
+    const estInput = Math.ceil((instructions.length + fullPrompt.length) / 3) + 120;
+    const estCostCents = costUsdCents(model, estInput, estOutput);
+    const { data: charge } = await service.rpc('charge_rate_limit', {
+      p_user_id: userId,
+      p_day: today,
+      p_est_input: estInput,
+      p_est_output: estOutput,
+      p_est_cost_cents: estCostCents,
+      p_daily_token_cap: DAILY_TOKEN_CAP,
+      p_daily_cost_cap_cents: DAILY_COST_CAP_CENTS,
+    });
+    const row = Array.isArray(charge) ? charge[0] : charge;
+    if (row?.allowed) drafts.push({ estInput, estCostCents, input: estInput, output: estOutput });
+    return row;
+  }
 
-  const { data: charge } = await service.rpc('charge_rate_limit', {
-    p_user_id: user.id,
-    p_day: today,
-    p_est_input: estInput,
-    p_est_output: estOutput,
-    p_est_cost_cents: estCostCents,
-    p_daily_token_cap: DAILY_TOKEN_CAP,
-    p_daily_cost_cap_cents: DAILY_COST_CAP_CENTS,
-  });
-  const chargeRow = Array.isArray(charge) ? charge[0] : charge;
+  const chargeRow = await reserve(system);
   if (!chargeRow?.allowed) {
     return Response.json({ ok: false, error: 'rate_limited' }, { status: 429 });
   }
@@ -263,9 +272,6 @@ export async function POST(req: Request) {
   // === STAGE 4: Stream Claude response ===
   const encoder = new TextEncoder();
   let fullText = '';
-  // Keep the reservation for any usage the provider never reports.
-  let inputTokens = estInput;
-  let outputTokens = estOutput;
   let assistantPersisted = false;
 
   async function persistAssistantMessage() {
@@ -292,22 +298,12 @@ export async function POST(req: Request) {
 
   const stream = new ReadableStream({
     async start(controller) {
-      // Send conversation ID first for client tracking
-      controller.enqueue(
-        encoder.encode(
-          `data: ${JSON.stringify({ type: 'start', conversationId,
-            quota: quotaLeft(chargeRow, { tokens: DAILY_TOKEN_CAP, cents: DAILY_COST_CAP_CENTS }) })}\n\n`,
-        ),
-      );
-
-      try {
-        if (writeError) {
-          inputTokens = outputTokens = 0;
-          throw new Error('user_write_failed');
-        }
+      async function write(instructions: string) {
+        const draft = drafts[drafts.length - 1];
         let completed = false;
+        fullText = '';
         for await (const event of claudeStream({
-          system,
+          system: instructions,
           prompt: fullPrompt,
           temperature: 0.5,
           maxTokens: estOutput,
@@ -321,15 +317,45 @@ export async function POST(req: Request) {
             );
           } else if (event.type === 'usage' || event.type === 'done') {
             if (event.type === 'done') completed = true;
-            inputTokens = event.inputTokens ?? inputTokens;
-            outputTokens = event.outputTokens ?? outputTokens;
+            draft.input = event.inputTokens ?? draft.input;
+            draft.output = event.outputTokens ?? draft.output;
           }
         }
-
         if (!completed || !fullText.trim()) throw new Error('incomplete');
+      }
+
+      function check(context: PersonalContext) {
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'status', step: 'checking' })}\n\n`));
+        fullText = groundReply(fullText, context, recent.length > 0);
+      }
+
+      // Send conversation ID first for client tracking
+      controller.enqueue(
+        encoder.encode(
+          `data: ${JSON.stringify({ type: 'start', conversationId,
+            quota: quotaLeft(chargeRow, { tokens: DAILY_TOKEN_CAP, cents: DAILY_COST_CAP_CENTS }) })}\n\n`,
+        ),
+      );
+
+      try {
+        if (writeError) {
+          drafts[0].input = drafts[0].output = 0;
+          throw new Error('user_write_failed');
+        }
+        await write(system);
         if (structured) {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'status', step: 'checking' })}\n\n`));
-          fullText = groundReply(fullText, structured, recent.length > 0);
+          try {
+            check(structured);
+          } catch (e) {
+            if (!(e instanceof AttributionError)) throw e;
+            // Nothing was shown yet. Ask for one new draft, under the same check. A second failure stops the turn.
+            const instructions = system + buildRewriteNote(e.fault);
+            if (!(await reserve(instructions))?.allowed) throw e;
+            console.warn('[chat] draft rejected, writing it again', e.fault);
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'status', step: 'rewriting' })}\n\n`));
+            await write(instructions);
+            check(structured);
+          }
           // A correction arriving during generation takes priority.
           const current = await supabase.from('psychological_profiles').select('updated_at')
             .eq('user_id', user.id).eq('id', structured.profileId).eq('version', 1).maybeSingle();
@@ -352,7 +378,7 @@ export async function POST(req: Request) {
       } catch (e) {
         const message = e instanceof AttributionError ? 'invalid_attribution'
           : e instanceof Error && e.message === 'profile_changed' ? 'profile_changed' : 'stream_error';
-        console.error('[chat] stream error', message);
+        console.error('[chat] stream error', message, e instanceof AttributionError ? e.fault : '');
         // An incomplete answer must not reappear as a normal message when the
         // conversation is reopened. The user's message is already preserved.
         controller.enqueue(
@@ -367,16 +393,16 @@ export async function POST(req: Request) {
       } finally {
         controller.close();
         try {
-          const actualCost = costUsdCents(model, inputTokens, outputTokens);
+          const total = (pick: (draft: (typeof drafts)[number]) => number) => drafts.reduce((sum, draft) => sum + pick(draft), 0);
           await service.rpc('reconcile_rate_limit', {
             p_user_id: user.id,
             p_day: today,
-            p_actual_input: inputTokens,
-            p_actual_output: outputTokens,
-            p_estimated_input: estInput,
-            p_estimated_output: estOutput,
-            p_actual_cost_cents: actualCost,
-            p_estimated_cost_cents: estCostCents,
+            p_actual_input: total(draft => draft.input),
+            p_actual_output: total(draft => draft.output),
+            p_estimated_input: total(draft => draft.estInput),
+            p_estimated_output: estOutput * drafts.length,
+            p_actual_cost_cents: total(draft => costUsdCents(model, draft.input, draft.output)),
+            p_estimated_cost_cents: total(draft => draft.estCostCents),
           });
         } catch (e) {
           console.warn('[chat] reconcile failed', e);
