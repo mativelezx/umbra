@@ -15,6 +15,8 @@ body[data-panel="closed"] #panel { visibility: hidden; }
 #opener:hover { background: #000; }
 #opener:focus-visible { outline: 3px solid var(--night); outline-offset: 3px; }
 noscript p { padding: 40px; font-size: 18px; }
+/* On a phone the button is only its icon, so it covers less of the form. */
+@media (max-width: 640px) { #opener span { display: none; } }
 /* In a narrow window the panel goes below. */
 @media (max-width: 899px) {
   body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) var(--height, 46%); }

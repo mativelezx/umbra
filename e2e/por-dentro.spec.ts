@@ -44,6 +44,28 @@ test('hiding the panel gives the app the whole window and does not reload it', a
   await expect(app(page).locator('body')).toHaveAttribute('data-same', 'yes');
 });
 
+test('in a narrow window the panel waits closed, so it never covers the sign-in form', async ({ page }) => {
+  const back = page.getByRole('button', { name: 'Ver quién hace cada trabajo' });
+  const covered = () => page.locator('#slot').evaluate(node => window.innerHeight - node.clientHeight);
+  await page.setViewportSize({ width: 800, height: 640 });
+  await page.goto('/por-dentro?ver=/login');
+  await expect(app(page).getByRole('button', { name: 'Entrar', exact: true })).toBeVisible();
+  await expect(back).toBeVisible();
+  expect(await covered()).toBe(0);
+  // With room for both it opens by itself, and it closes again when the window shrinks.
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await expect(title(page)).toBeVisible();
+  await expect(back).toBeHidden();
+  await page.setViewportSize({ width: 800, height: 640 });
+  await expect(back).toBeVisible();
+  // Once someone opens it, the size of the window no longer decides.
+  await back.click();
+  await expect(title(page)).toBeVisible();
+  await page.setViewportSize({ width: 780, height: 640 });
+  await expect(back).toBeHidden();
+  expect(await covered()).toBeGreaterThan(0);
+});
+
 test('opens only addresses of this app, and never itself', async ({ page }) => {
   for (const address of ['https://example.com/', '//example.com', 'javascript:alert(1)', '/por-dentro', '/api/chat']) {
     await page.goto('/por-dentro?ver=' + encodeURIComponent(address));

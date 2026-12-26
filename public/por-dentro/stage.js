@@ -4,8 +4,8 @@ import { install } from './hook.js';
 
 const $ = id => document.getElementById(id);
 const app = $('app'), panel = $('panel'), slot = $('slot'), opener = $('opener');
-const queue = [], LIMIT = 80, MIN_WIDTH = 1104;
-let listener = null, load = 0, last = '', chat = null, returned = 0;
+const queue = [], LIMIT = 80, MIN_WIDTH = 1104, narrow = matchMedia('(max-width: 899px)');
+let listener = null, load = 0, last = '', chat = null, returned = 0, chosen = false;
 
 function send(m) {
   queue.push(m); if (queue.length > LIMIT) queue.shift();
@@ -79,8 +79,10 @@ function fit() {
   app.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
 }
 
+function place(visible) { document.body.dataset.panel = visible ? 'open' : 'closed'; opener.hidden = visible; fit(); }
+
 function show(visible) {
-  document.body.dataset.panel = visible ? 'open' : 'closed'; opener.hidden = visible; fit();
+  chosen = true; place(visible);
   (visible ? panel.contentDocument?.getElementById('hide') : opener)?.focus({ preventScroll: true });
 }
 
@@ -104,7 +106,9 @@ function destination() {
 if (window.self !== window.top) location.replace(destination());
 else {
   opener.addEventListener('click', () => show(true));
-  addEventListener('resize', fit); fit();
+  // In a narrow window the panel covers half of the app, the sign-in button included: it waits closed until someone opens it.
+  narrow.addEventListener('change', () => { if (!chosen) place(!narrow.matches); });
+  addEventListener('resize', fit); place(!narrow.matches);
   app.src = destination();
   setInterval(watch, 200);
 }
