@@ -128,6 +128,29 @@ test('the app opens even if the file that watches it never arrives', async ({ pa
   await expect(title(page)).toHaveText('El recorrido sin cuenta');
 });
 
+test('when the styles get lost on the way it asks for them again, and never shows the sign-in broken', async ({ page }) => {
+  // The first request for each file is dropped, as when the connection cuts out for a second.
+  const lost = new Set<string>();
+  await page.route('**/_next/static/css/**', route => {
+    const { pathname } = new URL(route.request().url());
+    if (lost.has(pathname)) return route.continue();
+    lost.add(pathname);
+    return route.abort();
+  });
+  await page.goto('/por-dentro?ver=/login');
+  const enter = app(page).getByRole('button', { name: 'Entrar', exact: true });
+  await expect(enter).toBeInViewport();
+  await expect(enter).toHaveCSS('background-color', 'rgb(11, 11, 10)');
+  expect(lost.size).toBeGreaterThan(0);
+});
+
+test('in a low window the whole sign-in form is in sight', async ({ page }) => {
+  await page.setViewportSize({ width: 1093, height: 500 });
+  await page.goto('/por-dentro?ver=/login');
+  await expect(app(page).getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
+  await expect(app(page).getByRole('button', { name: 'Entrar', exact: true })).toBeInViewport({ ratio: 1 });
+});
+
 test('in a low window the app is drawn smaller, with the story still beside the chat', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 450 });
   await page.goto('/por-dentro?ver=/interior');

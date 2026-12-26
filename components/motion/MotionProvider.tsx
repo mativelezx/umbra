@@ -1,7 +1,7 @@
 'use client';
 
 import { LazyMotion, domAnimation, MotionConfig } from 'framer-motion';
-import { createContext, useContext, useRef, type MutableRefObject, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, type MutableRefObject, type ReactNode } from 'react';
 
 interface Arrival { opened: string; entered: boolean }
 const ArrivalContext = createContext<MutableRefObject<Arrival> | null>(null);
@@ -30,6 +30,8 @@ export function useWorkspaceArrival() {
 export function MotionProvider({ children }: { children: ReactNode }) {
   // Root layout persists across internal routes, unlike each page's shell.
   const arrival = useRef<Arrival>({ opened: typeof window === 'undefined' ? '' : window.location.pathname, entered: false });
+  // The page started: lib/recover.ts loads it again when this never happens.
+  useEffect(() => { document.documentElement.dataset.ready = 'true'; }, []);
   return (
     <ArrivalContext.Provider value={arrival}>
       <LazyMotion features={domAnimation} strict>

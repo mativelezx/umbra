@@ -4,6 +4,7 @@ import { AuthProvider } from '@/lib/providers/auth-context';
 import { PageSlot } from '@/components/layout/PageSlot';
 import { MotionProvider } from '@/components/motion/MotionProvider';
 import { ThemeProvider } from '@/lib/providers/theme';
+import { RECOVER } from '@/lib/recover';
 import './globals.css';
 import './art-motion.css';
 import './reading-experience.css';
@@ -92,6 +93,7 @@ export default function RootLayout({
     <html lang="es" className={bricolage.variable}>
       <body data-design-direction="29378ec1" className="font-body bg-umbra-void text-text-1 antialiased">
         <script dangerouslySetInnerHTML={{ __html: INSIDE_VIEW }} />
+        <script dangerouslySetInnerHTML={{ __html: RECOVER }} />
         <template dangerouslySetInnerHTML={{ __html: DESIGN_CONTRACT }} />
         <ThemeProvider>
           <AuthProvider>

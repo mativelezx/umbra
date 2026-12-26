@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { LonePage } from '@/components/layout/LonePage';
 import { Button } from '@/components/ui/Button';
 import { buttonClass } from '@/components/ui/button-class';
+import { reloadIfPieceIsMissing } from '@/lib/recover';
 
 export default function GlobalError({
   error,
@@ -19,6 +20,7 @@ export default function GlobalError({
       digest: error.digest,
       stack: error.stack,
     });
+    reloadIfPieceIsMissing(error);
   }, [error]);
 
   return <LonePage figure="wondering" history={false}>

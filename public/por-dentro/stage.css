@@ -1,3 +1,4 @@
+/* Only for a page opened before December 26: the page now carries these styles inside. */
 /* The app on the left, exactly as it is. Beside it, who does each job. */
 @font-face { font-family: Bricolage; src: url(/por-dentro/font/bricolage.woff2) format('woff2'); font-weight: 200 800; }
 :root { --night: #191918; --paper: #f7f7f4; }

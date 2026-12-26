@@ -1,3 +1,4 @@
+/* Only for a page opened before December 26: the page now carries these styles inside. */
 @font-face { font-family: Bricolage; src: url(/por-dentro/font/bricolage.woff2) format('woff2'); font-weight: 200 800; }
 :root { --night: #191918; --paper: #f7f7f4; --grey: #a9a9a1; --faint: #8b8b83; --line: #3a3a37; --size: clamp(13.5px, min(100vh / 44.8, 100vw / 23.5), 22px); font-size: var(--size); }
 * { box-sizing: border-box; margin: 0; }
