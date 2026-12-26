@@ -32,8 +32,13 @@ test('explains the screen that is open, fits, and stays out of search engines', 
 });
 
 test('hiding the panel gives the app the whole window and does not reload it', async ({ page }) => {
+  // Klarway, the browser extension that monitors exams, adds two empty boxes at the start of every page.
+  await page.addInitScript(() => {
+    if (window.top === window.self) document.addEventListener('DOMContentLoaded', () => document.body.prepend(document.createElement('div'), document.createElement('div')));
+  });
   await page.goto('/por-dentro?ver=/recorrido');
   await expect(title(page)).toHaveText('El recorrido sin cuenta');
+  for (const part of ['#slot', '#panel']) expect(await page.locator(part).evaluate(node => [node.getBoundingClientRect().top, node.clientHeight])).toEqual([0, 768]);
   await app(page).locator('body').evaluate(() => { document.body.dataset.same = 'yes'; });
   await panel(page).getByRole('button', { name: 'Ocultar este panel' }).click();
   const back = page.getByRole('button', { name: 'Ver quién hace cada trabajo' });

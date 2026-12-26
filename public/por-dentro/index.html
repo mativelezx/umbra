@@ -14,11 +14,13 @@
 :root { --night: #191918; --paper: #f7f7f4; }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; background: var(--paper); }
-body { --panel: clamp(330px, 26vw, 470px); display: grid; grid-template-columns: minmax(0, 1fr) var(--panel); grid-template-rows: minmax(0, 1fr); font-family: Bricolage, system-ui, sans-serif; }
+/* Both parts are pinned to the window and not laid out by order. A browser extension can add its own
+   elements to the page (Klarway, the exam monitor, puts two at the start) and must not move them. */
+body { --panel: clamp(330px, 26vw, 470px); font-family: Bricolage, system-ui, sans-serif; }
 iframe { display: block; border: 0; }
-#slot { position: relative; overflow: hidden; }
+#slot { position: fixed; top: 0; left: 0; right: var(--panel); bottom: 0; overflow: hidden; }
 #app { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 0; background: var(--paper); }
-#panel { width: 100%; height: 100%; background: var(--night); }
+#panel { position: fixed; top: 0; right: 0; width: var(--panel); height: 100%; background: var(--night); }
 body[data-panel="closed"] { --panel: 0px; }
 body[data-panel="closed"] #panel { visibility: hidden; }
 #opener { position: fixed; z-index: 2; top: 50%; right: 0; display: flex; align-items: center; gap: 8px; padding: 14px 8px; writing-mode: vertical-rl; transform: translateY(-50%); border: 0; border-radius: 14px 0 0 14px; background: var(--night); color: var(--paper); font: 600 14px/1 Bricolage, system-ui, sans-serif; cursor: pointer; }
@@ -30,7 +32,8 @@ noscript p { padding: 40px; font-size: 18px; }
 @media (max-width: 640px) { #opener span { display: none; } }
 /* In a narrow window the panel goes below. */
 @media (max-width: 899px) {
-  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) var(--height, 46%); }
+  #slot { right: 0; bottom: var(--height, 46%); }
+  #panel { top: auto; bottom: 0; width: 100%; height: var(--height, 46%); }
   body[data-panel="closed"] { --height: 0px; }
 }
 /* When it is low as well, half a screen is not enough for either: they take turns. */
