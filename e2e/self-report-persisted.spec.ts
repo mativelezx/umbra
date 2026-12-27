@@ -9,7 +9,7 @@ test('saved synthetic questionnaire remains distinct through dashboard activitie
   expect(['localhost', '127.0.0.1']).toContain(new URL(process.env.PLAYWRIGHT_BASE_URL!).hostname);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/login?redirectedFrom=/dashboard/perfil');
-  await page.getByLabel('Email').fill(email!);
+  await page.getByLabel('Correo o usuario').fill(email!);
   await page.getByLabel('Contraseña').fill('UmbraE2E-Test-1234!');
   await page.getByRole('button', { name: /^Entrar$/ }).click();
   await page.waitForURL('**/dashboard/perfil');

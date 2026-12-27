@@ -145,6 +145,10 @@ Al abrir Hoy, el asistente empieza por la actividad que la persona ya eligió. O
 
 El servidor guarda solamente identificadores de respuestas que existen en el contexto de esa persona. Si la IA no indica ninguno válido, no se muestra ninguno: una etiqueta nunca sugiere un respaldo que nadie comprobó.
 
+### Qué pasa con esto
+
+Cada paso del recorrido tiene un enlace chico con ese nombre. Abre una sola pieza de cinco renglones, siempre en el mismo orden: «Qué hacés», «Adónde va», «Qué se procesa», «Qué se infiere» y «Qué no se infiere». El renglón de lo que se infiere va en negro solo cuando una IA saca una conclusión. El último lleva borde punteado. Cerrado no mueve nada de la pantalla. Los textos viven en `lib/steps/step-details.ts` y tienen que coincidir con el código: si cambia un paso, cambian juntos.
+
 ## Cómo habla
 
 - Frases cortas, en español rioplatense, con palabras de todos los días. Primero lo que la persona puede hacer; después, por qué.
@@ -165,7 +169,7 @@ La misma cosa se llama igual en todas las pantallas, en el informe y en el PDF.
 | Modelo experimental | ML, módulo, modelo en prueba |
 | La entrevista propuso | El motor sugiere |
 | Consigna | Prompt |
-| Email · enlace | Mail, correo, link |
+| Email · enlace. En el ingreso, «Correo o usuario», porque ahí se acepta también un nombre corto | Mail, correo, link |
 
 Los nombres de los cinco aspectos salen de `lib/dimensions/labels.ts` y los de los ocho temas, de `lib/onboarding/portrait.ts`. Lo que recibe la IA conserva los nombres publicados del cuestionario; `readableAnswer` los traduce para la pantalla. Los textos de acceso y consentimiento salen de `messages/`, que guarda solo lo que alguna pantalla usa: `lib/i18n/dict.test.ts` avisa si sobra o falta uno.
 

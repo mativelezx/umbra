@@ -8,17 +8,33 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Notice } from '@/components/ui/Notice';
 import { t } from '@/lib/i18n/dict';
-import { authErrorKey } from '@/lib/auth/auth-error-key';
+import { authErrorKey, type AuthFailure } from '@/lib/auth/auth-error-key';
 import { BOUNDARY, Room } from '@/components/layout/Room';
+
+// The browser checks the shape only once there is an at sign.
+const NAME_OR_EMAIL = '[^@]+|\\s*[^@\\s]+@[^@\\s]+\\s*';
 
 // Reject protocol-relative `//evil.com` and anything that's not a plain
 // same-origin path. Middleware only writes safe values here, but the param
-// is user-controlled so it still has to be sanitized at the sink.
+// is user-controlled so it still has to be sanitized at the sink. A browser
+// drops tabs and line breaks from an address, so `/\t/evil.com` counts too.
 function safeRedirectPath(raw: string | null): string {
   if (!raw) return '/dashboard';
   if (!raw.startsWith('/')) return '/dashboard';
-  if (raw.startsWith('//') || raw.startsWith('/\\')) return '/dashboard';
+  if (raw.startsWith('//') || raw.startsWith('/\\') || /[\t\n\r]/.test(raw)) return '/dashboard';
   return raw;
+}
+
+/** A name without an at sign is exchanged on the server, which is the only one
+ * that knows the address behind it. */
+async function signInWithAlias(name: string, password: string): Promise<AuthFailure | null> {
+  const res = await fetch('/api/auth/alias', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, password }),
+  }).catch(() => null);
+  if (!res) return { status: 0 };
+  if (res.ok) return null;
+  const { error } = await res.json().catch(() => ({})) as { error?: string };
+  return { code: error, status: res.status };
 }
 
 function LoginContent() {
@@ -26,7 +42,7 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const redirectedFrom = safeRedirectPath(searchParams.get('redirectedFrom'));
 
-  const [email, setEmail] = useState('');
+  const [who, setWho] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,14 +51,19 @@ function LoginContent() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const { error: err } = await createClient().auth.signInWithPassword({ email, password })
-      .catch((cause: Error) => ({ error: cause }));
+    const alias = !who.includes('@');
+    const err = alias
+      ? await signInWithAlias(who, password)
+      : (await createClient().auth.signInWithPassword({ email: who.trim(), password })
+        .catch((cause: Error) => ({ error: cause }))).error;
     if (err) {
       // A dropped connection is not a wrong password: say which one it was.
       setError(t(authErrorKey(err, 'auth.login_failed')));
       setLoading(false);
       return;
     }
+    // The session was opened on the server: a full load lets the app read it.
+    if (alias) { window.location.assign(redirectedFrom); return; }
     router.push(redirectedFrom);
     router.refresh();
   }
@@ -50,7 +71,8 @@ function LoginContent() {
   return <>
     <h1>Entrar a <b>tu cuenta</b></h1>
     <form onSubmit={onSubmit}>
-      <Input type="email" label={t('auth.field_email')} value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" />
+      <Input type="text" inputMode="email" label={t('auth.field_login')} value={who} onChange={e => setWho(e.target.value)} required
+        pattern={NAME_OR_EMAIL} title={t('auth.email_invalid')} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
       <Input type="password" label={t('auth.field_password')} value={password} onChange={e => setPassword(e.target.value)} required autoComplete="current-password" />
       {error && <Notice error>{error}</Notice>}
       <Button type="submit" loading={loading}>{t('auth.login_cta')}</Button>

@@ -3,7 +3,8 @@
 .brief li > span { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--wash); }
 .brief p { font-size:16px; line-height:1.42; color:var(--soft-ink); }
 .brief b { font-weight:620; color:var(--ink); }
-.whole { margin:clamp(24px,4svh,36px) 0 10px; font-size:18px; font-weight:620; letter-spacing:-.02em; }
+.whole { display:flex; align-items:center; justify-content:space-between; gap:12px; --step-margin:-10px 0; margin:clamp(24px,4svh,36px) 0 10px; }
+.whole h2 { font-size:18px; font-weight:620; letter-spacing:-.02em; }
 .text { max-height:clamp(190px,32svh,360px); overflow-y:auto; overscroll-behavior:contain; padding:20px 24px; border-radius:26px; background:#fff; box-shadow:inset 0 0 0 1.5px var(--stone); scrollbar-width:thin; }
 .text article { font-size:15.5px; line-height:1.6; white-space:pre-wrap; color:var(--soft-ink); }
 @media (max-width:560px) { .brief { grid-template-columns:minmax(0,1fr); gap:14px; } .text { padding:18px 20px; } }

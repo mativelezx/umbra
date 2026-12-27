@@ -27,7 +27,7 @@ for (const width of [390, 1440]) {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/login?redirectedFrom=/settings/profile');
-    await page.getByLabel('Email').fill(email!);
+    await page.getByLabel('Correo o usuario').fill(email!);
     await page.getByLabel('Contraseña').fill('UmbraE2E-Test-1234!');
     await page.getByRole('button', { name: /^Entrar$/ }).click();
     await page.waitForURL(url => url.pathname === '/settings/profile');

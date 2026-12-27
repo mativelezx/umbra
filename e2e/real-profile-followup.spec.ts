@@ -11,7 +11,7 @@ async function login(page: Page, destination: string) {
     expect(['127.0.0.1', 'localhost']).toContain(new URL(process.env.PLAYWRIGHT_BASE_URL!).hostname);
   }
   await page.goto(`/login?redirectedFrom=${destination}`);
-  await page.getByLabel('Email').fill(email!);
+  await page.getByLabel('Correo o usuario').fill(email!);
   if (process.env.E2E_ALLOW_REMOTE_FLOW === 'true') expect(process.env.E2E_SYNTHETIC_PASSWORD).toBeTruthy();
   await page.getByLabel('Contraseña').fill(process.env.E2E_SYNTHETIC_PASSWORD ?? 'UmbraE2E-Test-1234!');
   await page.getByRole('button', { name: /^Entrar$/ }).click();

@@ -52,7 +52,7 @@ test('saved synthetic account screens and PDF', async ({ page }, info) => {
   expect(email).toMatch(/^umbra-e2e-\d+@test\.local$/);
   test.setTimeout(300_000);
   await page.goto('/login');
-  await page.getByLabel('Email').fill(email!);
+  await page.getByLabel('Correo o usuario').fill(email!);
   expect(process.env.E2E_SYNTHETIC_PASSWORD, 'Use a private QA password, never publish it with screenshots').toBeTruthy();
   await page.getByLabel('Contraseña').fill(process.env.E2E_SYNTHETIC_PASSWORD!);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();

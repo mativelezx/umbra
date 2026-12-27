@@ -10,7 +10,7 @@ import { quotaResetPhrase } from '@/lib/chat/quota';
 import { comparison } from '@/lib/onboarding/contrast';
 import { isPortraitQuestion, portraitIndex, portraitLength, portraitStep, portraitView } from '@/lib/onboarding/portrait';
 import { useOnboardingStore } from '@/lib/store/onboarding-store';
-import type { FigureName, InteractionType, OnboardingAnswer, OnboardingNextResponse, OnboardingTurn, PortraitView } from '@/types';
+import type { FigureName, InteractionType, OnboardingAnswer, OnboardingNextResponse, OnboardingTurn, PortraitView, StepName } from '@/types';
 import { QuestionCard } from './QuestionCard';
 import { SupportHelp } from './SupportHelp';
 import { WritingSources } from './WritingSources';
@@ -214,16 +214,22 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
   if (!isDemo && owner !== ownerAtMount.current) return <p role="status">Cambiando de cuenta…</p>;
 
   const portrait = isPortraitQuestion(currentQuestion);
+  // Three questions follow a text from another AI, also when it is resumed.
+  // Its wait and the older interviews keep the longer explanation: the five
+  // rows describe eight answers and would not be true there.
+  const imported = !!seededSessionId || maxTurns === 3;
+  const step: StepName | undefined = synthesizing ? imported ? undefined : 'analysis'
+    : !portrait && currentQuestion ? undefined : imported ? 'imported' : 'interview';
   const frame = {
-    total: maxTurns, busy: thinking,
-    info: <WritingSources demo={isDemo} portrait={portrait || !currentQuestion} />,
+    total: maxTurns, busy: thinking, step,
+    info: <WritingSources demo={isDemo && !step} portrait={portrait || !currentQuestion} />,
     foot: <>
       <span>{isDemo ? 'Ejemplo local: el resultado es ficticio.' : 'Podés volver a la pregunta anterior antes de terminar.'}</span>
       <SupportHelp />
     </>,
   };
 
-  if (error?.kind === 'crisis') return <PortraitFrame {...frame} label="Pausa" figure="pausing" title={<>Hagamos <b>una pausa.</b></>}>
+  if (error?.kind === 'crisis') return <PortraitFrame {...frame} step={undefined} label="Pausa" figure="pausing" title={<>Hagamos <b>una pausa.</b></>}>
     <div role="alert">
       <h2 className={`voice ${styles.title}`}>Hagamos una pausa</h2>
       <p className={styles.lead}>La revisión automática encontró algo que podría necesitar atención y detuvo el recorrido. Puede equivocarse. Si necesitás ayuda, llamá a uno de estos servicios.</p>

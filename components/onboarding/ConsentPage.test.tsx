@@ -29,4 +29,20 @@ it('provides a named keyboard-focusable region for scrolling the consent informa
   expect(region).toHaveFocus();
   expect(region).toHaveTextContent('Umbra no es terapia');
   expect(screen.getAllByRole('checkbox')).toHaveLength(2);
+
+  // What happens with this step stays closed until it is asked, and never
+  // enters the text whose hash is saved.
+  const text = region.textContent;
+  const trigger = screen.getByRole('button', { name: 'Qué pasa con esto' });
+  expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByText('Cómo sos. Umbra todavía no te conoce.')).toBeNull();
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value(this: HTMLDialogElement) { this.open = true; } });
+  fireEvent.click(trigger);
+  expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  const panel = screen.getByRole('dialog', { name: 'Qué pasa con esto' });
+  expect([...panel.querySelectorAll('dt')].map(term => term.textContent))
+    .toEqual(['Qué hacés', 'Adónde va', 'Qué se procesa', 'Qué se infiere', 'Qué no se infiere']);
+  expect(panel.querySelector('[data-concludes]')).toBeNull();
+  expect(region.textContent).toBe(text);
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
 });

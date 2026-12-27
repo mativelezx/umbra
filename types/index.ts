@@ -528,3 +528,9 @@ export type LayerName = `layer-${FigureName}` | `layer-${FigureName}-shadow`;
 /** What the light shows in the interview: the topic and, once there is an
  * answer, what the person chose. It repeats the answer, it never reads it. */
 export interface PortraitView { question: string; figure: FigureName; said?: string }
+
+/** A moment of the journey that explains what happens with what you do there. */
+export type StepName = 'consent' | 'interview' | 'imported' | 'analysis' | 'questionnaire' | 'reading' | 'chat' | 'activities';
+export type StepRow = 'does' | 'goes' | 'processed' | 'inferred' | 'notInferred';
+/** `concludes` is true only when an AI draws a conclusion about the person. */
+export type StepDetail = Record<StepRow, string> & { concludes?: true };

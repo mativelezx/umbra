@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ChatCircle, DownloadSimple, Eye, FolderSimple } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
+import { StepDetails } from '@/components/ui/StepDetails';
 import { Tick } from '@/components/ui/Tick';
 import { Room } from '@/components/layout/Room';
 import { t } from '@/lib/i18n/dict';
@@ -76,7 +77,7 @@ export default function ConsentPage() {
     <ul className={styles.brief}>{BRIEF.map(([Icon, lead, rest]) => <li key={lead}>
       <span aria-hidden="true"><Icon size={21} /></span><p><b>{lead}</b> {rest}</p>
     </li>)}</ul>
-    <h2 className={styles.whole}>El texto completo</h2>
+    <div className={styles.whole}><h2>El texto completo</h2><StepDetails step="consent" /></div>
     <div role="region" aria-label="Información sobre el consentimiento" tabIndex={0} className={styles.text}>
       <article>{CONSENT_TEXT_V2_ES_AR}</article>
     </div>

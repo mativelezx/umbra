@@ -45,6 +45,12 @@ it.each([false,true])('submits each original answer through the connected flow (
     await screen.findByRole('heading',{name:question.prompt});
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuemax',String(turns.length));
     expect(screen.getByRole('button',{name:'Continuar'})).toBeDisabled();
+    // Each way of starting explains itself, in place of «Cómo funciona».
+    expect(screen.queryByRole('button',{name:'Cómo funciona'})).toBeNull();
+    click('Qué pasa con esto');
+    const row = screen.getByText(seeded ? /^Pegás un texto que otra IA/ : /^Contestás ocho preguntas/);
+    fireEvent(row.closest('dialog')!,new Event('close'));
+    expect(row).not.toBeInTheDocument();
     switch (answer?.type) {
       case 'multi_choice': click(answer.selectedIds[0] === 'make' ? 'Crear algo' : answer.selectedIds[0] === 'learn' ? 'Aprender' : /Que me escuche/); break;
       case 'open_text':

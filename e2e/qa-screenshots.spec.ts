@@ -9,7 +9,7 @@ test('capture saved synthetic results without creating accounts or consuming AI'
   expect(['localhost','127.0.0.1']).toContain(new URL(process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000').hostname);
   await page.route('**/api/**', route => route.request().method() === 'GET' ? route.continue() : route.abort());
   await page.goto('/login');
-  await page.getByLabel('Email').fill(email!);
+  await page.getByLabel('Correo o usuario').fill(email!);
   await page.getByLabel('Contraseña').fill('UmbraE2E-Test-1234!');
   await page.getByRole('button', {name:'Entrar',exact:true}).click();
   await expect(page).toHaveURL(/\/dashboard$/);

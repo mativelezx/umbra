@@ -4,6 +4,7 @@ import { ArrowClockwise } from '@phosphor-icons/react';
 import { WorkspaceLink } from '@/components/layout/WorkspaceLink';
 import { GenerationNotice } from '@/components/ui/GenerationNotice';
 import { Stage } from '@/components/ui/Stage';
+import { StepDetails } from '@/components/ui/StepDetails';
 import type { PersonalContext } from '@/types';
 import { ActivityWorkspace } from './ActivityWorkspace';
 import { useActivePlan } from './useActivePlan';
@@ -40,6 +41,7 @@ export function PlanWorkspace({ context }: { context?: PersonalContext }) {
     <div className="acts">
       <button type="button" className="act" onClick={() => generatePlan(false)} disabled={!profileId}>Preparar mis actividades</button>
       <WorkspaceLink href="/dashboard" className="quiet-act">Hacer una práctica libre</WorkspaceLink>
+      <StepDetails step="activities" />
     </div>
   </Stage>;
 }

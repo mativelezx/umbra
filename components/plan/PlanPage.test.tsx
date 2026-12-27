@@ -49,6 +49,7 @@ beforeEach(() => {
 
 async function openActivity() {
   render(<PlanWorkspace />);
+  expect(await screen.findByRole('button', { name: 'Qué pasa con esto' })).toHaveAttribute('aria-expanded', 'false');
   fireEvent.click(await screen.findByRole('button', { name: /abrir caminar/i }));
   return screen.getByRole('checkbox', { name: 'Anotar un detalle' });
 }

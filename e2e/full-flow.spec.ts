@@ -149,7 +149,7 @@ test.describe('Umbra full-flow happy path (dynamic onboarding)', () => {
         await route.continue();
       });
       await page.goto('/login');
-      await page.getByLabel('Email').fill(email);
+      await page.getByLabel('Correo o usuario').fill(email);
       await page.getByLabel('Contraseña').fill(password);
       await page.getByRole('button', { name: /^Entrar$/i }).click();
       await page.waitForURL('**/consent', { timeout: 60_000 });
@@ -158,7 +158,7 @@ test.describe('Umbra full-flow happy path (dynamic onboarding)', () => {
       testInfo.annotations.push({ type: 'scope', description: 'Remote services; synthetic account confirmed by admin, consent in UI. Signup emails not tested.' });
     } else if (REUSE_SYNTHETIC_EMAIL) {
       await page.goto('/login');
-      await page.getByLabel('Email').fill(email);
+      await page.getByLabel('Correo o usuario').fill(email);
       await page.getByLabel('Contraseña').fill(password);
       await page.getByRole('button', { name: /^Entrar$/i }).click();
       await page.waitForURL(url => !url.pathname.startsWith('/login'), { timeout: 60_000 });

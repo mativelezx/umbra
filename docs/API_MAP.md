@@ -59,6 +59,8 @@ Un fragmento de texto no equivale a una respuesta completa. El cliente espera la
 | /api/account/delete/request | POST | Node | Solicita un correo de confirmación temporal para eliminar la cuenta. |
 | /api/account/delete/confirm | POST | Node | Comprueba sesión y token de un solo uso; ejecuta el borrado y la purga opcional indicada. |
 | /api/account/welcome | POST | Node | Envía bienvenida a la cuenta recién creada; no permite elegir otro destinatario. |
+| /api/account/restart | POST | Node | Deja la cuenta de demostración como recién registrada. Solo responde a la cuenta de `UMBRA_RESTART_EMAIL`; cualquier otra recibe 403. |
+| /api/auth/alias | POST | Node | Inicia sesión con un nombre corto de `UMBRA_LOGIN_ALIASES` y su contraseña. Deja las mismas cookies que el ingreso con correo. |
 
 La exportación no contiene contraseñas ni tokens de autenticación o borrado. Lee las colecciones durante la solicitud: no promete una instantánea transaccional. Si una colección falla o cambia de manera que invalida la paginación, devuelve error en vez de presentar una descarga parcial como completa.
 
@@ -69,6 +71,16 @@ La oposición cambia primero la preferencia. Si la purga posterior falla, la res
 Sin cuerpo de entrada. Requiere sesión con email, origen válido y una cuenta de no más de una hora. Fuera de esa ventana responde `{ok:true,sent:false}`. Resend recibe una clave de idempotencia por cuenta para deduplicar reintentos.
 
 Respuestas: 200 enviado o no aplicable; 401 sin sesión; 403 origen rechazado; 503 correo no disponible. La bienvenida es opcional y su fallo no anula el registro.
+
+### Empezar de nuevo: /api/account/restart
+
+Sin cuerpo de entrada: la cuenta sale de la sesión verificada. Borra lecturas, actividades, carta, conversaciones, perfiles, entrevistas, evaluación de la app, aportes a la investigación y, al final, el consentimiento. Cada borrado se filtra por el titular. Quedan la cuenta de acceso, la sesión, el nombre, el consumo diario (`rate_limits`) y el registro de seguridad (`crisis_events`). Si falla a mitad se puede repetir.
+
+Respuestas: 200 `{ok:true,data:{restarted:true}}`; 401 sin sesión; 403 origen o cuenta no habilitada; 500 `restart_failed`.
+
+### Nombre corto: /api/auth/alias
+
+Recibe nombre y contraseña. El correo no vuelve al navegador ni queda en los registros. Un nombre inexistente, una contraseña equivocada y una variable ausente o mal formada dan el mismo 401. Los otros casos son 403 por origen, 429 por el límite de intentos de Supabase y 503 si Supabase no responde.
 
 ## Controles y límites
 

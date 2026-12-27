@@ -68,11 +68,8 @@
 .reading-alert { margin-bottom:18px; padding:12px 18px; border-radius:20px; background:var(--wash); font-size:16px; }
 
 .reading-basis { max-width:820px; margin:-8px 0 20px; }
-.reading-basis summary { width:fit-content; min-height:46px; font-size:16px; font-weight:560; }
-.reading-basis dl { max-width:420px; margin-block:4px 14px; }
-.reading-basis dl > div { display:flex; justify-content:space-between; gap:14px; padding-block:7px; font-size:16px; border-bottom:1px solid var(--stone); }
-.reading-basis dd { font-variant-numeric:tabular-nums; font-weight:620; }
-.reading-basis p { max-width:66ch; margin-top:9px; font-size:16px; line-height:1.5; color:var(--soft-ink); }
+.reading-counts > div { display:flex; justify-content:space-between; gap:14px; padding-bottom:7px; border-bottom:1px solid var(--stone); }
+.reading-counts dd { font-variant-numeric:tabular-nums; font-weight:620; }
 .reading-start { max-width:820px; padding:clamp(30px,6svh,72px) clamp(24px,4vw,64px); border-radius:var(--radius); background:#fff; box-shadow:var(--lift); }
 .reading-start :is(h2,h3) { font-size:clamp(32px,3.8vw,58px); font-weight:330; font-variation-settings:"opsz" 96; line-height:1.02; letter-spacing:-.045em; }
 .reading-start b { font-weight:640; }

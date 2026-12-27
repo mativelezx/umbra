@@ -1,14 +1,11 @@
 import { createClient } from '@/lib/supabase/server';
 import { sendWelcomeForNewAccount } from '@/lib/email/welcome';
-import { requestOrigin as appOrigin } from '@/lib/auth/request-origin';
+import { isSameOrigin, requestOrigin } from '@/lib/auth/request-origin';
 
 export const runtime='nodejs';
 export async function POST(req: Request): Promise<Response> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || appOrigin(req);
-  const requestOrigin=req.headers.get('origin');
-  const requestUrl=new URL(req.url);
-  const expectedOrigin=`${requestUrl.protocol}//${req.headers.get('host') ?? requestUrl.host}`;
-  if (requestOrigin && requestOrigin !== expectedOrigin) return Response.json({ok:false,error:'origin'},{status:403});
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || requestOrigin(req);
+  if (!isSameOrigin(req)) return Response.json({ok:false,error:'origin'},{status:403});
   const db=await createClient();
   const {data:{user}}=await db.auth.getUser();
   if(!user?.email) return Response.json({ok:false,error:'unauthorized'},{status:401});

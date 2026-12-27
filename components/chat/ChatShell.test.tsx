@@ -149,6 +149,9 @@ it('keeps what is written when the history is turned off or on', () => {
     expect(screen.getByRole('radio',{name})).toBeChecked();
     expect(input).toHaveValue('Una pregunta a medio escribir');
   }
+  fireEvent.click(screen.getByRole('button',{name:'Qué pasa con esto'}));
+  expect(screen.getByText('Preguntás y elegís si se usa tu historia.')).toBeInTheDocument();
+  expect(input).toHaveValue('Una pregunta a medio escribir');
   expect(fetchMock).not.toHaveBeenCalled();
 });
 

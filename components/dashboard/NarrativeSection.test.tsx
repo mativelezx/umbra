@@ -23,7 +23,14 @@ describe('NarrativeSection recovery', () => {
 
   it('offers retry after initial generation fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
-    render(<NarrativeSection profileId="profile-test" />);
+    render(<NarrativeSection profileId="profile-test" sources={{ written: 2, selected: 6, notes: 0, imported: false, unknown: 0 }} />);
+    // One explanation of the reading: the five rows, with its sources under them.
+    fireEvent.click(screen.getByRole('button', { name: 'Qué pasa con esto' }));
+    const panel = screen.getByRole('dialog', { hidden: true });
+    expect(panel.querySelector('[data-concludes]')).toHaveTextContent('Explicaciones posibles de lo que contaste.');
+    expect(panel).toHaveTextContent('Respuestas libres2');
+    fireEvent(panel, new Event('close'));
+    expect(screen.queryByText('De dónde sale la lectura')).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Generar mi lectura' }));
     await screen.findByRole('alert');
@@ -52,6 +59,7 @@ describe('NarrativeSection recovery', () => {
     vi.stubGlobal('fetch', fetchMock);
     render(<NarrativeSection profileId="demo-profile" initialContent="Texto de ejemplo" />);
     expect(screen.getByText(/ejemplo.*no.*gener/i)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Qué pasa con esto' })).toBeNull();
     for (const button of screen.queryAllByRole('button', { name: /regenerar|volver a generar/i })) {
       fireEvent.click(button);
     }

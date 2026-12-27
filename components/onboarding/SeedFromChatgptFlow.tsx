@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, Copy } from '@phosphor-icons/react';
 import { SupportLines } from '@/components/chat/SupportLines';
 import { Room } from '@/components/layout/Room';
 import { Notice } from '@/components/ui/Notice';
+import { StepDetails } from '@/components/ui/StepDetails';
 import { Textarea } from '@/components/ui/Textarea';
 import { quotaResetPhrase } from '@/lib/chat/quota';
 import { CHATGPT_SEED_PROMPT } from '@/lib/prompts/chatgpt-seed-prompt';
@@ -110,6 +111,7 @@ export function SeedFromChatgptFlow({
   </>} foot={<>
     <span>{demo ? 'Ejemplo local: tu texto no se envía ni se analiza.' : 'La IA puede equivocarse. No es terapia ni diagnóstico.'}</span>
     <SupportHelp />
+    <StepDetails step="imported" />
   </>}>
     <div ref={page} key={step}>
       {step === 'copy' && <>

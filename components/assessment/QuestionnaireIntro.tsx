@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import { ArrowRight, ArrowsClockwise, ChatCircle, DownloadSimple, Flask, LockSimple, UserCircle, type Icon } from '@phosphor-icons/react';
 import { Room } from '@/components/layout/Room';
 import { Moon } from '@/components/ui/Moon';
+import { StepDetails } from '@/components/ui/StepDetails';
 import { Tick } from '@/components/ui/Tick';
 import { BFI2S_ATTRIBUTION, BFI2S_CHOICES, BFI2S_SOURCE } from '@/lib/assessment/bfi2s';
 import styles from './SelfReport.module.css';
@@ -32,7 +33,7 @@ export function QuestionnaireIntro({ heading, localOnly, demo, existing, started
     <div data-assessment="intro">
       <h1 ref={heading} tabIndex={-1}>{localOnly ? <>¿Cómo <b>te describís?</b></> : <>Cuestionario de <b>30 frases</b></>}</h1>
       <p>Marcás cuánto se parece cada frase a cómo solés ser, aunque hoy haya sido un día distinto. No hay respuestas correctas{localOnly ? '.' : ' y es opcional.'}</p>
-      <h2 className={styles.label}>Qué se guarda y quién lo usa</h2>
+      <div className={styles.label}><h2>Qué se guarda y quién lo usa</h2>{!localOnly && <StepDetails step="questionnaire" />}</div>
       <dl className={styles.facts}>{facts.map(({ Sign, name, text }) => <div key={name}>
         <dt><Sign size={21} aria-hidden="true" />{name}</dt><dd>{text}</dd>
       </div>)}</dl>

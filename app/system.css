@@ -119,11 +119,11 @@ body .window > header button:hover { background:var(--umbra); color:#fff; }
 @keyframes sharpen { from { opacity:0; filter:blur(14px); } to { opacity:1; filter:blur(0); } }
 
 /* A closed row shows a plus that opens into a minus. */
-:is(main,.workspace) details:not(.chapter-index) > summary:not([title]) { list-style:none; display:flex; align-items:center; gap:12px; cursor:pointer; }
-:is(main,.workspace) summary::-webkit-details-marker { display:none; }
-:is(main,.workspace) details:not(.chapter-index,[data-scale-explanation]) > summary:not([title])::after { content:""; flex:none; width:16px; height:16px; margin-left:auto; background:linear-gradient(currentColor,currentColor) center/100% 1.75px no-repeat,linear-gradient(currentColor,currentColor) center/1.75px 100% no-repeat; }
-:is(main,.workspace) details[open]:not(.chapter-index,[data-scale-explanation]) > summary:not([title])::after { background-size:100% 1.75px,1.75px 0; }
+:is(main,.workspace,.window) details:not(.chapter-index) > summary:not([title]) { list-style:none; display:flex; align-items:center; gap:12px; cursor:pointer; }
+:is(main,.workspace,.window) summary::-webkit-details-marker { display:none; }
+:is(main,.workspace,.window) details:not(.chapter-index,[data-scale-explanation]) > summary:not([title])::after { content:""; flex:none; width:16px; height:16px; margin-left:auto; background:linear-gradient(currentColor,currentColor) center/100% 1.75px no-repeat,linear-gradient(currentColor,currentColor) center/1.75px 100% no-repeat; }
+:is(main,.workspace,.window) details[open]:not(.chapter-index,[data-scale-explanation]) > summary:not([title])::after { background-size:100% 1.75px,1.75px 0; }
 @media (prefers-reduced-motion:no-preference) {
-  :is(main,.workspace) summary::after { transition:background-size .3s var(--quick); }
-  :is(main,.workspace) details[open] > :not(summary) { animation:sharpen .4s both var(--quick); }
+  :is(main,.workspace,.window) summary::after { transition:background-size .3s var(--quick); }
+  :is(main,.workspace,.window) details[open] > :not(summary) { animation:sharpen .4s both var(--quick); }
 }

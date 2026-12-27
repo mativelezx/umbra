@@ -6,6 +6,7 @@ import { useState, useCallback } from 'react';
 import type { describeSources } from '@/lib/onboarding/sources';
 import { ArrowClockwise, ArrowRight } from '@phosphor-icons/react';
 import { LampDisc } from '@/components/ui/Lamp';
+import { StepDetails } from '@/components/ui/StepDetails';
 import { quotaResetPhrase } from '@/lib/chat/quota';
 import { SectionedNarrative } from './SectionedNarrative';
 
@@ -79,9 +80,9 @@ export function NarrativeSection({ profileId, initialContent, sources, hasReport
         <h2 className="voice">Así te lee la IA</h2>
         <p>{isDemo ? 'Ejemplo de lectura. No se genera ni se guarda al abrirlo.' : 'Es una propuesta y puede equivocarse. Quedate con lo que te sirva.'}</p>
       </header>
-      {!isDemo && <details className="reading-basis">
+      {!isDemo && <div className="reading-basis"><StepDetails step="reading"><details>
         <summary>De dónde sale la lectura</summary>
-        {sources && (sources.written + sources.selected > 0) && <dl>
+        {sources && (sources.written + sources.selected > 0) && <dl className="reading-counts">
           <div><dt>Respuestas libres</dt><dd>{sources.written}</dd></div>
           <div><dt>Preguntas con opciones elegidas</dt><dd>{sources.selected}</dd></div>
           <div><dt>Aclaraciones sobre esas elecciones</dt><dd>{sources.notes}</dd></div>
@@ -89,9 +90,9 @@ export function NarrativeSection({ profileId, initialContent, sources, hasReport
         {sources?.imported && <p>También compartiste un texto de ChatGPT. Se identifica como un texto de otra IA.</p>}
         {Boolean(sources?.unknown) && <p>Hay textos anteriores en los que no se puede distinguir una elección de una respuesta libre.</p>}
         <p>{hasReport ? 'También están disponibles los cinco promedios de tu cuestionario. Los calculamos con tus 30 respuestas.' : 'No hay un cuestionario completo. La IA no puede asignarte sus cinco promedios.'}</p>
-        <p>Para generar la lectura, Claude, de Anthropic, recibe el contexto disponible. Si un texto es largo, puede recibir solo fragmentos. La IA puede pasar por alto un matiz o sugerir algo que no encaje con vos.</p>
+        <p>Si un texto es largo, Claude, de Anthropic, puede recibir solo fragmentos. La IA puede pasar por alto un matiz o sugerir algo que no encaje con vos.</p>
         <p>Estas son las fuentes disponibles. No podemos saber qué parte influyó en cada frase. Para contrastar una idea, pensá en una ocasión en la que actuaste distinto.</p>
-      </details>}
+      </details></StepDetails></div>}
       {!isDemo && !content && !streaming && !error && <div className="reading-start">
         <h3 className="voice">Tu historia, <b>en cinco capítulos</b></h3>
         <p>La IA propone una interpretación de lo que contaste. La podés leer de a un capítulo o de corrido, y queda guardada en tu cuenta.</p>

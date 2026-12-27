@@ -54,7 +54,7 @@ test('the interview, the questionnaire and the account forms open without a conn
   await page.goBack();
   await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: 'Entrar', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Entrar a tu cuenta' })).toBeVisible();
-  await page.getByLabel('Email').fill('ana@example.com');
+  await page.getByLabel('Correo o usuario').fill('ana@example.com');
   await page.getByLabel('Contraseña').fill('una-clave-ficticia');
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page.getByRole('main').getByRole('alert')).toContainText(/conexión/i);

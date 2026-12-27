@@ -32,6 +32,8 @@ it('lets a person review and correct all answers before any request', async () =
 it('requires opt-in, keeps all questions unanswered, and allows skipping', () => {
   const next=vi.fn(); render(<SelfReportForm profileId="fixture" onContinue={next} />);
   expect(screen.getByRole('button', { name: 'Empezar las 30 preguntas' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Qué pasa con esto' }));
+  expect(screen.getByText('Nada: es una cuenta.')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Ahora no' }));
   expect(next).toHaveBeenCalledOnce(); expect(request).not.toHaveBeenCalled();
 });
@@ -58,6 +60,7 @@ it('keeps the on-device questionnaire out of the signed-in profile, even on reca
   expect(screen.getByText('Sin cuenta y sin IA')).toBeVisible();
   expect(screen.queryByText(/Guardamos tus 30/)).toBeNull();
   expect(screen.getByRole('button', { name: 'Empezar las 30 preguntas' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Qué pasa con esto' })).toBeNull();
   complete(false);
   const calculate = () => fireEvent.click(screen.getByRole('button', {name:'Ver mis cinco tarjetas'}));
   calculate();

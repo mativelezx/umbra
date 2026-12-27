@@ -13,7 +13,7 @@ test.describe('Auth flow', () => {
   test('login page renders form fields', async ({ page }) => {
     await page.goto('/login');
     await expect(page.getByRole('heading', { name: /Entrar a tu cuenta/i })).toBeVisible();
-    await expect(page.getByLabel('Email')).toBeVisible();
+    await expect(page.getByLabel('Correo o usuario')).toBeVisible();
     await expect(page.getByLabel('Contraseña')).toBeVisible();
   });
 

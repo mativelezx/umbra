@@ -46,7 +46,7 @@ for (const width of [390, 768, 1292, 1440]) {
     await page.getByRole('button', { name: 'Volver a actividades' }).click();
     await expect(firstActivity).toBeFocused();
     await page.goto('/login');
-    await expect(page.getByLabel('Email')).toBeVisible();
+    await expect(page.getByLabel('Correo o usuario')).toBeVisible();
     await expect(page.getByLabel('Contraseña')).toBeVisible();
     await capture('login');
     await page.goto('/register');

@@ -4,6 +4,7 @@ import { ChatWelcome, ConversationRoom, ModePicker } from './ConversationRoom';
 import { useViewPreference, useWorkspaceDraft } from '@/components/layout/WorkspaceViews';
 import { DailyRoom, DailySuggestion } from '@/components/today/DailyChat';
 import { GenerationNotice } from '@/components/ui/GenerationNotice';
+import { StepDetails } from '@/components/ui/StepDetails';
 import { LOW_QUOTA, quotaResetPhrase } from '@/lib/chat/quota';
 import type { ReplyStep } from './ReplyProgress';
 
@@ -380,7 +381,7 @@ export function ChatShell({ profile, daily = false, talk, activity, finished }: 
   </>;
   if (daily) return <DailyRoom empty={active} onNew={handleNewChat}>{thread}</DailyRoom>;
   const latest = messages.at(-1);
-  return <ConversationRoom empty={active} onNew={handleNewChat}
+  return <ConversationRoom empty={active} onNew={handleNewChat} actions={profile?.context && <StepDetails step="chat" small />}
     memory={profile?.context && <HistoryPanel context={profile.context} enabled={useContext} onEnable={setUseContext}
       cited={latest?.role === 'assistant' && !latest.streaming ? splitReply(latest.content).ids : []} />}
     history={close => <ConversationsSidebar activeConversationId={conversationId} revision={historyRevision}

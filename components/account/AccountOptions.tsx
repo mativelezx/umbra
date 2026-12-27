@@ -4,6 +4,7 @@ import { WorkspaceLink as Link } from '@/components/layout/WorkspaceLink';
 import { ArrowRight, DownloadSimple, Flask, Trash, UserCircle } from '@phosphor-icons/react/dist/ssr';
 import { CompanionPicker } from '@/components/ui/Companion';
 import { Stage } from '@/components/ui/Stage';
+import { RestartAccount } from './RestartAccount';
 import styles from './Account.module.css';
 
 const pages = {
@@ -14,7 +15,7 @@ const pages = {
 } as const;
 type AccountRoute = keyof typeof pages;
 
-export function AccountOptions() {
+export function AccountOptions({ restart = false }: { restart?: boolean }) {
   return <>
     <Stage figure="keeping" priority>
       <h1>Lo que hay de vos acá <b>lo manejás vos.</b></h1>
@@ -24,6 +25,7 @@ export function AccountOptions() {
       <div id="avatar"><CompanionPicker /></div>
       <nav aria-labelledby="account-options" className={styles.options}>
         <h2 id="account-options">Configuración</h2>
+        {restart && <RestartAccount />}
         {Object.entries(pages).map(([href, { icon: Icon, title, description }]) => <Link key={href} href={href}>
           <span aria-hidden="true"><Icon size={23} /></span>
           <span><strong>{title.join(' ')}</strong>{description}</span>

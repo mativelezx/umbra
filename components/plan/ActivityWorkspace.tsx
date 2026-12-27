@@ -10,6 +10,7 @@ import { ProgressCount } from '@/components/motion/ProgressCount';
 import { ExplainedText } from '@/components/ui/ExplainedText';
 import { LampDisc } from '@/components/ui/Lamp';
 import { Stage } from '@/components/ui/Stage';
+import { StepDetails } from '@/components/ui/StepDetails';
 import { citeableSources } from '@/lib/profile/context';
 import type { Action, DevelopmentArea, PersonalContext } from '@/types';
 import { ActivitySteps } from './ActivitySteps';
@@ -127,7 +128,10 @@ export function ActivityWorkspace({ areas, context, onToggle, saving = false, er
       <h1>Actividades que salen de <b>lo que contaste</b>.</h1>
       <div className={styles.tally}>
         <span className={styles.dots} aria-hidden="true">{goals.map((goal, index) => <i key={goal.id + index} data-done={goal.completed || undefined} />)}</span>
-        <p><ProgressCount value={goals.filter(goal => goal.completed).length} after={` de ${goals.length} pasos.`} /> Con uno alcanza por hoy.</p>
+        <div className={styles.line}>
+          <p><ProgressCount value={goals.filter(goal => goal.completed).length} after={` de ${goals.length} pasos.`} /> Con uno alcanza por hoy.</p>
+          {!example && <StepDetails step="activities" />}
+        </div>
         {started && <button type="button" className={styles.resume} onClick={() => open(started)}>Retomar «{started.title}» <ArrowRight size={18} aria-hidden="true" /></button>}
       </div>
     </header>

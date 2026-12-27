@@ -13,3 +13,10 @@ export function requestOrigin(request: Request): string {
   } catch { /* A malformed Host must not become a redirect. */ }
   return url.origin;
 }
+
+/** A state change is only accepted from the page that Umbra itself served. */
+export function isSameOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin');
+  const url = new URL(request.url);
+  return !origin || origin === `${url.protocol}//${request.headers.get('host') ?? url.host}`;
+}

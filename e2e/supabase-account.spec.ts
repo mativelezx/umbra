@@ -13,7 +13,7 @@ test('real login, profile persistence, account export and anonymous boundary', a
   } finally { await anonymous.close(); }
 
   await page.goto('/login?redirectedFrom=/settings/profile');
-  await page.getByLabel('Email').fill(email!);
+  await page.getByLabel('Correo o usuario').fill(email!);
   await page.getByLabel('Contraseña').fill('UmbraE2E-Test-1234!');
   await page.getByRole('button', { name: /^Entrar$/ }).click();
   await page.waitForURL('**/settings/profile');
