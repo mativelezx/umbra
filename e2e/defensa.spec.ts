@@ -56,18 +56,18 @@ test('once it says everything is saved, it goes on without a connection', async 
   await page.keyboard.press('v');
   await expect(page.locator('#cine video')).toHaveAttribute('src', /^blob:/);
   await page.keyboard.press('v');
-  for (const key of ['3', '7', 'Enter']) await page.keyboard.press(key);
-  await expect(page.locator('#fotos img.ya[src$="/37-0.webp"]')).toBeVisible();
+  for (const key of ['2', '8', 'Enter']) await page.keyboard.press(key);
+  await expect(page.locator('#fotos img.ya[src$="/28-0.webp"]')).toBeVisible();
   // With the menu open, an arrow closes it and does not move the screen behind it.
   await page.keyboard.press('r');
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('#menu')).toBeHidden();
-  expect(await page.evaluate(() => window.UMBRA?.n)).toBe(36);
+  expect(await page.evaluate(() => window.UMBRA?.n)).toBe(27);
   await context.setOffline(false);
 });
 
 test('the addresses that came with the submitted version still lead somewhere', async ({ request }) => {
-  for (const [old, now] of [['/defensa.pdf', '/defensa/Umbra-presentacion.pdf'], ['/defensa.html', '/defensa'], ['/defensa-recorrido.mp4', '/defensa/material/demo-respaldo.mp4']]) {
+  for (const [old, now] of [['/defensa.pdf', '/defensa/Umbra-presentacion.pdf'], ['/defensa.html', '/defensa'], ['/defensa-recorrido.mp4', '/defensa/material/demo.mp4']]) {
     const response = await request.get(old);
     expect(response.status()).toBe(200);
     expect(new URL(response.url()).pathname).toBe(now);

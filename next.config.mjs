@@ -18,7 +18,7 @@ const nextConfig = {
     return [
       { source: '/defensa.pdf', destination: '/defensa/Umbra-presentacion.pdf', permanent: false },
       { source: '/defensa.html', destination: '/defensa', permanent: false },
-      { source: '/defensa-recorrido.mp4', destination: '/defensa/material/demo-respaldo.mp4', permanent: false },
+      { source: '/defensa-recorrido.mp4', destination: '/defensa/material/demo.mp4', permanent: false },
     ];
   },
   async headers() {
