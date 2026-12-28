@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Room } from '@/components/layout/Room';
 import { Button } from '@/components/ui/Button';
@@ -12,10 +12,15 @@ import { wordCount } from '@/lib/utils';
 const minWords = 20;
 const halfYear = 180 * 24 * 60 * 60 * 1000;
 
+function cartaDraftKey(profileId: string) {
+  return `umbra-carta-draft-${profileId}`;
+}
+
 /** A blank sheet until there is a letter on it. */
 export function CartaForm({ profileId }: { profileId: string }) {
   const router = useRouter();
   const [content, setContent] = useState('');
+  const [hydrated, setHydrated] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const demo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
@@ -23,12 +28,41 @@ export function CartaForm({ profileId }: { profileId: string }) {
   const written = words >= minWords;
   const unlockDate = new Date(Date.now() + halfYear).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const saved = window.sessionStorage.getItem(cartaDraftKey(profileId));
+      if (saved) setContent(saved);
+    } catch {
+      // Ignore storage failures.
+    }
+    setHydrated(true);
+  }, [profileId]);
+
+  useEffect(() => {
+    if (!hydrated || typeof window === 'undefined') return;
+    try {
+      if (content) {
+        window.sessionStorage.setItem(cartaDraftKey(profileId), content);
+      } else {
+        window.sessionStorage.removeItem(cartaDraftKey(profileId));
+      }
+    } catch {
+      // Ignore storage failures.
+    }
+  }, [hydrated, profileId, content]);
+
+  function clearDraft() {
+    try { window.sessionStorage.removeItem(cartaDraftKey(profileId)); } catch { /* ignore */ }
+  }
+
   async function save(event: FormEvent) {
     event.preventDefault();
     if (!written || loading) return;
     setLoading(true);
     setError(null);
     if (demo) {
+      clearDraft();
       useOnboardingStore.getState().reset();
       setTimeout(() => router.push('/dashboard'), 300);
       return;
@@ -44,6 +78,7 @@ export function CartaForm({ profileId }: { profileId: string }) {
         setLoading(false);
         return;
       }
+      clearDraft();
       useOnboardingStore.getState().reset();
       router.push('/dashboard');
     } catch {
@@ -61,7 +96,7 @@ export function CartaForm({ profileId }: { profileId: string }) {
         placeholder="Cuando leas esto…" hint={written ? `${words} palabras` : `Mínimo ${minWords} palabras · ${words}`} />
       {error && <Notice error>{error}</Notice>}
       <div className="acts" style={{ marginTop: 0, justifyContent: 'space-between' }}>
-        <button type="button" className="text-act" onClick={() => { useOnboardingStore.getState().reset(); router.push('/dashboard'); }}>Saltear</button>
+        <button type="button" className="text-act" onClick={() => { clearDraft(); useOnboardingStore.getState().reset(); router.push('/dashboard'); }}>Saltear</button>
         <Button type="submit" disabled={!written} loading={loading}>{demo ? 'Continuar al ejemplo' : 'Guardar mi carta'}</Button>
       </div>
     </form>

@@ -52,21 +52,29 @@ export function SelfReportForm({ profileId, onContinue, existing = false, localO
   const active = useRef(true);
   const abort = useRef<AbortController | null>(null);
   const demo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
-  const saved = useRef<ReturnType<typeof loadBfiDraft> | undefined>(undefined);
-  if (saved.current === undefined) {
-    saved.current = !localOnly && !demo ? loadBfiDraft(profileId) : null;
-  }
   // -1 is the introduction, 0 to 4 are the blocks and 5 is the review.
-  const [page, setPage] = useState(saved.current?.page ?? -1);
-  const [answers, setAnswers] = useState<(number | null)[]>(saved.current?.answers ?? Array(30).fill(null));
-  const [accepted, setAccepted] = useState(saved.current?.accepted ?? false);
+  const [page, setPage] = useState(-1);
+  const [answers, setAnswers] = useState<(number | null)[]>(() => Array(30).fill(null));
+  const [accepted, setAccepted] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BigFiveSelfReport | null>(null);
 
+  // Restore saved questionnaire draft after mount to avoid SSR hydration mismatches.
+  useEffect(() => {
+    const saved = !localOnly && !demo ? loadBfiDraft(profileId) : null;
+    if (saved) {
+      setPage(saved.page);
+      setAnswers(saved.answers);
+      setAccepted(saved.accepted);
+    }
+    setHydrated(true);
+  }, [localOnly, demo, profileId]);
+
   useEffect(() => {
     const key = !localOnly && !demo ? bfiDraftKey(profileId) : null;
-    if (!key || typeof window === 'undefined') return;
+    if (!hydrated || !key || typeof window === 'undefined') return;
     try {
       if (result) {
         window.sessionStorage.removeItem(key);
@@ -76,7 +84,7 @@ export function SelfReportForm({ profileId, onContinue, existing = false, localO
     } catch {
       // Ignore storage failures.
     }
-  }, [localOnly, demo, profileId, page, answers, accepted, result]);
+  }, [hydrated, localOnly, demo, profileId, page, answers, accepted, result]);
   const heading = useRef<HTMLHeadingElement>(null);
   const outcome = useRef<HTMLElement>(null);
   const step = result ? 6 : page;

@@ -27,8 +27,7 @@
     "login_failed": "No pudimos abrir tu cuenta. Probá de nuevo en un momento.",
     "register_failed": "No pudimos crear la cuenta. Probá de nuevo en un momento.",
     "weak_password": "Hace falta una contraseña de 8 caracteres o más.",
-    "email_not_confirmed": "Tu email todavía no está confirmado. Buscá el enlace que te mandamos (mirá también en spam) y abrilo para activar tu cuenta.",
-    "check_email": "Te mandamos un enlace de confirmación al email. Abrilo y volvé acá para seguir."
+    "email_not_confirmed": "Tu email todavía no está confirmado. Buscá el enlace que te mandamos (mirá también en spam) y abrilo para activar tu cuenta."
   },
   "consent": {
     "subtitle": "La Ley 25.326 pide que aceptes sabiendo qué hacemos con lo que contás. En corto:",

@@ -9,6 +9,27 @@ const RecoverySchema = z.object({
   email: z.string().trim().email().max(254),
 });
 
+// Per-IP sliding window to prevent recovery abuse and protect SMTP quotas.
+const WINDOW_MS = 15 * 60 * 1000;
+const MAX_REQUESTS_PER_WINDOW = 10;
+const ipHits = new Map<string, number[]>();
+
+function allowRecovery(req: Request): boolean {
+  const ip =
+    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    req.headers.get('x-real-ip')?.trim() ||
+    'local';
+  const now = Date.now();
+  const recent = (ipHits.get(ip) ?? []).filter((ts) => now - ts < WINDOW_MS);
+  if (recent.length >= MAX_REQUESTS_PER_WINDOW) {
+    ipHits.set(ip, recent);
+    return false;
+  }
+  recent.push(now);
+  ipHits.set(ip, recent);
+  return true;
+}
+
 /**
  * POST /api/auth/recovery
  *
@@ -22,6 +43,10 @@ const RecoverySchema = z.object({
 export async function POST(req: Request): Promise<Response> {
   if (!isSameOrigin(req)) {
     return Response.json({ ok: false, error: 'origin' }, { status: 403 });
+  }
+
+  if (!allowRecovery(req)) {
+    return Response.json({ ok: false, error: 'rate_limited' }, { status: 429 });
   }
 
   let body: z.infer<typeof RecoverySchema>;

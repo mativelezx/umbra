@@ -35,29 +35,29 @@ export function SeedFromChatgptFlow({
   onSeeded,
   onBack,
 }: SeedFromChatgptFlowProps) {
-  const [step, setStep] = useState<Step>(() => {
-    if (typeof window === 'undefined') return 'copy';
-    try {
-      const saved = JSON.parse(window.sessionStorage.getItem(SEED_DRAFT_KEY) ?? 'null') as { step?: Step; pasted?: string } | null;
-      return saved?.step === 'paste' && saved.pasted ? 'paste' : 'copy';
-    } catch {
-      return 'copy';
-    }
-  });
+  const [step, setStep] = useState<Step>('copy');
   const [copied, setCopied] = useState(false);
-  const [pasted, setPasted] = useState(() => {
-    if (typeof window === 'undefined') return '';
-    try {
-      const saved = JSON.parse(window.sessionStorage.getItem(SEED_DRAFT_KEY) ?? 'null') as { pasted?: string } | null;
-      return typeof saved?.pasted === 'string' ? saved.pasted : '';
-    } catch {
-      return '';
-    }
-  });
+  const [pasted, setPasted] = useState('');
+  const [hydrated, setHydrated] = useState(false);
   const [error, setError] = useState<SeedError | null>(null);
 
+  // Restore saved paste draft after mount to keep SSR and client hydration identical.
   useEffect(() => {
-    if (typeof window === 'undefined' || step === 'seeding') return;
+    if (typeof window === 'undefined') return;
+    try {
+      const saved = JSON.parse(window.sessionStorage.getItem(SEED_DRAFT_KEY) ?? 'null') as { step?: Step; pasted?: string } | null;
+      if (saved?.pasted && typeof saved.pasted === 'string') {
+        setPasted(saved.pasted);
+        if (saved.step === 'paste') setStep('paste');
+      }
+    } catch {
+      // Ignore malformed storage values.
+    }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated || typeof window === 'undefined' || step === 'seeding') return;
     try {
       if (pasted) {
         window.sessionStorage.setItem(SEED_DRAFT_KEY, JSON.stringify({ step, pasted }));
@@ -67,7 +67,7 @@ export function SeedFromChatgptFlow({
     } catch {
       // Ignore storage failures.
     }
-  }, [step, pasted]);
+  }, [hydrated, step, pasted]);
 
   const field = useRef<HTMLTextAreaElement>(null);
   const page = useRef<HTMLDivElement>(null);

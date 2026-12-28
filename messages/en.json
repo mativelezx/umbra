@@ -27,8 +27,7 @@
     "login_failed": "We couldn't open your account. Try again in a moment.",
     "register_failed": "We couldn't create the account. Try again in a moment.",
     "weak_password": "We need a password of 8 characters or more.",
-    "email_not_confirmed": "Your email isn't confirmed yet. Look for the link we sent (also check spam) and open it to activate your account.",
-    "check_email": "We sent a confirmation link to your email. Open it and come back here to continue."
+    "email_not_confirmed": "Your email isn't confirmed yet. Look for the link we sent (also check spam) and open it to activate your account."
   },
   "consent": {
     "subtitle": "Argentine Law 25.326 asks you to accept knowing what we do with what you tell us. In short:",

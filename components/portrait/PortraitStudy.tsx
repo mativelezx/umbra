@@ -94,22 +94,19 @@ function loadSavedStudy(): SavedStudyState | null {
  * answer leaves this tab. Progress is kept in sessionStorage for this tab
  * until the person explicitly resets or closes it. */
 export function PortraitStudy() {
-  const initial = useRef<SavedStudyState | null | undefined>(undefined);
-  if (initial.current === undefined) initial.current = loadSavedStudy();
-  const saved = initial.current;
-
   const [mode, setMode] = useState<'personal' | 'case'>('personal');
-  const [index, setIndex] = useState(saved?.index ?? 0);
-  const [answers, setAnswers] = useState<(OnboardingAnswer | null)[]>(saved?.answers ?? []);
-  const [drafts, setDrafts] = useState<Record<string, OnboardingAnswer>>(saved?.drafts ?? {});
+  const [index, setIndex] = useState(0);
+  const [answers, setAnswers] = useState<(OnboardingAnswer | null)[]>([]);
+  const [drafts, setDrafts] = useState<Record<string, OnboardingAnswer>>({});
   const [live, setLive] = useState<PortraitView>();
-  const [current, setCurrent] = useState(saved?.current ?? 0);
-  const [excluded, setExcluded] = useState(saved?.excluded ?? false);
-  const [reviews, setReviews] = useState<ReflectionReview[]>(saved?.reviews ?? []);
+  const [current, setCurrent] = useState(0);
+  const [excluded, setExcluded] = useState(false);
+  const [reviews, setReviews] = useState<ReflectionReview[]>([]);
   const [editing, setEditing] = useState(false);
-  const [enabled, setEnabled] = useState(saved?.enabled ?? true);
+  const [enabled, setEnabled] = useState(true);
   const [revision, setRevision] = useState(0);
   const [clearing, setClearing] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const book = useRef<HTMLDialogElement>(null);
   const records = previewRecords(answers);
   const links = portraitLinks(records);
@@ -122,8 +119,24 @@ export function PortraitStudy() {
   const { how, sources } = ideaOrigin(context);
   const watch = useCallback((view: PortraitView) => setLive(view), []);
 
+  // Restore saved progress after mount so SSR and initial client hydration match.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    const saved = loadSavedStudy();
+    if (saved) {
+      setIndex(saved.index);
+      setAnswers(saved.answers);
+      setDrafts(saved.drafts);
+      setReviews(saved.reviews);
+      setExcluded(saved.excluded);
+      setCurrent(saved.current);
+      setEnabled(saved.enabled);
+      setRevision(value => value + 1);
+    }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated || typeof window === 'undefined') return;
     try {
       if (answers.length === 0 && Object.keys(drafts).length === 0 && index === 0) {
         window.sessionStorage.removeItem(RECORRIDO_STORAGE_KEY);
@@ -136,7 +149,7 @@ export function PortraitStudy() {
     } catch {
       // Ignore storage quota / private browsing errors.
     }
-  }, [index, answers, drafts, reviews, excluded, current, enabled]);
+  }, [hydrated, index, answers, drafts, reviews, excluded, current, enabled]);
 
   const updateDraft = useCallback((questionId: string, draft: OnboardingAnswer | null) => {
     setDrafts(previous => {
