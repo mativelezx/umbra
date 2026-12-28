@@ -62,6 +62,7 @@ Un fragmento de texto no equivale a una respuesta completa. El cliente espera la
 | /api/account/welcome | POST | Node | Envía bienvenida a la cuenta recién creada; no permite elegir otro destinatario. |
 | /api/account/restart | POST | Node | Deja la cuenta de demostración como recién registrada. Solo responde a la cuenta de `UMBRA_RESTART_EMAIL`; cualquier otra recibe 403. |
 | /api/auth/alias | POST | Node | Inicia sesión con un nombre corto de `UMBRA_LOGIN_ALIASES` y su contraseña. Deja las mismas cookies que el ingreso con correo. |
+| /api/auth/register | POST | Node | Crea una cuenta en el servidor, inicia sesión de inmediato y envía la bienvenida de Umbra vía Resend en segundo plano sin depender del límite SMTP por defecto de Supabase. |
 | /api/auth/recovery | POST | Node | Genera un enlace temporal de recuperación en Supabase Auth y lo envía con la plantilla de Umbra vía Resend (con respaldo en Supabase Auth). |
 
 La exportación no contiene contraseñas ni tokens de autenticación o borrado. Lee las colecciones durante la solicitud: no promete una instantánea transaccional. Si una colección falla o cambia de manera que invalida la paginación, devuelve error en vez de presentar una descarga parcial como completa.
