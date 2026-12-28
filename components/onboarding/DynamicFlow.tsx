@@ -27,6 +27,48 @@ interface DynamicFlowProps {
    * normal conductor flow for refinement turns.
    */
   seededSessionId?: string;
+  /** Return to mode selection from the first question without losing session state. */
+  onBackToModes?: () => void;
+}
+
+const DEMO_DRAFT_KEY = 'umbra-demo-onboarding-v1';
+
+function draftStorageKey(ownerId: string | null) {
+  return `umbra-onboarding-drafts-${ownerId ?? 'demo'}`;
+}
+
+function readDraftMap(ownerId: string | null): Record<string, OnboardingAnswer> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.sessionStorage.getItem(draftStorageKey(ownerId));
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, OnboardingAnswer>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeDraftMap(ownerId: string | null, drafts: Record<string, OnboardingAnswer>) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (Object.keys(drafts).length === 0) {
+      window.sessionStorage.removeItem(draftStorageKey(ownerId));
+    } else {
+      window.sessionStorage.setItem(draftStorageKey(ownerId), JSON.stringify(drafts));
+    }
+  } catch {
+    // Ignore storage quota / private mode failures.
+  }
+}
+
+function clearDraftStorage(ownerId: string | null) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(draftStorageKey(ownerId));
+    window.sessionStorage.removeItem(DEMO_DRAFT_KEY);
+  } catch {
+    // Ignore storage failures.
+  }
 }
 
 type FlowError =
@@ -36,7 +78,7 @@ type FlowError =
   | { kind: 'consent' }
   | { kind: 'generic'; message: string; retry?: 'analysis' | 'undo' };
 
-export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
+export function DynamicFlow({ onComplete, seededSessionId, onBackToModes }: DynamicFlowProps) {
   const [currentQuestion, setCurrentQuestion] = useState<OnboardingTurn['question'] | null>(null);
   const [revision, setRevision] = useState<OnboardingAnswer | null>(null);
   // An optional reminder while comparing. Never persist this on-device.
@@ -53,8 +95,20 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
   const mounted = useRef(true);
   const owner = useOnboardingStore(state => state.ownerId);
   const ownerAtMount = useRef(owner);
+  const draftsRef = useRef<Record<string, OnboardingAnswer>>(readDraftMap(owner));
   const isCurrentFlow = useCallback(() => mounted.current
     && useOnboardingStore.getState().ownerId === ownerAtMount.current, []);
+
+  const saveDraft = useCallback((questionId: string, draft: OnboardingAnswer | null) => {
+    if (draft) {
+      draftsRef.current = { ...draftsRef.current, [questionId]: draft };
+    } else if (questionId in draftsRef.current) {
+      const next = { ...draftsRef.current };
+      delete next[questionId];
+      draftsRef.current = next;
+    }
+    writeDraftMap(ownerAtMount.current, draftsRef.current);
+  }, []);
 
   useEffect(() => {
     mounted.current = true;
@@ -83,7 +137,9 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
         });
         return;
       }
-      api.reset();
+      draftsRef.current = {};
+      clearDraftStorage(ownerAtMount.current);
+      api.clearSession();
       onComplete(data.data.profileId);
     } catch {
       if (isCurrentFlow()) setError({ kind: 'generic', message: 'analyze_network', retry: 'analysis' });
@@ -113,6 +169,8 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
         else if (code === 'crisis' && data.severity === 'classifier_error') {
           setError({ kind: 'review_unavailable' });
         } else if (code === 'crisis' || code === 'session_closed') {
+          draftsRef.current = {};
+          clearDraftStorage(ownerAtMount.current);
           api.reset();
           setEpisode('');
           setCurrentQuestion(null);
@@ -125,6 +183,9 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
       const envelope = data.data as OnboardingNextResponse;
       if (!envelope?.sessionId || !envelope.turn?.question) throw new Error('empty_response');
       api.startSession(envelope.sessionId);
+      if (previousAnswer) {
+        saveDraft(previousAnswer.questionId, null);
+      }
       if (envelope.done) {
         setEpisode('');
         setCurrentQuestion(null);
@@ -132,13 +193,15 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
         await synthesizeAndComplete();
         return;
       }
-      setRevision(prior => prior?.questionId === envelope.turn.question.id ? prior : null);
-      if (envelope.turn.question.id === comparison.id && previousAnswer?.type === 'open_text') {
+      const nextQuestion = envelope.turn.question;
+      const savedDraft = draftsRef.current[nextQuestion.id] ?? null;
+      setRevision(prior => (prior?.questionId === nextQuestion.id ? prior : savedDraft));
+      if (nextQuestion.id === comparison.id && previousAnswer?.type === 'open_text') {
         setEpisode(previousAnswer.text);
-      } else if (!envelope.turn.question.id.startsWith('umbra-')) {
+      } else if (!nextQuestion.id.startsWith('umbra-')) {
         setEpisode('');
       }
-      setCurrentQuestion(envelope.turn.question);
+      setCurrentQuestion(nextQuestion);
       setTurnNumber(envelope.turnNumber);
       setMaxTurns(envelope.maxTurns ?? DEFAULT_MAX_TURNS);
     } catch {
@@ -146,14 +209,24 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
     } finally {
       if (isCurrentFlow()) setThinking(false);
     }
-  }, [isCurrentFlow, synthesizeAndComplete]);
+  }, [isCurrentFlow, saveDraft, synthesizeAndComplete]);
 
   const showDemoStep = useCallback((index: number) => {
     const step = portraitStep(index, demoAnswers.current[index - 1], !!seededSessionId);
     demoStep.current = index;
-    setRevision(demoAnswers.current[index] ?? null);
+    setRevision(demoAnswers.current[index] ?? draftsRef.current[step.id] ?? null);
     setCurrentQuestion(step);
     setTurnNumber(index + 1);
+    if (typeof window !== 'undefined') {
+      try {
+        window.sessionStorage.setItem(
+          DEMO_DRAFT_KEY,
+          JSON.stringify({ seeded: !!seededSessionId, step: index, answers: demoAnswers.current }),
+        );
+      } catch {
+        // Ignore storage failures.
+      }
+    }
   }, [seededSessionId]);
 
   const undoLastTurn = useCallback(async () => {
@@ -192,8 +265,27 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
     if (bootstrapped.current) return;
     bootstrapped.current = true;
     if (isDemo) {
-      setMaxTurns(seededSessionId ? 3 : portraitLength);
-      showDemoStep(0);
+      const limit = seededSessionId ? 3 : portraitLength;
+      setMaxTurns(limit);
+      let startAt = 0;
+      if (typeof window !== 'undefined') {
+        try {
+          const saved = JSON.parse(window.sessionStorage.getItem(DEMO_DRAFT_KEY) ?? 'null') as {
+            seeded?: boolean;
+            step?: number;
+            answers?: OnboardingAnswer[];
+          } | null;
+          if (saved && saved.seeded === !!seededSessionId && Array.isArray(saved.answers)) {
+            demoAnswers.current = saved.answers;
+            if (typeof saved.step === 'number' && saved.step >= 0 && saved.step < limit) {
+              startAt = saved.step;
+            }
+          }
+        } catch {
+          // Ignore malformed saved state.
+        }
+      }
+      showDemoStep(startAt);
       return;
     }
     if (seededSessionId) useOnboardingStore.getState().startSession(seededSessionId);
@@ -203,11 +295,17 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
   function handleAnswer(answer: OnboardingAnswer) {
     if (thinking || synthesizing) return;
     if (!isDemo) { void fetchNext(answer); return; }
+    saveDraft(answer.questionId, null);
     if (demoStep.current === 6 && demoAnswers.current[7] &&
         portraitStep(7, demoAnswers.current[6]).prompt !== portraitStep(7, answer).prompt) demoAnswers.current.length = 7;
     demoAnswers.current[demoStep.current] = answer;
-    if (demoStep.current + 1 >= maxTurns) onComplete('demo-profile-0000-0000-000000000001');
-    else showDemoStep(demoStep.current + 1);
+    if (demoStep.current + 1 >= maxTurns) {
+      draftsRef.current = {};
+      clearDraftStorage(ownerAtMount.current);
+      onComplete('demo-profile-0000-0000-000000000001');
+    } else {
+      showDemoStep(demoStep.current + 1);
+    }
   }
 
   // Hide the previous account's input while the keyed page remounts.
@@ -252,11 +350,19 @@ export function DynamicFlow({ onComplete, seededSessionId }: DynamicFlowProps) {
       : <Wait title="Preparando tu pregunta…" />)}
   </PortraitFrame>;
 
-  const undo = turnNumber > 1 ? undoLastTurn : undefined;
+  const undo = turnNumber > 1 ? undoLastTurn : onBackToModes;
   if (portrait) return <PortraitFrame {...frame} index={portraitIndex(currentQuestion)} number={turnNumber} onBack={undo}
     view={view?.question === currentQuestion.id ? view : portraitView(currentQuestion, revision)}>
     {notice}
-    <PortraitCard key={currentQuestion.id} question={currentQuestion} revision={revision} onView={setView} submitting={thinking} onSubmit={handleAnswer} />
+    <PortraitCard
+      key={currentQuestion.id}
+      question={currentQuestion}
+      revision={revision}
+      onView={setView}
+      onDraftChange={draft => saveDraft(currentQuestion.id, draft)}
+      submitting={thinking}
+      onSubmit={handleAnswer}
+    />
   </PortraitFrame>;
 
   return <PortraitFrame {...frame} number={turnNumber} atMost={!isDemo} onBack={undo} figure={olderFigures[currentQuestion.type]}

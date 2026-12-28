@@ -22,6 +22,28 @@ type Props = { onContinue: () => void } & (
   | { localOnly?: false; profileId: string; existing?: boolean }
 );
 
+function bfiDraftKey(profileId?: string) {
+  return profileId ? `umbra-bfi-draft-${profileId}` : null;
+}
+
+function loadBfiDraft(profileId?: string): { page: number; answers: (number | null)[]; accepted: boolean } | null {
+  const key = bfiDraftKey(profileId);
+  if (!key || typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { page?: number; answers?: (number | null)[]; accepted?: boolean };
+    if (!Array.isArray(parsed.answers) || parsed.answers.length !== 30) return null;
+    return {
+      page: typeof parsed.page === 'number' && parsed.page >= -1 && parsed.page <= 5 ? parsed.page : -1,
+      answers: parsed.answers,
+      accepted: Boolean(parsed.accepted),
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** The published instrument, on a screen of its own: what happens with the
  * answers, five blocks of six phrases, a last look and the result. */
 export function SelfReportForm({ profileId, onContinue, existing = false, localOnly = false }: Props) {
@@ -30,13 +52,31 @@ export function SelfReportForm({ profileId, onContinue, existing = false, localO
   const active = useRef(true);
   const abort = useRef<AbortController | null>(null);
   const demo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
+  const saved = useRef<ReturnType<typeof loadBfiDraft> | undefined>(undefined);
+  if (saved.current === undefined) {
+    saved.current = !localOnly && !demo ? loadBfiDraft(profileId) : null;
+  }
   // -1 is the introduction, 0 to 4 are the blocks and 5 is the review.
-  const [page, setPage] = useState(-1);
-  const [answers, setAnswers] = useState<(number | null)[]>(Array(30).fill(null));
-  const [accepted, setAccepted] = useState(false);
+  const [page, setPage] = useState(saved.current?.page ?? -1);
+  const [answers, setAnswers] = useState<(number | null)[]>(saved.current?.answers ?? Array(30).fill(null));
+  const [accepted, setAccepted] = useState(saved.current?.accepted ?? false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BigFiveSelfReport | null>(null);
+
+  useEffect(() => {
+    const key = !localOnly && !demo ? bfiDraftKey(profileId) : null;
+    if (!key || typeof window === 'undefined') return;
+    try {
+      if (result) {
+        window.sessionStorage.removeItem(key);
+      } else if (page >= 0 || accepted || answers.some(value => value !== null)) {
+        window.sessionStorage.setItem(key, JSON.stringify({ page, answers, accepted }));
+      }
+    } catch {
+      // Ignore storage failures.
+    }
+  }, [localOnly, demo, profileId, page, answers, accepted, result]);
   const heading = useRef<HTMLHeadingElement>(null);
   const outcome = useRef<HTMLElement>(null);
   const step = result ? 6 : page;

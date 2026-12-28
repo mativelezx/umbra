@@ -65,6 +65,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut: async () => {
         useOnboardingStore.getState().bindUser(null);
         useOnboardingStore.persist.clearStorage();
+        if (typeof window !== 'undefined') {
+          try {
+            for (const key of Object.keys(window.sessionStorage)) {
+              if (key.startsWith('umbra-onboarding-drafts-') || key.startsWith('umbra-bfi-draft-') || key === 'umbra-seed-draft-v1' || key === 'umbra-demo-onboarding-v1') {
+                window.sessionStorage.removeItem(key);
+              }
+            }
+          } catch {
+            // Ignore storage errors in private browsing.
+          }
+        }
         const { error } = await supabase.auth.signOut();
         if (error) throw error;
         setSession(null);

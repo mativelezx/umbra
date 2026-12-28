@@ -22,6 +22,7 @@ Los detalles de las tres relaciones, las fuentes y las pruebas están en [Entrev
 | /api/narrative | POST | Node | Genera la lectura del perfil propio mediante un flujo de eventos. |
 | /api/plan | POST | Node | Genera actividades orientativas vinculadas al perfil propio. |
 | /api/chat | POST | Node | Revisa seguridad y conversa sobre el contexto propio mediante eventos. |
+| /api/demo/chat | POST | Node | Conversación en vivo con IA sobre el caso ficticio de Ana (`/interior`), con revisión de crisis y verificación de fuentes. |
 | /api/chat/conversations | GET | Edge | Lista las conversaciones de la cuenta. |
 | /api/chat/conversations/[id] | GET | Edge | Recupera una conversación propia y sus mensajes. |
 | /api/carta | POST | Node | Guarda una carta de la cuenta con su fecha de apertura. |
@@ -61,6 +62,7 @@ Un fragmento de texto no equivale a una respuesta completa. El cliente espera la
 | /api/account/welcome | POST | Node | Envía bienvenida a la cuenta recién creada; no permite elegir otro destinatario. |
 | /api/account/restart | POST | Node | Deja la cuenta de demostración como recién registrada. Solo responde a la cuenta de `UMBRA_RESTART_EMAIL`; cualquier otra recibe 403. |
 | /api/auth/alias | POST | Node | Inicia sesión con un nombre corto de `UMBRA_LOGIN_ALIASES` y su contraseña. Deja las mismas cookies que el ingreso con correo. |
+| /api/auth/recovery | POST | Node | Genera un enlace temporal de recuperación en Supabase Auth y lo envía con la plantilla de Umbra vía Resend (con respaldo en Supabase Auth). |
 
 La exportación no contiene contraseñas ni tokens de autenticación o borrado. Lee las colecciones durante la solicitud: no promete una instantánea transaccional. Si una colección falla o cambia de manera que invalida la paginación, devuelve error en vez de presentar una descarga parcial como completa.
 

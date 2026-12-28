@@ -55,7 +55,7 @@ export async function updateSession(req: NextRequest) {
 
   if (isProtected && !user) {
     const redirectUrl = new URL('/login', req.url);
-    redirectUrl.searchParams.set('redirectedFrom', pathname);
+    redirectUrl.searchParams.set('redirectedFrom', pathname + req.nextUrl.search);
     return NextResponse.redirect(redirectUrl);
   }
 

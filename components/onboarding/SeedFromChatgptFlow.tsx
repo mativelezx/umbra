@@ -29,15 +29,45 @@ interface SeedFromChatgptFlowProps {
 
 const MIN_PASTE_LENGTH = 300;
 const MAX_PASTE_LENGTH = 14000;
+const SEED_DRAFT_KEY = 'umbra-seed-draft-v1';
 
 export function SeedFromChatgptFlow({
   onSeeded,
   onBack,
 }: SeedFromChatgptFlowProps) {
-  const [step, setStep] = useState<Step>('copy');
+  const [step, setStep] = useState<Step>(() => {
+    if (typeof window === 'undefined') return 'copy';
+    try {
+      const saved = JSON.parse(window.sessionStorage.getItem(SEED_DRAFT_KEY) ?? 'null') as { step?: Step; pasted?: string } | null;
+      return saved?.step === 'paste' && saved.pasted ? 'paste' : 'copy';
+    } catch {
+      return 'copy';
+    }
+  });
   const [copied, setCopied] = useState(false);
-  const [pasted, setPasted] = useState('');
+  const [pasted, setPasted] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    try {
+      const saved = JSON.parse(window.sessionStorage.getItem(SEED_DRAFT_KEY) ?? 'null') as { pasted?: string } | null;
+      return typeof saved?.pasted === 'string' ? saved.pasted : '';
+    } catch {
+      return '';
+    }
+  });
   const [error, setError] = useState<SeedError | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || step === 'seeding') return;
+    try {
+      if (pasted) {
+        window.sessionStorage.setItem(SEED_DRAFT_KEY, JSON.stringify({ step, pasted }));
+      } else {
+        window.sessionStorage.removeItem(SEED_DRAFT_KEY);
+      }
+    } catch {
+      // Ignore storage failures.
+    }
+  }, [step, pasted]);
 
   const field = useRef<HTMLTextAreaElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -68,6 +98,7 @@ export function SeedFromChatgptFlow({
   async function handleSeed() {
     setError(null);
     if (demo) {
+      try { window.sessionStorage.removeItem(SEED_DRAFT_KEY); } catch { /* ignore */ }
       onSeeded('demo-session');
       return;
     }
@@ -93,6 +124,7 @@ export function SeedFromChatgptFlow({
         return;
       }
 
+      try { window.sessionStorage.removeItem(SEED_DRAFT_KEY); } catch { /* ignore */ }
       onSeeded(data.data.sessionId);
     } catch (e) {
       setError({

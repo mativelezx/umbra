@@ -361,10 +361,10 @@ const SCREENS = {
     fact('claude', null, 'no participa', 'No hay nada que interpretar'),
     fact('model', null, 'no participa', 'No hay nada que estimar'),
   ] },
-  '/interior': { title: 'El ejemplo sin cuenta', sub: 'El caso de Ana, sin IA en vivo', rows: [
-    fact('code', '', 'busca con reglas fijas', 'En las respuestas de Ana'),
+  '/interior': { title: 'El ejemplo sin cuenta', sub: 'El caso de Ana, con IA en vivo y charlas precargadas', rows: [
+    fact('code', '', 'comprueba las fuentes', 'Sobre las respuestas de Ana'),
     fact('database', null, 'no participa', 'No se guarda nada'),
-    fact('claude', null, 'no participa', 'Lo que se lee ya estaba escrito'),
+    fact('claude', 'Interpretado', 'responde en vivo', 'Con control de riesgo y citas'),
     fact('model', null, 'no participa', 'No le llega ningún texto'),
   ] },
   '/onboarding': { title: 'La entrevista', sub: 'Ocho preguntas, todas ya escritas', rows: [

@@ -7,11 +7,12 @@ import { useViewPreference } from '@/components/layout/WorkspaceViews';
 import { CrisisBanner } from './CrisisBanner';
 import { AUTONOMY_OPTIONS, type AutonomyMode } from './AutonomyDial';
 
-export function ConversationRoom({ empty, history, onNew, example = false, memory, children, actions }: {
+export function ConversationRoom({ empty, history, onNew, example = false, exampleBadge, memory, children, actions }: {
   empty: boolean;
   history: (close: () => void) => ReactNode;
   onNew: () => void;
   example?: boolean;
+  exampleBadge?: string;
   /** What the assistant can read right now. It stands beside the thread. */
   memory?: ReactNode;
   children: ReactNode;
@@ -65,7 +66,7 @@ export function ConversationRoom({ empty, history, onNew, example = false, memor
             <SidebarSimple size={22} weight={visible ? 'fill' : 'regular'} aria-hidden="true" />
           </button>
           <h1>Chat</h1>
-          {example && <span className="chat-sample">Ejemplo de Ana. Sin IA en vivo</span>}
+          {example && <span className="chat-sample">{exampleBadge ?? 'Ejemplo de Ana · IA en vivo'}</span>}
           <div className="chat-bar-actions">
             {actions}
             {!empty && !drawer && <button type="button" aria-label="Nuevo chat" title="Nuevo chat" onClick={start}><NotePencil size={22} aria-hidden="true" /></button>}

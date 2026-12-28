@@ -14,6 +14,7 @@ import { Stage } from '@/components/ui/Stage';
 import { ExamplePathProvider, WorkspaceLink } from '@/components/layout/WorkspaceLink';
 import { DEMO_USER } from '@/lib/demo/seed';
 import { sampleAreas, sampleProfile, sampleReading, sampleReport } from '@/lib/demo/interior';
+import { buildAnaThesisConversations } from '@/lib/demo/ana-conversations';
 import { personalContext } from '@/lib/profile/context';
 import { RIDGE_V1_STATUS } from '@/lib/profile/dimension-display';
 import { Today } from '@/components/today/Today';
@@ -43,7 +44,12 @@ export function ExampleWorkspace() {
   const [path, setPath] = useState('/dashboard');
   const [decision, setDecision] = useState<{ review: ReflectionReview; revision: number }>({ review: 'unreviewed', revision: 0 });
   const [areas, setAreas] = useState(sampleAreas);
-  const [conversation, setConversation] = useState<ExampleConversation>({ enabled: true, messages: [], previous: [], key: 0 });
+  const [conversation, setConversation] = useState<ExampleConversation>(() => ({
+    enabled: true,
+    messages: [],
+    previous: buildAnaThesisConversations(personalContext(sampleProfile('unreviewed'))),
+    key: 0,
+  }));
 
   useEffect(() => {
     function navigate() {
@@ -64,13 +70,29 @@ export function ExampleWorkspace() {
   const { profile, context } = useMemo(() => {
     const profile = sampleProfile(decision.review);
     profile.updatedAt = new Date(Date.parse(profile.updatedAt) + decision.revision * 1000).toISOString();
-    return { profile, context:personalContext(profile) };
+    return { profile, context: personalContext(profile) };
   }, [decision]);
   const removed = context.interview === 'dismissed';
   const narrative = removed ? null : sampleReading;
   function review(next: ReflectionReview) {
-    setConversation(current => ({ ...current, focus: undefined, draft: '' }));
-    setDecision(previous => ({ review: next, revision: previous.revision + 1 }));
+    const nextRevision = decision.revision + 1;
+    const nextProfile = sampleProfile(next);
+    nextProfile.updatedAt = new Date(Date.parse(nextProfile.updatedAt) + nextRevision * 1000).toISOString();
+    const refreshed = new Map(buildAnaThesisConversations(personalContext(nextProfile)).map(t => [t.key, t]));
+    setConversation(current => {
+      const refreshThread = <T extends { key: number; preloaded?: boolean; messages: ExampleConversation['messages'] }>(thread: T): T => {
+        const seed = thread.preloaded ? refreshed.get(thread.key) : undefined;
+        return seed && thread.messages.length === seed.messages.length ? { ...thread, messages: seed.messages } : thread;
+      };
+      const nextCurrent = refreshThread(current);
+      return {
+        ...nextCurrent,
+        focus: undefined,
+        draft: '',
+        previous: current.previous.map(refreshThread),
+      };
+    });
+    setDecision({ review: next, revision: nextRevision });
   }
   function toggle(areaId: string, actionId: string, goalId: string) {
     setAreas(previous => previous.map(area => area.id !== areaId ? area : {
@@ -82,6 +104,7 @@ export function ExampleWorkspace() {
   const setHistory = (enabled: boolean) => setConversation(current => ({ ...current, enabled, focus: undefined,
     previous: current.previous.map(thread => ({ ...thread, focus: undefined })) }));
   const chat = (daily: boolean, talk?: Ref<DailyTalk>, activity?: string, finished?: boolean) => <ExampleChat daily={daily} talk={talk} activity={activity} finished={finished} context={context}
+    reviewState={decision.review}
     conversation={conversation} onChange={setConversation} onHistory={setHistory} onReview={review} />;
   return <ExamplePathProvider value={path}>
     <ExampleAvatarProvider><WorkspaceViews>

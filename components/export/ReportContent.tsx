@@ -73,7 +73,7 @@ export function ReportContent({ data, active = 'cover', interview }: {
     {!selfReport && <div data-current={active === 'scores' || undefined} className="pdf-section pdf-self-report">
       <PageHeading figure="answering" title={<>Tu cuestionario <b>está pendiente.</b></>}><p>Todavía no respondiste las 30 frases del BFI-2-S. Por eso faltan los cinco resultados: no los reemplazamos por una estimación de la IA.</p></PageHeading>
       <p>Podés completarlo desde tu cuenta y descargar de nuevo el informe. Es opcional: la lectura y las actividades siguen disponibles.</p>
-      <p><a href="https://umbra-sigma.vercel.app/assessment" target="_blank" rel="noreferrer">Completar mi cuestionario en Umbra</a></p>
+      <p><a href={`${(process.env.NEXT_PUBLIC_SITE_URL || 'https://umbra-sigma.vercel.app').replace(/\/$/, '')}/assessment`} target="_blank" rel="noreferrer">Completar mi cuestionario en Umbra</a></p>
     </div>}
 
     {interview && <InterviewPage interview={interview} selected={active === 'interview'} />}

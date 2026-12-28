@@ -29,6 +29,7 @@ import {
   commitFallbackTurn,
   commitInterviewTurn,
   createSession,
+  loadLatestInProgressSession,
   loadSession,
   markAbandoned,
   markCompleted,
@@ -109,7 +110,9 @@ export const POST = withErrorHandler(async (req) => {
 
   let session = body.sessionId
     ? await loadSession(service, user.id, body.sessionId)
-    : await createSession(service, user.id);
+    : (!body.previousAnswer && typeof loadLatestInProgressSession === 'function'
+        ? await loadLatestInProgressSession(service, user.id)
+        : null) ?? (await createSession(service, user.id));
 
   const sessionMaxTurns = session.flags?.seeded === true ? 3 : DEFAULT_MAX_TURNS;
   const reply = (turn: OnboardingTurn, number: number, done: boolean): OnboardingNextResponse => ({

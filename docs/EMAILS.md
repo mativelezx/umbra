@@ -9,7 +9,7 @@ Los mensajes de cuenta usan la marca de Umbra: logotipo en minúsculas, isotipo,
 | Bienvenida | Resend, `/api/account/welcome` o callback confirmado | Después de un registro con sesión inmediata o de confirmar una cuenta reciente por correo. El callback envía después de responder; el envío no bloquea la creación de cuenta. |
 | Confirmar cuenta | Supabase Auth | Si el entorno exige confirmar el email al registrarse. En la demo local esta exigencia está desactivada. |
 | Invitación | Supabase Auth | Cuando se utiliza una invitación de Auth. No se agregó un panel de invitaciones. |
-| Recuperación | Supabase Auth | Desde «Olvidé mi contraseña», con regreso a `/reset-password`. |
+| Recuperación | Resend (`/api/auth/recovery`) con respaldo en Supabase Auth | Desde «Olvidé mi contraseña», genera enlace de un solo uso y lo envía con la plantilla de Umbra hacia `/auth/callback?next=/reset-password`. |
 | Enlace de acceso | Supabase Auth | Si se solicita un magic link. Tener la plantilla no agrega ese método a la pantalla de acceso. |
 | Confirmar nuevo email | Supabase Auth | Ante una solicitud de cambio de email. |
 | Código de verificación | Supabase Auth | Cuando Auth requiere reautenticación. |

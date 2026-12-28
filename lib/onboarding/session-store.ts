@@ -99,6 +99,30 @@ export async function createSeededSession(
   return rowToState(data as DbRow);
 }
 
+export async function loadLatestInProgressSession(
+  svc: Svc,
+  userId: string,
+): Promise<OnboardingSessionState | null> {
+  const { data, error } = await svc
+    .from('onboarding_sessions')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('status', 'in_progress')
+    .order('updated_at', { ascending: false })
+    .limit(5);
+  if (error) {
+    throw new Error(`[session-store] loadLatestInProgressSession failed: ${error.message}`);
+  }
+  const rows = Array.isArray(data) ? (data as DbRow[]) : [];
+  for (const row of rows) {
+    const state = rowToState(row);
+    if (state.turns.length > 0 && state.flags?.seeded !== true) {
+      return state;
+    }
+  }
+  return null;
+}
+
 export async function loadSession(
   svc: Svc,
   userId: string,

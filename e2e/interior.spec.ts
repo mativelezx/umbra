@@ -33,11 +33,17 @@ test.beforeEach(async ({ page }, info) => {
   page.on('pageerror', error => errors.push(error.message.slice(0, 100)));
   page.on('request', request => {
     const url = new URL(request.url());
-    if (/^https?:/.test(url.protocol) && (offline || url.pathname.startsWith('/api/') || url.origin !== new URL(page.url()).origin)) {
+    if (/^https?:/.test(url.protocol) && (offline || (url.pathname.startsWith('/api/') && url.pathname !== '/api/demo/chat') || url.origin !== new URL(page.url()).origin)) {
       if (request.isNavigationRequest() && page.url() === 'about:blank' && !offline) return;
       errors.push(request.method() + ' ' + url.pathname);
     }
   });
+  if (!offline && process.env.E2E_LIVE_DEMO_AI !== 'true') {
+    // Keep deterministic offline-rule assertions for the full suite unless E2E_LIVE_DEMO_AI=true.
+    await page.route('**/api/demo/chat', route =>
+      route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'ai_unavailable' }) }),
+    );
+  }
   await page.goto(entry);
   await expect(page.locator('[data-daily]')).toBeVisible();
   await expect(page.getByText('Datos ficticios', { exact: false }).first()).toBeVisible();
@@ -510,5 +516,44 @@ test('a pause leaves every phone line readable and the conversation can start ag
     await button(page, view === 'Hoy' ? 'Nueva charla' : 'Nuevo chat').click();
     await expect(card).toHaveCount(0);
     await expect(input).toBeVisible();
+  }
+});
+
+test('preloaded thesis conversations are immediately accessible with side-by-side citations and live AI streaming', async ({ page }) => {
+  await link(page, 'Chat').click();
+  await button(page, 'Tus conversaciones').click();
+  const list = page.locator('.conversation-list li');
+  await expect(list).toHaveCount(5);
+  await page.getByRole('button', { name: /Retomar el dibujo este sábado/ }).click();
+  const compare = page.getByRole('region', { name: 'La misma pregunta, con y sin tu historia' });
+  await expect(compare).toBeVisible();
+  await expect(compare).toContainText('Solo mi mensaje');
+  await expect(compare).toContainText('Con mi historia');
+  await expect(compare).toContainText('Agarrá un papel cualquiera');
+  await expect(compare).toContainText('una sola fachada');
+  const basis = compare.getByRole('button', { name: /^De dónde salió/ });
+  await expect(basis).toContainText('Identidad');
+  await expect(basis).toContainText('Cambios');
+  await basis.click();
+  await expect(page.getByRole('region', { name: 'Fuentes de esta respuesta' })).toContainText('Cuando viajo en colectivo');
+
+  if (!offline) {
+    // Verify live AI SSE path in /api/demo/chat renders streamed tokens and grounded citations
+    await page.unroute('**/api/demo/chat');
+    await page.route('**/api/demo/chat', async route => {
+      const sse = [
+        'data: {"type":"start","mode":"live"}\n\n',
+        'data: {"type":"status","step":"checking"}\n\n',
+        'data: {"type":"text","chunk":"Respuesta en vivo de IA para Ana.\\n\\nBase de Umbra · R8 · 2026-12-13T14:00:00.000Z"}\n\n',
+        'data: {"type":"done"}\n\n',
+      ].join('');
+      await route.fulfill({ status: 200, contentType: 'text/event-stream', body: sse });
+    });
+    await button(page, 'Nuevo chat').click();
+    const input = page.getByRole('textbox', { name: 'Tu mensaje' });
+    await input.fill('¿Qué me recomendás para el sábado?');
+    await input.press('Enter');
+    await expect(page.locator('.message-reply')).toContainText('Respuesta en vivo de IA para Ana.');
+    await expect(page.getByRole('button', { name: /^De dónde salió/ })).toContainText('Cambios');
   }
 });

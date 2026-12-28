@@ -24,7 +24,7 @@ test('explains the screen that is open, fits, and stays out of search engines', 
   expect(response?.headers()['x-robots-tag']).toContain('noindex');
   await expect(title(page)).toHaveText('El ejemplo sin cuenta');
   await expect(app(page).locator('[data-daily]')).toBeVisible();
-  for (const [who, says] of [['code', 'sigue reglas'], ['database', 'no participa'], ['claude', 'no participa'], ['model', 'no participa']])
+  for (const [who, says] of [['code', 'sigue reglas'], ['database', 'no participa'], ['claude', 'interpreta'], ['model', 'no participa']])
     await expect(panel(page).locator(`.actor[data-q="${who}"]`)).toContainText(says);
   expect(await panel(page).locator('main').evaluate(node => node.scrollHeight - node.clientHeight)).toBeLessThanOrEqual(0);
   const { violations } = await new AxeBuilder({ page }).include('#panel').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

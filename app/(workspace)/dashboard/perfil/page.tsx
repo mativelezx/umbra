@@ -1,4 +1,5 @@
 import { DashboardView } from '@/components/dashboard/DashboardView';
+import { PageRoot } from '@/components/layout/PageRoot';
 import { describeSources } from '@/lib/onboarding/sources';
 import { contextForOwner } from '@/lib/profile/context';
 import { redirect } from 'next/navigation';
@@ -26,24 +27,26 @@ export const dynamic = 'force-dynamic';
 export default async function ProfilePage() {
   if (isDemoMode()) {
     return (
-      <DashboardView example
-        data={{
-          fullName: DEMO_USER.full_name,
-          createdAt: DEMO_USER.created_at,
-          bigFive: DEMO_BIG_FIVE,
-          perDimensionStatus: RIDGE_V1_STATUS,
-          archetype: DEMO_ARCHETYPE,
-          secondary: DEMO_ARCHETYPE_SECONDARY,
-          profileId: DEMO_PROFILE_ID,
-          narrativeContent: DEMO_NARRATIVE,
-          letter: {
-            id: DEMO_CARTA_LETTER.id,
-            content: DEMO_CARTA_LETTER.content,
-            unlock_at: DEMO_CARTA_LETTER.unlock_at,
-            written_at: DEMO_CARTA_LETTER.written_at,
-          },
-        }}
-      />
+      <PageRoot>
+        <DashboardView example
+          data={{
+            fullName: DEMO_USER.full_name,
+            createdAt: DEMO_USER.created_at,
+            bigFive: DEMO_BIG_FIVE,
+            perDimensionStatus: RIDGE_V1_STATUS,
+            archetype: DEMO_ARCHETYPE,
+            secondary: DEMO_ARCHETYPE_SECONDARY,
+            profileId: DEMO_PROFILE_ID,
+            narrativeContent: DEMO_NARRATIVE,
+            letter: {
+              id: DEMO_CARTA_LETTER.id,
+              content: DEMO_CARTA_LETTER.content,
+              unlock_at: DEMO_CARTA_LETTER.unlock_at,
+              written_at: DEMO_CARTA_LETTER.written_at,
+            },
+          }}
+        />
+      </PageRoot>
     );
   }
 
@@ -106,21 +109,23 @@ export default async function ProfilePage() {
     .maybeSingle();
 
   return (
-    <DashboardView
-      data={{
-        context: contextForOwner(profileRow),
-        selfReport: extractSelfReport(profileRow.analysis_raw),
-        fullName: profileMeta?.full_name ?? null,
-        createdAt: profileMeta?.created_at ?? profileRow.created_at,
-        bigFive,
-        perDimensionStatus,
-        archetype,
-        secondary,
-        profileId: profileRow.id,
-        narrativeContent: narrativeRow?.content ?? null,
-        sources,
-        letter: letterRow ?? null,
-      }}
-    />
+    <PageRoot>
+      <DashboardView
+        data={{
+          context: contextForOwner(profileRow),
+          selfReport: extractSelfReport(profileRow.analysis_raw),
+          fullName: profileMeta?.full_name ?? null,
+          createdAt: profileMeta?.created_at ?? profileRow.created_at,
+          bigFive,
+          perDimensionStatus,
+          archetype,
+          secondary,
+          profileId: profileRow.id,
+          narrativeContent: narrativeRow?.content ?? null,
+          sources,
+          letter: letterRow ?? null,
+        }}
+      />
+    </PageRoot>
   );
 }

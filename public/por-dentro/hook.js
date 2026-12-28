@@ -3,6 +3,7 @@
 // It neither keeps nor forwards texts: only minimal facts (with or without history, outcome, cited sources).
 const ROUTES = {
   'POST /api/chat': 'chat',
+  'POST /api/demo/chat': 'chat',
   'POST /api/onboarding/next': 'interview',
   'POST /api/onboarding/undo': 'undo',
   'POST /api/onboarding/seed': 'importText',

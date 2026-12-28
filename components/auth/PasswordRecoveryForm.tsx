@@ -33,11 +33,24 @@ export function PasswordRecoveryForm({ mode }: {mode:'request'|'reset'}) {
     }
     setLoading(true);
     try {
-      const db=createClient();
-      const result=mode==='request'
-        ? await db.auth.resetPasswordForEmail(email.trim(),{redirectTo:`${window.location.origin}/auth/callback?next=/reset-password`})
-        : await db.auth.updateUser({password});
-      if(result.error) {setError(mode==='request'?'No pudimos enviar el enlace. Esperá un momento y volvé a intentar.':'No pudimos actualizar la contraseña. Probá con otra o pedí un nuevo enlace.');return;}
+      if (mode === 'request') {
+        const res = await fetch('/api/auth/recovery', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email.trim() }),
+        });
+        if (!res.ok) {
+          setError('No pudimos enviar el enlace. Esperá un momento y volvé a intentar.');
+          return;
+        }
+      } else {
+        const db = createClient();
+        const result = await db.auth.updateUser({ password });
+        if (result.error) {
+          setError('No pudimos actualizar la contraseña. Probá con otra o pedí un nuevo enlace.');
+          return;
+        }
+      }
       setDone(true);setPassword('');setConfirmation('');
     } catch {setError('No pudimos conectarnos. Revisá tu conexión y volvé a intentar.');}
     finally {setLoading(false);}

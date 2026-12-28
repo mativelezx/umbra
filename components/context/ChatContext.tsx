@@ -17,10 +17,10 @@ export function ChatContext({ context, enabled, onEnable, busy, onExampleReview 
   const title = useId();
   const uses = [
     { on: true, name: 'Con mi historia', Icon: User, text: onExampleReview
-      ? 'Este ejemplo busca temas en la entrevista de Ana con reglas fijas, sin IA. Cuando usa una respuesta, la podés abrir.'
+      ? 'La IA recibe la entrevista ficticia de Ana, los promedios de su cuestionario y hasta diez mensajes recientes de este chat. Cuando cita una respuesta, la podés abrir.'
       : 'La IA recibe tu entrevista, los promedios de tu cuestionario y hasta diez mensajes recientes de este chat. Cuando cita una respuesta tuya, la podés abrir.' },
     { on: false, name: 'Solo mi mensaje', Icon: ChatText, text: onExampleReview
-      ? 'La respuesta usa solo lo que escribís. No consulta la entrevista ni los mensajes anteriores.'
+      ? 'La respuesta usa solo lo que escribís ahora. No recibe la entrevista de Ana ni los mensajes anteriores.'
       : 'La IA recibe únicamente lo que escribís ahora. No ve tu entrevista ni los mensajes anteriores. El chat se guarda igual en tu cuenta.' },
   ];
   return <>

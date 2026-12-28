@@ -138,6 +138,29 @@ test('explore eight topics, trace three distinct readings and control the chat',
   expect(remote).toEqual([]);
 });
 
+test('mid-interview reload and stepping back preserve answers and unsaved drafts', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(location);
+  const button = (name: string | RegExp) => page.getByRole('button', { name });
+  await button('Crear algo').click();
+  await button('Continuar').click();
+  await button('A solas').click();
+  await button('Continuar').click();
+  const draftText = 'Me gusta anotar ideas en el cuaderno cuando viajo en colectivo.';
+  await page.getByRole('textbox').fill(draftText);
+
+  // Step back to question 2 and then forward again: unsaved draft on question 3 must stay intact
+  await button('Revisar la respuesta anterior').click();
+  await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', 'A solas');
+  await button('Continuar').click();
+  await expect(page.getByRole('textbox')).toHaveValue(draftText);
+
+  // Reload mid-interview: step, previous answers, and unsaved draft must all survive
+  await page.reload();
+  await expect(page.getByRole('textbox')).toHaveValue(draftText);
+  await expect(button('Mis respuestas')).toBeVisible();
+});
+
 test('at small widths, guided writing, qualifications and an edited picture stay under the author’s control', async ({ page }, info) => {
   await page.setViewportSize({width: 360, height: 740});
   await page.emulateMedia({ reducedMotion:'reduce' });
@@ -208,6 +231,10 @@ test('at small widths, guided writing, qualifications and an edited picture stay
   await expect(page.getByRole('dialog')).toContainText('En vacaciones');
   await action('Cerrar respuestas');
   await page.reload();
+  await expect(page.getByRole('button',{ name:'Mis respuestas' })).toBeVisible();
+  await action('Mis respuestas');
+  await action('Empezar de nuevo');
+  await action('Borrar y empezar');
   await expect(page.getByRole('button',{ name:'Crear algo' })).toHaveAttribute('aria-pressed','false');
   await expect(page.getByRole('button',{name:'Mis respuestas'})).toHaveCount(0);
 });

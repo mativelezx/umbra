@@ -27,16 +27,24 @@ it('requests a recovery link, or enters with a short name, and does not reveal w
   }
   login.unmount();vi.unstubAllGlobals();
 
+  const recoverFetch = vi.fn().mockResolvedValue(Response.json({ ok: true, sent: true }));
+  vi.stubGlobal('fetch', recoverFetch);
   render(<PasswordRecoveryForm mode="request"/>);
   fireEvent.change(screen.getByLabelText('Email'),{target:{value:'qa@example.com'}});
   fireEvent.click(screen.getByRole('button',{name:'Mandarme el enlace'}));
   expect(await screen.findByRole('status')).toHaveTextContent('Si existe una cuenta');
-  expect(auth.resetPasswordForEmail).toHaveBeenCalledWith('qa@example.com',{redirectTo:expect.stringContaining('/auth/callback?next=/reset-password')});
+  expect(recoverFetch).toHaveBeenCalledWith('/api/auth/recovery', expect.objectContaining({
+    method: 'POST',
+    body: JSON.stringify({ email: 'qa@example.com' }),
+  }));
+  vi.unstubAllGlobals();
 });
 it('explains an unavailable recovery provider without claiming a send',async()=>{
-  auth.resetPasswordForEmail.mockRejectedValue(new Error('offline'));render(<PasswordRecoveryForm mode="request"/>);
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+  render(<PasswordRecoveryForm mode="request"/>);
   fireEvent.change(screen.getByLabelText('Email'),{target:{value:'qa@example.com'}});fireEvent.click(screen.getByRole('button',{name:'Mandarme el enlace'}));
   expect(await screen.findByRole('alert')).toHaveTextContent('Revisá tu conexión');expect(screen.queryByRole('status')).toBeNull();
+  vi.unstubAllGlobals();
 });
 it('blocks reset without a valid session and offers a new link',async()=>{
   auth.getUser.mockResolvedValue({data:{user:null}});render(<PasswordRecoveryForm mode="reset"/>);

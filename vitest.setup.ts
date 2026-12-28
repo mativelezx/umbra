@@ -1,4 +1,11 @@
 import '@testing-library/jest-dom/vitest';
+import { afterEach } from 'vitest';
+
+afterEach(() => {
+  if (typeof window !== 'undefined') {
+    window.sessionStorage?.clear();
+  }
+});
 
 // Test-only env var stubs so modules that read process.env don't blow up
 process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';

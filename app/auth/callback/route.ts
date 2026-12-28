@@ -1,10 +1,20 @@
 import { after, NextResponse } from 'next/server';
+import type { EmailOtpType } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 import { requestOrigin } from '@/lib/auth/request-origin';
 import { sendWelcomeForNewAccount } from '@/lib/email/welcome';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+const OTP_TYPES: ReadonlySet<string> = new Set([
+  'signup',
+  'invite',
+  'magiclink',
+  'recovery',
+  'email_change',
+  'email',
+]);
 
 // Reject protocol-relative `//evil.com` and anything not a plain app path.
 // `next` is user-controlled via the email link, so a naive `startsWith('/')`
@@ -21,8 +31,39 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const origin = requestOrigin(request);
   const code = url.searchParams.get('code');
+  const tokenHash = url.searchParams.get('token_hash');
+  const otpType = url.searchParams.get('type');
   const next = url.searchParams.get('next');
   const redirectTo = isSafeRelativePath(next) ? next : '/consent';
+
+  if (tokenHash && otpType && OTP_TYPES.has(otpType)) {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.verifyOtp({
+      token_hash: tokenHash,
+      type: otpType as EmailOtpType,
+    });
+    if (!error) {
+      if (redirectTo === '/consent' && otpType === 'signup' && data.user) {
+        const user = data.user;
+        const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || origin;
+        after(async () => {
+          try { await sendWelcomeForNewAccount(user, siteUrl); }
+          catch { /* Email failure must never undo a verified account session. */ }
+        });
+      }
+      return NextResponse.redirect(new URL(redirectTo, origin));
+    }
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      return NextResponse.redirect(new URL(redirectTo, origin));
+    }
+    const reason = error.message?.toLowerCase().includes('expired')
+      ? 'expired'
+      : error.message?.toLowerCase().includes('used')
+        ? 'used'
+        : 'pkce';
+    return NextResponse.redirect(new URL(`/auth/auth-code-error?reason=${reason}`, origin));
+  }
 
   if (code) {
     const supabase = await createClient();

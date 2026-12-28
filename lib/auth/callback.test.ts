@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   exchange: vi.fn(),
+  verifyOtp: vi.fn(),
   getUser: vi.fn(),
   send: vi.fn(),
   tasks: [] as Array<() => Promise<void>>,
@@ -15,6 +16,7 @@ vi.mock('next/server', async (original) => ({
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ auth: {
     exchangeCodeForSession: mocks.exchange,
+    verifyOtp: mocks.verifyOtp,
     getUser: mocks.getUser,
   } }),
 }));
@@ -93,5 +95,13 @@ it('does not exchange or send without a code', async () => {
   expect((await GET(new Request('https://umbra.example/auth/callback'))).headers.get('location'))
     .toBe('https://umbra.example/auth/auth-code-error?reason=pkce');
   expect(mocks.exchange).not.toHaveBeenCalled();
+  expect(mocks.tasks).toHaveLength(0);
+});
+
+it('verifies recovery token_hash links generated for Resend emails', async () => {
+  mocks.verifyOtp.mockResolvedValue({ data: { user: user() }, error: null });
+  const response = await GET(new Request('https://umbra.example/auth/callback?token_hash=tok-1&type=recovery&next=%2Freset-password'));
+  expect(mocks.verifyOtp).toHaveBeenCalledWith({ token_hash: 'tok-1', type: 'recovery' });
+  expect(response.headers.get('location')).toBe('https://umbra.example/reset-password');
   expect(mocks.tasks).toHaveLength(0);
 });

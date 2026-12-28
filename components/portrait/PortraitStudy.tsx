@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowCounterClockwise, ArrowRight, ArrowUpRight, ArrowsSplit, ChatCircle, ListBullets, LockSimple, X } from '@phosphor-icons/react';
 import { AskedQuestion, LocalQuestion, useLocalQuestion } from '@/components/demo/LocalQuestion';
 import { CaseStudy } from '@/components/context/CaseStudy';
@@ -52,23 +52,62 @@ function summary(answer: OnboardingAnswer | null, index: number) {
 
 const info = <>
   <p>Son ocho preguntas sobre distintas partes de tu vida. Podés volver, cambiar una elección o usar tus propias palabras.</p>
-  <p>Esta versión funciona en tu dispositivo. Ninguna respuesta se envía ni se guarda: al cerrar o recargar se pierden. También podés borrarlas desde «Mis respuestas».</p>
+  <p>Esta versión funciona en tu dispositivo. Ninguna respuesta se envía a un servidor; las conservamos en esta pestaña mientras navegás para que no pierdas tu avance. Podés borrarlas cuando quieras desde «Mis respuestas».</p>
   <p>La devolución usa tres reglas. Relaciona deseos y tiempo, energía y vínculos, y tu primera prioridad con la frase que elegiste para tu presente. Cuando hay una aclaración, dejamos ese cruce afuera. Lo que escribís solo se ve al revisar tus respuestas.</p>
   <p>Con una cuenta, la IA también puede relacionar dos textos tuyos y dar otra explicación posible. El cuestionario de 30 frases se calcula aparte. Umbra no ofrece terapia ni diagnóstico.</p>
 </>;
 
+const RECORRIDO_STORAGE_KEY = 'umbra-recorrido-draft-v1';
+
+interface SavedStudyState {
+  index: number;
+  answers: (OnboardingAnswer | null)[];
+  drafts: Record<string, OnboardingAnswer>;
+  reviews: ReflectionReview[];
+  excluded: boolean;
+  current: number;
+  enabled: boolean;
+}
+
+function loadSavedStudy(): SavedStudyState | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(RECORRIDO_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedStudyState>;
+    if (!Array.isArray(parsed.answers)) return null;
+    return {
+      index: typeof parsed.index === 'number' && parsed.index >= 0 && parsed.index <= portraitLength + 1 ? parsed.index : 0,
+      answers: parsed.answers,
+      drafts: parsed.drafts && typeof parsed.drafts === 'object' ? parsed.drafts : {},
+      reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
+      excluded: Boolean(parsed.excluded),
+      current: typeof parsed.current === 'number' && parsed.current >= 0 ? parsed.current : 0,
+      enabled: parsed.enabled !== false,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** The interview without an account. Rules put two answers together; no
- * answer leaves this tab. */
+ * answer leaves this tab. Progress is kept in sessionStorage for this tab
+ * until the person explicitly resets or closes it. */
 export function PortraitStudy() {
+  const initial = useRef<SavedStudyState | null | undefined>(undefined);
+  if (initial.current === undefined) initial.current = loadSavedStudy();
+  const saved = initial.current;
+
   const [mode, setMode] = useState<'personal' | 'case'>('personal');
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<(OnboardingAnswer | null)[]>([]);
+  const [index, setIndex] = useState(saved?.index ?? 0);
+  const [answers, setAnswers] = useState<(OnboardingAnswer | null)[]>(saved?.answers ?? []);
+  const [drafts, setDrafts] = useState<Record<string, OnboardingAnswer>>(saved?.drafts ?? {});
   const [live, setLive] = useState<PortraitView>();
-  const [current, setCurrent] = useState(0);
-  const [excluded, setExcluded] = useState(false);
-  const [reviews, setReviews] = useState<ReflectionReview[]>([]);
+  const [current, setCurrent] = useState(saved?.current ?? 0);
+  const [excluded, setExcluded] = useState(saved?.excluded ?? false);
+  const [reviews, setReviews] = useState<ReflectionReview[]>(saved?.reviews ?? []);
   const [editing, setEditing] = useState(false);
-  const [enabled, setEnabled] = useState(true);
+  const [enabled, setEnabled] = useState(saved?.enabled ?? true);
   const [revision, setRevision] = useState(0);
   const [clearing, setClearing] = useState(false);
   const book = useRef<HTMLDialogElement>(null);
@@ -83,9 +122,38 @@ export function PortraitStudy() {
   const { how, sources } = ideaOrigin(context);
   const watch = useCallback((view: PortraitView) => setLive(view), []);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      if (answers.length === 0 && Object.keys(drafts).length === 0 && index === 0) {
+        window.sessionStorage.removeItem(RECORRIDO_STORAGE_KEY);
+      } else {
+        window.sessionStorage.setItem(
+          RECORRIDO_STORAGE_KEY,
+          JSON.stringify({ index, answers, drafts, reviews, excluded, current, enabled }),
+        );
+      }
+    } catch {
+      // Ignore storage quota / private browsing errors.
+    }
+  }, [index, answers, drafts, reviews, excluded, current, enabled]);
+
+  const updateDraft = useCallback((questionId: string, draft: OnboardingAnswer | null) => {
+    setDrafts(previous => {
+      if (!draft) {
+        if (!(questionId in previous)) return previous;
+        const next = { ...previous };
+        delete next[questionId];
+        return next;
+      }
+      return { ...previous, [questionId]: draft };
+    });
+  }, []);
+
   function restart() {
     book.current?.close();
-    setAnswers([]); setReviews([]); setExcluded(false); setCurrent(0); setEditing(false); setEnabled(true);
+    try { window.sessionStorage.removeItem(RECORRIDO_STORAGE_KEY); } catch { /* ignore */ }
+    setAnswers([]); setDrafts({}); setReviews([]); setExcluded(false); setCurrent(0); setEditing(false); setEnabled(true);
     setRevision(value => value + 1);
     setIndex(0);
   }
@@ -108,6 +176,12 @@ export function PortraitStudy() {
       const changed = link.sources.includes(`R${index + 1}`) && summary(answers[index], index) !== summary(answer, index);
       return changed ? 'unreviewed' : (reviews[old] ?? 'unreviewed');
     }));
+    setDrafts(previous => {
+      if (!(question.id in previous)) return previous;
+      const next = { ...previous };
+      delete next[question.id];
+      return next;
+    });
     setAnswers(updated); setCurrent(0);
     setIndex(editing && !replaced ? portraitLength : index + 1);
     setEditing(false);
@@ -139,8 +213,8 @@ export function PortraitStudy() {
       {answers.length > 0 && <button type="button" onClick={() => book.current?.showModal()} aria-haspopup="dialog"><ListBullets size={18} aria-hidden="true" /> Mis respuestas</button>}
       {(index === 0 || result) && <button type="button" onClick={() => setMode('case')}>Ver el caso de Juli <ArrowUpRight size={16} aria-hidden="true" /></button>}
     </>}>
-    {!result ? <PortraitCard key={revision + '-' + question.id} question={question} revision={answers[index]} local
-      onView={watch} last={index === portraitLength - 1} updating={editing} onSubmit={submit} onSkip={() => submit(null)} />
+    {!result ? <PortraitCard key={revision + '-' + question.id} question={question} revision={answers[index] ?? drafts[question.id] ?? null} local
+      onView={watch} onDraftChange={draft => updateDraft(question.id, draft)} last={index === portraitLength - 1} updating={editing} onSubmit={submit} onSkip={() => submit(null)} />
       : chat ? <PreviewChat context={context} enabled={enabled} onEnable={setEnabled} />
         : <div className={styles.idea}>
           {links.length > 1 && !retired && <div className={styles.chips} role="group" aria-label="Relaciones para explorar">

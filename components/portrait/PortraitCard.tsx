@@ -22,6 +22,8 @@ type CardProps = {
   onSkip?: () => void;
   /** What the scene should show for the answer on screen. */
   onView?: (view: PortraitView) => void;
+  /** Reports the current unsaved draft so navigating back never wipes work. */
+  onDraftChange?: (draft: OnboardingAnswer | null) => void;
   submitting?: boolean;
   local?: boolean;
   last?: boolean;
@@ -68,7 +70,7 @@ const perspectives = [
   ] },
 ];
 
-export function PortraitCard({ question: q, revision, onSubmit, onSkip, onView, submitting, local, last, updating }: CardProps) {
+export function PortraitCard({ question: q, revision, onSubmit, onSkip, onView, onDraftChange, submitting, local, last, updating }: CardProps) {
   const id = useId();
   const index = portraitIndex(q);
   const prev = revision?.questionId === q.id ? revision : null;
@@ -114,8 +116,16 @@ export function PortraitCard({ question: q, revision, onSubmit, onSkip, onView, 
     if (q.type === 'metaphor') return { ...base, ...extra, type: q.type, selectedId: selected[0] };
     return null;
   }
-  const { question, figure, said } = portraitView(q, compose(''));
+  const currentDraft = compose('');
+  const { question, figure, said } = portraitView(q, currentDraft);
   useEffect(() => onView?.({ question, figure, said }), [onView, question, figure, said]);
+  const draftKey = currentDraft ? JSON.stringify(currentDraft) : '';
+  const draftCallback = useRef(onDraftChange);
+  draftCallback.current = onDraftChange;
+  useEffect(() => {
+    if (!draftCallback.current) return;
+    draftCallback.current(draftKey ? (JSON.parse(draftKey) as OnboardingAnswer) : null);
+  }, [draftKey]);
 
   function choose(choice: string, multiple: boolean) {
     const next = selected.includes(choice) ? [] : [choice];

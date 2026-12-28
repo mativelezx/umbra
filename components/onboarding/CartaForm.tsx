@@ -6,6 +6,7 @@ import { Room } from '@/components/layout/Room';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { Textarea } from '@/components/ui/Textarea';
+import { useOnboardingStore } from '@/lib/store/onboarding-store';
 import { wordCount } from '@/lib/utils';
 
 const minWords = 20;
@@ -28,6 +29,7 @@ export function CartaForm({ profileId }: { profileId: string }) {
     setLoading(true);
     setError(null);
     if (demo) {
+      useOnboardingStore.getState().reset();
       setTimeout(() => router.push('/dashboard'), 300);
       return;
     }
@@ -42,6 +44,7 @@ export function CartaForm({ profileId }: { profileId: string }) {
         setLoading(false);
         return;
       }
+      useOnboardingStore.getState().reset();
       router.push('/dashboard');
     } catch {
       setError('No pudimos conectar. Tu texto sigue acá; intentá guardarlo otra vez.');
@@ -58,7 +61,7 @@ export function CartaForm({ profileId }: { profileId: string }) {
         placeholder="Cuando leas esto…" hint={written ? `${words} palabras` : `Mínimo ${minWords} palabras · ${words}`} />
       {error && <Notice error>{error}</Notice>}
       <div className="acts" style={{ marginTop: 0, justifyContent: 'space-between' }}>
-        <button type="button" className="text-act" onClick={() => router.push('/dashboard')}>Saltear</button>
+        <button type="button" className="text-act" onClick={() => { useOnboardingStore.getState().reset(); router.push('/dashboard'); }}>Saltear</button>
         <Button type="submit" disabled={!written} loading={loading}>{demo ? 'Continuar al ejemplo' : 'Guardar mi carta'}</Button>
       </div>
     </form>
