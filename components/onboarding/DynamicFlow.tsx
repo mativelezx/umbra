@@ -7,6 +7,7 @@ import { SupportLines } from '@/components/chat/SupportLines';
 import { PortraitCard } from '@/components/portrait/PortraitCard';
 import { PortraitFrame } from '@/components/portrait/PortraitFrame';
 import { quotaResetPhrase } from '@/lib/chat/quota';
+import { matchesQuestion } from '@/lib/onboarding/answer';
 import { comparison } from '@/lib/onboarding/contrast';
 import { isPortraitQuestion, portraitIndex, portraitLength, portraitStep, portraitView } from '@/lib/onboarding/portrait';
 import { useOnboardingStore } from '@/lib/store/onboarding-store';
@@ -19,6 +20,7 @@ import styles from './Onboarding.module.css';
 const DEFAULT_MAX_TURNS = portraitLength;
 
 interface DynamicFlowProps {
+  initialAnswers?: OnboardingAnswer[];
   onComplete: (profileId: string) => void;
   /**
    * If provided, the flow resumes an existing (usually just-seeded)
@@ -78,7 +80,7 @@ type FlowError =
   | { kind: 'consent' }
   | { kind: 'generic'; message: string; retry?: 'analysis' | 'undo' };
 
-export function DynamicFlow({ onComplete, seededSessionId, onBackToModes }: DynamicFlowProps) {
+export function DynamicFlow({ onComplete, seededSessionId, onBackToModes, initialAnswers }: DynamicFlowProps) {
   const [currentQuestion, setCurrentQuestion] = useState<OnboardingTurn['question'] | null>(null);
   const [revision, setRevision] = useState<OnboardingAnswer | null>(null);
   // An optional reminder while comparing. Never persist this on-device.
@@ -194,7 +196,9 @@ export function DynamicFlow({ onComplete, seededSessionId, onBackToModes }: Dyna
         return;
       }
       const nextQuestion = envelope.turn.question;
-      const savedDraft = draftsRef.current[nextQuestion.id] ?? null;
+      const example = !seededSessionId && envelope.maxTurns === portraitLength
+        ? initialAnswers?.find(answer => matchesQuestion(nextQuestion, answer)) : null;
+      const savedDraft = draftsRef.current[nextQuestion.id] ?? example ?? null;
       setRevision(prior => (prior?.questionId === nextQuestion.id ? prior : savedDraft));
       if (nextQuestion.id === comparison.id && previousAnswer?.type === 'open_text') {
         setEpisode(previousAnswer.text);
@@ -209,7 +213,7 @@ export function DynamicFlow({ onComplete, seededSessionId, onBackToModes }: Dyna
     } finally {
       if (isCurrentFlow()) setThinking(false);
     }
-  }, [isCurrentFlow, saveDraft, synthesizeAndComplete]);
+  }, [isCurrentFlow, saveDraft, synthesizeAndComplete, initialAnswers, seededSessionId]);
 
   const showDemoStep = useCallback((index: number) => {
     const step = portraitStep(index, demoAnswers.current[index - 1], !!seededSessionId);
@@ -322,7 +326,7 @@ export function DynamicFlow({ onComplete, seededSessionId, onBackToModes }: Dyna
     total: maxTurns, busy: thinking, step,
     info: <WritingSources demo={isDemo && !step} portrait={portrait || !currentQuestion} />,
     foot: <>
-      <span>{isDemo ? 'Ejemplo local: el resultado es ficticio.' : 'Podés volver a la pregunta anterior antes de terminar.'}</span>
+      <span>{initialAnswers ? 'Caso de Mati · Podés editar cada respuesta antes de continuar.' : isDemo ? 'Ejemplo local: el resultado es ficticio.' : 'Podés volver a la pregunta anterior antes de terminar.'}</span>
       <SupportHelp />
     </>,
   };

@@ -17,7 +17,7 @@ const messages: Record<string, string> = {
   profile_changed: 'Tu perfil cambió mientras guardabas. Revisá tu cuenta y reintentá.',
 };
 
-type Props = { onContinue: () => void } & (
+type Props = { onContinue: () => void; initialAnswers?: readonly number[] } & (
   | { localOnly: true; profileId?: never; existing?: never }
   | { localOnly?: false; profileId: string; existing?: boolean }
 );
@@ -46,7 +46,7 @@ function loadBfiDraft(profileId?: string): { page: number; answers: (number | nu
 
 /** The published instrument, on a screen of its own: what happens with the
  * answers, five blocks of six phrases, a last look and the result. */
-export function SelfReportForm({ profileId, onContinue, existing = false, localOnly = false }: Props) {
+export function SelfReportForm({ profileId, onContinue, existing = false, localOnly = false, initialAnswers }: Props) {
   const { user } = useAuth();
   const owner = useRef(user?.id);
   const active = useRef(true);
@@ -141,5 +141,10 @@ export function SelfReportForm({ profileId, onContinue, existing = false, localO
   if (page >= 0) return <QuestionnaireItems heading={heading} page={page} answers={answers} localOnly={localOnly}
     onAnswer={answer} onPage={turn} onLeave={onContinue} />;
   return <QuestionnaireIntro heading={heading} localOnly={localOnly} demo={demo} existing={existing} started={answers.some(value => value !== null)}
-    accepted={accepted} onAccept={setAccepted} onStart={() => turn(0)} onLeave={onContinue} />;
+    prefilled={!!initialAnswers} accepted={accepted} onAccept={setAccepted} onStart={() => {
+      if (initialAnswers && !localOnly && !existing && !demo) {
+        setAnswers(previous => previous.map((value, index) => value ?? initialAnswers[index] ?? null));
+      }
+      turn(0);
+    }} onLeave={onContinue} />;
 }

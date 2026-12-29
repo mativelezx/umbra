@@ -21,9 +21,9 @@ const inAccount: Fact[] = [
 ];
 const again: Fact = { Sign: ArrowsClockwise, name: 'Reemplazan a las anteriores', text: 'Las lecturas y actividades que ya tenés quedan fuera de la versión actual. Las próximas usan estas respuestas.' };
 
-export function QuestionnaireIntro({ heading, localOnly, demo, existing, started, accepted, onAccept, onStart, onLeave }: {
+export function QuestionnaireIntro({ heading, localOnly, demo, existing, started, accepted, onAccept, onStart, onLeave, prefilled }: {
   heading: RefObject<HTMLHeadingElement>; localOnly: boolean; demo: boolean; existing: boolean; started: boolean;
-  accepted: boolean; onAccept: (value: boolean) => void; onStart: () => void; onLeave: () => void;
+  prefilled?: boolean; accepted: boolean; onAccept: (value: boolean) => void; onStart: () => void; onLeave: () => void;
 }) {
   const facts = localOnly ? onDevice : existing ? [...inAccount, again] : inAccount;
   return <Room wide figure="answering" history={false} title={<>Los números salen <b>de tus respuestas.</b></>}
@@ -32,6 +32,7 @@ export function QuestionnaireIntro({ heading, localOnly, demo, existing, started
       : 'No es una evaluación clínica. Completarlo no valida la estimación experimental del modelo.'}>
     <div data-assessment="intro">
       <h1 ref={heading} tabIndex={-1}>{localOnly ? <>¿Cómo <b>te describís?</b></> : <>Cuestionario de <b>30 frases</b></>}</h1>
+      {prefilled && <p><b>Caso de Mati.</b> Las 30 respuestas vienen marcadas. Podés cambiarlas antes de guardar.</p>}
       <p>Marcás cuánto se parece cada frase a cómo solés ser, aunque hoy haya sido un día distinto. No hay respuestas correctas{localOnly ? '.' : ' y es opcional.'}</p>
       <div className={styles.label}><h2>Qué se guarda y quién lo usa</h2>{!localOnly && <StepDetails step="questionnaire" />}</div>
       <dl className={styles.facts}>{facts.map(({ Sign, name, text }) => <div key={name}>
@@ -49,7 +50,7 @@ export function QuestionnaireIntro({ heading, localOnly, demo, existing, started
         <details><summary>Cómo usar los cinco niveles de acuerdo</summary>
           <p>Cada frase completa «Me describo como alguien…». El número dice cuánto estás de acuerdo con ella. No mide frecuencia ni mérito.</p>
           <ol className={styles.levels}>{BFI2S_CHOICES.map((choice, i) => <li key={choice}><Moon part={i / 4} size={22} />{i + 1} · {choice}</li>)}</ol>
-          <p>El 2 y el 4 expresan una inclinación leve. Reservá el 1 y el 5 para un desacuerdo o acuerdo fuerte. El 3 es una respuesta neutral. Ninguna opción viene marcada.</p>
+          <p>El 2 y el 4 expresan una inclinación leve. Reservá el 1 y el 5 para un desacuerdo o acuerdo fuerte. El 3 es una respuesta neutral. {!prefilled && 'Ninguna opción viene marcada.'}</p>
           <p>Si una frase está en negativo, respondela tal como está escrita. Umbra aplica la clave al final. Podés revisar cada respuesta antes de {localOnly ? 'ver el resultado' : 'guardar'}.</p>
         </details>
         <details><summary>Instrumento original y permiso de uso</summary>

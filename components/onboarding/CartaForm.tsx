@@ -17,9 +17,9 @@ function cartaDraftKey(profileId: string) {
 }
 
 /** A blank sheet until there is a letter on it. */
-export function CartaForm({ profileId }: { profileId: string }) {
+export function CartaForm({ profileId, initialContent }: { profileId: string; initialContent?: string }) {
   const router = useRouter();
-  const [content, setContent] = useState('');
+  const [content, setContent] = useState(initialContent ?? '');
   const [hydrated, setHydrated] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +90,7 @@ export function CartaForm({ profileId }: { profileId: string }) {
   return <Room wide figure="sending" history={written} title={written ? <>Esta carta <b>es tuya.</b></> : <>Una carta para <b>más adelante.</b></>}
     text={`Se abre el ${unlockDate}.`} note={demo && 'Ejemplo local: esta carta no se guarda. Al continuar vas al resultado ficticio.'}>
     <h1>Escribile a <b>tu vos de 6 meses</b></h1>
-    <p>¿Qué querés que recuerde? Es opcional: también podés ir directo al resultado.</p>
+    <p>{initialContent && <b>Carta de ejemplo editable. </b>}¿Qué querés que recuerde? Es opcional: también podés ir directo al resultado.</p>
     <form onSubmit={save}>
       <Textarea label="Tu carta para dentro de seis meses" value={content} onChange={event => setContent(event.target.value)} rows={9} maxLength={1500}
         placeholder="Cuando leas esto…" hint={written ? `${words} palabras` : `Mínimo ${minWords} palabras · ${words}`} />

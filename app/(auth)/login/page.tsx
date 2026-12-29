@@ -27,9 +27,9 @@ function safeRedirectPath(raw: string | null): string {
 
 /** A name without an at sign is exchanged on the server, which is the only one
  * that knows the address behind it. */
-async function signInWithAlias(name: string, password: string): Promise<AuthFailure | null> {
+async function signInWithAlias(name: string, password: string, presentation: boolean): Promise<AuthFailure | null> {
   const res = await fetch('/api/auth/alias', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, password }),
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, password, ...(presentation ? { presentation: true } : {}) }),
   }).catch(() => null);
   if (!res) return { status: 0 };
   if (res.ok) return null;
@@ -42,7 +42,8 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const redirectedFrom = safeRedirectPath(searchParams.get('redirectedFrom'));
 
-  const [who, setWho] = useState('');
+  const presentation = redirectedFrom === '/matiasvelez';
+  const [who, setWho] = useState(presentation ? 'matiasvelez' : '');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +54,7 @@ function LoginContent() {
     setError(null);
     const alias = !who.includes('@');
     const err = alias
-      ? await signInWithAlias(who, password)
+      ? await signInWithAlias(who, password, presentation)
       : (await createClient().auth.signInWithPassword({ email: who.trim(), password })
         .catch((cause: Error) => ({ error: cause }))).error;
     if (err) {
@@ -69,7 +70,10 @@ function LoginContent() {
   }
 
   return <>
-    <h1>Entrar a <b>tu cuenta</b></h1>
+    {presentation ? <>
+      <h1>Demostración de <b>Umbra</b></h1>
+      <p>El caso de Mati trae respuestas de ejemplo que podés editar. El análisis se ejecuta cuando terminás la entrevista.</p>
+    </> : <h1>Entrar a <b>tu cuenta</b></h1>}
     <form onSubmit={onSubmit}>
       <Input type="text" inputMode="email" label={t('auth.field_login')} value={who} onChange={e => setWho(e.target.value)} required
         pattern={NAME_OR_EMAIL} title={t('auth.email_invalid')} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
