@@ -31,15 +31,26 @@ function renderAnswer(value: z.infer<typeof envelope>, context: PersonalContext)
 // verbatim excerpt from an answer missing from the citation panel.
 function verifiedQuotes(text: string, records: (PersonalSource | undefined)[]) {
   const quotes: string[] = [];
-  for (const [, angle, curved, straight] of text.matchAll(/«([^«»]+)»|“([^“”]+)”|"([^"]+)"/gu)) {
-    const fragment = (angle ?? curved ?? straight).trim().normalize();
-    if (!fragment || !records.some(record => record && (
-      (record.kind === 'writing' && record.answer.normalize().includes(fragment)) ||
-      record.note?.normalize().includes(fragment)
-    ))) throw new AttributionError('quote');
-    quotes.push(fragment);
-  }
-  return quotes;
+  const writings = records.flatMap(record => [
+    record?.kind === 'writing' ? record.answer : undefined, record?.note,
+  ]).flatMap(value => value ? [value.normalize()] : []);
+  const reply = text.replace(/«[^«»]+»|“[^“”]+”|"[^"]+"/gu, marked => {
+    const fragment = marked.slice(1, -1).trim().normalize();
+    if (!fragment) throw new AttributionError('quote');
+    // A sentence quoted after "contaste" may have lost its initial capital.
+    // Restore the original spelling before display and persistence. Only the
+    // first letter can change case, and the final excerpt must match verbatim.
+    const variants = [fragment];
+    if (/^[a-záéíóúüñ]/iu.test(fragment)) {
+      const first = fragment[0];
+      variants.push((first === first.toLowerCase() ? first.toUpperCase() : first.toLowerCase()) + fragment.slice(1));
+    }
+    const exact = variants.find(value => writings.some(writing => writing.includes(value)));
+    if (!exact) throw new AttributionError('quote');
+    quotes.push(exact);
+    return marked[0] + exact + marked.at(-1);
+  });
+  return { reply, quotes };
 }
 
 // Choices belong to the questionnaire, so they must not be quoted as personal writing.
@@ -63,15 +74,15 @@ export function groundReply(text: string, context: PersonalContext, hasHistory: 
   try { value = JSON.parse(fenced?.[1] ?? wire); } catch { throw new AttributionError('format'); }
   const parsed = envelope.safeParse(value);
   if (!parsed.success) throw new AttributionError('format');
-  const { reply, basis, sources, ranges } = renderAnswer(parsed.data, context);
+  const { reply: draft, basis, sources, ranges } = renderAnswer(parsed.data, context);
   const allowed = citeableSources(context);
   const records = sources.map(id => allowed.find(record => record.id === id));
+  if (records.some(source => !source) || sources.length !== new Set(sources).size) throw new AttributionError('source');
+  const { reply, quotes } = sources.length ? verifiedQuotes(draft, records) : { reply: draft, quotes: [] };
   const idea = activeReflection(context);
   const unsupportedQuestion = relatedQuestions(context).some(item =>
     reply.includes(item.question) && (basis !== 'profile' || !item.sources.every(id => sources.includes(id))));
-  if (records.some(source => !source) || sources.length !== new Set(sources).size) throw new AttributionError('source');
   if (unsupportedQuestion) throw new AttributionError('question');
-  const quotes = sources.length > 0 ? verifiedQuotes(reply, records) : [];
   if ((basis === 'history' && !hasHistory) ||
     ((basis === 'message' || basis === 'history') !== (sources.length === 0)) ||
     (basis === 'reflection' && (!idea || !idea.sources.every(id => sources.includes(id))))) throw new AttributionError('basis');

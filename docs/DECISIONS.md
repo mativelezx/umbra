@@ -514,6 +514,7 @@ El 29 de diciembre de 2026 se revisó el caso en que una consulta sobre un viaje
 
 - Al repetir con historia desde el botón o al volver a enviar la misma pregunta después de activar el interruptor, el servidor conserva el perfil permitido y excluye del pedido de redacción la respuesta anterior. El control de riesgo se mantiene.
 - Se comprueba una fuente habilitada y un detalle en el texto. Puede ser una cita breve de la escritura de la persona, una opción elegida, una dimensión del cuestionario o los dos pasajes verificados de una comparación de relatos. Se conserva el control de versión del perfil.
+- Si una cita difiere solo en la mayúscula inicial, se recupera la grafía de la fuente citada antes de mostrarla y guardarla. El fragmento final debe existir completo en esa fuente. Un cambio de palabras o una fuente equivocada siguen invalidando el borrador.
 - El primer borrador sin respaldo se retiene. Hay como máximo una reescritura, sujeta al cupo vigente. Si tampoco tiene respaldo se muestra un aviso de que no fue posible vincular la respuesta con la historia. El aviso queda fuera de futuros turnos de contexto. Ningún borrador rechazado se guarda como respuesta.
 - Las preguntas generales fuera de una comparación pueden seguir sin fuente. En «Solo mi mensaje» se excluyen el perfil y el historial. Verificar una cita permite contrastarla con el original. La pertinencia de la interpretación sigue requiriendo juicio de la persona.
 

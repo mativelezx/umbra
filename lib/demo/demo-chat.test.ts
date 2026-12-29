@@ -98,11 +98,28 @@ describe('POST /api/demo/chat', () => {
     }
   });
 
+  it.each(['«»', '“”', '""'])('restores the original first letter of a verbatim excerpt inside %s', async marks => {
+    draft(`Escribiste ${marks[0]}llevo un cuaderno en la mochila${marks[1]}.`, ['R3']);
+    const response = await POST(makeReq({
+      message: '¿Qué conté que llevo en la mochila cuando viajo en colectivo por Córdoba?',
+      useContext: true, fresh: true,
+    }));
+    const wire = await response.text();
+    expect(wire).toContain('Llevo un cuaderno en la mochila');
+    expect(wire).not.toContain('llevo un cuaderno en la mochila');
+    expect(wire).toContain('R3 ·');
+    expect(wire).not.toContain('rewriting');
+    expect(mocks.claudeStream).toHaveBeenCalledOnce();
+  });
+
   it.each([
     ['no sources', 'Probá algo distinto en tu viaje.', []],
     ['cosmetic tag', 'Hacé algo distinto en tu viaje.', ['R3']],
     ['one word', 'Sacá el «cuaderno» en el viaje.', ['R3']],
     ['unattributed paraphrase', 'En tu entrevista contaste que llevás un cuaderno en la mochila.', ['R3']],
+    ['different word', 'Contaste «llevo un libro en la mochila».', ['R3']],
+    ['other differences in case', 'Contaste «llevo un Cuaderno en la mochila».', ['R3']],
+    ['wrong record with lowercased initial', 'Contaste «llevo un cuaderno en la mochila».', ['R8']],
     ['wrong source', 'Contaste «Llevo un cuaderno en la mochila».', ['R8']],
     ['made up quote', 'Contaste «Reservé un viaje a Bariloche».', ['R3']],
     ['made up source', 'Contaste «Llevo un cuaderno en la mochila».', ['R16']],
