@@ -16,7 +16,7 @@ import { useViewPreference } from '@/components/layout/WorkspaceViews';
 import { ExampleScaleEvidence } from './ExampleScaleEvidence';
 import { needsPause } from '@/lib/demo/local-intent';
 import { answerSample, type LocalFocus } from '@/lib/demo/local-dialogue';
-import { basisMark, splitReply } from '@/lib/chat/attribution';
+import { basisMark, repeatsIsolatedQuestion, splitReply, unlinkedReply } from '@/lib/chat/attribution';
 import { crisisResources, type CrisisResource } from '@/lib/chat/crisis-resources';
 import type { DailyTalk, PersonalContext, ReflectionReview } from '@/types';
 import styles from './Example.module.css';
@@ -101,7 +101,7 @@ export function ExampleChat({
   ];
   const thesisComparison = previous.find(thread => thread.key === -1);
 
-  function answerLocally(text: string, withContext: boolean, baseMessages: Turns) {
+  function answerLocally(text: string, withContext: boolean, baseMessages: Turns, fresh: boolean) {
     if (needsPause(text)) {
       onChange(current => ({
         ...current,
@@ -112,9 +112,10 @@ export function ExampleChat({
       }));
       return;
     }
-    const answer = answerSample(text, context, withContext, mode, withContext === enabled ? focus : undefined);
+    const answer = answerSample(text, context, withContext, mode, !fresh && withContext === enabled ? focus : undefined);
     const cited = splitReply(answer.content).ids.length > 0;
-    const content = cited ? answer.content : answer.content + basisMark(withContext ? 'uncited' : 'isolated');
+    const content = cited ? answer.content : fresh && withContext ? unlinkedReply()
+      : answer.content + basisMark(withContext ? 'uncited' : 'isolated');
     onChange(current => ({
       ...current,
       enabled: withContext,
@@ -132,9 +133,10 @@ export function ExampleChat({
     if (conversation.paused || !text.trim() || abortRef.current) return;
     setError(null);
     const cleanMessages = again && messages.at(-1)?.role === 'user' ? messages.slice(0, -1) : messages;
+    fresh = fresh || (withContext && repeatsIsolatedQuestion(cleanMessages, text));
 
     if (offlineFile) {
-      answerLocally(text, withContext, cleanMessages);
+      answerLocally(text, withContext, cleanMessages, fresh);
       return;
     }
 
@@ -214,7 +216,7 @@ export function ExampleChat({
 
         if (data.error === 'ai_unavailable' || res.status === 503) {
           setLocalFallback(true);
-          answerLocally(text, withContext, cleanMessages);
+          answerLocally(text, withContext, cleanMessages, fresh);
           return;
         }
 

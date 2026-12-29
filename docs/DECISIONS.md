@@ -507,3 +507,14 @@ del corpus es responsabilidad de DVC (ADR-026).
 - `lib/supabase/middleware.ts` usa `get/set/remove`: si la sesión ocupa más de una cookie, al renovarla se pierde una parte. Hay que pasar a `getAll/setAll`.
 - Dos pestañas con el mismo plan pueden pisarse. El plan se guarda entero.
 - El control de citas comprueba que la fuente exista y que lo entrecomillado sea textual, no que una cifra dicha en prosa coincida con el cuestionario.
+
+## ADR-036 — Comparar una pregunta con la historia exige una fuente comprobable
+
+El 29 de diciembre de 2026 se revisó el caso en que una consulta sobre un viaje retomaba detalles de Ana sin mostrar la respuesta que los respaldaba. La regla rige en el ejemplo público y en el chat de cualquier cuenta. Es un cambio posterior a la entrega del escrito.
+
+- Al repetir con historia desde el botón o al volver a enviar la misma pregunta después de activar el interruptor, el servidor conserva el perfil permitido y excluye del pedido de redacción la respuesta anterior. El control de riesgo se mantiene.
+- Se comprueba una fuente habilitada y un detalle en el texto. Puede ser una cita breve de la escritura de la persona, una opción elegida, una dimensión del cuestionario o los dos pasajes verificados de una comparación de relatos. Se conserva el control de versión del perfil.
+- El primer borrador sin respaldo se retiene. Hay como máximo una reescritura, sujeta al cupo vigente. Si tampoco tiene respaldo se muestra un aviso de que no fue posible vincular la respuesta con la historia. El aviso queda fuera de futuros turnos de contexto. Ningún borrador rechazado se guarda como respuesta.
+- Las preguntas generales fuera de una comparación pueden seguir sin fuente. En «Solo mi mensaje» se excluyen el perfil y el historial. Verificar una cita permite contrastarla con el original. La pertinencia de la interpretación sigue requiriendo juicio de la persona.
+
+Se cubren el ejemplo de Bariloche, la cuenta autenticada con datos sintéticos, el reenvío manual, la retirada de la entrevista y las fuentes incorrectas. El segundo intento puede aumentar el costo y la demora dentro del límite de dos borradores ya previsto en ADR-034. El cambio se revierte recuperando la versión previa de la aplicación. No hay migración de datos.

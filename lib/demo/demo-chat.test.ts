@@ -71,6 +71,67 @@ describe('POST /api/demo/chat', () => {
       body: JSON.stringify(body),
     });
 
+  const compare = () => POST(makeReq({
+    message: 'Me voy a Bariloche y quiero elevar mi creatividad haciendo cosas que me hagan bien.',
+    useContext: true, fresh: true, mode: 'guide',
+    history: [{ role: 'assistant', content: 'RESPUESTA ANTERIOR' }],
+  }));
+  const draft = (reply: string, sources: string[]) => mocks.claudeStream.mockImplementationOnce(() =>
+    chunks([{ type: 'text', text: JSON.stringify({ basis: sources.length ? 'profile' : 'message', reply, sources }) },
+      { type: 'done' }]));
+
+  it('retries an uncited Bariloche comparison and only releases a concrete supported answer', async () => {
+    draft('Llevá el cuaderno y dibujá un letrero en Bariloche.', []);
+    draft('Contaste «Llevo un cuaderno en la mochila». En Bariloche, dibujá un cartel que te llame la atención.', ['R3']);
+    const wire = await (await compare()).text();
+    expect(wire).toContain('"step":"rewriting"');
+    expect(wire).not.toContain('Llevá el cuaderno');
+    expect(wire).toContain('Llevo un cuaderno en la mochila');
+    expect(wire).toContain('R3 ·');
+    expect(wire).not.toContain('sin citas');
+    expect(mocks.claudeStream).toHaveBeenCalledTimes(2);
+    for (const [input] of mocks.claudeStream.mock.calls) {
+      expect(input.system).toContain('Llevo un cuaderno en la mochila');
+      expect(input.prompt).not.toContain('RESPUESTA ANTERIOR');
+    }
+  });
+
+  it.each([
+    ['no sources', 'Probá algo distinto en tu viaje.', []],
+    ['cosmetic tag', 'Hacé algo distinto en tu viaje.', ['R3']],
+    ['wrong source', 'Contaste «Llevo un cuaderno en la mochila».', ['R8']],
+    ['made up quote', 'Contaste «Reservé un viaje a Bariloche».', ['R3']],
+    ['made up source', 'Contaste «Llevo un cuaderno en la mochila».', ['R16']],
+  ] as [string, string, string[]][])('replaces two drafts with %s with a neutral notice and no source', async (_, text, sources) => {
+    draft(text, sources);
+    draft(text, sources);
+    const wire = await (await compare()).text();
+    expect(mocks.claudeStream).toHaveBeenCalledTimes(2);
+    expect(wire).not.toContain(text);
+    expect(wire).toContain('No pude vincular esta respuesta con tu historia');
+    expect(wire).not.toContain('R3 ·');
+    expect(wire).toContain('"type":"done"');
+  });
+
+  it('keeps an ordinary general turn possible and does not turn an option into an authored quote', async () => {
+    draft('La capital es Lima.', []);
+    const ordinary = await POST(makeReq({ message: '¿Cuál es la capital de Perú?', useContext: true }));
+    expect(await ordinary.text()).toContain('La capital es Lima.');
+    draft('Elegiste crear algo. ¿Qué podrías hacer hoy en papel?', ['R1']);
+    const wire = await (await compare()).text();
+    expect(wire).toContain('R1 ·');
+    expect(wire).not.toContain('rewriting');
+    expect(mocks.claudeStream).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not restore a withdrawn interview to satisfy a comparison', async () => {
+    draft('Contaste «Llevo un cuaderno en la mochila».', ['R3']);
+    draft('Sin detalles.', []);
+    const res = await POST(makeReq({ message: '¿Qué llevaba?', useContext: true, fresh: true, review: 'dismissed' }));
+    expect(await res.text()).toContain('No pude vincular esta respuesta');
+    for (const [input] of mocks.claudeStream.mock.calls) expect(input.system).not.toContain('cuaderno en la mochila');
+  });
+
   it('streams a grounded AI response citing Ana interview sources', async () => {
     mocks.claudeStream.mockImplementationOnce(() =>
       chunks([
@@ -115,9 +176,11 @@ describe('POST /api/demo/chat', () => {
     mocks.claudeStream.mockImplementationOnce(() =>
       chunks([{ type: 'text', text: 'Probá dibujar diez minutos en papel común.' }, { type: 'done' }]),
     );
-    const res = await POST(makeReq({ message: 'Quiero retomar el dibujo.', useContext: false }));
+    const res = await POST(makeReq({ message: 'Quiero retomar el dibujo.', useContext: false, fresh: true }));
     expect(res.status).toBe(200);
     const raw = await res.text();
     expect(raw).toContain('solo mensaje');
+    expect(mocks.claudeStream).toHaveBeenCalledOnce();
+    expect(mocks.claudeStream.mock.calls[0][0].system).not.toMatch(/cuaderno en la mochila|Comparación con la historia/);
   });
 });

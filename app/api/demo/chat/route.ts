@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { isSameOrigin } from '@/lib/auth/request-origin';
-import { basisMark, replyForHistory, splitReply } from '@/lib/chat/attribution';
+import { basisMark, replyForHistory, unlinkedReply } from '@/lib/chat/attribution';
 import { crisisResources } from '@/lib/chat/crisis-resources';
-import { AttributionError, groundReply } from '@/lib/chat/grounding';
+import { AttributionError, checkChatDraft } from '@/lib/chat/grounding';
 import { runSafetyPipeline } from '@/lib/chat/pipeline';
 import { claudeStream } from '@/lib/claude/client';
 import { sampleProfile } from '@/lib/demo/interior';
@@ -132,7 +132,8 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ ok: false, error: 'ai_unavailable' }, { status: 503 });
   }
 
-  const system = buildChatSystemPrompt(activeProfile, body.mode, !body.useContext);
+  const comparison = body.fresh && body.useContext;
+  const system = buildChatSystemPrompt(activeProfile, body.mode, !body.useContext, comparison);
   const fullPrompt = JSON.stringify({ history: recent, message: body.message });
   const encoder = new TextEncoder();
   let fullText = '';
@@ -160,15 +161,20 @@ export async function POST(req: Request): Promise<Response> {
         if (!completed || !fullText.trim()) throw new Error('incomplete');
       }
 
-      function check(ctx: PersonalContext) {
+      function check(ctx: PersonalContext, retry = false) {
         controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'status', step: 'checking' })}\n\n`));
-        fullText = groundReply(fullText, ctx, recent.length > 0);
+        fullText = checkChatDraft(fullText, ctx, { hasHistory: recent.length > 0, comparison, retry });
       }
 
       controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'start', mode: 'live' })}\n\n`));
 
       try {
-        await write(system);
+        if (comparison && !structured) {
+          fullText = unlinkedReply();
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'text', chunk: fullText })}\n\n`));
+        } else {
+          await write(system);
+        }
         if (structured) {
           try {
             check(structured);
@@ -177,9 +183,8 @@ export async function POST(req: Request): Promise<Response> {
             const instructions = system + buildRewriteNote(e.fault);
             controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'status', step: 'rewriting' })}\n\n`));
             await write(instructions);
-            check(structured);
+            check(structured, true);
           }
-          if (!splitReply(fullText).ids.length) fullText += basisMark('uncited');
           controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'text', chunk: fullText })}\n\n`));
         } else if (!body.useContext) {
           const mark = basisMark('isolated');

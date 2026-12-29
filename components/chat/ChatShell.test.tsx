@@ -212,6 +212,26 @@ it('retries an unanswered question once, without repeating it in the thread', as
   expect(fetchMock.mock.calls.filter(([url]) => url === '/api/chat')).toHaveLength(2);
 });
 
+it('treats a manual toggle and a repeated question as a fresh comparison', async () => {
+  const context = sampleContext('unreviewed');
+  const bodies: Array<{ fresh?: boolean; useContext?: boolean }> = [];
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    if (url !== '/api/chat') return Response.json({ data: { conversations: [] } });
+    bodies.push(JSON.parse(String(init?.body)));
+    const chunk = bodies.length === 1 ? 'Idea general.\n\nBase de Umbra · solo mensaje' : 'Con lo que contaste.';
+    return sse(event({ type: 'start', conversationId: 'qa' }) + event({ type: 'text', chunk }) + event({ type: 'done' }));
+  }));
+  render(<ChatShell profile={{ firstName: 'Ana', archetype: 'creator', bigFive: DEMO_BIG_FIVE, jungFunctions: DEMO_JUNG_FUNCTIONS, context }} />);
+  for (const name of ['Solo mi mensaje', 'Con mi historia']) {
+    fireEvent.click(screen.getByRole('radio', { name }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Tu mensaje' }), { target: { value: '¿Qué llevo a Bariloche?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar mensaje' }));
+    await screen.findByText(name === 'Solo mi mensaje' ? 'Idea general.' : 'Con lo que contaste.');
+  }
+  expect(bodies).toHaveLength(2);
+  expect(bodies[1]).toMatchObject({ fresh: true, useContext: true });
+});
+
 it('keeps the earlier answer out when a failed comparison is tried again', async () => {
   const context = sampleContext('unreviewed');
   const reply = (chunk: string) => sse(event({ type: 'start', conversationId: 'qa' }) + event({ type: 'text', chunk }) + event({ type: 'done' }));

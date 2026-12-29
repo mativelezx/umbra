@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sampleContext } from '@/lib/demo/interior';
-import { attributedReply, basisMark, replyForHistory, splitReply } from './attribution';
+import { attributedReply, basisMark, replyForHistory, splitReply, unlinkedReply } from './attribution';
 
 describe('what a reply was based on', () => {
   const context = sampleContext('unreviewed');
@@ -21,6 +21,7 @@ describe('what a reply was based on', () => {
   });
 
   it('sends the model the text without the label', () => {
+    expect(replyForHistory(unlinkedReply(), context.updatedAt)).toBeNull();
     expect(replyForHistory('Una respuesta.' + basisMark('isolated'), context.updatedAt)).toBe('Una respuesta.');
   });
 });

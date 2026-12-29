@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { createEdgeClient, createEdgeServiceClient } from '@/lib/supabase/edge';
 import { CrisisDetected, RateLimitError, SessionExpiredError } from '@/lib/errors';
 import { citeableSources, personalContext } from '@/lib/profile/context';
-import { AttributionError, groundReply } from '@/lib/chat/grounding';
-import { basisMark, replyForHistory, splitReply } from '@/lib/chat/attribution';
+import { AttributionError, checkChatDraft } from '@/lib/chat/grounding';
+import { basisMark, replyForHistory, unlinkedReply } from '@/lib/chat/attribution';
 import { quotaLeft } from '@/lib/chat/quota';
 import { reviewInput } from '@/lib/chat/review';
 import { claudeStream, getModelId } from '@/lib/claude/client';
@@ -230,7 +230,8 @@ export async function POST(req: Request) {
     const content = m.role === 'assistant' ? replyForHistory(m.content, cutoff) : m.content;
     return content === null ? [] : [{ role: m.role, content }];
   });
-  const system = buildChatSystemPrompt(profile, body.mode ?? 'guide', !body.useContext);
+  const comparison = body.fresh && body.useContext;
+  const system = buildChatSystemPrompt(profile, body.mode ?? 'guide', !body.useContext, comparison);
   const fullPrompt = JSON.stringify({ history: recent, message: body.message });
 
   // === STAGE 3: Rate limit check (atomic) ===
@@ -327,9 +328,9 @@ export async function POST(req: Request) {
         if (!completed || !fullText.trim()) throw new Error('incomplete');
       }
 
-      function check(context: PersonalContext) {
+      function check(context: PersonalContext, retry = false) {
         controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'status', step: 'checking' })}\n\n`));
-        fullText = groundReply(fullText, context, recent.length > 0);
+        fullText = checkChatDraft(fullText, context, { hasHistory: recent.length > 0, comparison, retry });
       }
 
       // Send conversation ID first for client tracking
@@ -345,7 +346,14 @@ export async function POST(req: Request) {
           drafts[0].input = drafts[0].output = 0;
           throw new Error('user_write_failed');
         }
-        await write(system);
+        if (comparison && !structured) {
+          // An empty or withdrawn profile cannot support a comparison. Keep
+          // the safety check and persistence, reconcile zero generation usage.
+          drafts[0].input = drafts[0].output = 0;
+          fullText = unlinkedReply();
+        } else {
+          await write(system);
+        }
         if (structured) {
           try {
             check(structured);
@@ -357,20 +365,19 @@ export async function POST(req: Request) {
             console.warn('[chat] draft rejected, writing it again', e.fault);
             controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'status', step: 'rewriting' })}\n\n`));
             await write(instructions);
-            check(structured);
+            check(structured, true);
           }
           // A correction arriving during generation takes priority.
           const current = await supabase.from('psychological_profiles').select('updated_at')
             .eq('user_id', user.id).eq('id', structured.profileId).eq('version', 1).maybeSingle();
           if (current.error || current.data?.updated_at !== structured.updatedAt) throw new Error('profile_changed');
-          if (!splitReply(fullText).ids.length) fullText += basisMark('uncited');
         } else if (!body.useContext) {
           const mark = basisMark('isolated');
           fullText += mark;
           controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'text', chunk: mark })}\n\n`));
         }
         await persistAssistantMessage();
-        if (structured) {
+        if (structured || comparison) {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'text', chunk: fullText })}\n\n`));
         }
         await bumpActivity();

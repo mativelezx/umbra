@@ -15,7 +15,7 @@ import { ChatInput } from '@/components/chat/ChatInput';
 import { CrisisCard } from '@/components/chat/CrisisCard';
 import { ChatContext } from '@/components/context/ChatContext';
 import { HistoryPanel } from '@/components/context/HistoryPanel';
-import { splitReply } from '@/lib/chat/attribution';
+import { repeatsIsolatedQuestion, splitReply } from '@/lib/chat/attribution';
 import { ProfileContextPill } from '@/components/chat/ProfileContextPill';
 import { QuickPromptChips } from '@/components/chat/QuickPromptChips';
 import { ConversationsSidebar } from '@/components/chat/ConversationsSidebar';
@@ -196,6 +196,7 @@ export function ChatShell({ profile, daily = false, talk, activity, finished }: 
   async function handleSend(message: string, options: { useContext?: boolean; fresh?: boolean; newChat?: boolean; again?: boolean } = {}) {
     if (crisis || abortRef.current) return;
     const withContext = options.useContext ?? useContext;
+    const fresh = options.fresh || (!options.newChat && !!profile?.context && withContext && repeatsIsolatedQuestion(messages, message));
     setReviewDraft('');
     setSending(true);
     setError(null);
@@ -226,7 +227,7 @@ export function ChatShell({ profile, daily = false, talk, activity, finished }: 
           conversationId: options.newChat ? undefined : conversationId ?? undefined,
           message,
           mode: autonomyMode,
-          ...(options.fresh ? { fresh: true } : {}),
+          ...(fresh ? { fresh: true } : {}),
           ...(profile?.context ? { useContext: withContext, profileVersion: withContext ? profile.context.updatedAt : undefined } : {}),
         }),
         signal: controller.signal,
@@ -334,7 +335,7 @@ export function ChatShell({ profile, daily = false, talk, activity, finished }: 
         ? { text: 'Tu perfil cambió mientras conversabas. Actualizá la página para usar la versión actual.' }
         : { text: cause === 'invalid_attribution'
           ? 'La respuesta citaba algo que no está en tu entrevista, así que no la mostramos.'
-          : 'No llegó la respuesta. Tu pregunta sigue acá.', retry: { label: 'Intentar de nuevo', message, fresh: options.fresh } });
+          : 'No llegó la respuesta. Tu pregunta sigue acá.', retry: { label: 'Intentar de nuevo', message, fresh } });
       setMessages(prev => prev.filter(m => m.id !== assistantMsgId));
     } finally {
       if (abortRef.current === controller) {

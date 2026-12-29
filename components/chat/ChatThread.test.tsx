@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { attributedReply, basisMark } from '@/lib/chat/attribution';
+import { attributedReply, basisMark, unlinkedReply } from '@/lib/chat/attribution';
 import { sampleContext } from '@/lib/demo/interior';
 import { ChatThread, threadRows } from './ChatThread';
 
@@ -19,6 +19,12 @@ it('leaves out the marks a model draws around words and between paragraphs', () 
 });
 
 describe('the same question answered with both settings', () => {
+  it('shows an honest comparison notice after reload without inventing a source or exposing metadata', () => {
+    render(<ChatThread messages={[user('q1'), alone, user('q2'), reply('a3', unlinkedReply())]} context={context} />);
+    const pair = screen.getByRole('region', { name: 'La misma pregunta, con y sin tu historia' });
+    expect(within(pair).getByText(/No pude vincular esta respuesta/)).toBeInTheDocument();
+    expect(pair).not.toHaveTextContent(/Base de Umbra|No citó tu historia|De dónde salió/);
+  });
   it('reads as one comparison and names what each answer used', () => {
     render(<ChatThread messages={[user('q1'), cited, user('q2'), alone]} context={context} onRepeat={vi.fn()} />);
     const pair = screen.getByRole('region', { name: 'La misma pregunta, con y sin tu historia' });

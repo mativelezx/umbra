@@ -218,6 +218,47 @@ it.each([
   expect(current().updated_at).toEqual(at);
 });
 
+it('retries an uncited comparison for the signed-in owner before saving a concrete answer', async () => {
+  simulated(JSON.stringify({ reply: 'Volvé a abrir el archivo por la noche.', basis: 'message', sources: [] }));
+  simulated(JSON.stringify({ reply: 'Contaste «Repartimos las diapositivas». ¿Qué tarea delegarías esta vez?', basis: 'profile', sources: ['R1'] }));
+  const wire = await (await chat(request('chat', { message, conversationId: conversation, profileVersion: at, fresh: true, useContext: true }))).text();
+  expect(wire).toContain('"step":"rewriting"');
+  expect(wire).not.toContain('Volvé a abrir');
+  expect(wire).toContain('R1 ·');
+  expect(db.generate).toHaveBeenCalledTimes(2);
+  expect(db.rows.messages.at(-1)?.content).toContain('Repartimos las diapositivas');
+  expect(db.rows.messages.some(row => String(row.content).includes('Volvé a abrir'))).toBe(false);
+});
+
+it('persists only the safe notice after an unsupported retry and still rechecks profile changes', async () => {
+  const compare = () => chat(request('chat', { message, conversationId: conversation, profileVersion: at, fresh: true }));
+  const bad = JSON.stringify({ reply: 'Mi borrador sin respaldo', basis: 'message', sources: [] });
+  simulated(bad);
+  simulated(bad);
+  const wire = await (await compare()).text();
+  expect(wire).not.toContain('Mi borrador');
+  expect(wire).toContain('No pude vincular esta respuesta');
+  expect(db.rows.messages.at(-1)?.content).toContain('No pude vincular esta respuesta');
+  expect(db.rows.messages.some(row => String(row.content).includes('Mi borrador'))).toBe(false);
+  expect(db.generate).toHaveBeenCalledTimes(2);
+  simulated(bad);
+  simulated(bad, true);
+  const stale = await (await compare()).text();
+  expect(stale).toContain('profile_changed');
+  expect(stale).not.toContain('No pude vincular');
+  expect(db.rows.messages.at(-1)?.role).toBe('user');
+});
+
+it('never generates from an empty profile for a history comparison, but still checks safety', async () => {
+  current().input_texts = [];
+  current().analysis_raw = {};
+  const wire = await (await chat(request('chat', { message, conversationId: conversation, fresh: true, useContext: true }))).text();
+  expect(wire).toContain('No pude vincular esta respuesta');
+  expect(db.review).toHaveBeenCalledOnce();
+  expect(db.generate).not.toHaveBeenCalled();
+  expect(db.rpc.mock.calls.at(-1)).toEqual(['reconcile_rate_limit', expect.objectContaining({ p_actual_input: 0, p_actual_output: 0 })]);
+});
+
 it('validates versioned sources before showing or saving any generated tokens and creates no profile copy', async () => {
   simulated(JSON.stringify({ reply, basis: 'reflection', sources: ['R2', 'R4'] }));
   const res = await chat(request('chat', { message, profileVersion: at }));
