@@ -148,4 +148,19 @@ it('submits the eight editable inputs through the connected flow, then the 30 an
   expect(letter).not.toHaveBeenCalled();
   click('Guardar mi carta');
   await waitFor(()=>expect(letter).toHaveBeenCalledWith({profileId:'new-profile',content:inputs.letter}));
+  await waitFor(()=>expect(useOnboardingStore.getState().stage).toBe('mode-select'));
+  expect(next).toHaveBeenCalledTimes(9);
+  expect(analyze).toHaveBeenCalledTimes(1);
 },15000);
+
+
+it('skipping the letter does not start an extra interview while navigating to the dashboard', async () => {
+  useOnboardingStore.getState().setCompletedProfile('profile');
+  useOnboardingStore.getState().setStage('carta');
+  const fetch = vi.fn().mockResolvedValue(Response.json({ok:false, error:'synthetic'}));
+  vi.stubGlobal('fetch', fetch);
+  render(<Onboarding presentation={{owner,inputs:defenseInputs()}}/>);
+  click('Saltear');
+  await waitFor(() => expect(useOnboardingStore.getState().stage).toBe('mode-select'));
+  expect(fetch).not.toHaveBeenCalled();
+});

@@ -16,11 +16,17 @@ export default function Onboarding({ presentation }: { presentation?: { owner: s
   const isDemo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
   const ownerKey = isDemo ? 'demo' : user?.id ?? null;
 
+  // Start only when the presenter enters. The letter resets the store before
+  // navigation. That reset must never start another server-side interview.
+  const presentationOwner = presentation?.owner;
   useEffect(() => {
-    if (ownerKey) {
-      useOnboardingStore.getState().bindUser(ownerKey);
+    if (!ownerKey) return;
+    useOnboardingStore.getState().bindUser(ownerKey);
+    const state = useOnboardingStore.getState();
+    if (!isDemo && ownerKey === presentationOwner && state.stage === 'mode-select') {
+      state.setStage('flow');
     }
-  }, [ownerKey]);
+  }, [ownerKey, presentationOwner, isDemo]);
 
   if (!isDemo && (loading || !user)) {
     return (
@@ -84,8 +90,8 @@ function OnboardingContent({ ownerKey, inputs }: { ownerKey: string; inputs?: De
 
   // The live example goes straight to the regular eight questions. Wait
   // until bindUser finishes before mounting a flow with an owner's drafts.
-  if (inputs && !sameOwner) return <p role="status">Preparando la entrevista…</p>;
-  if (stage === 'mode-select' && !inputs) {
+  if (stage === 'mode-select') {
+    if (inputs) return <p role="status">Un momento…</p>;
     return (
       <ModeSelector
         onPick={handlePickMode}
