@@ -10,6 +10,7 @@ const nextConfig = {
     return [
       { source: '/defensa', destination: '/defensa/index.html' },
       { source: '/defensa/liviana', destination: '/defensa/liviana.html' },
+      { source: '/defensa-estudio', destination: '/defensa/estudio.html' },
       { source: '/por-dentro', destination: '/por-dentro/index.html' },
     ];
   },
@@ -22,7 +23,7 @@ const nextConfig = {
     ];
   },
   async headers() {
-    return ['/defensa', '/defensa/:path*', '/por-dentro', '/por-dentro/:path*'].map(source => ({
+    return ['/defensa', '/defensa/:path*', '/defensa-estudio', '/por-dentro', '/por-dentro/:path*'].map(source => ({
       source,
       headers: [
         { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
