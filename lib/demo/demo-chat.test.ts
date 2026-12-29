@@ -92,6 +92,8 @@ describe('POST /api/demo/chat', () => {
     expect(mocks.claudeStream).toHaveBeenCalledTimes(2);
     for (const [input] of mocks.claudeStream.mock.calls) {
       expect(input.system).toContain('Llevo un cuaderno en la mochila');
+      expect(input.system).toContain('comparar con su historia');
+      expect(input.system).toContain('una cita breve entre «»');
       expect(input.prompt).not.toContain('RESPUESTA ANTERIOR');
     }
   });
@@ -99,6 +101,8 @@ describe('POST /api/demo/chat', () => {
   it.each([
     ['no sources', 'Probá algo distinto en tu viaje.', []],
     ['cosmetic tag', 'Hacé algo distinto en tu viaje.', ['R3']],
+    ['one word', 'Sacá el «cuaderno» en el viaje.', ['R3']],
+    ['unattributed paraphrase', 'En tu entrevista contaste que llevás un cuaderno en la mochila.', ['R3']],
     ['wrong source', 'Contaste «Llevo un cuaderno en la mochila».', ['R8']],
     ['made up quote', 'Contaste «Reservé un viaje a Bariloche».', ['R3']],
     ['made up source', 'Contaste «Llevo un cuaderno en la mochila».', ['R16']],
@@ -111,6 +115,17 @@ describe('POST /api/demo/chat', () => {
     expect(wire).toContain('No pude vincular esta respuesta con tu historia');
     expect(wire).not.toContain('R3 ·');
     expect(wire).toContain('"type":"done"');
+  });
+
+  it('cannot force a reference to the interview for an unrelated question', async () => {
+    draft('Sin vínculo', []);
+    draft('Sin vínculo', []);
+    const response = await POST(makeReq({ message: '¿Cuánto es doce multiplicado por nueve?', useContext: true, fresh: true }));
+    const wire = await response.text();
+    expect(wire).toContain('No pude vincular esta respuesta');
+    expect(wire).not.toContain('Sin vínculo');
+    expect(wire).not.toContain('cuaderno');
+    expect(mocks.claudeStream).toHaveBeenCalledTimes(2);
   });
 
   it('keeps an ordinary general turn possible and does not turn an option into an authored quote', async () => {

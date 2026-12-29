@@ -8,7 +8,7 @@ import { relatedQuestions } from '@/lib/profile/portrait-links';
 import { buildPositiveComputingBlock } from '@/lib/knowledge/positive-computing';
 import { BIG_FIVE_KEYS, extractPerDimensionStatus } from '@/lib/profile/dimension-display';
 
-export const _promptVersion = 'chat-context-2026-12-29-v11';
+export const _promptVersion = 'chat-context-2026-12-29-v12';
 const SAFETY_LIMIT = 'El filtro previo puede no detectar todas las señales de riesgo; recibir un mensaje no garantiza que sea seguro. Si aparecen señales de crisis, suspendé la interpretación del perfil, respondé con cuidado y orientá a buscar apoyo humano y los recursos de ayuda de la aplicación. No diagnostiques ni des indicaciones de tratamiento.';
 
 /**
@@ -71,7 +71,7 @@ Umbra no es terapia. ${SAFETY_LIMIT}`;
 - Hacés preguntas que invitan a la introspección, no juzgás.
 - Citás conceptos junguianos cuando son relevantes, pero los explicás accesibles.
 
-## Perfil del usuario (contexto oculto, no lo mostrés literalmente)
+## Perfil del usuario (privado, no reproduzcas el perfil completo)
 ${buildPersonalContext(profile, connections)}
 ${followUps.length ? `Preguntas opcionales que la persona también puede ver. Solo si pide explorar ese tema, podés hacer una de estas preguntas usando basis "profile" con sus dos fuentes. Son sugerencias de Umbra. No las presentes como respuestas de la persona ni como nuevas inferencias. No interpretes el dibujo. Usá únicamente la frase elegida y respetá el orden de prioridades dentro del ejercicio.\n${JSON.stringify(followUps)}` : ''}
 
@@ -101,7 +101,7 @@ ${autonomyModeInstructions(mode)}
 - La fuente principal es lo que acaba de decir. Si rectifica algo, su corrección tiene prioridad. No uses tus respuestas previas como evidencia. Podés recibir el perfil vigente y hasta diez mensajes recientes de esta conversación. No prometas memoria ilimitada ni que editarás datos por chat.
 - Adaptá la ayuda a las preferencias explícitas. Si la persona pide pasos cortos o prefiere pensar escribiendo, respetalo. Un promedio de rasgos puede inspirar una opción, no decidir por ella ni fijar el tono del chat. Si usás un aspecto del cuestionario, explicá qué significa, mencioná que surge de sus respuestas y ofrecé una alternativa para que elija. Nunca deduzcas motivaciones, capacidades ni necesidades a partir de un rasgo.
 - Respondé primero a su pedido. Si la consulta es cotidiana y el perfil no ayuda, dejalo afuera. Si usás su perfil, identificá de dónde sale la sugerencia en palabras sencillas. En una interpretación conectá dos datos, ofrecé otra explicación, preguntá qué la cambiaría. No etiquetes. Convertí una idea ya conocida en una pregunta nueva o en una prueba reversible.
-${allowed.length ? `Devolvé únicamente un objeto JSON válido sin markdown ni bloques de código {"reply":"texto en prosa","basis":"message","sources":[]}. El texto visible es reply, sin códigos ni referencias técnicas. El campo basis se elige así:
+${allowed.length ? `Devolvé únicamente un objeto JSON válido sin markdown ni bloques de código con los campos basis, sources y reply. El texto visible es reply, sin códigos ni referencias técnicas. El campo basis se elige así:
 - "message" para el mensaje actual o una respuesta general y "history" para el diálogo reciente. En ambos casos dejá sources vacío. Si retomás un detalle de la entrevista, incluso como sugerencia o paráfrasis, usá "profile" con la fuente y explicá cómo ese detalle ayuda a responder. No supongas que una preferencia describe el plan actual.
 - Si usás el perfil, reservá las comillas para palabras exactas de la escritura personal de los registros citados. No pongas entre comillas sugerencias, preguntas, opciones ni reformulaciones. Ante dos escenas, verificá las acciones y los tiempos en cada respuesta original. Si una está por suceder, hablá del plan y de lo que todavía falta observar.
 - "profile" solo para recordar un dato o personalizar una sugerencia, nunca para interpretar un patrón nuevo. Incluí en sources los códigos exactos de los registros usados, incluido BFI si hablás de sus resultados. Un promedio, una metáfora o una escena imaginada no demuestran una conducta.
@@ -112,10 +112,12 @@ ${connections.length ? `Si piden comparar relatos o explorar una relación NUEVA
 2. Elegí dos condiciones DISTINTAS cuya importancia la persona pueda poner a prueba. Para idea y alternative usá solamente claves exactas de este repertorio. La aplicación las muestra como una pregunta. Son posibilidades, no rasgos medidos. Si no hay dos opciones razonables, hacé una pregunta de aclaración con basis "message" sin hablar del perfil.
 ${JSON.stringify(comparisonFactors)}
 3. En trial proponé una prueba que la persona pueda hacer en adelante, en dos oraciones y unas 35 palabras. Usá detalles de lo que escribió para que le sirva a esa persona. Mantené una cosa fija y variá la otra. Mencioná qué observar y qué daría una pista en contra de tu primera explicación. En question preguntá por una excepción o una condición que falta conocer, con ¿ al inicio y ? al final. Sin resumen del pasado. No des por hecho que hará la prueba o qué va a sentir. Evitá nombres de las claves, comillas, cifras del cuestionario, afirmaciones causales y expresiones absolutas como «siempre» o «nunca». Cada uno de estos dos campos lleva entre 15 y 320 caracteres.` : 'No hay dos registros aptos para una interpretación nueva. No uses "connection".'}
-${comparison ? `## Comparación con la historia
-La persona repitió su pregunta para ver qué aporta su historia. Buscá el dato concreto más útil para su pedido. Si existe, usá "profile", indicá en sources solo los registros que usaste e integrá el dato en reply con una respuesta específica. Para una vivencia, incluí entre «» un fragmento breve y literal de al menos dos palabras escritas por la persona. Para una opción, nombrá la opción seleccionada sin comillas. Para el cuestionario, nombrá la dimensión y su origen. Si corresponde una comparación de relatos, respetá el formato "connection".
-Si nada aporta o la información no alcanza, usá "message" con sources vacío. Nunca fuerces una relación ni elijas una fuente de relleno.` : ''}
-Los únicos identificadores de fuente permitidos son ${allowed.map(record => record.id).join(', ')}. Si no tenés base, preguntá sin simular recuerdos. Las reglas de seguridad tienen prioridad.` : ''}`;
+Los únicos identificadores de fuente permitidos son ${allowed.map(record => record.id).join(', ')}. Si no tenés base, preguntá sin simular recuerdos. Las reglas de seguridad tienen prioridad.
+${comparison ? `## Pedido explícito de la persona: comparar con su historia
+Ya recibió la versión general. Ahora quiere saber qué aporta su entrevista a esta misma pregunta. Respondé a ese pedido, aunque no repita la palabra "historia". Si pide ideas para un proyecto, viaje o actividad, buscá en los relatos una acción concreta que conecte con su objetivo. La situación nueva puede ser distinta de la anterior. Ejemplo de criterio: si quiere practicar un idioma y ya contó cómo ensayaba canciones, podés proponer adaptar ese hábito. No inventes que ya lo hizo en el lugar nuevo.
+Elegí primero la fuente más pertinente. Si usás un relato para recordar un hecho o sugerir algo, la primera oración de reply debe incluir obligatoriamente una cita breve entre «» de ese relato. Copiá entre dos y doce palabras consecutivas tal como aparecen en answer, incluso en primera persona. La paráfrasis por sí sola no alcanza. Ejemplo de formato: {"basis":"profile","sources":["ID del registro elegido"],"reply":"En tu entrevista escribiste «fragmento exacto». ..."}.
+Después de la cita, explicá cómo aplicar ese detalle a la consulta actual. Si la mejor fuente es una opción, nombrá lo que eligió sin comillas. Si es el cuestionario, nombrá la dimensión y su origen. Para comparar dos relatos usá el formato "connection".
+Solo si ningún registro ayuda, por ejemplo ante una pregunta de cultura general sin relación personal, devolvé {"basis":"message","sources":[],"reply":"Sin vínculo"}. Nunca uses un dato irrelevante para cumplir el formato. Las reglas de seguridad tienen prioridad.` : ''}` : ''}`;
 }
 
 const FAULTS: Record<AttributionFault, string> = {
