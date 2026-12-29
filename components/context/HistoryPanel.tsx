@@ -24,7 +24,7 @@ export function HistoryPanel({ context, enabled, cited, onEnable, example }: {
   // What it used goes first: on a low screen the last answers would light up out of sight.
   const used = available.filter(source => cited.includes(source.id));
   const sources = [...used, ...available.filter(source => !used.includes(source))];
-  const owner = example ? 'La historia de Ana' : 'Tu historia';
+  const owner = 'Tu semblanza';
   return <section className={styles.panel} data-on={enabled} aria-label={owner}>
     <div className={styles.dark} aria-hidden="true" />
     {enabled ? <div className={styles.inside} key="on">
